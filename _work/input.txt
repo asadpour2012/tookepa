@@ -1,0 +1,38 @@
+# INPUT: راه‌اندازی مخزن Git و اولین کامیت
+
+#@NEXT: شروع فاز ۰ — مصاحبه با ۲۰ دانش‌آموز/والد و ۵ مشاور مدرسه
+
+===== CMD: init git repo =====
+<<<RUN>>>
+git init
+git add -A
+git commit -m "P2: PROJECT_CONTEXT.md with sections 15 and 35 completed"
+<<<END>>>
+
+===== FILE: PROJECT_CONTEXT.md =====
+<<<FIND>>>
+| **آخرین پچ** | P0 (راه‌اندازی اولیه) |
+<<<REPLACE>>>
+| **آخرین پچ** | P2 (تکمیل بخش‌های ۱۵ و ۳۵) |
+<<<END>>>
+
+===== FILE: PROJECT_CONTEXT.md =====
+<<<FIND>>>
+| **آخرین تگ** | `-` |
+<<<REPLACE>>>
+| **آخرین تگ** | `-` (اولین تگ پس از راه‌اندازی Git) |
+<<<END>>>
+
+===== FILE: PROJECT_CONTEXT.md =====
+<<<FIND>>>
+| **کارهای انجام‌شده** | ایجاد سند PROJECT_CONTEXT.md بر اساس سند مادر نسخه ۶ |
+<<<REPLACE>>>
+| **کارهای انجام‌شده** | ایجاد سند PROJECT_CONTEXT.md + تکمیل بخش‌های ۱۵ و ۳۵ |
+<<<END>>>
+
+===== FILE: PROJECT_CONTEXT.md =====
+<<<FIND>>>
+| **کارهای در حال انجام** | راه‌اندازی مخزن Git، `run.py`، ساختار پوشه‌ها |
+<<<REPLACE>>>
+| **کارهای در حال انجام** | راه‌اندازی مخزن Git |
+<<<END>>>
