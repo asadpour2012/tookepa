@@ -5,10 +5,10 @@
 
 | Field | Value |
 |-------|-------|
-| Last patch | P67 |
+| Last patch | P68 |
 | Last tag | `-` |
-| Time | 2026-12-12 22:43 |
-| MSG-SEED | `9751b797` |
+| Time | 2026-12-12 22:45 |
+| MSG-SEED | `1cae12a5` |
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -629,14 +629,16 @@
 | فیلد | مقدار |
 |------|-------|
 | **فاز فعلی** | فاز ۱ — MVP مسیر نوجوان (هفته ۱) |
-| **آخرین پچ** | P62 |
-| **آخرین تگ** | `-` (v0.1.0 تا v0.1.8 در `_work/applied/` ثبت شده ولی هنوز تگ Git نشده) |
+| **آخرین پچ** | P68 |
+| **آخرین تگ** | `-` (v0.1.0 تا v0.2.4 در `_work/applied/` ثبت شده ولی هنوز تگ Git نشده) |
 | **تاریخ** | 2026-12-12 |
-| **کارهای انجام‌شده** | سند + Git + ثبت دامنه + ۲۵ مصاحبه فاز ۰ + راه‌اندازی NestJS monorepo (`apps/backend`) + Prisma ORM 8 (`db.ts`, `contract.json`, `migrations/`) + ۱۲ ماژول stub (admin, assessment, auth, child-profile, dashboard, gap-plan, job-bank, matching, payment, report, scoring, users) + `tsc --noEmit` سبز |
-| **کارهای در حال انجام** | Auth (OTP + JWT) — تصمیم ۲۲ |
-| **کارهای باقی‌مانده** | فاز ۱: Auth → Assessment (ارزیابی رایگان) → Scoring (قاعده‌محور) → Report (LLM + کش) → Dashboard |
+| **کارهای انجام‌شده** | سند + Git + ثبت دامنه + ۲۵ مصاحبه فاز ۰ + راه‌اندازی NestJS monorepo (`apps/backend`) + Prisma ORM 8 (`db.ts`, `contract.json`, `migrations/`) + ۱۲ ماژول stub (admin, assessment, auth, child-profile, dashboard, gap-plan, job-bank, matching, payment, report, scoring, users) + `tsc --noEmit` سبز + **Auth backend کامل** (`OtpProvider` انتزاعی + `ConsoleOtpProvider` + JWT strategy + `AuthService` + `AuthController` + DTOها) در P64 + رفع TS1272 در P65 + به‌روزرسانی ۰-A و ۱۳-۱ در P67/P68 |
+| **کارهای در حال انجام** | **فرانت (Next.js 15 + PWA + RTL + Mobile-First)** — P69 |
+| **کارهای باقی‌مانده** | فاز ۱: فرانت (P69) → Assessment (ارزیابی رایگان) → Scoring (قاعده‌محور) → Report (LLM + کش) → Dashboard |
 | **مسدودکننده‌ها** | هیچ |
-| **اقدام بعدی (NEXT)** | **موازی (گزینه ج — تأیید کاربر در P62):** (۱) Auth backend با `OtpProvider` انتزاعی + (۲) قالب فرانت (Layout + RTL + PWA + پروفایل کاربر). پنل ادمین به فاز ۲ موکول شد. |
+| **اقدام بعدی (NEXT)** | **P69 — قالب فرانت (Next.js 15 + Tailwind + PWA + RTL + پروفایل mock).** پنل ادمین به فاز ۲ موکول شد (طبق منشور ۰-A-۱: هر چیزی که مستقیماً به MVP خدمت نمی‌کند، به تعویق می‌افتد). |
+
+> **Amended by Section 13-1 on 2026-12-12 (P68):** Auth (P64) به «کارهای انجام‌شده» اضافه شد؛ «کارهای در حال انجام» از Auth به فرانت (P69) تغییر کرد. دلیل: Auth در P64 تکمیل شد؛ NEXT فعلی فرانت است (طبق L87 — رویکرد موازی).
 
 > **Amended by Section 13-1 on 2026-12-12 (P62):** جدول وضعیت با واقعیت پس از P53–P61 هم‌راستا شد. تاریخچه: آخرین پچ P1، فاز ۰، NEXT راه‌اندازی NestJS. دلیل: تمام این موارد انجام شده‌اند.
 
