@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+*/node_modules/
+apps/*/node_modules/
+packages/*/node_modules/
+
+# Build
+dist/
+build/
+*/dist/
+apps/*/dist/
+
+# Environment
+.env
+.env.local
+.env.*.local
+apps/*/.env
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Prisma
+prisma/*.db
+prisma/*.db-journal
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Work
+_work/
+
+# Docker
+docker-compose.override.yml
+
+# Test
+coverage/
+.nyc_output/
