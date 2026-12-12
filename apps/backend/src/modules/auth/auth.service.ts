@@ -1,7 +1,8 @@
 import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { OTP_PROVIDER, OtpProvider } from './otp/otp-provider.interface';
-import { JwtPayload } from './jwt.strategy';
+import { OTP_PROVIDER } from './otp/otp-provider.interface';
+import type { OtpProvider } from './otp/otp-provider.interface';
+import type { JwtPayload } from './jwt.strategy';
 
 interface OtpRecord {
   code: string;
