@@ -1,0 +1,17 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { OtpProvider } from './otp-provider.interface';
+
+// پیاده‌سازی dev — کد در console. جایگزین KavenegarOtpProvider در فاز بتا.
+@Injectable()
+export class ConsoleOtpProvider implements OtpProvider {
+  private readonly logger = new Logger(ConsoleOtpProvider.name);
+
+  async send(phone: string, code: string): Promise<void> {
+    this.logger.log(`[DEV OTP] phone=${phone} code=${code}`);
+  }
+
+  async verify(phone: string, code: string): Promise<boolean> {
+    // در dev، اعتبارسنجی واقعی در AuthService با store انجام می‌شود
+    return true;
+  }
+}

@@ -1,17 +1,21 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Body, Controller, Post, HttpCode } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { RequestOtpDto } from './dto/request-otp.dto';
+import { VerifyOtpDto } from './dto/verify-otp.dto';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(private readonly auth: AuthService) {}
 
   @Post('request-otp')
-  requestOtp(@Body() body: { phone: string }) {
-    return this.authService.requestOtp(body.phone);
+  @HttpCode(200)
+  requestOtp(@Body() dto: RequestOtpDto) {
+    return this.auth.requestOtp(dto.phone);
   }
 
   @Post('verify-otp')
-  verifyOtp(@Body() body: { phone: string; code: string }) {
-    return this.authService.verifyOtp(body.phone, body.code);
+  @HttpCode(200)
+  verifyOtp(@Body() dto: VerifyOtpDto) {
+    return this.auth.verifyOtp(dto.phone, dto.code);
   }
 }
