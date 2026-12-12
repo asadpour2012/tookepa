@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  phone         String         @unique
+  role          Role           @default(STUDENT)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  childProfiles ChildProfile[]
+  assessments   Assessment[]
+  reports       Report[]
+  subscriptions Subscription[]
+}
+
+enum Role {
+  STUDENT
+  PARENT
+  SCHOOL
+  ADMIN
+}
+
+model ChildProfile {
+  id          String   @id @default(cuid())
+  parentId    String
+  parent      User     @relation(fields: [parentId], references: [id])
+  name        String
+  birthYear   Int
+  band        Band
+  consentText String
+  consentAt   DateTime
+  createdAt   DateTime @default(now())
+}
+
+enum Band {
+  BAND_7_10
+  BAND_11_14
+  BAND_15_18
+}
+
+model Assessment {
+  id          String           @id @default(cuid())
+  userId      String
+  user        User             @relation(fields: [userId], references: [id])
+  band        Band
+  formId      String
+  status      AssessmentStatus @default(IN_PROGRESS)
+  startedAt   DateTime         @default(now())
+  completedAt DateTime?
+  responses   Response[]
+  scores      Score[]
+  report      Report?
+}
+
+enum AssessmentStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+
+model Response {
+  id           String     @id @default(cuid())
+  assessmentId String
+  assessment   Assessment @relation(fields: [assessmentId], references: [id])
+  itemId       String
+  valueNum     Int?
+  valueText    String?
+  answeredAt   DateTime   @default(now())
+
+  @@index([assessmentId, itemId])
+}
+
+model Score {
+  id               String     @id @default(cuid())
+  assessmentId     String
+  assessment       Assessment @relation(fields: [assessmentId], references: [id])
+  dimension        String
+  value            Float
+  algorithmVersion String
+
+  @@index([assessmentId])
+}
+
+model Report {
+  id               String       @id @default(cuid())
+  assessmentId     String       @unique
+  assessment       Assessment   @relation(fields: [assessmentId], references: [id])
+  userId           String
+  user             User         @relation(fields: [userId], references: [id])
+  payload          Json
+  algorithmVersion String
+  toneProfileId    String
+  modelVersion     String
+  status           ReportStatus @default(PENDING)
+  createdAt        DateTime     @default(now())
+}
+
+enum ReportStatus {
+  PENDING
+  GENERATED
+  PAID
+  FAILED
+}
+
+model Job {
+  id           String   @id @default(cuid())
+  titleFa      String
+  titleEn      String
+  onetCode     String
+  cluster      String
+  description  String
+  riasecCode   String
+  keySkills    String[]
+  entryPath    String
+  salaryRange  Json
+  demandStatus String
+  tools        String[]
+  restrictions String?
+  createdAt    DateTime @default(now())
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  plan      String
+  status    String
+  startDate DateTime
+  endDate   DateTime
+  createdAt DateTime @default(now())
+}
