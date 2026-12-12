@@ -5,10 +5,10 @@
 
 | Field | Value |
 |-------|-------|
-| Last patch | P69 |
+| Last patch | P70 |
 | Last tag | `-` |
-| Time | 2026-12-12 22:45 |
-| MSG-SEED | `3db7ebca` |
+| Time | 2026-12-12 22:46 |
+| MSG-SEED | `5f041cc0` |
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -631,14 +631,16 @@
 | فیلد | مقدار |
 |------|-------|
 | **فاز فعلی** | فاز ۱ — MVP مسیر نوجوان (هفته ۱) |
-| **آخرین پچ** | P68 |
-| **آخرین تگ** | `-` (v0.1.0 تا v0.2.4 در `_work/applied/` ثبت شده ولی هنوز تگ Git نشده) |
+| **آخرین پچ** | P70 |
+| **آخرین تگ** | `-` (v0.1.0 تا v0.2.6 در `_work/applied/` ثبت شده ولی هنوز تگ Git نشده) |
 | **تاریخ** | 2026-12-12 |
-| **کارهای انجام‌شده** | سند + Git + ثبت دامنه + ۲۵ مصاحبه فاز ۰ + راه‌اندازی NestJS monorepo (`apps/backend`) + Prisma ORM 8 (`db.ts`, `contract.json`, `migrations/`) + ۱۲ ماژول stub (admin, assessment, auth, child-profile, dashboard, gap-plan, job-bank, matching, payment, report, scoring, users) + `tsc --noEmit` سبز + **Auth backend کامل** (`OtpProvider` انتزاعی + `ConsoleOtpProvider` + JWT strategy + `AuthService` + `AuthController` + DTOها) در P64 + رفع TS1272 در P65 + به‌روزرسانی ۰-A و ۱۳-۱ در P67/P68 |
-| **کارهای در حال انجام** | **فرانت (Next.js 15 + PWA + RTL + Mobile-First)** — P69 |
-| **کارهای باقی‌مانده** | فاز ۱: فرانت (P69) → Assessment (ارزیابی رایگان) → Scoring (قاعده‌محور) → Report (LLM + کش) → Dashboard |
+| **کارهای انجام‌شده** | سند + Git + ثبت دامنه + ۲۵ مصاحبه فاز ۰ + راه‌اندازی NestJS monorepo (`apps/backend`) + Prisma ORM 8 (`db.ts`, `contract.json`, `migrations/`) + ۱۲ ماژول stub (admin, assessment, auth, child-profile, dashboard, gap-plan, job-bank, matching, payment, report, scoring, users) + `tsc --noEmit` سبز + **Auth backend کامل** (`OtpProvider` انتزاعی + `ConsoleOtpProvider` + JWT strategy + `AuthService` + `AuthController` + DTOها) در P64 + رفع TS1272 در P65 + به‌روزرسانی ۰-A و ۱۳-۱ در P67/P68/P69/P70 |
+| **کارهای در حال انجام** | **فرانت (Next.js 15 + PWA + RTL + Mobile-First)** — P71 |
+| **کارهای باقی‌مانده** | فاز ۱: فرانت (P71) → Assessment (ارزیابی رایگان) → Scoring (قاعده‌محور) → Report (LLM + کش) → Dashboard |
 | **مسدودکننده‌ها** | هیچ |
-| **اقدام بعدی (NEXT)** | **P69 — قالب فرانت (Next.js 15 + Tailwind + PWA + RTL + پروفایل mock).** پنل ادمین به فاز ۲ موکول شد (طبق منشور ۰-A-۱: هر چیزی که مستقیماً به MVP خدمت نمی‌کند، به تعویق می‌افتد). |
+| **اقدام بعدی (NEXT)** | **P71 — قالب فرانت (Next.js 15 + Tailwind + PWA + RTL + پروفایل mock).** پنل ادمین به فاز ۲ موکول شد (طبق منشور ۰-A-۱: هر چیزی که مستقیماً به MVP خدمت نمی‌کند، به تعویق می‌افتد). |
+
+> **Amended by Section 13-1 on 2026-12-12 (P70):** «آخرین پچ» از P68 به P70، NEXT از P69 به P71 به‌روز شد. دلیل: P69 (هم‌راستاسازی ۰-A) اعمال شد؛ NEXT واقعی P71 (فرانت) است. این اصلاح طبق L90 (ناهماهنگی ۰-A و ۱۳-۱) انجام شد.
 
 > **Amended by Section 13-1 on 2026-12-12 (P68):** Auth (P64) به «کارهای انجام‌شده» اضافه شد؛ «کارهای در حال انجام» از Auth به فرانت (P69) تغییر کرد. دلیل: Auth در P64 تکمیل شد؛ NEXT فعلی فرانت است (طبق L87 — رویکرد موازی).
 
@@ -673,6 +675,7 @@
 | L88 | **در `tsconfig` با `isolatedModules: true` + `emitDecoratorMetadata: true`، هر type که در decorated signature استفاده می‌شود باید `import type` باشد.** | P65: خطای TS1272 در `auth.service.ts` برای `OtpProvider` و `JwtPayload`. | در هر سرویس NestJS با `@Inject`، اینترفیس‌ها را با `import type` جدا کنید، ولی Symbol/توکن‌ها را با `import` معمولی نگه دارید. |
 | L89 | **تأیید کاربر برای رویکرد فرانت (PWA + RTL + Mobile-First) با تصمیم ۲۵ (فاز ۱ PWA، فاز ۳ React Native) هم‌راستاست.** | P65: کاربر درخواست «فرانت موبایلی + نسخه نصبی» کرد. | PWA را از ابتدا در فرانت بگنجانید (manifest، آیکون‌ها، RTL) تا نیاز به بازنویسی در فاز ۳ نباشد. |
 | L90 | **ناهماهنگی بین بخش ۰-A (START HERE) و ۱۳-۱ (Session Tracker) یک باگ است.** پس از هر به‌روزرسانی ۱۳-۱، بخش ۰-A هم باید هم‌راستا شود. | P68: ۱۳-۱ به‌روز شد (P68، NEXT: P69) اما بخش ۰-A هنوز P67 و NEXT: P68 را نشان می‌داد. | پس از هر پچ که ۱۳-۱ را تغییر می‌دهد، بخش ۰-A را هم در همان پچ (یا پچ بعدی) به‌روز کنید. |
+| L91 | **ناهماهنگی دوطرفه است** — نه فقط ۰-A می‌تواند عقب بماند، بلکه ۱۳-۱ هم می‌تواند عقب بماند. هر دو باید با هم به‌روز شوند. | P69: ۰-A به P69/P70 به‌روز شد اما ۱۳-۱ هنوز P68/P69 را نشان می‌داد. | در هر پچ که یکی از این دو بخش را به‌روز می‌کنید، **هر دو** را در همان پچ به‌روز کنید (نه در پچ بعدی). |
 
 ### 13-3. KPI و آستانه‌های تصمیم (از بخش ۲۱ سند مادر)
 
