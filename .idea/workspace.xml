@@ -4,7 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="" />
+    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="ساخت کهکشان">
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -14,8 +18,21 @@
     <execution />
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="ROOT_SYNC" value="SYNC" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;asadpour2012&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/asadpour2012/tookepa&quot;,
+    &quot;accountId&quot;: &quot;f4571a77-69bc-4078-be21-e37fb9461fb4&quot;
+  }
+}</component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="C:/php8.3.1/php.exe" />
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 7
@@ -30,19 +47,26 @@
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "git-widget-placeholder": "master",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "dev",
     "last_opened_file_path": "F:/server/www/tookepa",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "prettierjs.PrettierConfiguration.Package": "F:\\server\\www\\tookepa\\node_modules\\prettier",
+    "ts.external.directory.path": "F:\\server\\www\\tookepa\\node_modules\\typescript\\lib",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="F:\server\www\tookepa" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="F:\server\www\tookepa\apps\backend\src\prisma" />
+      <recent name="F:\server\www\tookepa\docs\01-discovery\interviews" />
     </key>
   </component>
   <component name="SharedIndexes">
@@ -62,11 +86,42 @@
       <updated>1797010174292</updated>
       <workItem from="1797010175243" duration="1773000" />
       <workItem from="1797012112337" duration="89000" />
-      <workItem from="1797012216416" duration="1641000" />
+      <workItem from="1797012216416" duration="5408000" />
+      <workItem from="1797020468929" duration="548000" />
+      <workItem from="1797057420678" duration="499000" />
+      <workItem from="1797059475830" duration="298000" />
+      <workItem from="1797074222090" duration="515000" />
+      <workItem from="1797087551852" duration="10957000" />
+      <workItem from="1797147449924" duration="20226000" />
+      <workItem from="1797189395934" duration="1784000" />
+      <workItem from="1797193401305" duration="812000" />
     </task>
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="branch">
+                    <value>
+                      <list>
+                        <option value="dev" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
 </project>

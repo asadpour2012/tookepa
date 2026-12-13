@@ -1,19 +1,35 @@
-# MSG-SEED: 051a376f
-# PROJECT DUMP - 2026-12-11T21:35:56
-# content_hash: 0ecaf4f08510bd45
-# mode: incremental
-# 1 files total, 1 included
+# MSG-SEED: 5b4a4ce7
+[APPLY]
 
-========================================================================
-MANIFEST
-========================================================================
-[CHANGED] س.txt
+# PATCH_ID: 5
 
-========================================================================
-CONTENT (1 files)
-========================================================================
+[P5] [CMD]  check ConstellationScene
+  [TIMEOUT] 3600s
+  | False
+  [OK]   exit 0
 
-------------------------------------------------------------------------
-FILE: س.txt
-HASH: e3b0c44298fc
-------------------------------------------------------------------------
+============================================================
+PATCH_ID: 5  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+
+[ARCH] _work\applied\P0005-20261214-000854.txt
+       input.txt emptied - ready for next patch
+
+[GIT] commit: patch 5: 20261214-000854
+
+[CTX] ctx_delta saved -> _work/ctx_delta.txt
+
+============================================================
+AUTO STATUS
+============================================================
+PROJECT: tookepa
+LAST TAG: v0.1.10
+MODIFIED: 7 files
+  .gitignore
+  .idea/vcs.xml
+  .idea/workspace.xml
+  _work/.patch_id
+  _work/input.txt
+  _work/output.txt
+  apps/frontend/next-env.d.ts
+TOTAL FILES: 103
+LAST: P5  OK:1  SKIP:0  FAIL:0
