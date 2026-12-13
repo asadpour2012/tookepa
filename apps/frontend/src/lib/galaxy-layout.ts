@@ -109,10 +109,9 @@ export function layoutByGalaxy(
   const radiusJitter = (seed % 10000) / 10000; // 0-1
   const orbitRadius = minR + radiusJitter * (maxR - minR);
 
-  // P181-fix: پخش یکنواخت orbitAngle بر اساس index و _total
-  // این باعث می‌شود ستاره‌ها از ابتدا روی مدار پخش شوند، نه در یک خط
-  const baseAngle = (index / _total) * Math.PI * 2;
-  const angleJitter = ((seed % 1000) / 1000 - 0.5) * 0.15; // ±0.075 rad
+  // P181-fix2: پخش یکنواخت orbitAngle بر اساس hash(id) — مستقل از index و orbitRadius
+  const baseAngle = ((seed % 100000) / 100000) * Math.PI * 2;
+  const angleJitter = ((seed % 1000) / 1000 - 0.5) * 0.05; // ±0.025 rad
   const orbitAngle = baseAngle + angleJitter;
 
   // P143o: سرعت بر اساس شعاع (نزدیک‌تر سریع‌تر) + jitter
