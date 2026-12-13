@@ -48,6 +48,9 @@ export function GlowStars({ nodes }: GlowStarsProps) {
       if (!sprite) return;
       sprite.scale.setScalar(node.size * 3);
       sprite.material.color = new THREE.Color(node.color);
+      // P181-fix: تنظیم موقعیت اولیه روی مدار (قبل از اولین useFrame)
+      sprite.position.x = Math.cos(node.orbitAngle) * node.orbitRadius;
+      sprite.position.z = Math.sin(node.orbitAngle) * node.orbitRadius;
     });
   }, [nodes]);
 
