@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Vazirmatn } from 'next-persian-fonts/vazirmatn';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -23,8 +24,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fa" dir="rtl">
-      <body className="min-h-screen bg-gray-50">{children}</body>
+    <html lang="fa" dir="rtl" className={Vazirmatn.variable}>
+      <body className="min-h-screen bg-gray-50 font-vazir">{children}</body>
     </html>
   );
 }
