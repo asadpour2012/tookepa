@@ -4,7 +4,59 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="" />
+    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/app-build-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/app-build-manifest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/build-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/build-manifest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/0.pack.gz" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/0.pack.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/1.pack.gz" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/1.pack.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/index.pack.gz" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/index.pack.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/index.pack.gz.old" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/client-development/index.pack.gz.old" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/server-development/0.pack.gz" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/server-development/0.pack.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/server-development/index.pack.gz" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/server-development/index.pack.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/server-development/index.pack.gz.old" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/cache/webpack/server-development/index.pack.gz.old" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/prerender-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/prerender-manifest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/react-loadable-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/react-loadable-manifest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/app-paths-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/app-paths-manifest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/app/lab/constellation/page.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/app/lab/constellation/page.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/app/manifest.webmanifest/route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/app/manifest.webmanifest/route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/middleware-build-manifest.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/middleware-build-manifest.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/middleware-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/middleware-manifest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/server-reference-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/server-reference-manifest.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/@babel.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/@babel.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/@react-three.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/@react-three.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/@swc.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/@swc.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/its-fine.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/its-fine.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/maath.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/maath.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/n8ao.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/n8ao.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/next.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/next.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/postprocessing.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/postprocessing.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/react-use-measure.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/react-use-measure.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/scheduler.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/scheduler.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/suspend-react.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/suspend-react.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/three-stdlib.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/three-stdlib.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/three.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/three.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/use-sync-external-store.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/use-sync-external-store.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/zustand.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/vendor-chunks/zustand.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/server/webpack-runtime.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/server/webpack-runtime.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/_app-pages-browser_node_modules_next_dist_client_dev_noop-turbopack-hmr_js.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/_app-pages-browser_node_modules_next_dist_client_dev_noop-turbopack-hmr_js.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app-pages-internals.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app-pages-internals.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app/lab/constellation/page.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app/lab/constellation/page.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app/layout.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app/layout.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app/manifest.webmanifest/route.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/app/manifest.webmanifest/route.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/main-app.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/main-app.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/polyfills.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/polyfills.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/webpack.js" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/chunks/webpack.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/css/app/layout.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/static/css/app/layout.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/webpack/9f2b1e3090e9bd04.webpack.hot-update.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/webpack/app/layout.9f2b1e3090e9bd04.hot-update.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/static/webpack/webpack.9f2b1e3090e9bd04.hot-update.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/trace" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/trace" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/types/app/lab/constellation/page.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/types/app/lab/constellation/page.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/types/app/layout.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/types/app/layout.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/types/cache-life.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/types/cache-life.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/types/routes.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/types/routes.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/.next/types/validator.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/.next/types/validator.ts" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -38,23 +90,23 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;F:/server/www/tookepa&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;prettierjs.PrettierConfiguration.Package&quot;: &quot;F:\\server\\www\\tookepa\\node_modules\\prettier&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;F:\\server\\www\\tookepa\\node_modules\\typescript\\lib&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "git-widget-placeholder": "recovery-branch",
+    "last_opened_file_path": "F:/server/www/tookepa",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "prettierjs.PrettierConfiguration.Package": "F:\\server\\www\\tookepa\\node_modules\\prettier",
+    "ts.external.directory.path": "F:\\server\\www\\tookepa\\node_modules\\typescript\\lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="F:\server\www\tookepa" />
@@ -94,5 +146,16 @@
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
 </project>

@@ -44,4 +44,4 @@ docker-compose.override.yml
 
 # Test
 coverage/
-.nyc_output/
+.nyc_output/apps/frontend/.next/
