@@ -1,30 +1,90 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { apiFetch, ApiError } from '@/lib/api';
+import { isAuthenticated, getUser, logout, type AuthUser } from '@/lib/auth';
+
+interface MeResponse {
+  user: AuthUser;
+}
+
 export default function ProfilePage() {
-  // TODO (P76): دریافت داده واقعی از بک‌اند با JWT
-  const mockUser = {
-    phone: '09123456789',
-    role: 'STUDENT',
-    name: 'کاربر مهمان',
-  };
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isAuthenticated()) {
+      router.replace('/login');
+      return;
+    }
+    setUser(getUser());
+
+    apiFetch<MeResponse>('/auth/me')
+      .then((res) => {
+        setUser(res.user);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          logout();
+          router.replace('/login');
+        } else {
+          setError('خطا در دریافت اطلاعات کاربر');
+          setLoading(false);
+        }
+      });
+  }, [router]);
+
+  function handleLogout() {
+    logout();
+    router.replace('/login');
+  }
+
+  if (loading && !user) {
+    return (
+      <main className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-500">در حال بارگذاری...</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen p-6">
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold mb-6">پروفایل کاربری</h1>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold">پروفایل کاربری</h1>
+          <button
+            onClick={handleLogout}
+            className="text-sm text-red-600 hover:text-red-700"
+          >
+            خروج
+          </button>
+        </div>
 
-        <div className="card mb-4">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-full bg-brand-primary text-white flex items-center justify-center text-2xl font-bold">
-              {mockUser.name.charAt(0)}
-            </div>
-            <div>
-              <p className="font-bold text-lg">{mockUser.name}</p>
-              <p className="text-sm text-gray-500" dir="ltr">
-                {mockUser.phone}
-              </p>
-              <p className="text-xs text-gray-400">نقش: {mockUser.role}</p>
+        {error && (
+          <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
+            {error}
+          </div>
+        )}
+
+        {user && (
+          <div className="card mb-4">
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-full bg-brand-primary text-white flex items-center justify-center text-2xl font-bold">
+                {user.phone.slice(-2)}
+              </div>
+              <div>
+                <p className="font-bold text-lg" dir="ltr">
+                  {user.phone}
+                </p>
+                <p className="text-xs text-gray-400">نقش: {user.role}</p>
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         <div className="card">
           <h2 className="font-bold mb-4">به‌زودی</h2>
