@@ -7,7 +7,6 @@ import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { CONSTELLATION_NODES, CONSTELLATION_EDGES } from '@/lib/constellation-data';
-import { layoutByGalaxy } from '@/lib/galaxy-layout';
 import { GlowStars } from './GlowStars';
 import { InstancedConnections } from './InstancedConnections';
 import { TwinklingParticles } from './TwinklingParticles';
@@ -20,28 +19,7 @@ import { useConstellationStore } from '@/store/constellation-store';
 function SceneContent() {
   const selectedStar = useConstellationStore((s) => s.selectedStar);
 
-  // P181-fix: محاسبه position از orbitRadius و orbitAngle برای هر ستاره
-  const nodesWithPosition = useMemo(() => {
-    return CONSTELLATION_NODES.map((node, index) => {
-      const orbit = layoutByGalaxy(
-        node.match,
-        node.id,
-        node.riasecCode,
-        index,
-        CONSTELLATION_NODES.length
-      );
-      const x = Math.cos(orbit.orbitAngle) * orbit.orbitRadius;
-      const z = Math.sin(orbit.orbitAngle) * orbit.orbitRadius;
-      const y = (node.match - 50) / 50 * 2; // ارتفاع بر اساس match
-      return {
-        ...node,
-        position: [x, y, z] as [number, number, number],
-        orbitRadius: orbit.orbitRadius,
-        orbitAngle: orbit.orbitAngle,
-        orbitSpeed: orbit.orbitSpeed,
-      };
-    });
-  }, []);
+
 
   return (
     <>
@@ -49,7 +27,7 @@ function SceneContent() {
       <GalaxySun />
       <GalaxyOrbits />
       <TwinklingParticles count={1500} />
-      <GlowStars nodes={nodesWithPosition} />
+      <GlowStars nodes={CONSTELLATION_NODES} />
       <StarConnector />
       <OrbitControls
         enableDamping
