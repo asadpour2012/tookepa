@@ -1,12 +1,16 @@
-import { Controller, Post, Body } from '@nestjs/common';
-import { ScoringService } from './scoring.service';
+import { Body, Controller, Post, HttpCode, UseGuards } from '@nestjs/common';
+import { AuthGuard } from '@nestjs/passport';
+import { ScoringService } from './scoring.service.js';
+import { CalculateScoreDto } from './dto/calculate-score.dto.js';
 
 @Controller('scoring')
+@UseGuards(AuthGuard('jwt'))
 export class ScoringController {
-  constructor(private readonly scoringService: ScoringService) {}
+  constructor(private readonly scoring: ScoringService) {}
 
   @Post('calculate')
-  calculate(@Body() body: { assessmentId: string }) {
-    return this.scoringService.calculate(body.assessmentId);
+  @HttpCode(200)
+  calculate(@Body() dto: CalculateScoreDto) {
+    return this.scoring.calculate(dto.answers);
   }
 }

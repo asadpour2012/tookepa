@@ -3,6 +3,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
+import { PrismaModule } from './prisma/prisma.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { ChildProfileModule } from './modules/child-profile/child-profile.module.js';
@@ -15,6 +16,7 @@ import { GapPlanModule } from './modules/gap-plan/gap-plan.module.js';
 import { PaymentModule } from './modules/payment/payment.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { InvitesModule } from './modules/invites/invites.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,6 +30,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'backend',
     }),
+    PrismaModule,
     AuthModule,
     UsersModule,
     ChildProfileModule,
@@ -40,6 +43,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PaymentModule,
     DashboardModule,
     AdminModule,
+    InvitesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -1,5 +1,5 @@
 import { Controller, Get, Param } from '@nestjs/common';
-import { JobBankService } from './job-bank.service';
+import { JobBankService } from './job-bank.service.js';
 
 @Controller('jobs')
 export class JobBankController {

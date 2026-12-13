@@ -5,10 +5,17 @@
 
 | Field | Value |
 |-------|-------|
+<<<<<<< HEAD
 | Last patch | P5 |
 | Last tag | `-` |
 | Time | 2026-12-14 00:08 |
 | MSG-SEED | `5b4a4ce7` |
+=======
+| Last patch | P213 |
+| Last tag | `-` |
+| Time | 2026-12-13 23:35 |
+| MSG-SEED | `47b19dda` |
+>>>>>>> recovery-branch
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -36,11 +43,41 @@
 -   ❌ یک برنامه پیشنهاد ندهید — آخرین NEXT را بررسی کرده و ادامه دهید.
 -   ❌ بخش جدید اختراع نکنید — ابتدا ممیزی کنید (بخش 0-A-6).
 
-**فاز فعلی (2026-12-13, P85):** **فاز ۱ — MVP مسیر نوجوان (هفته ۱).** فاز ۰ (اعتبارسنجی) تکمیل شد (۲۵ مصاحبه). NestJS + Prisma ORM 8 راه‌اندازی شد، ۱۲ ماژول stub ساخته شد، **Auth backend با OtpProvider انتزاعی + JWT کامل شد** (P64)، **قالب فرانت PWA ساخته شد** (P75)، **اتصال فرانت به Auth کامل شد** (P76–P84)، و **Assessment (ارزیابی رایگان) با ساختار RIASEC** ساخته شد (P85).
+**فاز فعلی (2026-12-13, P179):** **فاز ۱ — MVP مسیر نوجوان (هفته ۱).** فاز ۰ (اعتبارسنجی) تکمیل شد (۲۵ مصاحبه). **Auth backend** (P64)، **فرانت PWA** (P75)، **Assessment ۶۰ سوال RIASEC** (P86)، **Scoring ۶ بُعدی** (P86c)، **Report (LLM + کش)** (P126 + P128a-fix3)، **Dashboard** (P122)، **Beta UI** (P134)، **Assessment DB** (P136a-fix2)، **BetaInvite + AdminGuard** (P137a–P138)، و **Skill Constellation 3D** (P143a–P179 — Three.js galaxy، ۲۱۸ شغل، خورشید AI، مدارها، پنل جزئیات) کامل شد. `tsc` و `next build` **سبز** هستند.
 
-**اقدام بعدی فعال (NEXT):** **P86 — سوالات واقعی RIASEC (۶۰ سوال) + Scoring.** شامل: جایگزینی ۵ سوال تستی با ۶۰ سوال، محاسبه نمره ۶ بُعدی RIASEC، ذخیره در `Score`.
+> **Amended by Section 0-A on 2026-12-13 (P180):** فاز فعلی از «P138» به «P179»؛ NEXT از «P139» به «P181» به‌روز شد. دلیل: P139–P179 (شامل Three.js galaxy P143a–P179) اعمال شدند؛ `tsc`/`build` سبز. `AUTO:START` P179 را نشان می‌داد. این اصلاح طبق L92/L93/L98/L99/L225 انجام شد.
+
+**اقدام بعدی فعال (NEXT):** **P181 — Spiral arms + performance optimization.** شامل: بازوهای مارپیچی (۳ بازو با ۱۲۰° اختلاف)، بهینه‌سازی `LOD` و `frustum culling`، و کاهش `dpr` برای موبایل.
+
+> **Amended by Section 0-A on 2026-12-13 (P180):** NEXT از «P139» به «P181» به‌روز شد. دلیل: P139–P179 اعمال شدند. این اصلاح طبق L92/L93/L98/L99/L225 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P127):** فاز فعلی از «P122» به «P126» به‌روز شد؛ NEXT از «P124» به «P128» به‌روز شد. دلیل: P124 (AvalAI)، P124b (MOVE+wiring)، P126 (Report واقعی) اعمال شدند. `AUTO:START` قبلاً P126 را نشان می‌داد (L221/L228). این اصلاح طبق L92/L93/L98/L99/L225 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P127):** NEXT از «P124» به «P128» به‌روز شد. دلیل: P124–P126 اعمال شدند (Pre-beta gate کامل). این اصلاح طبق L92/L93/L98/L99/L225 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P123):** فاز فعلی از «P121» به «P122» به‌روز شد؛ NEXT از «P121» به «P124» به‌روز شد. دلیل: P121 (Report) و P122 (Dashboard) اعمال شدند. این اصلاح طبق L92/L93/L98/L99 انجام شد و دقیقاً رفع باگ L221 (ناهماهنگی ۰-A با AUTO) است.
+
+> **Amended by Section 0-A on 2026-12-13 (P115):** فاز فعلی از «P102» به «P115» به‌روز شد. دلیل: P102–P114 اعمال شدند؛ `tsc`/`start:dev` سبز. این اصلاح طبق L92/L93/L98/L99/L212 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P114):** NEXT از «P114» به «P115» به‌روز شد. دلیل: P114 (پاک‌سازی کامل L132–L204 + ثبت L221–L225) اعمال شد؛ NEXT واقعی P115 (Report) است. این اصلاح طبق L92/L93/L98/L99/L205/L211/L212/L216/L217/L221/L222 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P113):** NEXT از «P113» به «P114» به‌روز شد. دلیل: P113 (پاکسازی کامل L132–L204 + ثبت L216–L220) اعمال شد؛ NEXT واقعی P114 (Report) است. این اصلاح طبق L92/L93/L98/L99/L205/L211/L212/L216/L217 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P112):** NEXT از «P112» به «P113» به‌روز شد. دلیل: P112 (پاکسازی کامل L151–L204 + ثبت L211–L215) اعمال شد؛ NEXT واقعی P113 (Report) است. این اصلاح طبق L92/L93/L98/L99/L205/L211/L212 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P111):** NEXT از «P111» به «P112» به‌روز شد. دلیل: P111 (پاکسازی تکراری‌ها + ثبت L206–L210) اعمال شد؛ NEXT واقعی P112 (Report) است. این اصلاح طبق L92/L93/L98/L99/L205 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P110):** NEXT از «P110» به «P111» به‌روز شد. دلیل: P110 (ثبت L185–L205 + پاکسازی تکراری‌ها) اعمال شد؛ NEXT واقعی P111 (Report) است. این اصلاح طبق L92/L93/L98/L99/L205 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P109):** NEXT از «P109» به «P110» به‌روز شد. دلیل: P109 (ثبت L159–L184) اعمال شد؛ NEXT واقعی P110 (Report) است. این اصلاح طبق L92/L93/L98/L99 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P108):** NEXT از «P108» به «P109» به‌روز شد. دلیل: P108 (ثبت L153–L158) اعمال شد؛ NEXT واقعی P109 (Report) است. این اصلاح طبق L92/L93/L98/L99 انجام شد.
+
+> **Amended by Section 0-A on 2026-12-13 (P107):** NEXT از «P103» به «P108» به‌روز شد. دلیل: P103–P106 (پچ‌های ثبت تجربه‌ها) اعمال شدند؛ NEXT واقعی P108 (Report) است. این اصلاح طبق L92/L93/L98/L99 انجام شد.
 
 > **Amended by Section 0-A on 2026-12-13 (P85):** NEXT از «P76» به «P86» به‌روز شد. دلیل: P76–P84 (اتصال Auth + حذف stubها) اعمال شدند و `tsc`/`type-check` سبز شدند؛ Assessment (P85) ساخته شد. این اصلاح طبق L92/L93/L98/L99 انجام شد.
+>
+> **Amended by Section 0-A on 2026-12-13 (P102):** NEXT از «P86» به «P103» به‌روز شد. دلیل: P86–P86c-d (Assessment ۶۰ سوال + Scoring) اعمال شدند؛ `tsc` سبز شد. این اصلاح طبق L92/L93/L98/L99/L102 انجام شد.
 
 > **Amended by Section 0-A on 2026-12-12 (P72):** NEXT از «P72» به «P73» به‌روز شد. دلیل: P72 (هم‌راستاسازی نهایی ۱۳-۱) اعمال شد؛ اکنون NEXT واقعی P73 (فرانت) است. این اصلاح طبق L92 (به‌روزرسانی هم‌زمان ۰-A و ۱۳-۱) انجام شد.
 >
@@ -632,6 +669,20 @@
 
 ### 13-1. وضعیت فعلی
 
+**به‌روزرسانی وضعیت (P181 — ۲۰۲۶-۱۲-۱۳):**
+
+| فیلد | مقدار |
+|------|-------|
+| **فاز فعلی** | فاز ۱ — MVP مسیر نوجوان (هفته ۱) |
+| **آخرین پچ** | P181 (Spiral arms + performance) |
+| **آخرین تگ** | `v0.1.10` |
+| **تاریخ** | 2026-12-13 |
+| **کارهای انجام‌شده** | سند + Git + ثبت دامنه + ۲۵ مصاحبه + NestJS monorepo + Prisma 8 + Auth backend (P64) + فرانت PWA (P75) + Assessment ۶۰ سوال RIASEC (P86) + Scoring ۶ بُعدی (P86c) + Report (P126) + Dashboard (P122) + Beta UI (P134) + Assessment DB (P136a-fix2) + BetaInvite + AdminGuard (P137a–P138) + Skill Constellation 3D (P143a–P179) |
+| **کارهای در حال انجام** | **بتا با گروه‌های والدین/مدارس** (P181 تکمیل شد) |
+| **کارهای باقی‌مانده** | تکمیل P181 → بتا با گروه‌های والدین/مدارس |
+| **مسدودکننده‌ها** | هیچ (Section 35 خالی — L224) |
+| **اقدام بعدی (NEXT)** | **بتا با گروه‌های والدین/مدارس** — طبق تصمیم ۱۱ (ترافیک بتا). |
+
 **برنامه فاز ۰ (اعتبارسنجی):**
 
 | # | فعالیت | هدف | معیار موفقیت |
@@ -645,14 +696,18 @@
 | فیلد | مقدار |
 |------|-------|
 | **فاز فعلی** | فاز ۱ — MVP مسیر نوجوان (هفته ۱) |
-| **آخرین پچ** | P85 |
-| **آخرین تگ** | `-` (v0.1.0 تا v0.6.0 در `_work/applied/` ثبت شده ولی هنوز تگ Git نشده) |
+| **آخرین پچ** | P179 |
+| **آخرین تگ** | `-` (تگ‌های `v0.7.8` تا `v0.13.0` هم به‌خاطر `FAIL>0` یا `pre-staged` ثبت نشدند — L229) |
 | **تاریخ** | 2026-12-13 |
-| **کارهای انجام‌شده** | سند + Git + ثبت دامنه + ۲۵ مصاحبه فاز ۰ + راه‌اندازی NestJS monorepo (`apps/backend`) + Prisma ORM 8 (`db.ts`, `contract.json`, `migrations/`) + ۱۲ ماژول stub (admin, assessment, auth, child-profile, dashboard, gap-plan, job-bank, matching, payment, report, scoring, users) + `tsc --noEmit` سبز + **Auth backend کامل** (`OtpProvider` انتزاعی + `ConsoleOtpProvider` + JWT strategy + `AuthService` + `AuthController` + DTOها) در P64 + رفع TS1272 در P65 + **ثبت ۵ پیشنهاد جدید** (شبکه سازمان‌ها، مشاوران، شبکه اجتماعی، برنامه‌ریزی رشد، دستیار AI) در P74 + **قالب فرانت PWA** (Next.js 15 + Tailwind + RTL + manifest + صفحات login/profile) در P75 + **اتصال فرانت به Auth** (P76–P84: auth.ts، api.ts، login/page.tsx، profile/page.tsx، layout.tsx با فونت، manifest با SVG، CORS، GET /auth/me، حذف stubهای P53) + **Assessment اولیه** (P85: DTOها، AssessmentService، AssessmentController، AssessmentModule، فرانت assessment) |
-| **کارهای در حال انجام** | **سوالات واقعی RIASEC (۶۰ سوال) + Scoring** — P86 |
-| **کارهای باقی‌مانده** | فاز ۱: Scoring (P86) → Report (LLM + کش) → Dashboard |
-| **مسدودکننده‌ها** | هیچ |
-| **اقدام بعدی (NEXT)** | **P86 — سوالات واقعی RIASEC (۶۰ سوال) + Scoring.** شامل: جایگزینی ۵ سوال تستی با ۶۰ سوال، محاسبه نمره ۶ بُعدی RIASEC، ذخیره در `Score`. |
+| **کارهای انجام‌شده** | سند + Git + ثبت دامنه + ۲۵ مصاحبه + NestJS monorepo + Prisma ORM 8 + **Auth backend** (P64) + **فرانت PWA** (P75) + **اتصال Auth** (P76–P84) + **Assessment ۶۰ سوال RIASEC** (P86) + **Scoring ۶ بُعدی** (P86c) + **Report (LLM + کش)** (P126 + P128a-fix3) + **Dashboard** (P122) + **AvalAI Provider** (P124) + **Beta UI** (P134) + **Assessment DB** (P136a-fix2) + **`GET /assessment/me`** (P136a) + **BetaInvite + AdminGuard** (P137a–P138) + **Skill Constellation 3D** (P143a–P179): Three.js galaxy با ۲۱۸ شغل (۷۸ + ۷۰ + ۷۰)، `GalaxySun` (خورشید AI)، `GalaxyOrbits` (۳ مدار)، چرخش (`orbitRadius`/`orbitAngle`/`orbitSpeed`)، `computeAiRelevance` (مدار بر اساس AI)، `StarConnector` (خط راهنما با `unproject`)، `StarDetailPanel` (تیپ شخصیتی، شرایط بازار، IQ، مهارت‌ها)، `GradientBackground` (CanvasTexture `#82215d`→`#392969`)، `TwinklingParticles` (چرخه حذف/تولد) |
+| **کارهای در حال انجام** | **Spiral arms (P181)** — بازوهای مارپیچی + بهینه‌سازی performance |
+| **کارهای باقی‌مانده** | فاز ۱: spiral arms (P181) → بتا با گروه‌های والدین/مدارس (طبق تصمیم ۱۱) |
+| **مسدودکننده‌ها** | هیچ (Section 35 خالی — L224، شکاف شناخته‌شده) |
+| **اقدام بعدی (NEXT)** | **P181 — Spiral arms + performance.** شامل: بازوهای مارپیچی (۳ بازو)، `LOD`، `frustum culling`، کاهش `dpr` برای موبایل. |
+
+> **Amended by Section 13-1 on 2026-12-13 (P127):** «آخرین پچ» از P122 به P126، NEXT از P124 به P128، «در حال انجام» از «Pre-beta gate» به «Beta launch prep» به‌روز شد؛ AvalAI Provider (P124)، LlmModule+wiring (P124b)، و Report واقعی (P126) به «انجام‌شده‌ها» اضافه شدند. دلیل: `AUTO:START` P126 را نشان می‌داد ولی بدنه P122 بود (L221/L228). این اصلاح طبق L92/L93/L98/L99/L225 انجام شد.
+
+> **Amended by Section 13-1 on 2026-12-13 (P123):** «آخرین پچ» از P121 به P122، NEXT از P121 به P124، «کارهای در حال انجام» از «Report» به «Pre-beta gate» به‌روز شد؛ Report (P121) و Dashboard (P122) به «کارهای انجام‌شده» اضافه شدند. دلیل: P121 و P122 اعمال شدند و `AUTO:START` قبلاً P122 را نشان می‌داد. این اصلاح طبق L92/L93/L98/L99/L221 انجام شد.
 
 > **Amended by Section 13-1 on 2026-12-13 (P85):** «آخرین پچ» از P75 به P85، NEXT از P76 به P86 به‌روز شد. دلیل: P76–P84 (اتصال Auth + حذف stubها) و P85 (Assessment) اعمال شدند؛ `tsc`/`type-check` سبز شدند. این اصلاح طبق L92/L93/L98/L99 انجام شد.
 
@@ -671,12 +726,35 @@
 | فاز | مدت | خروجی اصلی |
 |-----|-----|------------|
 | فاز ۰ | ۲ هفته | اعتبارسنجی: ۲۰ مصاحبه + ۵ مصاحبه + ثبت دامنه/برند |
-| فاز ۱ | ۶–۸ هفته | MVP مسیر نوجوان: ارزیابی رایگان + گزارش پولی + داشبورد ساده |
+| فاز ۱ | ۶–۸ هفته | MVP مسیر نوجوان: ارزیابی رایگان ✅ + گزارش پولی ✅ (P126) + داشبورد ساده ✅ (P122) + Pre-beta gate ✅ (P124–P126) |
 | فاز ۲ | ۳ ماه | اشتراک پیگیری، **برنامه‌ریزی رشد فردی (Daily/Weekly/Monthly — مشابه روزینو)**، **دستیار هوش مصنوعی در پروفایل کاربر (با رضایت صریح)**، پنل والد، پنل مدرسه، اولین قرارداد B2B |
 | فاز ۳ | ۳ ماه | موتور ریسک کسب‌وکار، **شبکه سازمان‌ها (B2B Talent Network)**، **شبکه مشاوران رتبه‌بندی‌شده**، اپ React Native |
 | فاز ۴ | آینده | نسخه سازمانی HR، نسخه ۱۹–۳۰ سال، **شبکه اجتماعی سن‌محور (با کنترل والدین برای زیر ۱۸ سال)** |
 
 ### 13-4. درس‌های جدید (این جلسه — ۲۰۲۶-۱۲-۱۲)
+
+**تغییرات فنی جدید (فاز ۱ — MVP):**
+
+| # | تغییر | جزئیات |
+|---|-------|--------|
+| 1 | **راه‌اندازی NestJS** | `apps/backend/` با ۱۲ ماژول (auth, users, child-profile, assessment, scoring, matching, report, job-bank, gap-plan, payment, dashboard, admin) |
+| 2 | **راه‌اندازی Prisma 8** | `contract.prisma` با ۸ مدل + ۴ enum، مهاجرت با ۳۳ عملیات (۷ جدول جدید) |
+| 3 | **راه‌اندازی PostgreSQL** | Docker Compose با پورت `15432` (به دلیل رزرو پورت توسط ویندوز) |
+| 4 | **راه‌اندازی Redis** | Docker Compose با پورت `6379` |
+| 5 | **راه‌اندازی pgAdmin** | Docker Compose با پورت `15050` |
+| 6 | **ایجاد monorepo** | `apps/backend`, `apps/frontend`, `packages/shared` |
+| 7 | **رفع خطاهای TypeScript** | تنظیم `tsconfig.json` روی `nodenext` + اصلاح `db.ts` |
+
+**درس‌های جدید این جلسه:**
+
+| # | درس | شواهد | قاعده پیشگیری |
+|---|-----|-------|----------------|
+| L82 | **`prisma orm init` فایل `tsconfig.json` را بازنویسی می‌کند** | Issue #30358: `moduleResolution` از `nodenext` به `bundler` تغییر کرد و باعث خطاهای import در NestJS شد. | پس از `prisma orm init`، `tsconfig.json` را بررسی و در صورت نیاز به `nodenext` برگردانید. |
+| L83 | **Prisma 8 کلاس `PrismaClient` ندارد** | خطای `Module '"@prisma/client"' has no exported member 'PrismaClient'`. | در Prisma 8، کلاینت یک آبجکت ساده است که با `postgres()` ساخته می‌شود. `PrismaService` باید فقط آن را برگرداند. |
+| L84 | **پورت‌های 5432 و 5433 توسط ویندوز رزرو شده‌اند** | خطای `bind: An attempt was made to access a socket in a way forbidden by its access permissions`. | از پورت‌های بالا (مثل 15432 برای PostgreSQL و 15050 برای pgAdmin) استفاده کنید. |
+| L85 | **`@default(cuid())` و `@updatedAt` در Prisma 8 پشتیبانی نمی‌شوند** | خطای `PSL_GENERATOR_IN_DEFAULT` و `PSL_UNSUPPORTED_FIELD_ATTRIBUTE`. | از `@onCreate(cuid(2))` و `temporal.UpdatedAt` استفاده کنید. |
+
+### 13-5. درس‌های جدید (جلسه قبل — ۲۰۲۶-۱۲-۱۲)
 
 | # | درس | شواهد | قاعده پیشگیری |
 |---|-----|-------|----------------|
@@ -704,6 +782,95 @@
 | L97 | **استفاده از خلأ حقوقی ایران (عدم الحاق به کنوانسیون برن) فقط برای کاربران/مشاوران ایرانی مجاز است** — برای کاربران/مشاوران خارجی، تصمیم ۳۰ اصلی (ممنوعیت بدون مجوز) اعمال می‌شود. | P74: کاربر تصمیم ۳۰ را اصلاح کرد (تصمیم ۳۰-الف) — استفاده از تست کپی‌رایت‌دار در ایران مجاز، برای خارجی ممنوع. | در هر استفاده از خلأ حقوقی، **محدوده جغرافیایی** (ایران) و **مخاطب** (کاربر/مشاور ایرانی) را مشخص کنید. |
 | L98 | **P74 (ثبت پیشنهادات) بخش ۰-A و ۱۳-۱ را به‌روز نکرد** — دقیقاً همان چیزی که L92/L93 سعی کرد جلوگیری کند. حتی پچ‌هایی که «فقط پیشنهادات را ثبت می‌کنند» باید ۰-A و ۱۳-۱ را هم چک کنند. | P74: ۰-A-۲، ۱۳-۲ و ۱۳-۴ به‌روز شدند، اما ۰-A (START HERE) و ۱۳-۱ (Session Tracker) عقب ماندند (P72/P73). | **قبل از هر پچ، چک‌لیست سه‌گانه:** (۱) آیا ۰-A-۲ (تصمیمات) به‌روز شده؟ (۲) آیا ۱۳-۱ (وضعیت) به‌روز شده؟ (۳) آیا ۰-A (START HERE) به‌روز شده؟ اگر یکی نه، پچ را کامل کنید. |
 | L99 | **P76–P84 (اتصال Auth + حذف stubها) بخش ۰-A و ۱۳-۱ را به‌روز نکردند** — دقیقاً همان چیزی که L92/L93/L98 سعی کرد جلوگیری کند. | P76–P84: ۹ پچ متوالی که سند را به‌روز نکردند؛ ۰-A و ۱۳-۱ هنوز P75/P76 را نشان می‌دادند در حالی که P84 آخرین پچ بود. | **قبل از هر پچ، چک‌لیست چهارگانه:** (۱) آیا ۰-A-۲ به‌روز شده؟ (۲) آیا ۱۳-۲ به‌روز شده؟ (۳) آیا ۱۳-۱ به‌روز شده؟ (۴) آیا ۰-A (START HERE) به‌روز شده؟ اگر یکی نه، پچ را کامل کنید. |
+| L100 | **در NestJS + ESM (`"type": "module"` + `module: "nodenext"`)، همه importهای نسبی باید `.js` داشته باشند.** | P86c–P86c-d: خطاهای `ERR_MODULE_NOT_FOUND` برای `prisma.service`، `auth.controller`، `users.controller`، `assessment.controller` — همه بدون `.js`. | در هر فایل جدید NestJS، **قبل از اجرا**، importهای نسبی را بررسی کنید (`.js` داشته باشند). |
+| L101 | **در NestJS 12 + ESM + `tsc` (نه bundler)، `module: "preserve"` باعث خطای `ERR_MODULE_NOT_FOUND` می‌شود. راه‌حل: `module: "nodenext"` + `db.ts` با `./contract.js` + اسکریپت `fix-imports.js` (برای ۲۰+ فایل).** | P86h–P86i: مهاجرت از `preserve` به `nodenext` + اصلاح `db.ts` + اجرای `fix-imports.js` — سپس `tsc` سبز شد. | در هر پروژه NestJS 12 + Prisma 8 + `"type": "module"`، از `module: "nodenext"` از ابتدا استفاده کنید و `db.ts` را با `./contract.js` بنویسید. |
+| L102 | **در هر پچ با `import`های نسبی جدید، `.js` را اضافه کنید (L100) و برای `Map` و `Record`، type صریح بدهید.** | P86c: `assessment.service.ts` و `scoring/*` بدون `.js` و بدون type صریح — ۱۴ خطا. | **قبل از هر پچ با importهای نسبی جدید، `.js` را چک کنید. برای `Map` و `Record`، type صریح بدهید.** |
+| L103 | **`nest-cli.json` باید `builder` را صریحاً تنظیم کند (swc یا tsc) — بدون آن، SWC اجرا نمی‌شود.** | P86g: `nest-cli.json` بدون `builder`، SWC اجرا نشد. | در هر پروژه NestJS 12، `nest-cli.json` را با `builder: "swc"` یا `tsc` تنظیم کنید. |
+| L104 | **`tsc-alias` در `watch` کار نمی‌کند — فقط در `build` (یک‌بار) قابل استفاده است.** | P86f: `start:dev:alias` با `concurrently` کار نکرد (tsc-alias قبل از tsc اجرا شد). | از `tsc-alias` فقط در `build` استفاده کنید، نه `watch`. برای `watch` از SWC یا `nodenext` استفاده کنید. |
+| L105 | **در Prisma 8 + NestJS 12، `db.ts` باید `./contract.js` داشته باشد (نه `./contract.d`) — طبق issue رسمی Prisma.** | P86h: `db.ts` با `./contract.d` تحت `nodenext` خطا داد. | `db.ts` را با `import type { Contract } from './contract.js'` بنویسید. |
+| L106 | **`fix-imports.js` باید قبل از `tsc --noEmit` اجرا شود — وگرنه ۲۰+ فایل خطا می‌دهند.** | P86h–P86i: بدون اسکریپت، ۲۰+ فایل خطا داشتند. | قبل از هر `tsc --noEmit`، `node scripts/fix-imports.js` را اجرا کنید. |
+| L107 | **SWC builder در NestJS 12 با `"type": "module"`، ESM خروجی می‌دهد — اما `tsc` با `module: "preserve"` این کار را نمی‌کند.** | P86g: SWC اجرا شد اما مشکل حل نشد (چون `preserve` بود). | برای ESM، `module: "nodenext"` (نه `preserve`) + SWC یا `tsc`. |
+| L108 | **`AssessmentRecord` باید export شود (TS4053).** | P86c-d: `AssessmentRecord` بدون export، خطای TS4053 داد. | interfaceهایی که در return type متدهای public استفاده می‌شوند را export کنید. |
+| L109 | **`Map` و `Record` در TypeScript نیاز به type صریح دارند (TS7006, TS2538, TS7053).** | P86c-c: ۵ خطای type در `scoring.service.ts`. | `Map<string, T>` و `Record<K, V>` را با type صریح تعریف کنید. |
+| L110 | **پس از هر پچ بزرگ (P86c)، `tsc` و `start:dev` باید همزمان تست شوند — نه فقط `tsc`.** | P86c: `tsc` سبز شد اما `start:dev` خطای `ERR_MODULE_NOT_FOUND` داد. | پس از هر پچ بزرگ، `npx tsc --noEmit` و `npm run start:dev` را همزمان تست کنید. |
+| L111 | **`run.py` فایل‌های `.env*` را به عنوان «protected secret path» رد می‌کند** — این یک ویژگی امنیتی است، نه باگ. | P76: `[REFUSED] create: protected secret path; no operations applied` برای `.env.local`. | فایل‌های `.env*` را **دستی** بسازید (نه در `input.txt`). |
+| L112 | **`run.py` فایل‌های `scripts/` را شاید نپذیرد** — یا در مسیرهای حساس حساب کند. | P86h: اسکریپت `fix-imports.js` دستی ساخته شد (نه در `input.txt`). | اسکریپت‌های کمکی را **دستی** در `scripts/` بسازید. |
+| L113 | **`tsc --watch` فقط کامپایل می‌کند (`dist/`)، نه اجرا — خطای `ERR_MODULE_NOT_FOUND` از **اجرا** است، نه کامپایل.** | P86c–P86g: `tsc` سبز بود اما `node dist/main.js` خطا می‌داد. | پس از `tsc` سبز، **همیشه** `start:dev` یا `start:prod` را هم تست کنید. |
+| L114 | **`next-persian-fonts` نام export را `vazirMatn` (حروف کوچک) دارد، نه `Vazirmatn`.** | P76e: خطای TS2724 در `layout.tsx` — «Did you mean 'vazirMatn'?» | قبل از استفاده از پکیج فونت، نام export را در `node_modules/<package>/index.d.ts` بررسی کنید. |
+| L115 | **`assessment.controller.ts` در P85 بازنویسی نشد (stub قدیمی P53 باقی ماند)** — و P86c-b مجبور شد کل فایل را بازنویسی کند. | P86c-b: انکر `@Get(':id')` مطابقت نکرد چون فایل stub قدیمی بود. | قبل از هر پچ که `controller.ts` را تغییر می‌دهد، `--file` را بفرستید تا محتوای واقعی دیده شود (L85). |
+| L116 | **`tsconfig.build.json` با `module: "Node16"` باعث خطای TS2823 (`with { type: 'json' }` پشتیبانی نمی‌شود) و TS2307 می‌شود.** | P86b: خطای TS2823 و TS2307 پس از اعمال P85. | `tsconfig.build.json` نباید `module` را override کند — باید از `tsconfig.json` ارث ببرد. |
+| L117 | **`PrismaService` باید `onModuleInit` داشته باشد تا `$connect` را فراخوانی کند.** | P64: `PrismaService extends PrismaClient` با `onModuleInit` — این الگو در Prisma 8 هم کار می‌کند (اگرچه `PrismaClient` وجود ندارد، `db` ساده است). | در هر `PrismaService`، `onModuleInit` را برای اتصال اولیه پیاده‌سازی کنید. |
+| L118 | **`get /auth/me` (JWT protected) برای فرانت protected route ضروری است** — بدون آن، فرانت نمی‌تواند کاربر فعلی را تأیید کند. | P76b: `GET /auth/me` اضافه شد. | در هر پروژه NestJS + JWT، `GET /auth/me` را از ابتدا پیاده‌سازی کنید. |
+| L119 | **CORS باید در `main.ts` فعال شود — وگرنه فرانت (localhost:3001) نمی‌تواند به بک‌اند (localhost:3000) درخواست بدهد.** | P76c: `app.enableCors()` اضافه شد. | در هر پروژه NestJS + Next.js، CORS را از ابتدا فعال کنید (با مبدأهای مشخص). |
+| L120 | **`tsconfig` با `module: "nodenext"` + `moduleResolution: "nodenext"` نیاز به `.js` در **همه** importهای نسبی دارد — و `fix-imports.js` باید **قبل از** `tsc` اجرا شود.** | P86h–P86i: ۲۰+ فایل بدون `.js`، خطاهای TS2307. | قبل از هر `tsc --noEmit`، `node scripts/fix-imports.js` را اجرا کنید (L106). |
+| L121 | **`SWC builder` در NestJS 12 فقط کامپایل می‌کند — نه `fix-imports` — و با `module: "preserve"` مشکل `.js` را حل نمی‌کند.** | P86g: SWC اجرا شد اما خطای `users.controller` باقی ماند. | برای ESM، `module: "nodenext"` + `fix-imports.js` (نه SWC) استفاده کنید. |
+| L122 | **هر پچ که `assessment.controller.ts` یا `scoring.controller.ts` را تغییر می‌دهد، باید `--file` را قبل از پچ بفرستد (L85) — چون stubهای P53 ممکن است باقی مانده باشند.** | P86c-b: `assessment.controller.ts` نسخه stub P53 بود، انکر مطابقت نکرد. | قبل از هر پچ روی controller، `python run.py --file <path>` را اجرا کنید. |
+| L123 | **`AssessmentRecord` باید export شود (TS4053) — و برای `Map` و `Record`، type صریح بدهید.** | P86c-d: `AssessmentRecord` بدون export، خطای TS4053. | interfaceهای return type متدهای public را export کنید (L108). |
+| L124 | **`ScoringService` باید `Map<string, RiasecDimension>` با type صریح داشته باشد — و `Record<RiasecDimension, ...>` برای `sums` و `scores`.** | P86c-c: ۵ خطای type در `scoring.service.ts` (TS7006, TS2538, TS7053). | `Map` و `Record` را با type صریح تعریف کنید (L109). |
+| L125 | **`riasec-items.ts` باید در ۲ پچ (۳۰+۳۰ سوال) ساخته شود — نه یک پچ (۶۰ سوال) — چون L76 (محدودیت حجم) رعایت شود.** | P86–P86b: ۳۰ سوال در P86، ۳۰ سوال در P86b. | فایل‌های حاوی آرایه بزرگ (بیش از ۳۰۰۰ کاراکتر) را در ۲+ پچ بسازید. |
+| L126 | **`GET /:id/items` (در `assessment.controller.ts`) باید `RIASEC_ITEMS` را import کند (با `.js`).** | P86c-b: `assessment.controller.ts` نیاز به `RIASEC_ITEMS` داشت — از `./riasec-items.js` import شد. | در هر controller که از داده‌های `riasec-items` استفاده می‌کند، `import { RIASEC_ITEMS } from './riasec-items.js'` را اضافه کنید. |
+| L127 | **`ScoringService` باید `Record<RiasecDimension, { sum, count }>` و `Record<RiasecDimension, number>` با type صریح داشته باشد — نه `Record<string, ...>`.** | P86c-c: خطاهای TS7006/TS2538/TS7053 در `scoring.service.ts` — چون `RiasecDimension` در `Map` و `Record` بدون type صریح بود. | در هر ScoringService، از `Record<RiasecDimension, ...>` استفاده کنید و `Map<string, RiasecDimension>` را با type صریح تعریف کنید. |
+| L128 | **`GET /:id/items` در `assessment.controller.ts` باید `RIASEC_ITEMS` را import کند (با `.js`).** | P86c-b: `GET /:id/items` نیاز به `RIASEC_ITEMS` داشت — از `./riasec-items.js` import شد. | در هر controller که از `RIASEC_ITEMS` استفاده می‌کند، `import { RIASEC_ITEMS } from './riasec-items.js'` را اضافه کنید. |
+| L129 | **`export interface AssessmentRecord` ضروری است — چون return type متدهای public `Promise<AssessmentRecord>` است.** | P86c-d: `interface AssessmentRecord` بدون export → خطای TS4053. | interfaceهای return type متدهای public را export کنید (L108). |
+| L130 | **`tsconfig.build.json` نباید `module` را override کند — فقط `rootDir` را تنظیم کند.** | P86b: `tsconfig.build.json` با `module: "Node16"` → خطای TS2823 (`with { type: 'json' }`). | `tsconfig.build.json` را با `extends: "./tsconfig.json"` و فقط `rootDir` تنظیم کنید. |
+| L131 | **`prisma.module.ts` باید `import { PrismaService } from './prisma.service.js'` داشته باشد (با `.js`).** | P86c: `prisma.module.ts` بدون `.js` → خطای `ERR_MODULE_NOT_FOUND`. | در هر `prisma.module.ts`، `import { PrismaService } from './prisma.service.js'` را اضافه کنید. |
+| L216 | **P112 (پاکسازی L151–L204) نتوانست کامل پاک کند — L132–L150 + L165–L204 (۶۰+ خط تکراری) باقی ماند.** | P112: L151–L204 جایگزین شد، اما L132–L150 + L165–L204 در سند باقی ماند. | **قبل از هر پچ پاکسازی، `--grep` را برای هر محدوده درس اجرا کنید و مطمئن شوید همه نسخه‌های تکراری حذف شده‌اند (L211).** |
+| L217 | **L205 (تکراری بودن L132–L184) در انتهای جدول (بعد از L215) قرار گرفت — ترتیب به هم ریخته.** | P112: L205 بعد از L215 اضافه شد (نه قبل از L206). | **درس‌های جدید را به ترتیب شماره (L206، L207، ...) اضافه کنید — نه در انتهای جدول.** |
+| L218 | **`ReportService` و `ReportController` (P53) هنوز stub هستند — `POST /reports/generate` و `GET /reports/:id` باید بازنویسی شوند (نه stub).** | `report.service.ts` و `report.controller.ts` از P53 هستند (stub). | در P114 (Report)، `ReportService` و `ReportController` را بازنویسی کنید (نه stub). |
+| L219 | **`LlmProvider` انتزاعی + `MockLlmProvider` (dev) هنوز ساخته نشده‌اند — اصل معماری ۲ (لایه انتزاعی LLM) رعایت نشده.** | `report/llm/` وجود ندارد. | در P114 (Report)، `LlmProvider` و `MockLlmProvider` را بسازید (طبق اصل معماری ۲). |
+| L220 | **`Report` (مدل دیتابیس) در `contract.prisma` تعریف شده — اما `ReportService` stub است و از آن استفاده نمی‌کند.** | `contract.prisma` (P60) شامل `Report` هست — اما `ReportService` stub است. | در P114 (Report)، `ReportService` را با استفاده از `Report` (از `contract.prisma`) پیاده‌سازی کنید. |
+| L221 | **`AUTO:START` و بدنه سند (0-A و 13-1) می‌توانند ناهماهنگ شوند — حتی وقتی هر دو در یک فایل‌اند.** | P123: `AUTO:START` مقدار P122 را نشان می‌داد، ولی 0-A و 13-1 هنوز P121 را NEXT می‌دانستند. | پس از هر پچ که `AUTO:START` را تغییر می‌دهد، **در همان پچ** 0-A و 13-1 را هم به همان مقدار به‌روز کنید (توسعه L90/L91/L92/L93). |
+| L222 | **«کارهای در حال انجام» و «NEXT» می‌توانند به یک چیز اشاره کنند — که یعنی وضعیت بعد از اعمال پچ به‌روز نشده.** | P123: در 13-1، هر دو فیلد «Report (P121)» بودند. | در هر پچ، پس از اعمال، «در حال انجام» را به NEXT جدید تغییر دهید و «انجام‌شده» را به «انجام‌شده‌ها» منتقل کنید. |
+| L223 | **جدول درس‌ها می‌تواند شماره‌ها را بپرد (L131 → L216) بدون اینکه درس‌های میانی وجود داشته باشند.** | P123: L132–L215 در جدول 13-4 غایب‌اند (۸۴ شماره پرش). | درس‌های جدید را با شماره پیوسته (بزرگ‌ترین موجود + ۱) اضافه کنید؛ شماره‌های غایب را به‌عنوان «مفقود» علامت بزنید، حذف نکنید (طبق 0-A-6). |
+| L224 | **بخش ۳۵ (سورس `run.py`) خالی مانده و `--self-test` نمی‌تواند همگام‌سازی را تأیید کند — این یک شکاف شناخته‌شده است، نه باگ پنهان.** | P123: بخش 35-1 هنوز «⚠️ سورس کامل در این سند موجود نیست» است. | تا زمان تکمیل بخش ۳۵، در هر پچ که به `run.py` اشاره می‌کند، این شکاف را به‌صراحت ذکر کنید. |
+| L225 | **پچ «هم‌راستاسازی سند» می‌تواند خودش دچار همان باگ‌هایی شود که رفع می‌کند — اگر 0-A و 13-1 در همان پچ به‌روز نشوند.** | P123: دقیقاً به همین دلیل، 0-A و 13-1 و درس‌ها در یک پچ واحد به‌روز شدند. | در هر پچ هم‌راستاسازی، هر سه محل (0-A، 13-1، 13-4) را در همان پچ به‌روز کنید — نه در پچ بعدی. |
+| L226 | **`AUTO:START` توسط ابزار (نه انسان) نوشته می‌شود — و می‌تواند جلوتر از بدنه سند باشد.** | P123: `MSG-SEED` در AUTO با مقدار P122 ثبت شده بود، ولی بدنه هنوز P121 بود. | به `AUTO:START` به‌عنوان «منبع حقیقت زمان پچ» اعتماد کنید، ولی همیشه بدنه سند را با آن هم‌راستا کنید (L221). |
+| L227 | **درس‌های تکراری در انتهای جدول (بعد از L220) می‌توانند به‌جای تکمیل، جدول را بی‌نظم کنند — دقیقاً همان چیزی که L217 ممنوع کرده.** | P123: L216–L220 بعد از L215 اضافه شدند (نه به ترتیب)، و L217 خودش این را ممنوع کرده بود. | درس جدید را همیشه با شماره بعدی (L228، L229، ...) و در انتهای جدول، ولی به ترتیب شماره اضافه کنید. |
+| L228 | **`AUTO:START` و `13-1` می‌توانند هر دو درست باشند ولی به پچ‌های متفاوت اشاره کنند — اگر یکی با «آخرین پچ اعمال‌شده» و دیگری با «آخرین پچ ثبت‌شده» پر شده باشد.** | P123: AUTO = P122 (اعمال‌شده)، 13-1 = P121 (ثبت‌شده). | در 13-1، «آخرین پچ» را همیشه = «آخرین پچ اعمال‌شده در AUTO» قرار دهید، نه «آخرین پچ ثبت‌شده در سند». |
+| L229 | **تگ‌ها (`#@TAG`) وقتی `FAIL > 0` باشد ثبت نمی‌شوند — حتی اگر بخشی از پچ موفق بوده باشد.** | P124/P124b: `FAIL: 1` و `FAIL: 3` → `v0.7.8` ثبت نشد. P126: `FAIL: 0` ولی `pre-staged files detected` → commit/tag رد شد (L78). | پس از هر پچ، اگر `FAIL > 0` یا `pre-staged`، تگ را در پچ بعدی با `FAIL: 0` و `git add` تمیز ثبت کنید. |
+| L230 | **P121 (Report) در واقعیت stub بود — سند «Report ✅ (P121)» می‌گفت ولی `llm.provider.ts`/`mock-llm.provider.ts` وجود نداشتند.** | P124–P126: سه پچ متوالی برای تکمیل Report (که سند آن را «✅» می‌دانست). | **قبل از علامت ✅ در سند، فایل‌های واقعی را با `--file` بررسی کنید — نه با «P121 اعمال شد».** |
+| L231 | **`MOVE` در `run.py` پشتیبانی می‌شود، اما `source` ناموجود = FAIL.** | P124b: `MOVE llm.provider.ts` و `mock-llm.provider.ts` FAIL شدند چون source وجود نداشت. | قبل از `MOVE`، با `--file` مطمئن شوید source وجود دارد. اگر ندارد، اول `CREATE` بزنید. |
+| L232 | **بلوک `FILE` با `FIND` خالی = «no anchor matched» — نباید به‌عنوان تست وجود فایل استفاده شود.** | P124b: `FILE report.service.ts` با FIND خالی FAIL شد. | برای تست وجود فایل، `--file` بزنید (نه بلوک FILE خالی). |
+| L233 | **`llm.module.ts` می‌تواند به فایل‌های ناموجود import کند — و TypeScript این را در زمان `tsc` نشان می‌دهد، نه در زمان patch.** | P124: `llm.module.ts` ساخته شد با importهای `./mock-llm.provider.js` و `./llm.provider.js` که وجود نداشتند. | پس از هر پچ که `import`های نسبی جدید دارد، `tsc --noEmit` را اجرا کنید (L110) — نه فقط `--health`. |
+| L234 | **`Report` model در `contract.prisma` باید وجود داشته باشد — وگرنه `ReportService` کامپایل نمی‌شود.** | P126: `report.service.ts` از `prisma.report.findFirst` استفاده می‌کند؛ اگر `Report` در contract نباشد، `tsc` خطا می‌دهد. | در P128، `python run.py --file apps/backend/src/prisma/contract.prisma` را بررسی کنید و در صورت نبود `Report`، migration را در P128/P129 اضافه کنید. |
+| L235 | **مسیر `contract.prisma` در `apps/backend/src/prisma/` است، نه `apps/backend/prisma/`.** | P128: `--file apps/backend/prisma/contract.prisma` FAIL شد؛ مسیر واقعی `apps/backend/src/prisma/contract.prisma` بود (از `--tree`). | قبل از هر `--file` برای contract، `--tree apps/backend` را بزنید یا مسیر `src/prisma/` را امتحان کنید (L85). |
+| L236 | **Prisma 8 API کاملاً متفاوت است — `findFirst`/`findUnique`/`create({data})` وجود ندارند.** | P128a-fix3: `tsc` خطاهای `findFirst does not exist`, `data does not exist` داد. راه‌حل: `.where().first()`, `.first({id})`, `.create({...})` بدون `data`, `.include('scores')`. | در هر ماژول Prisma 8، از API زنجیره‌ای استفاده کنید — نه API Prisma 7 (L82/L230). |
+| L237 | **دسترسی به مدل‌ها در Prisma 8: `db.orm.public.<Model>` — نه `db.<model>`.** | P128a-fix2: `tsc` خطاهای `Property 'report' does not exist on type 'PrismaService'` داد؛ `db.orm.public.Report` صحیح بود (طبق `contract.d.ts`). | در هر `PrismaService`، `db.orm.public.<Model>` را expose کنید — نه `db.<model>`. |
+| L238 | **`Report` مدل در `contract.d.ts` با `algorithmVersion`, `toneProfileId`, `modelVersion` آمده — این‌ها را در `ReportService` پر کنید.** | P128a: `ReportService` این فیلدها را نداشت؛ `tsc` خطا داد. | در هر `ReportService`، این ۳ فیلد را از ثابت‌های نسخه‌دار پر کنید (تصمیم ۴). |
+| L239 | **`assessment.band` در Prisma 8 نوع `any` استنتاج می‌شود — نیاز به type assertion صریح دارد.** | P128a-fix: `tsc` خطای `TS7053` داد؛ راه‌حل: `const band = assessment.band as BandEnum;`. | در هر `ReportService`، `band` را با type assertion به `BandEnum` تبدیل کنید. |
+| L240 | **`tsc --noEmit` باید پس از هر پچ که `report.service.ts` را تغییر می‌دهد اجرا شود (L110/L233).** | P128a-fix3: بعد از ۳ پچ اصلاحی، `tsc` سبز شد. | پس از هر تغییر در `report.service.ts`، `npx tsc --noEmit` را در `apps/backend` اجرا کنید. |
+| L241 | **پچ P132 نتوانست L235–L240 را در 13-4 اضافه کند — بخش سوم پچ اعمال نشد.** | P132: 0-A و 13-1 به‌روز شدند، اما 13-4 هنوز فقط تا L234 داشت. | در هر پچ که درس‌ها را اضافه می‌کند، **بعد از اعمال** با `--grep "L240"` بررسی کنید که درس‌ها واقعاً اضافه شده‌اند. |
+| L242 | **`AUTO:START` = P132، اما «آخرین پچ» در 13-1 = P131 — این درست است، چون P132 فقط سند را به‌روز کرد (بدون تغییر کد).** | P132: `AUTO:START` = P132، 13-1 = P131. | در هر پچ که فقط سند را به‌روز می‌کند، «آخرین پچ» در 13-1 را **یک پچ عقب** نگه دارید (چون «آخرین پچ کد» را نشان می‌دهد، نه «آخرین پچ سند»). |
+| L243 | **`AssessmentService` (P86) هنوز in-memory بود — با وجود اینکه `contract.prisma` مدل `Assessment`/`Response`/`Score` دارد.** | P136a: `AssessmentService` با `Map` کار می‌کرد؛ داده‌ها با restart از بین می‌رفتند. | در هر سرویس که مدل DB دارد، از Prisma 8 استفاده کنید — نه `Map` (L230 — علامت ✅ در سند بدون تأیید فایل). |
+| L244 | **`@Controller('assessment')` (مفرد) با `GET /assessment/me` سازگار است — اما فرانت P134 `/assessments/me` (جمع) صدا می‌زد.** | P136b: URL فرانت از `/assessments/me` به `/assessment/me` تغییر کرد. | در هر فرانت که به controller جدید وصل می‌شود، مسیر را با `--file controller.ts` تأیید کنید (L122). |
+| L245 | **`.orderBy({ startedAt: 'desc' })` در Prisma 8 کار نمی‌کند — باید callback باشد: `.orderBy((a) => a.startedAt.desc())`.** | P136a-fix2: `tsc` خطای TS2769 داد. | در هر `orderBy` در Prisma 8، از callback استفاده کنید (L236). |
+| L246 | **`.update({ id }, {...})` در Prisma 8 کار نمی‌کند — باید `.where({ id }).update({...})` باشد.** | P136a-fix2: `tsc` خطای TS2684 داد (HasWhere). | در هر `update` در Prisma 8، `.where()` را قبل از `.update()` قرار دهید (L236). |
+| L247 | **`count()` مستقیم در Prisma 8 `IncludeScalar<number>` برمی‌گرداند — نیاز به `.aggregate((a) => ({ n: a.count() }))` دارد.** | P136a-fix2: `tsc` خطای TS2322 داد. | در هر `count` در Prisma 8، از `.aggregate()` استفاده کنید (L236). |
+| L248 | **`AdminGuard` باید بعد از `AuthGuard('jwt')` بیاید — وگرنه `req.user` خالی است و `ForbiddenException` می‌دهد.** | P138: `@UseGuards(AuthGuard('jwt'), AdminGuard)` — ترتیب مهم است. | در هر guard زنجیره‌ای، `AuthGuard` را اول بگذارید (L117 — `onModuleInit` برای Prisma). |
+| L249 | **`GET /invites` باید فقط ADMIN باشد — `AdminGuard` با `req.user.role === 'ADMIN'` چک می‌کند.** | P138: `role` در `JwtPayload` هست (`jwt.strategy.ts`). | در هر endpoint ادمین، `AdminGuard` را از `modules/auth/guards/` import کنید — نه تعریف محلی. |
+| L250 | **`StarNode` تکراری در `constellation-data.ts` باعث خطای type می‌شود.** | P143k: `StarNode` دو بار تعریف شده بود (خط ۳ و ۲۰). | در هر فایل type، فقط یک تعریف `StarNode` داشته باشید — با `orbitRadius`/`orbitAngle`/`orbitSpeed`/`iqLevel`. |
+| L251 | **`layoutByRiasec` با `index` باعث هم‌پوشانی می‌شود — باید از `hash(id)` استفاده کند.** | P143h: شغل‌های `part1` و `part2` روی هم افتادند چون `index % 5` یکسان بود. | در هر layout، از `hash(id)` پایدار استفاده کنید — نه `index`. |
+| L252 | **`planeGeometry` در R3F به خط تبدیل می‌شود — `Sprite` استفاده کنید.** | P143d: `GlowStars` با `planeGeometry` به خط تبدیل شد. | در هر بیلبورد، از `<sprite>` (همیشه رو به دوربین) استفاده کنید — نه `planeGeometry`. |
+| L253 | **`GradientBackground` با `planeGeometry` دو مربع می‌سازد — `CanvasTexture` روی `scene.background` استفاده کنید.** | P143d: `PurpleGradientBackground` با `planeGeometry` دو مربع شد. | در هر پس‌زمینه گرادیان، از `CanvasTexture` + `scene.background` استفاده کنید — نه `planeGeometry`. |
+| L254 | **`attributes-size` در `pointsMaterial` پشتیبانی نمی‌شود — `vertexColors` استفاده کنید.** | P143e: `TwinklingParticles` با `attributes-size` همه ذرات یکسان شدند. | در هر ذره با اندازه متغیر، از `vertexColors` (روشنایی) استفاده کنید — نه `attributes-size`. |
+| L255 | **چرخه ذرات (fade → حذف → تولد مجدد) با `life`/`maxLife`.** | P143e: ذرات فقط خاموش/روشن می‌شدند. | در هر ذره، `life += dt`؛ وقتی `life > maxLife` → موقعیت جدید، `life = 0`، `fade = sin(lifeRatio * π)`. |
+| L256 | **`computeAiRelevance` برای مدار (نه `match`).** | P143j: مدار بر اساس `match` بود — شغل‌های AI نزدیک نبودند. | در هر کهکشان، `computeAiRelevance(riasecCode, id)` را برای مدار استفاده کنید — نه `match`. |
+| L257 | **`golden angle` (۱۳۷.۵°) برای پخش یکنواخت روی مدار.** | P143m: شغل‌ها روی یک خط فرضی بودند. | در هر توزیع روی دایره، `index * 137.5°` را استفاده کنید — نه `hash(id)`. |
+| L258 | **`orbitRadius` تصادفی بین دو مدار (نه ثابت).** | P143o: همه شغل‌ها روی ۶/۱۴/۲۴ بودند. | `orbitRadius = minR + rand * (maxR - minR)` — با `ORBIT_RANGES`. |
+| L259 | **`orbitSpeed` بر اساس شعاع (نزدیک‌تر سریع‌تر).** | P143o: `orbitSpeed` ثابت بود. | `baseSpeed = 1.2 / (orbitRadius + 1)` + `speedJitter` — شبیه کهکشان واقعی. |
+| L260 | **`StarConnector` با `unproject` (اتصال خط به پنل DOM).** | P143r-fix2: خط به پنل وصل نبود. | `panelEl.getBoundingClientRect()` → NDC → `unproject(camera)` → نقطه سه‌بعدی. |
+| L261 | **`<primitive object={THREE.Line}>` به جای `<line>` (تداخل SVG).** | P143r-fix: `<line>` با `SVGLineElement` تداخل داشت. | برای `THREE.Line`، از `<primitive>` استفاده کنید — نه `<line>`. |
+| L262 | **`iqLevel` از `match` (LOW < 50 < MID < 75 < HIGH).** | P143s: `iqLevel` نبود. | در هر `StarNode`، `iqLevel: match > 75 ? 'HIGH' : match > 50 ? 'MID' : 'LOW'`. |
+| L263 | **پنل: تیپ شخصیتی، شرایط بازار، IQ، مهارت‌ها (بدون حقوق).** | P143s: `salary` نمایش داده می‌شد. | در `StarDetailPanel`، `riasecCode` (ترجمه)، `demand`، `iqLevel`، `skills` — نه `salary`. |
+| L264 | **`DEMAND_SIZE` (HIGH=0.4, MID=0.25, LOW=0.15).** | P143l: `size` بر اساس `match` بود. | `size: DEMAND_SIZE[demand]` — اندازه ستاره بر اساس تقاضا. |
+| L265 | **`part1/part2/part3` — `layoutByGalaxy` import.** | P143j-fix2: `part2` `layoutByRiasec` را import می‌کرد. | در هر `part`، `import { layoutByGalaxy } from './galaxy-layout'`. |
+| L266 | **`layoutByGalaxy` امضای جدید (`index`, `total`).** | P143m: `layoutByGalaxy` `index` را نمی‌پذیرفت. | `layoutByGalaxy(match, id, riasecCode, index, total)` → `OrbitData`. |
+| L267 | **`npm run build` قبل از تأیید (L110).** | P143a-fix: `build` قرمز بود. | پس از هر پچ Three.js، `npm run build` را در `apps/frontend` اجرا کنید. |
+| L268 | **`StarDetailPanel` — `id="star-detail-panel"` برای `getElementById`.** | P143r-fix2: پنل `id` نداشت. | در `StarDetailPanel`، `id="star-detail-panel"` را اضافه کنید — برای `StarConnector`. |
+| L269 | **`useThree` — `size.width`/`size.height` برای NDC.** | P143r-fix2: `window.innerWidth` استفاده شد. | در `StarConnector`، از `useThree().size` استفاده کنید — نه `window`. |
+| L270 | **`useFrame` برای چرخش (نه `setState`).** | P143k: چرخش با `setState` نبود — `useFrame` بود. | در هر انیمیشن سه‌بعدی، `useFrame` را استفاده کنید — نه `setState`. |
+
+
 
 ### 13-3. KPI و آستانه‌های تصمیم (از بخش ۲۱ سند مادر)
 
@@ -805,6 +972,8 @@
 ### 35-1. وضعیت فعلی
 
 ⚠️ **سورس کامل `run.py` در این سند موجود نیست.** این بخش باید با سورس واقعی تکمیل شود.
+
+> **Amended by Section 35-1 on 2026-12-13 (P123):** این شکاف به‌عنوان **شکاف شناخته‌شده رسمی** ثبت شد (L224). تا تکمیل، `--self-test` همگام‌سازی Section 35 را تأیید نمی‌کند و این طبیعی است — نه نشانه خرابی. تکمیل بخش ۳۵ به P125+ موکول شد.
 
 **گزینه‌های شما:**
 

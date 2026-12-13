@@ -1,5 +1,5 @@
 import { Controller, Post, Body, Get, Param } from '@nestjs/common';
-import { GapPlanService } from './gap-plan.service';
+import { GapPlanService } from './gap-plan.service.js';
 
 @Controller('gap-plans')
 export class GapPlanController {

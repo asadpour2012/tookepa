@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { OtpProvider } from './otp-provider.interface';
+import { OtpProvider } from './otp-provider.interface.js';
 
 // پیاده‌سازی dev — کد در console. جایگزین KavenegarOtpProvider در فاز بتا.
 @Injectable()

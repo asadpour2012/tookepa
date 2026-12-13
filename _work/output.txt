@@ -1,20 +1,20 @@
-# MSG-SEED: 5b4a4ce7
+# MSG-SEED: 8d4f6627
 [APPLY]
 
-# PATCH_ID: 5
+# PATCH_ID: 204
 
-[P5] [CMD]  check ConstellationScene
-  [TIMEOUT] 3600s
-  | False
-  [OK]   exit 0
+RATE WARN: 15s since last run. Wait 10s before sending to the assistant.
+Hint: batch 2-3 patches per input.txt to reduce message count.
+
+[P204] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 5  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 204  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0005-20261214-000854.txt
+[ARCH] _work\applied\P0204-20261213-231043.txt
        input.txt emptied - ready for next patch
-
-[GIT] commit: patch 5: 20261214-000854
+[GIT] commit skipped: pre-staged files detected; no unrelated changes committed
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -23,13 +23,26 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 7 files
-  .gitignore
+MODIFIED: 94 files
   .idea/vcs.xml
   .idea/workspace.xml
+  PROJECT_CONTEXT.md
   _work/.patch_id
+  _work/cache.json
   _work/input.txt
   _work/output.txt
-  apps/frontend/next-env.d.ts
-TOTAL FILES: 103
-LAST: P5  OK:1  SKIP:0  FAIL:0
+  apps/backend/nest-cli.json
+  apps/backend/src/app.module.ts
+  apps/backend/src/modules/admin/admin.controller.ts
+  apps/backend/src/modules/admin/admin.module.ts
+  apps/backend/src/modules/assessment/assessment.controller.ts
+  apps/backend/src/modules/assessment/assessment.module.ts
+  apps/backend/src/modules/assessment/assessment.service.ts
+  apps/backend/src/modules/auth/auth.controller.ts
+  apps/backend/src/modules/auth/auth.service.ts
+  apps/backend/src/modules/auth/otp/console-otp.provider.ts
+  apps/backend/src/modules/auth/otp/otp.module.ts
+  apps/backend/src/modules/child-profile/child-profile.controller.ts
+  apps/backend/src/modules/child-profile/child-profile.module.ts
+TOTAL FILES: 185
+LAST: P204  OK:1  SKIP:0  FAIL:0
