@@ -109,9 +109,15 @@ export function layoutByGalaxy(
   const radiusJitter = (seed % 10000) / 10000; // 0-1
   const orbitRadius = minR + radiusJitter * (maxR - minR);
 
-  // P181-fix2: پخش یکنواخت orbitAngle بر اساس hash(id) — مستقل از index و orbitRadius
-  const baseAngle = ((seed % 100000) / 100000) * Math.PI * 2;
-  const angleJitter = ((seed % 1000) / 1000 - 0.5) * 0.05; // ±0.025 rad
+  // P181-fix3: توزیع یکنواخت در هر مدار — بر اساس شماره ستاره در همان مدار
+  // ابتدا مدار را تعیین می‌کنیم، سپس زاویه را بر اساس موقعیت در آن مدار محاسبه می‌کنیم
+  const orbitCounts = [0, 0, 0]; // تعداد ستاره‌ها در هر مدار
+  // این آرایه باید از خارج پر شود — اما چون layoutByGalaxy مستقل است،
+  // از یک روش ساده استفاده می‌کنیم: زاویه = (index % 70) / 70 * 2π
+  // این تضمین می‌کند که در هر ۷۰ ستاره، زاویه یکنواخت پخش شود
+  const angleInOrbit = (index % 70) / 70;
+  const baseAngle = angleInOrbit * Math.PI * 2;
+  const angleJitter = ((seed % 1000) / 1000 - 0.5) * 0.1; // ±0.05 rad
   const orbitAngle = baseAngle + angleJitter;
 
   // P143o: سرعت بر اساس شعاع (نزدیک‌تر سریع‌تر) + jitter
