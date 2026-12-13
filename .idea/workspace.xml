@@ -14,8 +14,21 @@
     <execution />
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="ROOT_SYNC" value="SYNC" />
   </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;asadpour2012&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/asadpour2012/tookepa&quot;,
+    &quot;accountId&quot;: &quot;f4571a77-69bc-4078-be21-e37fb9461fb4&quot;
+  }
+}</component>
   <component name="PhpWorkspaceProjectConfiguration" interpreter_name="C:/php8.3.1/php.exe" />
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 7
@@ -25,24 +38,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "F:/server/www/tookepa",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;F:/server/www/tookepa&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;prettierjs.PrettierConfiguration.Package&quot;: &quot;F:\\server\\www\\tookepa\\node_modules\\prettier&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;F:\\server\\www\\tookepa\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="F:\server\www\tookepa" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="F:\server\www\tookepa\apps\backend\src\prisma" />
+      <recent name="F:\server\www\tookepa\docs\01-discovery\interviews" />
     </key>
   </component>
   <component name="SharedIndexes">
@@ -62,7 +81,14 @@
       <updated>1797010174292</updated>
       <workItem from="1797010175243" duration="1773000" />
       <workItem from="1797012112337" duration="89000" />
-      <workItem from="1797012216416" duration="1641000" />
+      <workItem from="1797012216416" duration="5408000" />
+      <workItem from="1797020468929" duration="548000" />
+      <workItem from="1797057420678" duration="499000" />
+      <workItem from="1797059475830" duration="298000" />
+      <workItem from="1797074222090" duration="515000" />
+      <workItem from="1797087551852" duration="10957000" />
+      <workItem from="1797147449924" duration="20226000" />
+      <workItem from="1797189395934" duration="1784000" />
     </task>
     <servers />
   </component>

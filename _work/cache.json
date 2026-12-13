@@ -2,5 +2,565 @@
   "س.txt": {
     "hash": "e3b0c44298fc",
     "last_seen": "2026-12-11T21:35:56"
+  },
+  ".gitignore": {
+    "hash": "c99f94eaa5a4",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\.env.example": {
+    "hash": "1329c4d54261",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\.gitattributes": {
+    "hash": "3759df68d811",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\.gitignore": {
+    "hash": "3ad27c60260b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\.oxlintrc.json": {
+    "hash": "7b40d890e220",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\.prettierrc": {
+    "hash": "30d23aaa5811",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\AGENTS.md": {
+    "hash": "f16476566bbd",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\app\\20261212T1753_init\\migration.json": {
+    "hash": "856103c8f625",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\app\\20261212T1753_init\\migration.ts": {
+    "hash": "12b48d6f9b21",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\app\\20261212T1753_init\\ops.json": {
+    "hash": "5dccb2f5be0b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\app\\refs\\db.json": {
+    "hash": "1329d90ba20d",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\snapshots\\de0326a8209b6a1a2663b6c532079b8e86f21dae6728979fa9cb63826a867b5e\\contract.d.ts": {
+    "hash": "f60bc8dd811e",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\snapshots\\de0326a8209b6a1a2663b6c532079b8e86f21dae6728979fa9cb63826a867b5e\\contract.json": {
+    "hash": "7f0b2e8fde12",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\nest-cli.json": {
+    "hash": "84dc81177a0d",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\package-lock.json": {
+    "hash": "363b88037f20",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\package.json": {
+    "hash": "8976e8adf206",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\prisma-8.md": {
+    "hash": "81930a742a71",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\prisma.config.ts": {
+    "hash": "d2699e8590b0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\README.md": {
+    "hash": "5328f9c46115",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\app.controller.spec.ts": {
+    "hash": "ac49be78331b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\app.controller.ts": {
+    "hash": "17e021698781",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\app.module.ts": {
+    "hash": "0d53d9e0c065",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\app.service.ts": {
+    "hash": "5d4242d50092",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\main.ts": {
+    "hash": "1764f6722f41",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\admin\\admin.controller.ts": {
+    "hash": "ee06ea7728f8",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\admin\\admin.module.ts": {
+    "hash": "48069e6ad1a1",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\admin\\admin.service.ts": {
+    "hash": "7249e1d84704",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\assessment\\assessment.controller.ts": {
+    "hash": "a5fcc1facd26",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\assessment\\assessment.module.ts": {
+    "hash": "72604de1c1d0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\assessment\\assessment.service.ts": {
+    "hash": "d30818e96a29",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\auth\\auth.controller.ts": {
+    "hash": "8f218e67bbae",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\auth\\auth.module.ts": {
+    "hash": "bc8be3e496e4",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\auth\\auth.service.ts": {
+    "hash": "bbb1013f9d59",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\child-profile\\child-profile.controller.ts": {
+    "hash": "4d80f0ea2052",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\child-profile\\child-profile.module.ts": {
+    "hash": "7152acf878f2",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\child-profile\\child-profile.service.ts": {
+    "hash": "a9b39188b91f",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\dashboard\\dashboard.controller.ts": {
+    "hash": "7abaff0f2e0c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\dashboard\\dashboard.module.ts": {
+    "hash": "010a8ff2248f",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\dashboard\\dashboard.service.ts": {
+    "hash": "d393e434de36",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\gap-plan\\gap-plan.controller.ts": {
+    "hash": "b0040a407b25",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\gap-plan\\gap-plan.module.ts": {
+    "hash": "0c6ecd62e4e5",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\gap-plan\\gap-plan.service.ts": {
+    "hash": "cd714cb9bda5",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\job-bank\\job-bank.controller.ts": {
+    "hash": "558878c978d0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\job-bank\\job-bank.module.ts": {
+    "hash": "972b44f2a017",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\job-bank\\job-bank.service.ts": {
+    "hash": "7feb8de15a6e",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\matching\\matching.controller.ts": {
+    "hash": "6a4ff4d9be7c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\matching\\matching.module.ts": {
+    "hash": "d270de1414ac",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\matching\\matching.service.ts": {
+    "hash": "61ec9c05039c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\payment\\payment.controller.ts": {
+    "hash": "ab6710d238b3",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\payment\\payment.module.ts": {
+    "hash": "e343be6d1d11",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\payment\\payment.service.ts": {
+    "hash": "7f47e5443808",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\report\\report.controller.ts": {
+    "hash": "ff7a1ffdd4c4",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\report\\report.module.ts": {
+    "hash": "e70c9f6501ef",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\report\\report.service.ts": {
+    "hash": "6f102ad34cbc",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\scoring\\scoring.controller.ts": {
+    "hash": "ac4879ae837c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\scoring\\scoring.module.ts": {
+    "hash": "c867b0697937",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\scoring\\scoring.service.ts": {
+    "hash": "aeacbc1ef8d3",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\users\\users.controller.ts": {
+    "hash": "fb9dba607a08",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\users\\users.module.ts": {
+    "hash": "2c39071c1f6b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\modules\\users\\users.service.ts": {
+    "hash": "d5fc9a12dee8",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\prisma\\contract.d.ts": {
+    "hash": "4dd0b6400500",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\prisma\\contract.json": {
+    "hash": "2744db8d7d90",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\prisma\\contract.prisma": {
+    "hash": "84ec43790878",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\prisma\\db.ts": {
+    "hash": "3406b70a19ce",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\prisma\\schema.prisma": {
+    "hash": "31ad9f835d83",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\test\\app.e2e-spec.ts": {
+    "hash": "6964c5235a7f",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\tsconfig.build.json": {
+    "hash": "57f27b63fcad",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\tsconfig.json": {
+    "hash": "de0593e7736b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\vitest.config.e2e.ts": {
+    "hash": "216bf0039170",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\vitest.config.ts": {
+    "hash": "54ae87470705",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docker-compose.yml": {
+    "hash": "99239a5724d0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\ANALYSIS.md": {
+    "hash": "4da8109942a4",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\INTERVIEW-GUIDE-SCHOOL.md": {
+    "hash": "c1e134df9c5c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\INTERVIEW-GUIDE.md": {
+    "hash": "881c0cd56b34",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-001-2026-12-12.md": {
+    "hash": "2a0045dc3d92",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-002-2026-12-12.md": {
+    "hash": "c6b5ff9a1872",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-003-2026-12-13.md": {
+    "hash": "fc10ecde2683",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-004-2026-12-13.md": {
+    "hash": "156b21180d8e",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-005-2026-12-14.md": {
+    "hash": "064c9498d10e",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-006-2026-12-14.md": {
+    "hash": "207f32f18f26",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-007-2026-12-15.md": {
+    "hash": "fce962e88639",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-008-2026-12-15.md": {
+    "hash": "411abc7f8632",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-009-2026-12-16.md": {
+    "hash": "825cca03a949",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\PARENT-010-2026-12-16.md": {
+    "hash": "439f0fdb7416",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\SCHOOL-001-2026-12-19.md": {
+    "hash": "d41e3841167b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\SCHOOL-002-2026-12-19.md": {
+    "hash": "745ba89ff592",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\SCHOOL-003-2026-12-20.md": {
+    "hash": "39c7e7f5bc02",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\SCHOOL-004-2026-12-20.md": {
+    "hash": "da901e2f5c1c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\SCHOOL-005-2026-12-21.md": {
+    "hash": "6a6dbe2f27e5",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-001-2026-12-14.md": {
+    "hash": "21aba37c84eb",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-002-2026-12-14.md": {
+    "hash": "dd40f1371dd7",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-003-2026-12-15.md": {
+    "hash": "ca9a8a19f0d0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-004-2026-12-15.md": {
+    "hash": "51c0d45c1c94",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-005-2026-12-16.md": {
+    "hash": "89b7f024e90c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-006-2026-12-16.md": {
+    "hash": "d3e18a835c61",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-007-2026-12-17.md": {
+    "hash": "8fb4b20e5d35",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-008-2026-12-17.md": {
+    "hash": "34a2e1b967ce",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-009-2026-12-18.md": {
+    "hash": "4c1b1c824189",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEEN-010-2026-12-18.md": {
+    "hash": "443e087299fc",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\01-discovery\\interviews\\TEMPLATE.md": {
+    "hash": "e7e76b7cee50",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "docs\\02-mvp\\MVP-DESIGN.md": {
+    "hash": "3bb97b07e919",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "package-lock.json": {
+    "hash": "a617df41b2a2",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "package.json": {
+    "hash": "8a08e570391d",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "packages\\shared\\index.ts": {
+    "hash": "a1d6411a86e1",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "packages\\shared\\package.json": {
+    "hash": "1f0dc62aa072",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "PROJECT_CONTEXT.md": {
+    "hash": "1c56fc20db86",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\app\\20261212T1810_init\\migration.json": {
+    "hash": "a47229b94196",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\app\\20261212T1810_init\\migration.ts": {
+    "hash": "3e0f1621a42f",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\app\\20261212T1810_init\\ops.json": {
+    "hash": "edd89cc02ef3",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\snapshots\\7a07ac7a6f2fc618f73542210f9e80a91979d85b890e9db655bd8ba81e93704a\\contract.d.ts": {
+    "hash": "22bed328c17f",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\migrations\\snapshots\\7a07ac7a6f2fc618f73542210f9e80a91979d85b890e9db655bd8ba81e93704a\\contract.json": {
+    "hash": "a462de6a7a9c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\prisma\\prisma.module.ts": {
+    "hash": "506de0c91dbe",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\src\\prisma\\prisma.service.ts": {
+    "hash": "e8c3f1f4563c",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\tsconfig.build.tsbuildinfo": {
+    "hash": "8d97fc5b4e0d",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "apps\\backend\\tsconfig.tsbuildinfo": {
+    "hash": "5bc1eac2fc7b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\admin\\admin.controller.ts": {
+    "hash": "c443c27ee75a",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\admin\\admin.service.ts": {
+    "hash": "153f9c7469aa",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\assessment\\assessment.controller.ts": {
+    "hash": "1ca0ff7320fa",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\assessment\\assessment.service.ts": {
+    "hash": "c0c57070df5f",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\auth\\auth.controller.ts": {
+    "hash": "029facd2d8cd",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\auth\\auth.service.ts": {
+    "hash": "01fcea1bb41d",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\child-profile\\child-profile.controller.ts": {
+    "hash": "bf498a71c745",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\child-profile\\child-profile.service.ts": {
+    "hash": "4a1b0243131b",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\dashboard\\dashboard.controller.ts": {
+    "hash": "58d88f53b9d0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\dashboard\\dashboard.service.ts": {
+    "hash": "d04e7328d828",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\gap-plan\\gap-plan.controller.ts": {
+    "hash": "c53591e18b37",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\gap-plan\\gap-plan.service.ts": {
+    "hash": "64d9e4a40b93",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\job-bank\\job-bank.controller.ts": {
+    "hash": "0e819fa4462f",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\job-bank\\job-bank.service.ts": {
+    "hash": "325265cc3e49",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\matching\\matching.controller.ts": {
+    "hash": "3fb2dc77fe70",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\matching\\matching.service.ts": {
+    "hash": "98b062c60040",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\payment\\payment.controller.ts": {
+    "hash": "e270097df9e0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\payment\\payment.service.ts": {
+    "hash": "63b3e7fef80a",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\report\\report.controller.ts": {
+    "hash": "44bbac8620b0",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\report\\report.service.ts": {
+    "hash": "ef117c41c3b7",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\scoring\\scoring.controller.ts": {
+    "hash": "f432f9e83e60",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\scoring\\scoring.service.ts": {
+    "hash": "feed0ad86c1d",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\users\\users.controller.ts": {
+    "hash": "867fc3e09222",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\modules\\users\\users.service.ts": {
+    "hash": "53762e3619ac",
+    "last_seen": "2026-12-12T22:21:16"
+  },
+  "src\\prisma\\prisma.service.ts": {
+    "hash": "c4581d2ce7bd",
+    "last_seen": "2026-12-12T22:21:16"
   }
 }

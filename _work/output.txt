@@ -1,19 +1,48 @@
-# MSG-SEED: 051a376f
-# PROJECT DUMP - 2026-12-11T21:35:56
-# content_hash: 0ecaf4f08510bd45
-# mode: incremental
-# 1 files total, 1 included
+# MSG-SEED: 8d4f6627
+[APPLY]
 
-========================================================================
-MANIFEST
-========================================================================
-[CHANGED] س.txt
+# PATCH_ID: 204
 
-========================================================================
-CONTENT (1 files)
-========================================================================
+RATE WARN: 15s since last run. Wait 10s before sending to the assistant.
+Hint: batch 2-3 patches per input.txt to reduce message count.
 
-------------------------------------------------------------------------
-FILE: س.txt
-HASH: e3b0c44298fc
-------------------------------------------------------------------------
+[P204] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
+  [OK]   [1/1] applied
+
+============================================================
+PATCH_ID: 204  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+
+[ARCH] _work\applied\P0204-20261213-231043.txt
+       input.txt emptied - ready for next patch
+[GIT] commit skipped: pre-staged files detected; no unrelated changes committed
+
+[CTX] ctx_delta saved -> _work/ctx_delta.txt
+
+============================================================
+AUTO STATUS
+============================================================
+PROJECT: tookepa
+LAST TAG: v0.1.10
+MODIFIED: 94 files
+  .idea/vcs.xml
+  .idea/workspace.xml
+  PROJECT_CONTEXT.md
+  _work/.patch_id
+  _work/cache.json
+  _work/input.txt
+  _work/output.txt
+  apps/backend/nest-cli.json
+  apps/backend/src/app.module.ts
+  apps/backend/src/modules/admin/admin.controller.ts
+  apps/backend/src/modules/admin/admin.module.ts
+  apps/backend/src/modules/assessment/assessment.controller.ts
+  apps/backend/src/modules/assessment/assessment.module.ts
+  apps/backend/src/modules/assessment/assessment.service.ts
+  apps/backend/src/modules/auth/auth.controller.ts
+  apps/backend/src/modules/auth/auth.service.ts
+  apps/backend/src/modules/auth/otp/console-otp.provider.ts
+  apps/backend/src/modules/auth/otp/otp.module.ts
+  apps/backend/src/modules/child-profile/child-profile.controller.ts
+  apps/backend/src/modules/child-profile/child-profile.module.ts
+TOTAL FILES: 185
+LAST: P204  OK:1  SKIP:0  FAIL:0

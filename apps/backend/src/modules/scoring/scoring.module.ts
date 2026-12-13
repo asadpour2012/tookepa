@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ScoringController } from './scoring.controller';
-import { ScoringService } from './scoring.service';
+import { ScoringController } from './scoring.controller.js';
+import { ScoringService } from './scoring.service.js';
 
 @Module({
   controllers: [ScoringController],

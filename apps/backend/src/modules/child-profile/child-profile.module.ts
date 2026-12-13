@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { ChildProfileController } from './child-profile.controller';
-import { ChildProfileService } from './child-profile.service';
+import { ChildProfileController } from './child-profile.controller.js';
+import { ChildProfileService } from './child-profile.service.js';
 
 @Module({
   controllers: [ChildProfileController],

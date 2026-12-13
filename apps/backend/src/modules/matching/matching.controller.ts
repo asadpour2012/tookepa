@@ -1,5 +1,5 @@
 import { Controller, Post, Body } from '@nestjs/common';
-import { MatchingService } from './matching.service';
+import { MatchingService } from './matching.service.js';
 
 @Controller('matching')
 export class MatchingController {

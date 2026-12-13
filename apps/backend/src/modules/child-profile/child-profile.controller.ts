@@ -1,5 +1,5 @@
 import { Controller, Post, Body } from '@nestjs/common';
-import { ChildProfileService } from './child-profile.service';
+import { ChildProfileService } from './child-profile.service.js';
 
 @Controller('child-profiles')
 export class ChildProfileController {

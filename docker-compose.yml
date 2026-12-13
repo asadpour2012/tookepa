@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: tookepa_dev_password
       POSTGRES_DB: tookepa_dev
     ports:
-      - "5432:5432"
+      - "15432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -41,7 +41,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: admin@tookepa.ir
       PGADMIN_DEFAULT_PASSWORD: admin_dev_password
     ports:
-      - "5050:80"
+      - "15050:80"
     depends_on:
       - postgres
 
