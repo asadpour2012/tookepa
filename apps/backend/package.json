@@ -13,6 +13,7 @@
     "start": "nest start --env-file .env",
     "start:dev": "nest start --watch --env-file .env",
     "start:dev:alias": "concurrently \"nest start --watch --env-file .env\" \"tsc-alias -w -p tsconfig.build.json\"",
+    "start:dev:alias": "concurrently \"nest start --watch --env-file .env\" \"tsc-alias -w -p tsconfig.build.json\"",
     "build:watch": "concurrently \"nest build --watch\" \"tsc-alias -w -p tsconfig.build.json\"",
     "start:debug": "nest start --debug --watch --env-file .env",
     "start:prod": "node dist/main",
