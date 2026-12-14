@@ -93,13 +93,11 @@ function FeatureCard({ feature, index }: { feature: { icon: React.ReactNode; tit
 export function FeaturesSection() {
   return (
     <section id="features" className="relative py-24 bg-white overflow-hidden">
-      {/* ابر گرادیان در بالای بخش — از #82215d (چپ بالا) به #392969 (راست پایین) */}
+      {/* ابر گرادیان در بالای بخش — از رنگ پایین کهکشان (#82215d) به سفید */}
       <div
-        className="absolute top-0 left-0 right-0 h-16 pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-32 pointer-events-none"
         style={{
-          background: 'linear-gradient(135deg, #82215d 0%, #392969 100%)',
-          maskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
+          background: 'linear-gradient(to bottom, #82215d 0%, #5c2460 30%, transparent 100%)',
         }}
       />
 
