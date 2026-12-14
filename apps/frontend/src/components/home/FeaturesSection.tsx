@@ -55,29 +55,9 @@ const audiences = [
   },
 ];
 
-function FeatureCard({ feature, index }: { feature: { icon: React.ReactNode; title: string; description: string }; index: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
+function FeatureCard({ feature, index, visible }: { feature: { icon: React.ReactNode; title: string; description: string }; index: number; visible: boolean }) {
   return (
     <div
-      ref={ref}
       className={`p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-all duration-1000 ease-out text-center ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[100vh]'
       }`}
@@ -91,10 +71,27 @@ function FeatureCard({ feature, index }: { feature: { icon: React.ReactNode; tit
 }
 
 export function FeaturesSection() {
-  return (
-    <section id="features" className="relative py-24 bg-white overflow-hidden">
-      {/* حذف ابر گرادیان — انتقال توسط HeroSection انجام می‌شود */}
+  const sectionRef = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
 
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <section ref={sectionRef} id="features" className="relative py-24 bg-white overflow-hidden">
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
           <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 text-center">
@@ -117,7 +114,7 @@ export function FeaturesSection() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {audience.features.map((feature, i) => (
-                  <FeatureCard key={i} feature={feature} index={i} />
+                  <FeatureCard key={i} feature={feature} index={i} visible={visible} />
                 ))}
               </div>
             </div>
