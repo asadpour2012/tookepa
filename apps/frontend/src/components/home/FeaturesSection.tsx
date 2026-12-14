@@ -55,13 +55,20 @@ const audiences = [
   },
 ];
 
-function FeatureCard({ feature, index, visible }: { feature: { icon: React.ReactNode; title: string; description: string }; index: number; visible: boolean }) {
+function FeatureCard({
+  feature,
+}: {
+  feature: { icon: React.ReactNode; title: string; description: string };
+}) {
   return (
     <div
-      className={`p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-all duration-1000 ease-out text-center ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[100vh]'
-      }`}
-      style={{ transitionDelay: `${index * 150}ms` }}
+      data-feature-card
+      className="p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-[box-shadow,border-color] duration-300 ease-out text-center"
+      style={{
+        opacity: 0,
+        transform: 'translate3d(0, 0, 0)',
+        willChange: 'transform, opacity',
+      }}
     >
       <div className="text-purple-600 mb-4 flex justify-center">{feature.icon}</div>
       <h4 className="text-lg font-semibold text-gray-900 mb-2 text-center">{feature.title}</h4>
@@ -72,26 +79,102 @@ function FeatureCard({ feature, index, visible }: { feature: { icon: React.React
 
 export function FeaturesSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.05 }
+    const section = sectionRef.current;
+    if (!section) return;
+
+    const cards = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-feature-card]')
     );
-    observer.observe(el);
-    return () => observer.disconnect();
+
+    if (!cards.length) return;
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    );
+
+    if (reducedMotion.matches) {
+      cards.forEach((card) => {
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+        card.style.willChange = 'auto';
+      });
+      return;
+    }
+
+    let animationFrame = 0;
+
+    const clamp = (value: number, min: number, max: number) =>
+      Math.min(Math.max(value, min), max);
+
+    const updateCards = () => {
+      animationFrame = 0;
+
+      const scrollY = window.scrollY;
+      const viewportHeight = window.innerHeight;
+
+      const sectionTop =
+        section.getBoundingClientRect().top + scrollY;
+
+      // Animation starts at the beginning of the document and
+      // finishes before the feature cards reach their final positions.
+      const landingScrollY = Math.max(
+        1,
+        sectionTop - viewportHeight * 0.35
+      );
+
+      const progress = clamp(scrollY / landingScrollY, 0, 1);
+
+      cards.forEach((card) => {
+        // The card's final document position is its landing point.
+        const cardDocumentTop =
+          card.getBoundingClientRect().top + scrollY;
+
+        // At page scroll 0, the card starts at document top (y = 0).
+        // Scrolling gradually removes this offset until it reaches
+        // its natural position in the feature grid.
+        const startOffset = cardDocumentTop;
+        const remainingOffset = startOffset * (1 - progress);
+
+        card.style.transform = `translate3d(0, ${-remainingOffset}px, 0)`;
+        card.style.opacity = String(progress);
+      });
+
+      if (progress >= 1) {
+        cards.forEach((card) => {
+          card.style.willChange = 'auto';
+        });
+      }
+    };
+
+    const requestUpdate = () => {
+      if (animationFrame) return;
+      animationFrame = window.requestAnimationFrame(updateCards);
+    };
+
+    // Initial position is calculated immediately.
+    updateCards();
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+
+    return () => {
+      window.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
+
+      if (animationFrame) {
+        window.cancelAnimationFrame(animationFrame);
+      }
+    };
   }, []);
 
   return (
-    <section ref={sectionRef} id="features" className="relative py-24 bg-white overflow-hidden">
+    <section
+      ref={sectionRef}
+      id="features"
+      className="relative py-24 bg-white overflow-hidden"
+    >
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
           <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 text-center">
@@ -112,9 +195,13 @@ export function FeaturesSection() {
                   <p className="text-sm text-gray-500">{audience.subtitle}</p>
                 </div>
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {audience.features.map((feature, i) => (
-                  <FeatureCard key={i} feature={feature} index={i} visible={visible} />
+                  <FeatureCard
+                    key={i}
+                    feature={feature}
+                  />
                 ))}
               </div>
             </div>
