@@ -84,18 +84,22 @@ export function FeaturesSection() {
     const section = sectionRef.current;
     if (!section) return;
 
-    const cards = Array.from(
-      section.querySelectorAll<HTMLElement>('[data-feature-card]')
+    const rows = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-feature-row]')
     );
 
-    if (!cards.length) return;
+    if (!rows.length) return;
 
     const reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     );
 
+    const allCards = Array.from(
+      section.querySelectorAll<HTMLElement>('[data-feature-card]')
+    );
+
     if (reducedMotion.matches) {
-      cards.forEach((card) => {
+      allCards.forEach((card) => {
         card.style.opacity = '1';
         card.style.transform = 'none';
         card.style.willChange = 'auto';
@@ -103,69 +107,78 @@ export function FeaturesSection() {
       return;
     }
 
-    let animationFrame = 0;
+    let active = true;
+    const pendingFrames: number[] = [];
 
-    const clamp = (value: number, min: number, max: number) =>
-      Math.min(Math.max(value, min), max);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
 
-    const updateCards = () => {
-      animationFrame = 0;
+          const row = entry.target as HTMLElement;
+          observer.unobserve(row);
 
-      const scrollY = window.scrollY;
-      const viewportHeight = window.innerHeight;
+          const cards = Array.from(
+            row.querySelectorAll<HTMLElement>('[data-feature-card]')
+          );
 
-      const sectionTop =
-        section.getBoundingClientRect().top + scrollY;
+          cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
 
-      // Animation starts at the beginning of the document and
-      // finishes before the feature cards reach their final positions.
-      const landingScrollY = Math.max(
-        1,
-        sectionTop - viewportHeight * 0.35
-      );
+            // Start at the top edge of the viewport.
+            const startOffset = -rect.top;
 
-      const progress = clamp(scrollY / landingScrollY, 0, 1);
+            // Random, independent delay for every card.
+            const randomDelay = Math.floor(Math.random() * 1000);
 
-      cards.forEach((card) => {
-        // The card's final document position is its landing point.
-        const cardDocumentTop =
-          card.getBoundingClientRect().top + scrollY;
+            card.style.transition = 'none';
+            card.style.transform = `translate3d(0, ${startOffset}px, 0)`;
+            card.style.opacity = '0';
+            card.style.willChange = 'transform, opacity';
 
-        // At page scroll 0, the card starts at document top (y = 0).
-        // Scrolling gradually removes this offset until it reaches
-        // its natural position in the feature grid.
-        const startOffset = cardDocumentTop;
-        const remainingOffset = startOffset * (1 - progress);
+            // Commit the starting position before beginning the fall.
+            void card.offsetHeight;
 
-        card.style.transform = `translate3d(0, ${-remainingOffset}px, 0)`;
-        card.style.opacity = String(progress);
-      });
+            const frame = window.requestAnimationFrame(() => {
+              if (!active) return;
 
-      if (progress >= 1) {
-        cards.forEach((card) => {
-          card.style.willChange = 'auto';
+              card.style.transition =
+                `transform 1500ms cubic-bezier(0.22, 0.75, 0.25, 1) ${randomDelay}ms, ` +
+                `opacity 1100ms ease-out ${randomDelay}ms`;
+
+              card.style.transform = 'translate3d(0, 0, 0)';
+              card.style.opacity = '1';
+            });
+
+            pendingFrames.push(frame);
+
+            card.addEventListener(
+              'transitionend',
+              (event) => {
+                if (event.propertyName === 'transform') {
+                  card.style.willChange = 'auto';
+                }
+              },
+              { once: true }
+            );
+          });
         });
+      },
+      {
+        root: null,
+        rootMargin: '0px 0px -10% 0px',
+        threshold: 0.05,
       }
-    };
+    );
 
-    const requestUpdate = () => {
-      if (animationFrame) return;
-      animationFrame = window.requestAnimationFrame(updateCards);
-    };
-
-    // Initial position is calculated immediately.
-    updateCards();
-
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
+    rows.forEach((row) => observer.observe(row));
 
     return () => {
-      window.removeEventListener('scroll', requestUpdate);
-      window.removeEventListener('resize', requestUpdate);
-
-      if (animationFrame) {
-        window.cancelAnimationFrame(animationFrame);
-      }
+      active = false;
+      observer.disconnect();
+      pendingFrames.forEach((frame) => {
+        window.cancelAnimationFrame(frame);
+      });
     };
   }, []);
 
@@ -173,7 +186,7 @@ export function FeaturesSection() {
     <section
       ref={sectionRef}
       id="features"
-      className="relative py-24 bg-white overflow-hidden"
+      className="relative py-24 bg-white"
     >
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
@@ -187,8 +200,7 @@ export function FeaturesSection() {
 
         <div className="space-y-20">
           {audiences.map((audience, idx) => (
-            <div key={idx}>
-              <div className="flex items-center justify-center gap-3 mb-8">
+              <div key={idx} data-feature-row>              <div className="flex items-center justify-center gap-3 mb-8">
                 <span className="text-purple-600">{audience.icon}</span>
                 <div className="text-center">
                   <h3 className="text-2xl font-bold text-gray-900">{audience.title}</h3>
