@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Starfall } from './Starfall';
 import {
   CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
   LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
@@ -79,43 +78,35 @@ function FeatureCard({ feature, index }: { feature: { icon: React.ReactNode; tit
   return (
     <div
       ref={ref}
-      className={`p-6 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-lg hover:border-purple-400/50 transition-all duration-700 text-center ${
+      className={`p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-all duration-700 text-center ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-16'
       }`}
       style={{ transitionDelay: `${index * 100}ms` }}
     >
-      <div className="text-white mb-4 flex justify-center">{feature.icon}</div>
-      <h4 className="text-lg font-semibold text-white mb-2 text-center">{feature.title}</h4>
-      <p className="text-gray-200 text-sm text-center">{feature.description}</p>
+      <div className="text-purple-600 mb-4 flex justify-center">{feature.icon}</div>
+      <h4 className="text-lg font-semibold text-gray-900 mb-2 text-center">{feature.title}</h4>
+      <p className="text-gray-600 text-sm text-center">{feature.description}</p>
     </div>
   );
 }
 
 export function FeaturesSection() {
   return (
-    <section
-      id="features"
-      className="relative py-24 overflow-hidden"
-      style={{
-        background: 'linear-gradient(135deg, #82215d 0%, #392969 60%, #1a1a2e 100%)',
-      }}
-    >
-      {/* هاله نور کهکشان در بالای بخش */}
+    <section id="features" className="relative py-24 bg-white overflow-hidden">
+      {/* هاله نور کهکشان در بالای بخش — از #82215d (چپ بالا) به سفید */}
       <div
-        className="absolute top-0 left-0 right-0 h-96 pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-80 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at 30% 0%, rgba(130, 33, 93, 0.6) 0%, rgba(57, 41, 105, 0.3) 40%, transparent 70%)',
+          background: 'radial-gradient(ellipse at 20% 0%, rgba(130, 33, 93, 0.25) 0%, rgba(57, 41, 105, 0.1) 30%, transparent 70%)',
         }}
       />
-      {/* ریزش ستاره‌ها */}
-      <Starfall />
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white text-center">
-            چرا <span className="bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">tookepa</span>؟
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 text-center">
+            چرا <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">tookepa</span>؟
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-gray-200 max-w-3xl mx-auto text-center px-4">
+          <p className="mt-4 text-base sm:text-lg text-gray-600 max-w-3xl mx-auto text-center px-4">
             تست، محصول نیست. تحلیل شکاف و نقشه مسیر، محصول است. برای هر مرحله از مسیر شغلی‌ات، ابزار مناسب داری.
           </p>
         </div>
@@ -124,10 +115,10 @@ export function FeaturesSection() {
           {audiences.map((audience, idx) => (
             <div key={idx}>
               <div className="flex items-center justify-center gap-3 mb-8">
-                <span className="text-white">{audience.icon}</span>
+                <span className="text-purple-600">{audience.icon}</span>
                 <div className="text-center">
-                  <h3 className="text-2xl font-bold text-white">{audience.title}</h3>
-                  <p className="text-sm text-gray-300">{audience.subtitle}</p>
+                  <h3 className="text-2xl font-bold text-gray-900">{audience.title}</h3>
+                  <p className="text-sm text-gray-500">{audience.subtitle}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
