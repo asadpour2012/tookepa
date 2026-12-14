@@ -79,7 +79,7 @@ function FeatureCard({ feature, index }: { feature: { icon: React.ReactNode; tit
     <div
       ref={ref}
       className={`p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-all duration-700 text-center ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-16'
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-24'
       }`}
       style={{ transitionDelay: `${index * 100}ms` }}
     >
@@ -93,11 +93,13 @@ function FeatureCard({ feature, index }: { feature: { icon: React.ReactNode; tit
 export function FeaturesSection() {
   return (
     <section id="features" className="relative py-24 bg-white overflow-hidden">
-      {/* هاله نور کهکشان در بالای بخش — از #82215d (چپ بالا) به سفید */}
+      {/* ابر گرادیان در بالای بخش — از #82215d (چپ بالا) به #392969 (راست پایین) */}
       <div
-        className="absolute top-0 left-0 right-0 h-80 pointer-events-none"
+        className="absolute top-0 left-0 right-0 h-16 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at 20% 0%, rgba(130, 33, 93, 0.25) 0%, rgba(57, 41, 105, 0.1) 30%, transparent 70%)',
+          background: 'linear-gradient(135deg, #82215d 0%, #392969 100%)',
+          maskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 0%, transparent 100%)',
         }}
       />
 
