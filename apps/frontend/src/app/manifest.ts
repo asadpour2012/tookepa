@@ -2,19 +2,18 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'tookepa — تست نگیر، مسیرت را بساز',
+    name: 'tookepa — مسیرت را بساز',
     short_name: 'tookepa',
-    description: 'پلتفرم استعدادیابی و مسیرسنجی',
+    description: 'پلتفرم استعدادیابی، مسیرسنجی و رشد فردی',
     start_url: '/',
     display: 'standalone',
-    background_color: '#f9fafb',
-    theme_color: '#0ea5e9',
-    dir: 'rtl',
-    lang: 'fa',
+    background_color: '#82215d',
+    theme_color: '#82215d',
     orientation: 'portrait',
     icons: [
-      { src: '/icons/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' },
-      { src: '/icons/icon-512.svg', sizes: '512x512', type: 'image/svg+xml' },
+      { src: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+      { src: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
+      { src: '/icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 }
