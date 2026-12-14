@@ -1,13 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import { ConstellationScene } from '@/components/three/ConstellationScene';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
-
-const ConstellationScene = dynamic(
-  () => import('@/components/three/ConstellationScene').then((m) => m.ConstellationScene),
-  { ssr: false }
-);
 
 export function HeroSection() {
   const [mounted, setMounted] = useState(false);
