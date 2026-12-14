@@ -1,3 +1,8 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Starfall } from './Starfall';
+
 const audiences = [
   {
     title: 'برای دانش‌آموزان و نوجوانان',
@@ -45,15 +50,67 @@ const audiences = [
   },
 ];
 
+function FeatureCard({ feature, index }: { feature: { icon: string; title: string; description: string }; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const direction = index % 2 === 0 ? '-translate-x-16' : 'translate-x-16';
+
+  return (
+    <div
+      ref={ref}
+      className={`p-6 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 shadow-lg hover:border-purple-400/50 transition-all duration-700 text-center ${
+        visible ? 'opacity-100 translate-x-0' : `opacity-0 ${direction}`
+      }`}
+    >
+      <div className="text-4xl mb-4 flex justify-center">{feature.icon}</div>
+      <h4 className="text-lg font-semibold text-white mb-2 text-center">{feature.title}</h4>
+      <p className="text-gray-200 text-sm text-center">{feature.description}</p>
+    </div>
+  );
+}
+
 export function FeaturesSection() {
   return (
-    <section id="features" className="py-24 bg-white">
-      <div className="container mx-auto px-4">
+    <section
+      id="features"
+      className="relative py-24 overflow-hidden"
+      style={{
+        background: 'linear-gradient(135deg, #82215d 0%, #392969 100%)',
+      }}
+    >
+      {/* هاله گرادیان */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle at 50% 0%, rgba(130, 33, 93, 0.4) 0%, transparent 70%)',
+        }}
+      />
+      {/* ریزش ستاره‌ها */}
+      <Starfall />
+
+      <div className="container mx-auto px-4 relative z-10">
         <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 text-center">
-            چرا <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">tookepa</span>؟
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-white text-center">
+            چرا <span className="bg-gradient-to-r from-purple-300 to-pink-300 bg-clip-text text-transparent">tookepa</span>؟
           </h2>
-          <p className="mt-4 text-base sm:text-lg text-gray-600 max-w-3xl mx-auto text-center px-4">
+          <p className="mt-4 text-base sm:text-lg text-gray-200 max-w-3xl mx-auto text-center px-4">
             تست، محصول نیست. تحلیل شکاف و نقشه مسیر، محصول است. برای هر مرحله از مسیر شغلی‌ات، ابزار مناسب داری.
           </p>
         </div>
@@ -63,21 +120,14 @@ export function FeaturesSection() {
             <div key={idx}>
               <div className="flex items-center justify-center gap-3 mb-8">
                 <span className="text-3xl">{audience.icon}</span>
-                <div>
-                  <h3 className="text-2xl font-bold text-gray-900">{audience.title}</h3>
-                  <p className="text-sm text-gray-500">{audience.subtitle}</p>
+                <div className="text-center">
+                  <h3 className="text-2xl font-bold text-white">{audience.title}</h3>
+                  <p className="text-sm text-gray-300">{audience.subtitle}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {audience.features.map((feature, i) => (
-                  <div
-                    key={i}
-                    className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition text-center"
-                  >
-                    <div className="text-4xl mb-4 flex justify-center">{feature.icon}</div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2 text-center">{feature.title}</h4>
-                    <p className="text-gray-600 text-sm text-center">{feature.description}</p>
-                  </div>
+                  <FeatureCard key={i} feature={feature} index={i} />
                 ))}
               </div>
             </div>
