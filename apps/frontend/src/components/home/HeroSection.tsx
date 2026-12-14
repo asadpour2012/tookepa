@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
 
 const ConstellationScene = dynamic(
   () => import('@/components/three/ConstellationScene').then((m) => m.ConstellationScene),
@@ -14,6 +15,7 @@ export function HeroSection() {
       <div className="absolute inset-0 z-0">
         <ConstellationScene />
       </div>
+      <StarDetailPanel />
       <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-4 pointer-events-none">
         <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-white drop-shadow-2xl">
           مسیرت را بساز
