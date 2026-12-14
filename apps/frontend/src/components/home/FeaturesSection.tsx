@@ -50,10 +50,10 @@ export function FeaturesSection() {
     <section id="features" className="py-24 bg-white">
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold text-gray-900">
+          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 text-center">
             چرا <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">tookepa</span>؟
           </h2>
-          <p className="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">
+          <p className="mt-4 text-base sm:text-lg text-gray-600 max-w-3xl mx-auto text-center px-4">
             تست، محصول نیست. تحلیل شکاف و نقشه مسیر، محصول است. برای هر مرحله از مسیر شغلی‌ات، ابزار مناسب داری.
           </p>
         </div>
@@ -61,14 +61,14 @@ export function FeaturesSection() {
         <div className="space-y-20">
           {audiences.map((audience, idx) => (
             <div key={idx}>
-              <div className="flex items-center gap-3 mb-8">
+              <div className="flex items-center justify-center gap-3 mb-8">
                 <span className="text-3xl">{audience.icon}</span>
                 <div>
                   <h3 className="text-2xl font-bold text-gray-900">{audience.title}</h3>
                   <p className="text-sm text-gray-500">{audience.subtitle}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {audience.features.map((feature, i) => (
                   <div
                     key={i}
