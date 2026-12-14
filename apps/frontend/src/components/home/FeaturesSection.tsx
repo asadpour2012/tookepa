@@ -72,11 +72,11 @@ export function FeaturesSection() {
                 {audience.features.map((feature, i) => (
                   <div
                     key={i}
-                    className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition"
+                    className="p-6 bg-white rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition text-center"
                   >
-                    <div className="text-4xl mb-4">{feature.icon}</div>
-                    <h4 className="text-lg font-semibold text-gray-900 mb-2">{feature.title}</h4>
-                    <p className="text-gray-600 text-sm">{feature.description}</p>
+                    <div className="text-4xl mb-4 flex justify-center">{feature.icon}</div>
+                    <h4 className="text-lg font-semibold text-gray-900 mb-2 text-center">{feature.title}</h4>
+                    <p className="text-gray-600 text-sm text-center">{feature.description}</p>
                   </div>
                 ))}
               </div>
