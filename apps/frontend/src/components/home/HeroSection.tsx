@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
 
@@ -9,11 +10,19 @@ const ConstellationScene = dynamic(
 );
 
 export function HeroSection() {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <section className="relative h-screen w-full overflow-hidden">
-      <div className="absolute inset-0 z-0">
-        <ConstellationScene />
-      </div>
+      {mounted && (
+        <div className="absolute inset-0 z-0">
+          <ConstellationScene />
+        </div>
+      )}
       <StarDetailPanel />
     </section>
   );
