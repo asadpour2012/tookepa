@@ -12,7 +12,12 @@ export function HeroSection() {
   }, []);
 
   return (
-    <section className="relative h-screen w-full overflow-hidden">
+    <section
+      className="relative h-screen w-full overflow-hidden"
+      style={{
+        background: 'linear-gradient(135deg, #82215d 0%, #392969 100%)',
+      }}
+    >
       {mounted && (
         <div className="absolute inset-0 z-0">
           <ConstellationScene />
