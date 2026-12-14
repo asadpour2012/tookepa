@@ -78,10 +78,10 @@ function FeatureCard({ feature, index }: { feature: { icon: React.ReactNode; tit
   return (
     <div
       ref={ref}
-      className={`p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-all duration-700 text-center ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-24'
+      className={`p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-all duration-1000 ease-out text-center ${
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-[100vh]'
       }`}
-      style={{ transitionDelay: `${index * 100}ms` }}
+      style={{ transitionDelay: `${index * 150}ms` }}
     >
       <div className="text-purple-600 mb-4 flex justify-center">{feature.icon}</div>
       <h4 className="text-lg font-semibold text-gray-900 mb-2 text-center">{feature.title}</h4>
