@@ -5,10 +5,10 @@
 
 | Field | Value |
 |-------|-------|
-| Last patch | P248 |
+| Last patch | P249 |
 | Last tag | `-` |
-| Time | 2026-12-14 22:20 |
-| MSG-SEED | `45b119e5` |
+| Time | 2026-12-14 22:21 |
+| MSG-SEED | `d4b3c96c` |
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -862,6 +862,16 @@
 | L268 | **`StarDetailPanel` — `id="star-detail-panel"` برای `getElementById`.** | P143r-fix2: پنل `id` نداشت. | در `StarDetailPanel`، `id="star-detail-panel"` را اضافه کنید — برای `StarConnector`. |
 | L269 | **`useThree` — `size.width`/`size.height` برای NDC.** | P143r-fix2: `window.innerWidth` استفاده شد. | در `StarConnector`، از `useThree().size` استفاده کنید — نه `window`. |
 | L270 | **`useFrame` برای چرخش (نه `setState`).** | P143k: چرخش با `setState` نبود — `useFrame` بود. | در هر انیمیشن سه‌بعدی، `useFrame` را استفاده کنید — نه `setState`. |
+| L271 | **هر تغییر در `HeroSection` (مثل حذف لایه محو) که کهکشان را خراب می‌کند باید فوراً برگردانده شود.** | P242–P243: حذف لایه محو سفید و اضافه کردن ابر گرادیان باعث شد کهکشان خراب شود. | قبل از هر تغییر در `HeroSection`، اسکرین‌شات بگیرید و بعد از تغییر مقایسه کنید. |
+| L272 | **`IntersectionObserver` روی خود کارت (با `translate-y-[100vh]`) کار نمی‌کند** — چون کارت از دید خارج است و هرگز تشخیص داده نمی‌شود. | P244: `FeatureCard` با `IntersectionObserver` روی خودش، کارت‌ها را مخفی نگه می‌داشت. | `IntersectionObserver` را روی **والد** (بخش) قرار دهید، نه روی خود کارت. |
+| L273 | **ابر گرادیان بین دو بخش با گرادیان شعاعی کهکشان هماهنگ نیست** — کهکشان `radial-gradient` با مرکز پایین-راست دارد، اما ابر خطی یا شعاعی از پایین، خط افقی تیز ایجاد می‌کند. | P242–P243: ابر گرادیان `radial-gradient(ellipse at 50% 100%, ...)` یک لکه بیضی جدا ایجاد کرد و بریدگی دیده شد. | برای انتقال نامحسوس، **پایین کهکشان را در خود `HeroSection` به سفید محو کنید** (با `linear-gradient` به `#ffffff`)، نه با ابر جدا. |
+| L274 | **رنگ دقیق پایین کهکشان `#82215d` است** — چون `GradientBackground` یک `radial-gradient` با مرکز در `(size, size)` (پایین-راست) دارد. | P242: `GradientBackground.tsx` — `createRadialGradient(size, size, 0, size, size, size * 1.4)` با `#82215d` در مرکز. | برای هماهنگی، ابر گرادیان `FeaturesSection` باید از `#82215d` شروع شود و به `transparent` برسد (نه `#392969`). |
+| L275 | **کارت‌ها باید از پایین `body` (`translate-y-[100vh]`) به جایگاه سقوط کنند** — نه از بالا (`-translate-y-24`) یا اطراف. | P244: تغییر `-translate-y-24` به `translate-y-[100vh]` با `IntersectionObserver` روی والد. | برای افکت سقوط از پایین، `translate-y-[100vh]` + `IntersectionObserver` روی بخش + `transitionDelay` آبشاری. |
+| L276 | **`StarDetailPanel` باید در `HeroSection` (یا `page.tsx`) باشد تا با کلیک روی ستاره نمایش داده شود.** | P219: `StarDetailPanel` در `page.tsx` اضافه شد اما `HeroSection` تغییر نکرد. | `StarDetailPanel` را در `HeroSection` (داخل `section`) قرار دهید تا با `selectedStar` از استور هماهنگ باشد. |
+| L277 | **پچ‌های بزرگ در `input.txt` (بیش از ۳–۴ بلوک) ممکن است ناقص اجرا شوند** — بعضی بلوک‌ها نادیده گرفته می‌شوند. | P219: ۴ بلوک، ۳ بلوک FAIL شدند. | حداکثر ۲–۳ بلوک در هر `input.txt` (طبق L81). |
+| L278 | **`git checkout` با فایل‌های uncommitted (مثل `.idea/workspace.xml` و `.next`) مسدود می‌شود** — باید stash یا حذف شوند. | P207–P210: `.next` و `.idea/workspace.xml` مانع checkout شدند. | قبل از `git checkout`، `git stash` یا `git rm --cached` برای فایل‌های uncommitted. |
+| L279 | **`.next` نباید در Git ردیابی شود** — باید در `.gitignore` باشد. | P210: ۱۵۴ فایل `.next` از ردیابی خارج شد. | `apps/frontend/.next/` را به `.gitignore` اضافه کنید (از ابتدا). |
+| L280 | **`next/font/google` برای Vazirmatn و Lalezar** — باید `subsets: ['arabic', 'latin']` و `display: 'swap'` داشته باشد. | P226: `fonts.ts` با `Vazirmatn` و `Lalezar` ایجاد شد. | در `layout.tsx`، `className={vazirmatn.variable}` را به `<html>` اضافه کنید و `font-sans` را در `body` تنظیم کنید. |
 
 
 
