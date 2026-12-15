@@ -5,10 +5,10 @@
 
 | Field | Value |
 |-------|-------|
-| Last patch | P307 |
+| Last patch | P308 |
 | Last tag | `-` |
-| Time | 2026-12-15 22:01 |
-| MSG-SEED | `209d90cd` |
+| Time | 2026-12-15 22:43 |
+| MSG-SEED | `c62773c1` |
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -1153,3 +1153,21 @@
 5. برای به‌روزرسانی سند، از قالب واقعی و تأییدشده run.py استفاده کن.
 6. تا دریافت خروجی موفق، تغییر سند را قطعی اعلام نکن.
 
+### 36-10. تجربه‌های جدید Prisma 8 و محیط توسعه
+
+- در پروژه از Prisma ORM نسخه `8.0.0-rc.28` استفاده شده است؛ API آن را با الگوهای Prisma نسخه‌های قبلی اشتباه نگیر.
+- مرجع داخلی API این پروژه، درس‌های L236 تا L247 همین سند است؛ پیش از جست‌وجوی مجدد API ابتدا آن‌ها را بخوان.
+- جست‌وجوی نام‌هایی مانند `ModelDelegate` و `findMany` در declarationها، روش قابل اتکایی برای کشف API این نسخه نیست؛ پیدا نشدن این نام‌ها به معنی نبود CRUD نیست.
+- نمونه عملی تأییدشده در `apps/backend/src/modules/assessment/assessment.service.ts`:
+  - ایجاد: `Model.create({...})` بدون wrapper به نام `data`.
+  - جست‌وجو: `Model.where({...}).first()`.
+  - به‌روزرسانی: `Model.where({...}).update({...})`.
+  - رابطه‌ها: `.include('responses')` و `.include('scores')`.
+  - شمارش: `.aggregate((a) => ({ n: a.count() }))`.
+- نمونه‌های واقعی پروژه را پیش از طراحی تغییرات سرویس‌ها بررسی کن؛ به‌خصوص `assessment.service.ts` و `report.service.ts`.
+- در بررسی Auth، وجود Map حافظه، استفاده از Math.random، نقش ثابت STUDENT و نبود ایجاد/بازیابی User از دیتابیس در نسخه مشاهده‌شده AuthService تأیید شد؛ پیش از تغییر، قرارداد واقعی مدل‌ها و migration را بررسی کن.
+- فایل‌های Prisma مشاهده‌شده در `apps/backend/src/prisma/` شامل `contract.prisma`، `contract.json`، `contract.d.ts`، `schema.prisma`، `db.ts`، `prisma.module.ts` و `prisma.service.ts` هستند. در بررسی انجام‌شده فایلی در `apps/backend/prisma/` گزارش نشد.
+- تصمیم تأییدشده: PostgreSQL منبع حقیقت OTP و Rate Limit باشد و OTP به Redis وابسته نباشد. طراحی ذخیره‌سازی باید با قرارداد واقعی دیتابیس سازگار باشد.
+- در Windows PowerShell، تنظیم UTF-8 کنسول به‌تنهایی کافی نیست؛ تنظیم `InputEncoding`، `OutputEncoding`، `$OutputEncoding` و پیش‌فرض Encoding فرمان‌های Get-Content، Set-Content، Add-Content و Out-File در Profile انجام شد.
+- خروجی صحیح فارسی در PowerShell پس از اعمال تنظیمات فوق تأیید شد. برای دستورهای خواندن و نوشتن فایل در پروژه همچنان UTF-8 را صریح مشخص کن؛ به‌ویژه در اسکریپت‌ها و محیط‌هایی که Profile بارگذاری نمی‌شود.
+- هنگام تغییر برنامه‌ای PROJECT_CONTEXT.md، کدگذاری UTF-8 و وجود احتمالی BOM را حفظ کن تا متن فارسی یا ابتدای فایل آسیب نبیند.
