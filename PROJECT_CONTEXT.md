@@ -5,10 +5,10 @@
 
 | Field | Value |
 |-------|-------|
-| Last patch | P309 |
+| Last patch | P310 |
 | Last tag | `-` |
-| Time | 2026-12-15 22:57 |
-| MSG-SEED | `d3982e5c` |
+| Time | 2026-12-15 23:32 |
+| MSG-SEED | `c25c0502` |
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -1186,3 +1186,65 @@
 - پیش از تغییر قرارداد `OtpProvider` یا انتقال اعتبارسنجی به PostgreSQL، تمام محل‌های استفاده از `verify()` و پیاده‌سازی Providerها بررسی شوند؛ از دوگانگی مسئولیت اعتبارسنجی جلوگیری شود.
 - این یافته‌ها فقط وضعیت سورس مشاهده‌شده را توصیف می‌کنند و اثبات‌کننده اجرای Migration یا وضعیت واقعی دیتابیس نیستند.
 - برای ادامه بررسی Migration، ابتدا `migration.json`، `migration.ts` و فایل‌های مرتبط با tooling را تحلیل کن؛ هیچ Migration یا فرمان تغییردهنده دیتابیس را بدون شناخت کامل سازوکار و تأیید کاربر اجرا نکن.
+
+### 36-12. ممیزی مستقل شاخه dev و اصلاح یافته‌های قبلی
+
+> مبنای این ممیزی: GitHub repository `asadpour2012/tookepa`، branch `dev`، آخرین HEAD مشاهده‌شده `bed0a20788cd3db46eda0cb7a4c45b597e8553fc` با عنوان `14050924: home & login`. Commit مربوط به P309 برابر `52c04eb77a9ca0964fe07b469028af99f2b8fca6` است. SHA فایل PROJECT_CONTEXT در GitHub یک Blob SHA است، نه Commit SHA.
+
+#### 36-12-1. اصلاح سابقه Kavenegar
+
+- در درخت واقعی branch `dev` فایل `apps/backend/src/modules/auth/otp/kavenegar-otp.provider.ts` وجود ندارد.
+- مسیرهای جایگزین `kavenegar.provider.ts` و `kavenegar.service.ts` نیز در درخت فعلی وجود ندارند.
+- بااین‌حال `otp.module.ts` فایل `./kavenegar-otp.provider.js` را Import می‌کند؛ بنابراین Import در سورس فعلی حل‌نشده است و احتمال خطای TypeScript/Build وجود دارد. تا اجرای واقعی Build، خطای Build را قطعی اعلام نکن.
+- بررسی Commit P306 نشان داد آن Commit فقط `PROJECT_CONTEXT.md` را تغییر داده و فایل Provider یا فایل سورس دیگری را اضافه نکرده است.
+- بنابراین ادعای قبلی «بازیابی KavenegarOtpProvider در P306» و توضیح رفتار ارسال/مدیریت خطای Provider در Section 36-11 با شواهد GitHub تأیید نمی‌شود و نباید مبنای توسعه قرار گیرد.
+- `ConsoleOtpProvider.verify()` در سورس فعلی همیشه true برمی‌گرداند؛ اعتبارسنجی کد در AuthService با مقایسه مقدار ذخیره‌شده انجام می‌شود.
+- پیش از ساخت Provider کاوه‌نگار، قرارداد `OtpProvider`، محل فراخوانی `verify()`، مسئولیت اعتبارسنجی و تست‌های موردنیاز را مشخص کن.
+- شماره فرستنده تأییدشده پروژه `10001101011` است؛ اما `apps/backend/.env.example` در branch فعلی مقدار `KAVENEGAR_SENDER=10004346` دارد. این مغایرت باید در پچ سورس اصلاح شود.
+
+#### 36-12-2. احراز هویت و شناسه User
+
+- AuthService فعلی OTP را در `Map` حافظه نگه می‌دارد؛ TTL دو دقیقه، حداکثر پنج تلاش و تولید کد با Math.random در همان سرویس قرار دارند.
+- تصمیم تأییدشده پروژه همچنان PostgreSQL به‌عنوان منبع حقیقت OTP و Rate Limit است؛ Redis جایگزین این تصمیم نیست.
+- AuthService پس از تأیید OTP، User را از دیتابیس پیدا یا ایجاد نمی‌کند و نقش را ثابت `STUDENT` قرار می‌دهد.
+- JWT subject فعلی شماره موبایل است؛ درحالی‌که `User.id` در contract.prisma از نوع CUID است و `Assessment.userId` به `User.id` ارجاع می‌دهد.
+- JwtStrategy مقدار `payload.sub` را به‌عنوان `userId` برمی‌گرداند و AssessmentController همان مقدار را به AssessmentService می‌دهد. این ناسازگاری هویت باید پیش از توسعه بیشتر Assessment اصلاح شود.
+- راهکار پیشنهادی: پس از OTP، User با phone در PostgreSQL پیدا یا ایجاد شود و شناسه واقعی User.id در JWT sub قرار گیرد؛ phone به‌عنوان claim مستقل باقی بماند.
+- fallback ناامن `dev-secret-change-me` در AuthModule و JwtStrategy وجود دارد. اصلاح آن باید با مدیریت امن تنظیمات محیطی و رفتار روشن در نبود JWT_SECRET همراه باشد.
+- قرارداد انتقال Token بین فرانت و بک‌اند در سورس مشاهده‌شده Bearer است: frontend localStorage و backend ExtractJwt.fromAuthHeaderAsBearerToken. پیش از تغییر به Cookie، قرارداد را دوباره از هر دو طرف بررسی کن.
+
+#### 36-12-3. Prisma و Migration
+
+- نسخه‌های مشاهده‌شده در apps/backend/package.json: Prisma CLI برابر `8.0.0-rc.43`، پکیج‌های ORM برابر `8.0.0-rc.28` و `@prisma/client` برابر `^7.10.1` هستند. این اختلاف نیازمند بررسی سازگاری است؛ نسخه‌ها را خودسرانه تغییر نده.
+- root package.json اسکریپت‌های db:migrate و db:generate را به prisma:migrate و prisma:generate در workspace backend ارجاع می‌دهد؛ اما این دو اسکریپت در apps/backend/package.json تعریف نشده‌اند. این فرمان‌ها در وضعیت فعلی معتبر نیستند و اجرا نشوند.
+- هر دو Migration اول و دوم در انتهای migration.ts دارای `MigrationCLI.run(import.meta.url, M)` هستند. هر یادداشت قبلی مبنی بر نبود این فراخوانی در Migration اول نادرست است.
+- وجود MigrationCLI.run به معنی Apply شدن Migration روی دیتابیس نیست. تولید/Orchestration فایل Migration با اجرای تغییرات روی دیتابیس دو مرحله متفاوت‌اند.
+- PrismaService فقط db را Wrap می‌کند و PrismaModule آن را Global ثبت می‌کند؛ این دو فایل Migration runner نیستند.
+- Migration دوم ۳۳ عملیات دارد: ۴ destructive، ۳ widening و ۲۶ additive.
+- عملیات تخریبی شامل Drop جدول Post و ستون‌های User.name، User.username و User.email است.
+- عملیات افزودن User.phone به NOT NULL پیش‌شرط خالی بودن جدول User دارد.
+- Precheck عملیات تخریبی وجود اشیا را بررسی می‌کند؛ نبود داده یا وجود Backup را تضمین نمی‌کند.
+- هیچ Migration یا فرمان تغییردهنده دیتابیس در این ممیزی اجرا نشده است. وضعیت واقعی DB همچنان نامعلوم است.
+- قرارداد جاری contract.prisma شامل مدل Invite است؛ اما Snapshot نهایی Migration دوم و refs/db.json به Snapshot قدیمی‌تر فاقد Invite اشاره دارند.
+- InvitesService از `prisma.orm.public.Invite` استفاده می‌کند؛ در صورت نبود جدول Invite در DB، عملیات سرویس ممکن است شکست بخورد.
+- schema.prisma فایل قدیمی با generator `prisma-client-js` است و با مسیر contract.prisma/ORM 8 تفاوت دارد؛ نقش آن را مشخص کن و بدون بررسی حذف نکن.
+- پیش از اصلاح Migrationها، تطبیق contract.prisma، contract.json، snapshots، refs/db.json، migration.json، migration.ts و ops.json لازم است.
+- اجرای `db init`، `db migrate`، `db update` یا هر فرمان تغییردهنده دیتابیس بدون شناخت کامل tooling، Backup و تأیید صریح کاربر ممنوع است.
+
+#### 36-12-4. سایر یافته‌های بک‌اند
+
+- AssessmentService.submitAnswer الگوی read-then-write دارد و عملیات upsert اتمیک نیست؛ درخواست‌های هم‌زمان می‌توانند مشکل ایجاد کنند.
+- AssessmentService.complete ایجاد Scoreها و تغییر وضعیت Assessment را در Transaction واحد انجام نمی‌دهد؛ پیش از اصلاح، قابلیت Transaction در API واقعی ORM 8 بررسی شود.
+- برای تغییر سرویس‌ها، نمونه‌های API واقعی Prisma 8 در Section 36-10 و فایل‌های سرویس فعلی مرجع‌اند؛ API نسخه‌های قبلی را فرض نکن.
+- فرانت و بک‌اند در انتقال Bearer Token هم‌راستا هستند؛ این هم‌راستایی، ناسازگاری مقدار JWT sub و User.id را برطرف نمی‌کند.
+
+#### 36-12-5. وضعیت مخزن و اعتبارسنجی
+
+- آخرین HEAD مشاهده‌شده branch dev برابر `bed0a20788cd3db46eda0cb7a4c45b597e8553fc` است؛ Commit P309 والد آن است.
+- Commit P306 فقط تغییر کانتکست داشته و Provider کاوه‌نگار را به سورس اضافه نکرده است.
+- `.next` در درخت Git فعلی ردیابی نشده و در `.gitignore` ریشه نیز مستثنا شده است.
+- تعدادی فایل `.idea` در Git ردیابی می‌شوند؛ پاک‌سازی آن‌ها موضوعی جداگانه است و بدون بررسی تغییر نده.
+- Commit آخر شامل تغییرات قابل‌توجه Home، Login، Header، Footer و صحنه سه‌بعدی است؛ وجود Commit به‌تنهایی تأیید بصری یا موفقیت Build نیست.
+- در این ممیزی Build، Type-check، Lint، Test و Migration status اجرا نشده‌اند؛ هیچ‌کدام را موفق اعلام نکن.
+- شواهد GitHub فقط وضعیت سورس branch را نشان می‌دهد و وضعیت فایل محلی، node_modules، متغیرهای محیطی یا دیتابیس را اثبات نمی‌کند.
+- پیش از هر پچ سورس، فایل تازه را از branch یا محیط هدف بخوان؛ طرح اصلاح را با کاربر هماهنگ کن و تغییرات را کوچک و مستقل نگه دار.
