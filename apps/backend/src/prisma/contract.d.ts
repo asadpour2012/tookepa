@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'9dc3217a7eabf9d61221d84c4cbd398115d1c1ac7abb4a2d19d092dcd70776b2'>;
+  StorageHashBase<'02842a4c8c5143e583b6ebcc930ef89e8eb0b2cb6ccb63970ac4aac6aa4961fb'>;
 export type ExecutionHash =
-  ExecutionHashBase<'9526bd429c623158827a715a2af32f61648a6fe8a946ccb9aef0f7050e3d92a6'>;
+  ExecutionHashBase<'66c668ba703f5e4c091cbd3eb9ff68055a9e347ef64c0443c99c1e0596f33b7b'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -438,6 +438,25 @@ export namespace Models {
     tools: FieldOutputTypes['public']['Job']['tools'];
     readonly [RelationKeys]?: never;
   };
+  export type public_OtpChallenge = {
+    attempts: FieldOutputTypes['public']['OtpChallenge']['attempts'];
+    codeHash: FieldOutputTypes['public']['OtpChallenge']['codeHash'];
+    consumedAt: FieldOutputTypes['public']['OtpChallenge']['consumedAt'];
+    createdAt: FieldOutputTypes['public']['OtpChallenge']['createdAt'];
+    expiresAt: FieldOutputTypes['public']['OtpChallenge']['expiresAt'];
+    id: FieldOutputTypes['public']['OtpChallenge']['id'];
+    phone: FieldOutputTypes['public']['OtpChallenge']['phone'];
+    readonly [RelationKeys]?: never;
+  };
+  export type public_OtpRateLimit = {
+    blockedUntil: FieldOutputTypes['public']['OtpRateLimit']['blockedUntil'];
+    id: FieldOutputTypes['public']['OtpRateLimit']['id'];
+    phone: FieldOutputTypes['public']['OtpRateLimit']['phone'];
+    requestCount: FieldOutputTypes['public']['OtpRateLimit']['requestCount'];
+    updatedAt: FieldOutputTypes['public']['OtpRateLimit']['updatedAt'];
+    windowStartedAt: FieldOutputTypes['public']['OtpRateLimit']['windowStartedAt'];
+    readonly [RelationKeys]?: never;
+  };
   export type public_Report = {
     algorithmVersion: FieldOutputTypes['public']['Report']['algorithmVersion'];
     assessmentId: FieldOutputTypes['public']['Report']['assessmentId'];
@@ -502,6 +521,8 @@ export declare const models: {
     ChildProfile: Models.public_ChildProfile;
     Invite: Models.public_Invite;
     Job: Models.public_Job;
+    OtpChallenge: Models.public_OtpChallenge;
+    OtpRateLimit: Models.public_OtpRateLimit;
     Report: Models.public_Report;
     Response: Models.public_Response;
     Score: Models.public_Score;
@@ -831,6 +852,128 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly OtpChallenge: {
+              columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly codeHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly consumedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'OtpChallenge_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'OtpChallenge_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'OtpChallenge_phone_createdAt_idx_898659e9';
+                  readonly prefix: 'OtpChallenge_phone_createdAt_idx';
+                  readonly columns: readonly ['phone', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
+            readonly OtpRateLimit: {
+              columns: {
+                readonly blockedUntil: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly phone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly windowStartedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['phone'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -1230,6 +1373,14 @@ type ContractBase = Omit<
     };
     readonly Invite: { readonly namespace: 'public' & NamespaceId; readonly model: 'Invite' };
     readonly Job: { readonly namespace: 'public' & NamespaceId; readonly model: 'Job' };
+    readonly OtpChallenge: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OtpChallenge';
+    };
+    readonly OtpRateLimit: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OtpRateLimit';
+    };
     readonly Report: { readonly namespace: 'public' & NamespaceId; readonly model: 'Report' };
     readonly Response: { readonly namespace: 'public' & NamespaceId; readonly model: 'Response' };
     readonly Score: { readonly namespace: 'public' & NamespaceId; readonly model: 'Score' };
@@ -1544,6 +1695,117 @@ type ContractBase = Omit<
                 readonly titleEn: { readonly column: 'titleEn' };
                 readonly titleFa: { readonly column: 'titleFa' };
                 readonly tools: { readonly column: 'tools' };
+              };
+            };
+          };
+          readonly OtpChallenge: {
+            readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly codeHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly consumedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'OtpChallenge';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
+                readonly codeHash: { readonly column: 'codeHash' };
+                readonly consumedAt: { readonly column: 'consumedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly phone: { readonly column: 'phone' };
+              };
+            };
+          };
+          readonly OtpRateLimit: {
+            readonly fields: {
+              readonly blockedUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly phone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly windowStartedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'OtpRateLimit';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly blockedUntil: { readonly column: 'blockedUntil' };
+                readonly id: { readonly column: 'id' };
+                readonly phone: { readonly column: 'phone' };
+                readonly requestCount: { readonly column: 'requestCount' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly windowStartedAt: { readonly column: 'windowStartedAt' };
               };
             };
           };
@@ -2037,6 +2299,39 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Job';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'OtpChallenge';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'OtpRateLimit';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'OtpRateLimit';
+            readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
         },

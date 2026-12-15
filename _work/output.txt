@@ -1,21 +1,20 @@
-# MSG-SEED: c25c0502
+# MSG-SEED: 3175192e
 [APPLY]
 
-# PATCH_ID: 310
+# PATCH_ID: 315
 
-[P310] [PYTHON] ثبت ممیزی مستقل GitHub و اصلاح یافته‌های Migration و OTP
-  | OK: Section 36-12 appended
-  | UTF8_BOM: False
-  | BYTES: 154007
+[P315] [PYTHON] افزودن مدل‌های ذخیره‌سازی OTP و Rate Limit به قرارداد دیتابیس
+  | [OK] Added OtpChallenge and OtpRateLimit models
+  | [INFO] contract.json and migration files were not modified
   [OK]   exit 0
 
 ============================================================
-PATCH_ID: 310  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 315  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0310-20261215-233229.txt
+[ARCH] _work\applied\P0315-20261216-000051.txt
        input.txt emptied - ready for next patch
 
-[GIT] commit: patch 310: 20261215-233229
+[GIT] commit: patch 315: 20261216-000051
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -24,11 +23,22 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 5 files
+MODIFIED: 16 files
+  .idea/workspace.xml
+  _work/output.txt
+  apps/backend/.env.example
+  apps/backend/src/modules/auth/auth.service.ts
+  apps/backend/src/modules/auth/otp/console-otp.provider.ts
+  apps/backend/src/modules/auth/otp/otp-provider.interface.ts
+  apps/backend/src/prisma/contract.prisma
+  apps/backend/tsconfig.build.tsbuildinfo
+  apps/frontend/tsconfig.tsbuildinfo
+  apps/backend/src/modules/auth/auth.service.spec.ts
+  apps/backend/src/modules/auth/otp/kavenegar-otp.provider.spec.ts
   apps/backend/src/modules/auth/otp/kavenegar-otp.provider.ts
   apps/frontend/public/images/
   apps/frontend/src/app/fonts.ts
   apps/frontend/src/components/home/AudienceScene.tsx
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
-TOTAL FILES: 196
-LAST: P310  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 198
+LAST: P315  OK:1  SKIP:0  FAIL:0

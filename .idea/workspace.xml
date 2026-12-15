@@ -5,7 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14050924: home &amp; login">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/otp/console-otp.provider.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/otp/console-otp.provider.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/otp/otp-provider.interface.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/otp/otp-provider.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/prisma/contract.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/prisma/contract.d.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/prisma/contract.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/prisma/contract.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/prisma/contract.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/prisma/contract.prisma" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -93,7 +103,7 @@
       <workItem from="1797189395934" duration="1784000" />
       <workItem from="1797222286430" duration="3790000" />
       <workItem from="1797241109257" duration="11166000" />
-      <workItem from="1797326342816" duration="21686000" />
+      <workItem from="1797326342816" duration="23940000" />
     </task>
     <task id="LOCAL-00001" summary="14050924: home &amp; login">
       <option name="closed" value="true" />
@@ -103,7 +113,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797363693049</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="14050924: home &amp; login">
+      <option name="closed" value="true" />
+      <created>1797364985086</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1797364985086</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

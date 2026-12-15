@@ -48,8 +48,7 @@ export class AuthService {
     }
     record.attempts++;
 
-    const ok = await this.otp.verify(phone, code);
-    if (!ok || record.code !== code) {
+    if (record.code !== code) {
       throw new UnauthorizedException('کد نادرست است');
     }
 

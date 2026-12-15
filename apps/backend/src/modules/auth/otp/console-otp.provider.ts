@@ -10,8 +10,4 @@ export class ConsoleOtpProvider implements OtpProvider {
     this.logger.log(`[DEV OTP] phone=${phone} code=${code}`);
   }
 
-  async verify(phone: string, code: string): Promise<boolean> {
-    // در dev، اعتبارسنجی واقعی در AuthService با store انجام می‌شود
-    return true;
-  }
 }

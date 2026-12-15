@@ -129,6 +129,30 @@ model Subscription {
   createdAt DateTime @default(now())
 }
 
+// OTP challenge storage — PostgreSQL is the source of truth.
+model OtpChallenge {
+  id        String    @id @onCreate(cuid(2))
+  phone     String
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int       @default(0)
+  consumedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@index([expiresAt])
+}
+
+// Per-phone OTP request rate limit.
+model OtpRateLimit {
+  id              String    @id @onCreate(cuid(2))
+  phone           String    @unique
+  windowStartedAt DateTime
+  requestCount    Int       @default(0)
+  blockedUntil    DateTime?
+  updatedAt       temporal.UpdatedAt
+}
+
 // P137a: Invite model — فرم دعوت بتا (تصمیم ۱۱ — کانال‌های بتا: والدین/مدارس)
 model Invite {
   id        String       @id @onCreate(cuid(2))
