@@ -1,21 +1,21 @@
-# MSG-SEED: d3982e5c
+# MSG-SEED: c25c0502
 [APPLY]
 
-# PATCH_ID: 309
+# PATCH_ID: 310
 
-[P309] [PYTHON] ثبت تجربه‌های جدید Prisma Migration و OTP در PROJECT_CONTEXT.md
-  | OK: Section 36-11 appended
+[P310] [PYTHON] ثبت ممیزی مستقل GitHub و اصلاح یافته‌های Migration و OTP
+  | OK: Section 36-12 appended
   | UTF8_BOM: False
-  | BYTES: 144444
+  | BYTES: 154007
   [OK]   exit 0
 
 ============================================================
-PATCH_ID: 309  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 310  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0309-20261215-225750.txt
+[ARCH] _work\applied\P0310-20261215-233229.txt
        input.txt emptied - ready for next patch
 
-[GIT] commit: patch 309: 20261215-225750
+[GIT] commit: patch 310: 20261215-233229
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -24,26 +24,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 27 files
-  .idea/workspace.xml
-  _work/.patch_id
-  _work/output.txt
-  apps/backend/.env.example
-  apps/backend/src/main.ts
-  apps/backend/src/modules/auth/otp/otp.module.ts
-  apps/backend/tsconfig.build.tsbuildinfo
-  apps/backend/tsconfig.tsbuildinfo
-  apps/frontend/src/app/(auth)/login/page.tsx
-  apps/frontend/src/app/lab/constellation/page.tsx
-  apps/frontend/src/app/layout.tsx
-  apps/frontend/src/app/page.tsx
-  apps/frontend/src/components/home/CTASection.tsx
-  apps/frontend/src/components/home/FeaturesSection.tsx
-  apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/home/HowItWorksSection.tsx
-  apps/frontend/src/components/layout/Footer.tsx
-  apps/frontend/src/components/layout/Header.tsx
-  apps/frontend/src/components/three/ConstellationScene.tsx
-  apps/frontend/src/lib/auth.ts
+MODIFIED: 5 files
+  apps/backend/src/modules/auth/otp/kavenegar-otp.provider.ts
+  apps/frontend/public/images/
+  apps/frontend/src/app/fonts.ts
+  apps/frontend/src/components/home/AudienceScene.tsx
+  apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 196
-LAST: P309  OK:1  SKIP:0  FAIL:0
+LAST: P310  OK:1  SKIP:0  FAIL:0
