@@ -5,30 +5,52 @@ import { vazirmatn, lalezar } from './fonts';
 export const metadata: Metadata = {
   metadataBase: new URL('https://tookepa.ir'),
   title: {
-    default: 'tookepa — مسیرت را بساز',
-    template: '%s | tookepa',
+    default: 'توکپا | استعدادیابی و شناخت مسیر تحصیلی و شغلی',
+    template: '%s | توکپا',
   },
-  description: 'پلتفرم استعدادیابی، مسیرسنجی و رشد فردی. تحلیل شکاف، نقشه ۹۰ روزه و بانک شغلی بومی برای دانش‌آموزان، صاحبان کسب‌وکار و سازمان‌ها.',
-  keywords: ['استعدادیابی', 'مسیر شغلی', 'تحلیل شکاف', 'نقشه ۹۰ روزه', 'تست استعداد', 'انتخاب رشته', 'tookepa'],
-  authors: [{ name: 'tookepa' }],
-  creator: 'tookepa',
+  description:
+    'توکپا بستری برای شناخت استعدادها و علایق و بررسی مسیرهای تحصیلی و شغلی است. نوجوانان ۱۵ تا ۱۸ سال می‌توانند ارزیابی اولیه را انجام دهند و با گزارش تحلیلی، مسیر رشد خود را آگاهانه‌تر بررسی کنند.',
+  applicationName: 'توکپا',
+  keywords: [
+    'استعدادیابی نوجوانان',
+    'تست شخصیت شناسی شغلی',
+    'شناخت استعداد',
+    'شناخت علایق شغلی',
+    'انتخاب رشته تحصیلی',
+    'انتخاب شغل',
+    'تحلیل شکاف مهارتی',
+    'برنامه ریزی مسیر شغلی',
+    'توکپا',
+  ],
+  authors: [{ name: 'توکپا' }],
+  creator: 'توکپا',
+  publisher: 'توکپا',
+  alternates: {
+    canonical: '/',
+  },
   openGraph: {
     type: 'website',
     locale: 'fa_IR',
     url: 'https://tookepa.ir',
-    siteName: 'tookepa',
-    title: 'tookepa — مسیرت را بساز',
-    description: 'با تحلیل علمی استعداد و علاقه، شغل رؤیایی‌ات را پیدا کن و نقشه ۹۰ روزه دریافت کن.',
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'tookepa' }],
+    siteName: 'توکپا',
+    title: 'توکپا | استعدادت را بشناس، مسیرت را بساز',
+    description:
+      'با ارزیابی علایق و توانمندی‌ها، مسیرهای تحصیلی و شغلی متناسب با خودت را آگاهانه‌تر بررسی کن.',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'توکپا؛ مسیرت را بساز',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'tookepa — مسیرت را بساز',
-    description: 'با تحلیل علمی استعداد و علاقه، شغل رؤیایی‌ات را پیدا کن.',
+    title: 'توکپا | استعدادت را بشناس، مسیرت را بساز',
+    description:
+      'شناخت استعدادها و علایق، بررسی مسیرهای شغلی و برنامه‌ریزی برای قدم‌های بعدی.',
     images: ['/og-image.png'],
-  },
-  alternates: {
-    canonical: '/',
   },
   robots: {
     index: true,
@@ -42,7 +64,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    title: 'tookepa',
+    title: 'توکپا',
     statusBarStyle: 'black-translucent',
   },
   icons: {
@@ -52,7 +74,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#82215d',
+  themeColor: '#28143f',
   width: 'device-width',
   initialScale: 1,
 };
@@ -62,7 +84,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${lalezar.variable}`}>
-      <body className="min-h-screen bg-white font-sans text-gray-900">{children}</body>
+      <body className="min-h-screen bg-white font-sans text-gray-900">
+        {children}
+      </body>
     </html>
   );
 }

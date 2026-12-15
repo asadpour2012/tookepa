@@ -1,53 +1,125 @@
 import Link from 'next/link';
 
+const footerGroups = [
+  {
+    title: 'شناخت و رشد',
+    links: [
+      { label: 'خدمات توکپا', href: '/#features' },
+      { label: 'مخاطبان توکپا', href: '/#audiences' },
+      { label: 'مسیر استفاده', href: '/#how-it-works' },
+      { label: 'نمونه گزارش', href: '/sample-report' },
+    ],
+  },
+  {
+    title: 'اکوسیستم توکپا',
+    links: [
+      { label: 'چشم‌انداز و قابلیت‌های آینده', href: '/#future' },
+      { label: 'شبکه استعدادها و فرصت‌های شغلی', href: '/#future' },
+      { label: 'همکاری سازمانی و تجاری', href: '/#future' },
+      { label: 'شبکه مشاوران و متخصصان', href: '/#future' },
+    ],
+  },
+  {
+    title: 'راهنما و ارتباط',
+    links: [
+      { label: 'تعرفه‌ها', href: '/pricing' },
+      { label: 'پرسش‌های متداول', href: '/faq' },
+      { label: 'تماس با ما', href: '/contact' },
+      { label: 'حریم خصوصی', href: '/privacy' },
+      { label: 'شرایط استفاده', href: '/terms' },
+    ],
+  },
+];
+
 export function Footer() {
   return (
-    <footer className="bg-black/80 border-t border-white/10 py-16">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+    <footer className="relative overflow-hidden border-t border-white/10 bg-[#17102c] py-16 text-white">
+      <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-[#39296a]/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-[#83205e]/20 blur-3xl" />
+
+      <div className="container relative mx-auto px-4">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+            <Link
+              href="/"
+              className="inline-flex bg-gradient-to-l from-[#83205e] to-[#39296a] bg-clip-text text-3xl font-black text-transparent"
+            >
               tookepa
             </Link>
-            <p className="mt-4 text-sm text-gray-400 leading-relaxed">
-              پلتفرم استعدادیابی، مسیرسنجی و رشد فردی. تست نگیر، مسیرت را بساز.
+
+            <p className="mt-5 max-w-xs text-sm leading-8 text-white/65">
+              توکپا بستری هوشمند برای شناخت استعدادها، رشد فردی،
+              توسعه آموزشی و حرفه‌ای و ایجاد ارتباط میان افراد،
+              متخصصان و کسب‌وکارهاست.
+            </p>
+
+            <p className="mt-4 max-w-xs text-xs leading-7 text-white/45">
+              از شناخت توانمندی‌ها تا ساخت فرصت‌های تازه برای رشد،
+              یادگیری و همکاری.
             </p>
           </div>
 
-          <div>
-            <h4 className="font-semibold text-white mb-4">محصول</h4>
-            <ul className="space-y-3 text-sm text-gray-400">
-              <li><Link href="#features" className="hover:text-white transition">ویژگی‌ها</Link></li>
-              <li><Link href="#how-it-works" className="hover:text-white transition">نحوه کار</Link></li>
-              <li><Link href="/sample-report" className="hover:text-white transition">نمونه گزارش</Link></li>
-              <li><Link href="/pricing" className="hover:text-white transition">قیمت‌گذاری</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-white mb-4">پشتیبانی</h4>
-            <ul className="space-y-3 text-sm text-gray-400">
-              <li><Link href="/faq" className="hover:text-white transition">سوالات متداول</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition">تماس با ما</Link></li>
-              <li><Link href="/privacy" className="hover:text-white transition">حریم خصوصی</Link></li>
-              <li><Link href="/terms" className="hover:text-white transition">شرایط استفاده</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-white mb-4">ما را دنبال کنید</h4>
-            <ul className="space-y-3 text-sm text-gray-400">
-              <li><a href="https://instagram.com/tookepa" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">اینستاگرام</a></li>
-              <li><a href="https://t.me/tookepa" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">تلگرام</a></li>
-              <li><a href="https://linkedin.com/company/tookepa" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">لینکدین</a></li>
-            </ul>
-          </div>
+          {footerGroups.map((group) => (
+            <div key={group.title}>
+              <h2 className="mb-5 text-sm font-bold text-white">
+                {group.title}
+              </h2>
+              <ul className="space-y-3 text-sm text-white/60">
+                {group.links.map((link) => (
+                  <li key={`${group.title}-${link.label}`}>
+                    <Link
+                      href={link.href}
+                      className="transition-colors duration-200 hover:text-[#d9a8c8]"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
 
-        <div className="mt-12 pt-8 border-t border-white/10 text-center text-sm text-gray-500">
-          <p>© ۲۰۲۶ tookepa. تمامی حقوق محفوظ است.</p>
-          <p className="mt-2 text-xs">
-            این پلتفرم یک ابزار خودشناسی و برنامه‌ریزی است و جایگزین تشخیص بالینی یا مشاوره تخصصی روان‌شناسی نیست.
+        <div className="mt-14 border-t border-white/10 pt-8">
+          <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-right">
+            <p className="text-sm text-white/50">
+              © ۲۰۲۶ توکپا. تمامی حقوق محفوظ است.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-white/55">
+              <a
+                href="https://instagram.com/tookepa"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                اینستاگرام
+              </a>
+              <a
+                href="https://t.me/tookepa"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                تلگرام
+              </a>
+              <a
+                href="https://linkedin.com/company/tookepa"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                لینکدین
+              </a>
+            </div>
+          </div>
+
+          <p className="mx-auto mt-6 max-w-4xl text-center text-xs leading-8 text-white/40">
+            نتایج ارزیابی توکپا برای خودشناسی و برنامه‌ریزی آموزشی و شغلی
+            ارائه می‌شوند و به‌تنهایی تشخیص قطعی درباره توانایی، آینده یا
+            مناسب بودن یک شغل نیستند. این ابزار جایگزین تشخیص بالینی یا
+            مشاوره تخصصی روان‌شناسی نیست. قابلیت‌های معرفی‌شده در چشم‌انداز
+            توسعه نیز لزوماً در نسخه فعلی فعال نیستند.
           </p>
         </div>
       </div>

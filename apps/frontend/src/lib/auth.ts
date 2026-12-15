@@ -10,6 +10,7 @@ export function saveToken(token: string, user: AuthUser): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(TOKEN_KEY, token);
   localStorage.setItem(USER_KEY, JSON.stringify(user));
+  window.dispatchEvent(new Event('tookepa-auth-change'));
 }
 
 export function getToken(): string | null {
@@ -36,4 +37,5 @@ export function logout(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  window.dispatchEvent(new Event('tookepa-auth-change'));
 }

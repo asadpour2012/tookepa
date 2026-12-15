@@ -80,9 +80,14 @@ function GalaxyGradientBackground() {
   );
 }
 
-export function ConstellationScene() {
+export function ConstellationScene({ onReady }: { onReady?: () => void }) {
   return (
     <Canvas
+      onCreated={() => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => onReady?.());
+        });
+      }}
       camera={{ position: [0, 18, 40], fov: 55, near: 0.1, far: 200 }}
       gl={{
         antialias: false,
@@ -91,6 +96,7 @@ export function ConstellationScene() {
         outputColorSpace: THREE.SRGBColorSpace,
         powerPreference: 'high-performance',
         alpha: false,
+        preserveDrawingBuffer: true,
       }}
       dpr={[1, 1.5]}
       className="!absolute inset-0"

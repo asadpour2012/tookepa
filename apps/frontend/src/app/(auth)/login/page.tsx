@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 import { saveToken, type AuthUser } from '@/lib/auth';
+import { ConstellationScene } from '@/components/three/ConstellationScene';
 
 interface VerifyResponse {
   accessToken: string;
@@ -17,14 +18,26 @@ export default function LoginPage() {
   const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setReducedMotion(
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
+  }, []);
 
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
     if (!/^09\d{9}$/.test(phone)) {
       setError('شماره موبایل باید با 09 شروع و ۱۱ رقم باشد');
       return;
     }
+
     setLoading(true);
     try {
       await apiFetch<{ sent: boolean }>('/auth/request-otp', {
@@ -42,10 +55,12 @@ export default function LoginPage() {
   async function handleVerifyOtp(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
     if (!/^\d{6}$/.test(code)) {
       setError('کد باید ۶ رقم باشد');
       return;
     }
+
     setLoading(true);
     try {
       const res = await apiFetch<VerifyResponse>('/auth/verify-otp', {
@@ -62,69 +77,197 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center px-6">
-      <div className="card w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center mb-2">ورود به tookepa</h2>
-        <p className="text-sm text-gray-500 text-center mb-6">
-          {step === 'phone'
-            ? 'شماره موبایل خود را وارد کنید'
-            : 'کد ۶ رقمی ارسال‌شده را وارد کنید'}
-        </p>
+    <main
+      dir="rtl"
+      className="relative isolate flex h-screen h-dvh min-h-0 items-center justify-center overflow-hidden bg-[#090615] px-4 py-3 sm:px-6"
+    >
+      {/* Static galaxy appears immediately, then gives way to the live scene. */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <picture
+          className="absolute inset-0 block"
+          style={{
+            opacity: sceneReady && !reducedMotion ? 0 : 1,
+            transition: 'opacity 1200ms ease',
+          }}
+        >
+          <source
+            media="(max-width: 767px)"
+            srcSet="/images/galaxy/tookepa-galaxy-750x1334.png"
+          />
+          <source
+            media="(max-width: 1199px)"
+            srcSet="/images/galaxy/tookepa-galaxy-1024x1365.png"
+          />
+          <img
+            src="/images/galaxy/tookepa-galaxy-1920x1080.png"
+            alt=""
+            className="h-full w-full object-cover"
+          />
+        </picture>
 
-        {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
-            {error}
+        {mounted && !reducedMotion && (
+          <div
+            className="absolute inset-0"
+            style={{
+              opacity: sceneReady ? 0.9 : 0,
+              transition: 'opacity 1400ms ease',
+            }}
+          >
+            <ConstellationScene onReady={() => setSceneReady(true)} />
           </div>
         )}
 
-        {step === 'phone' ? (
-          <form onSubmit={handleRequestOtp} className="space-y-4">
-            <input
-              type="tel"
-              inputMode="numeric"
-              placeholder="09123456789"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="input-field"
-              maxLength={11}
-              disabled={loading}
-            />
-            <button type="submit" className="btn-primary w-full" disabled={loading}>
-              {loading ? 'در حال ارسال...' : 'دریافت کد'}
-            </button>
-          </form>
-        ) : (
-          <form onSubmit={handleVerifyOtp} className="space-y-4">
-            <p className="text-sm text-gray-600 text-center">
-              کد به {phone} ارسال شد (در dev: console بک‌اند)
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(9,6,21,0.42),rgba(22,10,39,0.25)_48%,rgba(9,6,21,0.72))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_10%,rgba(9,6,21,0.48)_100%)]" />
+      </div>
+
+      <div className="relative z-10 flex max-h-full w-full max-w-md flex-col items-center justify-center">
+        <div className="mb-4 shrink-0 text-center">
+          <div className="mb-1 text-3xl font-black tracking-[0.16em] text-white drop-shadow-[0_0_24px_rgba(131,32,94,0.65)]">
+            tookepa
+          </div>
+          <p className="text-sm font-medium tracking-wide text-white/75">
+            شبکه هوشمند رشد و ارتباط
+          </p>
+        </div>
+
+        <section className="w-full shrink-0 overflow-hidden rounded-[26px] border border-white/25 bg-[linear-gradient(145deg,rgba(57,41,106,0.025),rgba(20,12,39,0.045)_55%,rgba(131,32,94,0.025))] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.10),0_0_30px_rgba(57,41,106,0.05)] backdrop-blur-[5px] sm:p-7">
+          <div className="mb-5 text-center">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/5 shadow-[0_0_24px_rgba(131,32,94,0.18)]">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-7 w-7 text-white"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                />
+                <path
+                  d="M19 10.2V7.5A2.5 2.5 0 0 0 16.5 5h-9A2.5 2.5 0 0 0 5 7.5v9A2.5 2.5 0 0 0 7.5 19h9a2.5 2.5 0 0 0 2.5-2.5v-2.7"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+
+            <h1 className="text-2xl font-extrabold text-white sm:text-[28px]">
+              {step === 'phone' ? 'به توکپا خوش آمدید' : 'تأیید شماره همراه'}
+            </h1>
+            <p className="mt-3 text-sm leading-7 text-white/65">
+              {step === 'phone'
+                ? 'برای ورود به دنیای ارتباط، یادگیری و رشد، شماره موبایل خود را وارد کنید.'
+                : 'کد یک‌بارمصرف ارسال‌شده را وارد کنید تا وارد حساب خود شوید.'}
             </p>
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="123456"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              className="input-field text-center text-2xl tracking-widest"
-              maxLength={6}
-              disabled={loading}
-            />
-            <button type="submit" className="btn-primary w-full" disabled={loading}>
-              {loading ? 'در حال تأیید...' : 'تأیید و ورود'}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStep('phone');
-                setCode('');
-                setError(null);
-              }}
-              className="text-sm text-gray-500 hover:text-gray-700 w-full"
-              disabled={loading}
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 rounded-xl border border-red-300/25 bg-red-500/10 px-4 py-3 text-sm leading-6 text-red-100"
             >
-              تغییر شماره
-            </button>
-          </form>
-        )}
+              {error}
+            </div>
+          )}
+
+          {step === 'phone' ? (
+            <form onSubmit={handleRequestOtp} className="space-y-5">
+              <label className="block">
+                <span className="mb-2 block text-sm font-medium text-white/85">
+                  شماره موبایل
+                </span>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  dir="ltr"
+                  placeholder="09123456789"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full rounded-xl border border-white/20 bg-black/20 px-4 py-4 text-left text-base text-white outline-none transition placeholder:text-white/35 focus:border-[#b66aab] focus:ring-2 focus:ring-[#83205e]/40 disabled:opacity-50"
+                  maxLength={11}
+                  disabled={loading}
+                  required
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="group relative w-full overflow-hidden rounded-xl bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-4 font-bold text-white shadow-[0_8px_28px_rgba(90,27,91,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_34px_rgba(131,32,94,0.4)] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={loading}
+              >
+                <span className="relative z-10">
+                  {loading ? 'در حال ارسال کد...' : 'دریافت کد ورود'}
+                </span>
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyOtp} className="space-y-5">
+              <p className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm leading-6 text-white/75">
+                کد تأیید برای شماره{' '}
+                <span dir="ltr" className="inline-block font-semibold text-white">
+                  {phone}
+                </span>{' '}
+                ارسال شد.
+              </p>
+
+              <label className="block">
+                <span className="mb-2 block text-sm font-medium text-white/85">
+                  کد ۶ رقمی
+                </span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  dir="ltr"
+                  placeholder="ــــــ"
+                  value={code}
+                  onChange={(e) =>
+                    setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                  }
+                  className="w-full rounded-xl border border-white/20 bg-black/20 px-4 py-4 text-center text-2xl font-bold tracking-[0.55em] text-white outline-none transition placeholder:text-white/35 focus:border-[#b66aab] focus:ring-2 focus:ring-[#83205e]/40 disabled:opacity-50"
+                  maxLength={6}
+                  disabled={loading}
+                  required
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-4 font-bold text-white shadow-[0_8px_28px_rgba(90,27,91,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_34px_rgba(131,32,94,0.4)] disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={loading}
+              >
+                {loading ? 'در حال بررسی...' : 'تأیید کد و ورود'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setStep('phone');
+                  setCode('');
+                  setError(null);
+                }}
+                className="w-full py-2 text-sm text-white/65 transition hover:text-white disabled:opacity-50"
+                disabled={loading}
+              >
+                تغییر شماره موبایل
+              </button>
+            </form>
+          )}
+
+          <div className="mt-5 border-t border-white/10 pt-3 text-center">
+            <p className="text-xs leading-6 text-white/45">
+              با ورود به توکپا، مسیر تازه‌ای برای شناخت، ارتباط و پیشرفت آغاز می‌کنید.
+            </p>
+          </div>
+        </section>
+
+        <p className="mt-3 shrink-0 text-[11px] text-white/35">
+          tookepa · مسیر رشد، ارتباط و فرصت
+        </p>
       </div>
     </main>
   );

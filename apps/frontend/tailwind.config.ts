@@ -5,6 +5,8 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        sans: ['var(--font-vazirmatn)', 'Tahoma', 'sans-serif'],
+        display: ['var(--font-lalezar)', 'var(--font-vazirmatn)', 'sans-serif'],
         vazir: ['var(--font-vazir)', 'sans-serif'],
       },
       colors: {

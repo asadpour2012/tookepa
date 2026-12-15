@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import {
   CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
   LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
@@ -8,267 +9,236 @@ import {
   BuildingIcon, FamilyIcon, ToolIcon,
 } from './FeatureIcons';
 
+const AudienceScene = dynamic(() => import('./AudienceScene'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-full w-full animate-pulse bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-950" />
+  ),
+});
+
 const audiences = [
   {
-    title: 'برای دانش‌آموزان و نوجوانان',
-    subtitle: '۷ تا ۱۸ سال',
-    image: 'https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'دانش‌آموزان در محیط آموزشی و یادگیری',
-    icon: <CompassIcon className="w-8 h-8" />,
+    title: 'برای نوجوانان؛ شناخت بهتر خود و آینده',
+    subtitle: 'مخاطب اصلی نسخه فعلی · ۱۵ تا ۱۸ سال',
+    variant: 'students' as const,
+    icon: <CompassIcon className="h-8 w-8" />,
+    status: 'available',
+    statusLabel: 'نسخه فعلی',
+    description: 'از شناخت علایق و ویژگی‌های فردی شروع کن و ببین چه مسیرهای شغلی می‌توانند با تو تناسب داشته باشند.',
     features: [
-      { icon: <CompassIcon />, title: 'تحلیل شکاف', description: 'دقیقاً می‌فهمی برای رسیدن به شغل رؤیایی‌ات چه شکاف‌هایی داری.' },
-      { icon: <MapIcon />, title: 'نقشه ۹۰ روزه', description: 'یک برنامه گام‌به‌گام و عملی برای پر کردن شکاف‌ها در ۹۰ روز.' },
-      { icon: <BriefcaseIcon />, title: 'بانک شغلی بومی', description: 'بیش از ۲۰۰ شغل با اطلاعات درآمد، تقاضا و مسیر ورود در بازار ایران.' },
-      { icon: <ChartIcon />, title: 'پیگیری پیشرفت', description: 'پیشرفتت را در طول زمان دنبال کن و نقشه‌ات را به‌روز کن.' },
+      { icon: <CompassIcon />, title: 'ارزیابی چندبُعدی', description: 'بررسی علایق شغلی، ویژگی‌های شخصیتی، توانایی‌های شناختی و ارزش‌های کاری.' },
+      { icon: <TargetIcon />, title: 'نتیجه اولیه رایگان', description: 'آشنایی با تیپ علاقه شغلی، سه شغل پیشنهادی و زمینه‌های اصلی قابل بهبود.' },
+      { icon: <ClipboardIcon />, title: 'گزارش تحلیلی', description: 'در گزارش کامل، شناخت دقیق‌تر ابعاد ارزیابی و تحلیل فاصله تا مسیرهای پیشنهادی را دریافت کن.' },
+      { icon: <MapIcon />, title: 'برنامه اقدام ۹۰ روزه', description: 'گزارش کامل می‌تواند مسیر پیشنهادی و گام‌های اجرایی ۹۰ روز آینده را در اختیارت قرار دهد.' },
     ],
   },
   {
-    title: 'برای صاحبان کسب‌وکار',
-    subtitle: 'کارآفرینان و صاحبان ایده',
-    image: 'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'تیم کارآفرینی در حال همکاری و برنامه‌ریزی',
-    icon: <LightbulbIcon className="w-8 h-8" />,
+    title: 'برای والدین؛ همراهی آگاهانه‌تر',
+    subtitle: 'همراه مسیر رشد فرزند',
+    variant: 'organization' as const,
+    icon: <FamilyIcon className="h-8 w-8" />,
+    status: 'available',
+    statusLabel: 'در محدوده MVP',
+    description: 'به‌جای تصمیم‌گیری به‌جای فرزند، او را در شناخت توانمندی‌ها و بررسی انتخاب‌های آینده همراهی کنید.',
     features: [
-      { icon: <LightbulbIcon />, title: 'ارزیابی ایده', description: 'ایده‌ات را قبل از سرمایه‌گذاری بسنج. آیا در بازار ایران شدنی است؟' },
-      { icon: <ScaleIcon />, title: 'ریسک‌سنجی ایران‌محور', description: 'نمره ریسک در ۸ بُعد: بازار، رقابت، ارز، مجوز، سرمایه و...' },
-      { icon: <ClipboardIcon />, title: 'نقشه راه‌اندازی', description: '۱۰ گام ۳۰ روزه برای شروع کسب‌وکار خرد خانگی یا استارتاپ.' },
-      { icon: <TrendIcon />, title: 'سناریوسازی', description: 'سه سناریو ۱۲ ماهه برای مسیر پیش رو، با فرض‌های واقعی.' },
+      { icon: <UsersIcon />, title: 'شناخت بهتر فرزند', description: 'نتایج ارزیابی را به زبان روشن‌تر ببینید و درباره مسیرهای احتمالی گفت‌وگو کنید.' },
+      { icon: <ClipboardIcon />, title: 'گزارش قابل بررسی', description: 'گزارش کامل، نقاط قوت و زمینه‌های قابل توسعه را با جزئیات بیشتری توضیح می‌دهد.' },
+      { icon: <TargetIcon />, title: 'گام‌های عملی', description: 'برنامه ۹۰ روزه گزارش می‌تواند به تبدیل شناخت به اقدام‌های مشخص کمک کند.' },
+      { icon: <ToolIcon />, title: 'توجه به حریم خصوصی', description: 'امکان مدیریت اطلاعات و درخواست حذف داده‌ها در تجربه والدین پیش‌بینی شده است.' },
     ],
   },
   {
-    title: 'برای جویای کار و شاغل',
-    subtitle: '۱۹ تا ۳۰ سال',
-    image: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'جوانان در حال یادگیری و توسعه مهارت‌های شغلی',
-    icon: <BriefcaseIcon className="w-8 h-8" />,
+    title: 'برای دانشجویان و بزرگسالان؛ توسعه مسیر حرفه‌ای',
+    subtitle: 'چشم‌انداز توسعه محصول',
+    variant: 'career' as const,
+    icon: <BriefcaseIcon className="h-8 w-8" />,
+    status: 'planned',
+    statusLabel: 'مسیر توسعه',
+    description: 'توکپا در چشم‌انداز بلندمدت خود، تنها به انتخاب شغل اول محدود نمی‌شود؛ تغییر مسیر و رشد حرفه‌ای نیز بخشی از این مسیر است.',
     features: [
-      { icon: <RefreshIcon />, title: 'تغییر مسیر شغلی', description: 'مسیرت را اشتباه رفته‌ای؟ تحلیل شکاف مهارتی و نقشه بازآموزی بگیر.' },
-      { icon: <TargetIcon />, title: 'تطبیق با شغل هدف', description: 'فاصله مهارت‌های فعلی‌ات تا شغل رؤیایی را دقیق ببین.' },
-      { icon: <BookIcon />, title: 'منابع یادگیری', description: 'کتاب، دوره و وب‌سایت فارسی برای هر شکاف مهارتی.' },
-      { icon: <UsersIcon />, title: 'شبکه‌سازی', description: 'با مشاوران و متخصصان مسیر شغلی‌ات در ارتباط باش.' },
+      { icon: <RefreshIcon />, title: 'بازنگری مسیر شغلی', description: 'کمک به بررسی تناسب مسیر فعلی با علایق و توانمندی‌های فردی.' },
+      { icon: <TargetIcon />, title: 'تحلیل شکاف مهارتی', description: 'شناخت فاصله میان توانمندی‌های فعلی و نیازهای مسیر حرفه‌ای موردنظر.' },
+      { icon: <BookIcon />, title: 'یادگیری هدفمند', description: 'پیشنهاد منابع و فعالیت‌های یادگیری متناسب با نیازهای توسعه فردی.' },
+      { icon: <TrendIcon />, title: 'رشد در طول زمان', description: 'طراحی تجربه‌ای برای بازبینی هدف‌ها و دنبال کردن پیشرفت حرفه‌ای.' },
     ],
   },
   {
-    title: 'برای سازمان‌ها و مشاوران',
-    subtitle: 'B2B — مدارس، شرکت‌ها، مشاوران',
-    image: 'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=85',
-    imageAlt: 'محیط کاری مدرن و همکاری سازمانی',
-    icon: <BuildingIcon className="w-8 h-8" />,
+    title: 'برای کسب‌وکارها، مدارس و شبکه متخصصان',
+    subtitle: 'چشم‌انداز همکاری‌های سازمانی',
+    variant: 'business' as const,
+    icon: <BuildingIcon className="h-8 w-8" />,
+    status: 'planned',
+    statusLabel: 'مسیر توسعه',
+    description: 'در چشم‌انداز توکپا، سازمان‌ها می‌توانند ظرفیت‌ها و نیازهای خود را بهتر بشناسند، استعدادها را کشف کنند، عملکرد را بهبود دهند و با مشاوران، متخصصان و سایر کسب‌وکارها ارتباط برقرار کنند.',
     features: [
-      { icon: <BuildingIcon />, title: 'پنل سازمان', description: 'ویژگی‌های شخصیتی موردانتظار را تعریف کن و استعدادهای مطابق را ببین.' },
-      { icon: <ChartIcon />, title: 'رتبه‌بندی استعداد', description: 'فقط نمرات و برچسب‌ها — بدون متن آزاد. هم‌راستا با حریم خصوصی.' },
-      { icon: <FamilyIcon />, title: 'گزارش والدین', description: 'گزارش حرفه‌ای و قابل ارائه به والدین، به زبان ساده و محافظه‌کارانه.' },
-      { icon: <ToolIcon />, title: 'ابزار مشاوره', description: 'زمان مشاوره را نصف کن. تحلیل شکاف خودکار و نقشه راه آماده.' },
+      { icon: <BuildingIcon />, title: 'شناخت و ارزیابی سازمانی', description: 'ارزیابی ظرفیت‌ها، شناخت نیازها و شناسایی زمینه‌های بهبود و توسعه کسب‌وکار.' },
+      { icon: <ChartIcon />, title: 'مدیریت و پایش عملکرد', description: 'کمک به مدیریت فعالیت‌های روزانه، پیگیری اهداف و شناسایی فاصله عملکرد با برنامه‌ها.' },
+      { icon: <FamilyIcon />, title: 'شبکه ارتباط و همکاری', description: 'ایجاد ارتباط میان مشاوران، متخصصان، مدارس، افراد مستعد و سازمان‌های نیازمند همکاری.' },
+      { icon: <ScaleIcon />, title: 'فرصت‌های رشد و بازار', description: 'فراهم شدن زمینه معرفی توانمندی‌ها، فرصت‌های شغلی، همکاری حرفه‌ای و عرضه محصولات و خدمات در شبکه توکپا.' },
     ],
   },
 ];
 
-
-
-function FeatureCard({
-  feature,
-}: {
+function FeatureCard({ feature }: {
   feature: { icon: React.ReactNode; title: string; description: string };
 }) {
   return (
-    <div
-      data-feature-card
-      className="p-6 bg-gray-50 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-500/50 transition-[box-shadow,border-color] duration-300 ease-out text-center"
-      style={{
-        opacity: 0,
-        transform: 'translate3d(0, 0, 0)',
-        willChange: 'transform, opacity',
-      }}
-    >
-      <div className="text-purple-600 mb-4 flex justify-center">{feature.icon}</div>
-      <h4 className="text-lg font-semibold text-gray-900 mb-2 text-center">{feature.title}</h4>
-      <p className="text-gray-600 text-sm text-center">{feature.description}</p>
-    </div>
+    <article className="group/card rounded-2xl border border-slate-200/80 bg-white/95 p-5 text-right shadow-[0_8px_30px_rgba(30,27,75,0.06)] transition duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-[0_16px_38px_rgba(109,40,217,0.12)] sm:p-6">
+      <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700 transition-transform duration-300 group-hover/card:scale-110">
+        {feature.icon}
+      </div>
+      <h4 className="mb-2 text-base font-bold text-slate-900 sm:text-lg">{feature.title}</h4>
+      <p className="text-sm leading-7 text-slate-600">{feature.description}</p>
+    </article>
   );
 }
 
 export function FeaturesSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const rows = Array.from(
-      section.querySelectorAll<HTMLElement>('[data-feature-row]')
-    );
-
-    if (!rows.length) return;
-
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    );
-
-    const allCards = Array.from(
-      section.querySelectorAll<HTMLElement>('[data-feature-card]')
-    );
-
-    if (reducedMotion.matches) {
-      allCards.forEach((card) => {
-        card.style.opacity = '1';
-        card.style.transform = 'none';
-        card.style.willChange = 'auto';
-      });
-      return;
-    }
-
-    let active = true;
-    const pendingFrames: number[] = [];
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-
-          const row = entry.target as HTMLElement;
-          observer.unobserve(row);
-
-          const cards = Array.from(
-            row.querySelectorAll<HTMLElement>('[data-feature-card]')
-          );
-
-          cards.forEach((card) => {
-            const rect = card.getBoundingClientRect();
-
-            // Start at the top edge of the viewport.
-            const startOffset = -rect.top;
-
-            // Random, independent delay for every card.
-            const randomDelay = Math.floor(Math.random() * 1000);
-
-            card.style.transition = 'none';
-            card.style.transform = `translate3d(0, ${startOffset}px, 0)`;
-            card.style.opacity = '0';
-            card.style.willChange = 'transform, opacity';
-
-            // Commit the starting position before beginning the fall.
-            void card.offsetHeight;
-
-            const frame = window.requestAnimationFrame(() => {
-              if (!active) return;
-
-              card.style.transition =
-                `transform 1500ms cubic-bezier(0.22, 0.75, 0.25, 1) ${randomDelay}ms, ` +
-                `opacity 1100ms ease-out ${randomDelay}ms`;
-
-              card.style.transform = 'translate3d(0, 0, 0)';
-              card.style.opacity = '1';
-            });
-
-            pendingFrames.push(frame);
-
-            card.addEventListener(
-              'transitionend',
-              (event) => {
-                if (event.propertyName === 'transform') {
-                  card.style.willChange = 'auto';
-                }
-              },
-              { once: true }
-            );
-          });
-        });
-      },
-      {
-        root: null,
-        rootMargin: '0px 0px -10% 0px',
-        threshold: 0.05,
-      }
-    );
-
-    rows.forEach((row) => observer.observe(row));
-
-    return () => {
-      active = false;
-      observer.disconnect();
-      pendingFrames.forEach((frame) => {
-        window.cancelAnimationFrame(frame);
-      });
-    };
-  }, []);
-
   return (
-    <section
-      ref={sectionRef}
-      id="features"
-      className="relative py-24 bg-white"
-    >
-      <div className="container mx-auto px-4 relative z-10">
-        <div className="text-center mb-16">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-gray-900 text-center">
-            چرا <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">tookepa</span>؟
-          </h2>
-          <p className="mt-4 text-base sm:text-lg text-gray-600 max-w-3xl mx-auto text-center px-4">
-            تست، محصول نیست. تحلیل شکاف و نقشه مسیر، محصول است. برای هر مرحله از مسیر شغلی‌ات، ابزار مناسب داری.
-          </p>
-        </div>
+    <>
+      <section id="features" className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
+        <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-purple-100/50 blur-3xl" />
+        <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
-        <div className="space-y-24">
-          {audiences.map((audience, idx) => (
-            <div
-              key={idx}
-              data-feature-row
-              className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-12 items-center"
-            >
-              <div
-                className={`relative group lg:col-span-2 ${
-                  idx % 2 === 0 ? 'lg:order-1' : 'lg:order-2'
-                }`}
-              >
-                <div className="relative overflow-hidden rounded-[2rem] shadow-xl aspect-[4/3] lg:aspect-[4/5]">
-                  <img
-                    src={audience.image}
-                    alt={audience.imageAlt}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-950/55 via-transparent to-transparent" />
-                  <div className="absolute bottom-5 right-5 left-5 text-white">
-                    <div className="inline-flex items-center gap-2 rounded-full bg-white/20 backdrop-blur-md border border-white/30 px-4 py-2">
-                      <span className="text-white">{audience.icon}</span>
-                      <span className="text-sm font-medium">{audience.subtitle}</span>
+        <div className="container relative z-10 mx-auto px-4">
+          <header className="mx-auto mb-20 max-w-3xl text-center">
+            <span className="inline-flex rounded-full border border-purple-200 bg-purple-50 px-4 py-2 text-xs font-bold text-purple-700">
+              از شناخت استعداد تا ساختن فرصت
+            </span>
+            <h2 className="mt-5 text-3xl font-black leading-relaxed text-gray-900 sm:text-4xl md:text-5xl">
+              توکپا؛ فراتر از یک ابزار ارزیابی
+            </h2>
+            <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
+              توکپا چشم‌اندازی فراتر از یک آزمون دارد؛ بستری هوشمند برای شناخت
+              استعدادها، توسعه توانمندی‌ها، تصمیم‌گیری آگاهانه و ایجاد ارتباط
+              میان افراد، متخصصان، مراکز آموزشی و کسب‌وکارها. از شناخت فردی
+              آغاز می‌کنیم و مسیر را به رشد و همکاری در یک شبکه گسترده پیوند می‌دهیم.
+            </p>
+          </header>
+
+          <div id="audiences" className="space-y-24 sm:space-y-32">
+            {audiences.map((audience, idx) => (
+              <article key={audience.variant} className="grid grid-cols-1 items-center gap-9 lg:grid-cols-5 lg:gap-12">
+                <div className={`relative lg:col-span-2 ${idx % 2 === 0 ? 'lg:order-1' : 'lg:order-2'}`}>
+                  <div className="group relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-white shadow-[0_25px_70px_rgba(30,27,75,0.2)] ring-1 ring-slate-900/5 lg:aspect-[4/5]">
+                    <AudienceScene variant={audience.variant} />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                    <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3">
+                      <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-2 text-white backdrop-blur-xl">
+                        <span>{audience.icon}</span>
+                        <span className="text-xs font-semibold sm:text-sm">{audience.subtitle}</span>
+                      </div>
+                      <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-md">
+                        0{idx + 1} / 04
+                      </span>
                     </div>
                   </div>
+                  <div className={`absolute -z-10 h-2/3 w-2/3 rounded-[2rem] blur-sm ${
+                    idx === 0 ? '-bottom-5 -right-5 bg-fuchsia-200/70' :
+                    idx === 1 ? '-bottom-5 -left-5 bg-indigo-200/70' :
+                    idx === 2 ? '-right-5 -top-5 bg-cyan-200/60' :
+                    '-bottom-5 -right-5 bg-violet-200/70'
+                  }`} />
                 </div>
-                <div className="absolute -z-10 -bottom-4 -right-4 w-2/3 h-2/3 rounded-[2rem] bg-purple-100/70" />
-              </div>
 
-              <div
-                className={`lg:col-span-3 ${
-                  idx % 2 === 0 ? 'lg:order-2' : 'lg:order-1'
-                }`}
-              >
-                <div className="flex items-center gap-3 mb-7">
-                  <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-purple-100 text-purple-700 shrink-0">
-                    {audience.icon}
-                  </span>
-                  <div>
-                    <h3 className="text-2xl md:text-3xl font-bold text-gray-900">
-                      {audience.title}
-                    </h3>
-                    <p className="text-sm text-gray-500 mt-1">{audience.subtitle}</p>
+                <div className={`lg:col-span-3 ${idx % 2 === 0 ? 'lg:order-2' : 'lg:order-1'}`}>
+                  <div className="mb-7 flex items-start gap-4">
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 shadow-sm ring-1 ring-purple-200/70">
+                      {audience.icon}
+                    </span>
+                    <div className="min-w-0">
+                      <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                        audience.status === 'available'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-amber-50 text-amber-700'
+                      }`}>
+                        {audience.statusLabel}
+                      </span>
+                      <h3 className="mt-2 text-xl font-black leading-relaxed text-gray-900 sm:text-2xl md:text-3xl">
+                        {audience.title}
+                      </h3>
+                      <p className="mt-2 text-sm leading-8 text-gray-600">{audience.description}</p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {audience.features.map((feature, i) => (
+                      <FeatureCard key={`${audience.variant}-${i}`} feature={feature} />
+                    ))}
                   </div>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {audience.features.map((feature, i) => (
-                    <FeatureCard
-                      key={i}
-                      feature={feature}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section id="future" className="relative overflow-hidden bg-[#17102c] py-24 text-white sm:py-28">
+        <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-purple-700/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-700/20 blur-3xl" />
+        <div className="container relative mx-auto grid items-center gap-12 px-4 lg:grid-cols-2">
+          <div>
+            <span className="inline-flex rounded-full border border-fuchsia-300/20 bg-fuchsia-300/10 px-4 py-2 text-xs font-bold text-fuchsia-200">
+              چشم‌انداز بلندمدت توکپا
+            </span>
+            <h2 className="mt-6 text-3xl font-black leading-relaxed sm:text-4xl">
+              از شناخت فردی تا توسعه یک اکوسیستم هوشمند
+            </h2>
+            <p className="mt-6 text-base leading-9 text-purple-100/80">
+              توکپا با شناخت استعدادها و نیازهای افراد آغاز می‌کند، اما مقصد آن
+              ساخت یک شبکه پویا برای رشد فردی، آموزشی و اقتصادی است. افراد
+              می‌توانند مسیر توسعه خود را دنبال کنند؛ سازمان‌ها ظرفیت‌هایشان
+              را بشناسند؛ متخصصان و مشاوران ارتباط برقرار کنند و کسب‌وکارها
+              فرصت‌های همکاری، معرفی و عرضه محصولات و خدمات خود را گسترش دهند.
+            </p>
+            <p className="mt-4 text-sm leading-8 text-purple-200/70">
+              این قابلیت‌ها چشم‌انداز توسعه توکپا را نشان می‌دهند و به معنای
+              فعال بودن همه آن‌ها در نسخه فعلی نیست. قابلیت‌های قابل استفاده
+              امروز در بخش‌های مربوط به نسخه فعلی مشخص شده‌اند.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            {[
+              ['شناخت و تشخیص', 'ارزیابی استعدادها، توانمندی‌ها و نیازهای فردی و سازمانی'],
+              ['رشد و یادگیری', 'تمرین‌ها و برنامه‌های توسعه فردی و کسب‌وکار'],
+              ['مدیریت اهداف', 'برنامه‌ریزی روزانه و پیگیری هدف‌های کوتاه‌مدت و بلندمدت'],
+              ['پایش پیشرفت', 'بررسی عملکرد و شناسایی فاصله با اهداف تعیین‌شده'],
+              ['شبکه استعدادها', 'معرفی توانمندی‌ها و ارتباط افراد با فرصت‌های حرفه‌ای'],
+              ['شبکه مشاوران', 'ارتباط مدارس، مشاوران، متخصصان و مراکز آموزشی'],
+              ['همکاری تجاری', 'شبکه‌سازی و ایجاد فرصت همکاری میان کسب‌وکارها'],
+              ['بازار توکپا', 'معرفی و در آینده عرضه محصولات و خدمات در شبکه تجاری'],
+            ].map(([title, description], index) => (
+              <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-md sm:p-6">
+                <span className="text-xs font-bold text-fuchsia-300">۰{index + 1}</span>
+                <h3 className="mt-4 text-base font-bold sm:text-lg">{title}</h3>
+                <p className="mt-2 text-xs leading-7 text-purple-100/65 sm:text-sm">{description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="report-preview" className="bg-white py-20 sm:py-24">
+        <div className="container mx-auto px-4">
+          <div className="overflow-hidden rounded-[2rem] border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-8 shadow-sm sm:p-12">
+            <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+              <div>
+                <span className="text-xs font-bold text-purple-700">قبل از تصمیم‌گیری، با خروجی آشنا شو</span>
+                <h2 className="mt-3 text-2xl font-black leading-relaxed text-gray-900 sm:text-3xl">
+                  نمونه گزارش توکپا را ببین
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-600 sm:text-base">
+                  پیش از تهیه گزارش کامل، با ساختار و نوع تحلیل آن آشنا شو؛
+                  از جمع‌بندی ارزیابی و پیشنهادهای شغلی تا تحلیل زمینه‌های قابل
+                  توسعه و برنامه اقدام.
+                </p>
+              </div>
+              <Link href="/sample-report" className="inline-flex items-center justify-center rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
+                مشاهده نمونه گزارش
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

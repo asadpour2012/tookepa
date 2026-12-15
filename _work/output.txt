@@ -1,20 +1,21 @@
-# MSG-SEED: 8d4f6627
+# MSG-SEED: d3982e5c
 [APPLY]
 
-# PATCH_ID: 204
+# PATCH_ID: 309
 
-RATE WARN: 15s since last run. Wait 10s before sending to the assistant.
-Hint: batch 2-3 patches per input.txt to reduce message count.
-
-[P204] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
-  [OK]   [1/1] applied
+[P309] [PYTHON] ثبت تجربه‌های جدید Prisma Migration و OTP در PROJECT_CONTEXT.md
+  | OK: Section 36-11 appended
+  | UTF8_BOM: False
+  | BYTES: 144444
+  [OK]   exit 0
 
 ============================================================
-PATCH_ID: 204  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 309  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0204-20261213-231043.txt
+[ARCH] _work\applied\P0309-20261215-225750.txt
        input.txt emptied - ready for next patch
-[GIT] commit skipped: pre-staged files detected; no unrelated changes committed
+
+[GIT] commit: patch 309: 20261215-225750
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -23,26 +24,26 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 94 files
-  .idea/vcs.xml
+MODIFIED: 27 files
   .idea/workspace.xml
-  PROJECT_CONTEXT.md
   _work/.patch_id
-  _work/cache.json
-  _work/input.txt
   _work/output.txt
-  apps/backend/nest-cli.json
-  apps/backend/src/app.module.ts
-  apps/backend/src/modules/admin/admin.controller.ts
-  apps/backend/src/modules/admin/admin.module.ts
-  apps/backend/src/modules/assessment/assessment.controller.ts
-  apps/backend/src/modules/assessment/assessment.module.ts
-  apps/backend/src/modules/assessment/assessment.service.ts
-  apps/backend/src/modules/auth/auth.controller.ts
-  apps/backend/src/modules/auth/auth.service.ts
-  apps/backend/src/modules/auth/otp/console-otp.provider.ts
+  apps/backend/.env.example
+  apps/backend/src/main.ts
   apps/backend/src/modules/auth/otp/otp.module.ts
-  apps/backend/src/modules/child-profile/child-profile.controller.ts
-  apps/backend/src/modules/child-profile/child-profile.module.ts
-TOTAL FILES: 185
-LAST: P204  OK:1  SKIP:0  FAIL:0
+  apps/backend/tsconfig.build.tsbuildinfo
+  apps/backend/tsconfig.tsbuildinfo
+  apps/frontend/src/app/(auth)/login/page.tsx
+  apps/frontend/src/app/lab/constellation/page.tsx
+  apps/frontend/src/app/layout.tsx
+  apps/frontend/src/app/page.tsx
+  apps/frontend/src/components/home/CTASection.tsx
+  apps/frontend/src/components/home/FeaturesSection.tsx
+  apps/frontend/src/components/home/HeroSection.tsx
+  apps/frontend/src/components/home/HowItWorksSection.tsx
+  apps/frontend/src/components/layout/Footer.tsx
+  apps/frontend/src/components/layout/Header.tsx
+  apps/frontend/src/components/three/ConstellationScene.tsx
+  apps/frontend/src/lib/auth.ts
+TOTAL FILES: 196
+LAST: P309  OK:1  SKIP:0  FAIL:0
