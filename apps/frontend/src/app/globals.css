@@ -14,11 +14,17 @@ html {
   }
 }
 
-/* P325: Refine decorative orbit ring thickness */
+/* P326: Stronger and brighter decorative orbit rings */
 .tk-orbit,
 .tk-orbit::before,
 .tk-orbit::after {
-  border-width: 0.6px !important;
+  border-width: 1.6px !important;
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  box-shadow: 0 0 9px rgba(255, 255, 255, 0.13);
+}
+
+.tk-orbit {
+  opacity: 1 !important;
 }
 
 /* P140: Liquid Glass — MotionSites style */
