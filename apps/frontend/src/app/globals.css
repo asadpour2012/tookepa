@@ -55,3 +55,150 @@ body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+
+/* Global scroll reveal and ambient orbital atmosphere */
+.tk-scroll-experience {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+}
+
+.tk-scroll-experience > *:not(.tk-ambient) {
+  position: relative;
+  z-index: 1;
+}
+
+.tk-reveal-observed {
+  opacity: 0.24;
+  filter: blur(3px) saturate(0.55);
+  transform: translateY(9px);
+  transition:
+    opacity 850ms ease,
+    filter 850ms ease,
+    transform 850ms ease;
+  will-change: opacity, filter, transform;
+}
+
+.tk-reveal-observed.tk-reveal-visible {
+  opacity: 1;
+  filter: blur(0) saturate(1);
+  transform: translateY(0);
+}
+
+.tk-ambient {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.42;
+  contain: strict;
+}
+
+.tk-orbit {
+  position: absolute;
+  width: 34rem;
+  height: 34rem;
+  border: 1px solid rgba(131, 32, 94, 0.13);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 35px rgba(57, 41, 106, 0.035),
+    0 0 35px rgba(131, 32, 94, 0.035);
+}
+
+.tk-orbit::before,
+.tk-orbit::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border: 1px dashed rgba(131, 32, 94, 0.16);
+  border-radius: 50%;
+}
+
+.tk-orbit::after {
+  inset: 27%;
+  border-style: solid;
+  border-color: rgba(57, 41, 106, 0.12);
+}
+
+.tk-orbit-one {
+  top: -18rem;
+  right: -15rem;
+  animation: tk-orbit-spin 90s linear infinite;
+}
+
+.tk-orbit-two {
+  top: -12rem;
+  right: -9rem;
+  width: 23rem;
+  height: 23rem;
+  border-style: dashed;
+  animation: tk-orbit-spin 65s linear infinite reverse;
+}
+
+.tk-orbit-three {
+  bottom: -22rem;
+  left: -16rem;
+  width: 39rem;
+  height: 39rem;
+  animation: tk-orbit-spin 110s linear infinite;
+}
+
+.tk-orbit-four {
+  bottom: -15rem;
+  left: -9rem;
+  width: 25rem;
+  height: 25rem;
+  border-style: dotted;
+  animation: tk-orbit-spin 72s linear infinite reverse;
+}
+
+.tk-star {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #a855f7;
+  box-shadow:
+    0 0 5px 2px rgba(168, 85, 247, 0.35),
+    0 0 14px 4px rgba(217, 70, 239, 0.14);
+  animation: tk-star-drift 8s ease-in-out infinite, tk-star-glow 3.5s ease-in-out infinite;
+}
+
+.tk-star-one { top: 16%; left: 13%; animation-delay: 0s, 0.3s; }
+.tk-star-two { top: 29%; right: 17%; width: 5px; height: 5px; animation-delay: -2s, -1s; }
+.tk-star-three { top: 48%; left: 7%; width: 2px; height: 2px; animation-delay: -4s, -2s; }
+.tk-star-four { top: 68%; right: 9%; width: 4px; height: 4px; animation-delay: -1s, -0.5s; }
+.tk-star-five { bottom: 13%; left: 28%; width: 5px; height: 5px; animation-delay: -3s, -2s; }
+.tk-star-six { top: 9%; right: 42%; width: 2px; height: 2px; animation-delay: -5s, -1s; }
+.tk-star-seven { bottom: 31%; right: 34%; width: 3px; height: 3px; animation-delay: -2.5s, -3s; }
+.tk-star-eight { top: 82%; left: 52%; width: 2px; height: 2px; animation-delay: -6s, -1.5s; }
+
+@keyframes tk-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes tk-star-glow {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 0.95; transform: scale(1.6); }
+}
+
+@keyframes tk-star-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 12px -16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-reveal-observed {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .tk-orbit,
+  .tk-star {
+    animation: none;
+  }
+}

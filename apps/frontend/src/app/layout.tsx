@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { ScrollExperience } from '@/components/shared/ScrollExperience';
 import { vazirmatn, lalezar } from './fonts';
 
 export const metadata: Metadata = {
@@ -85,7 +86,7 @@ export default function RootLayout({
   return (
     <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${lalezar.variable}`}>
       <body className="min-h-screen bg-white font-sans text-gray-900">
-        {children}
+        <ScrollExperience>{children}</ScrollExperience>
       </body>
     </html>
   );
