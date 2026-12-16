@@ -5,10 +5,10 @@
 
 | Field | Value |
 |-------|-------|
-| Last patch | P318 |
+| Last patch | P319 |
 | Last tag | `-` |
-| Time | 2026-12-16 10:03 |
-| MSG-SEED | `b1f20343` |
+| Time | 2026-12-16 10:14 |
+| MSG-SEED | `32d72138` |
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -1245,6 +1245,44 @@
 - گام بعدی بررسی باید از سورس انتشار‌یافته دقیق `@prisma/orm-toolchain@8.0.0-rc.28` آغاز شود؛ ابتدا پیاده‌سازی CLI و سپس فقط وابستگی اجرایی مشخصی که به آن ارجاع می‌دهد بررسی شود. جست‌وجوی بازگشتی تکراری در پکیج‌های قبلاً بررسی‌شده انجام نشود.
 - تا روشن شدن مسیر اجرای عملیات، مسئولیت Transaction و رفتار خطا/Rollback، هیچ Migration، `db init`، `db migrate` یا فرمان تغییردهنده دیتابیس اجرا نشود. وضعیت واقعی دیتابیس همچنان نامعلوم است.
 
+
+
+#### 36-12-3-B. ممیزی سورس رسمی MigrationCLI و PostgreSQL Runner (2026-12-16)
+
+منبع بررسی: مخزن رسمی `prisma/orm`، تگ دقیق `v8.0.0-rc.28`؛ نسخه `@prisma/orm-toolchain` ثبت‌شده در Lockfile پروژه نیز `8.0.0-rc.28` است.
+
+**تفکیک تولید فایل Migration از Apply دیتابیس:**
+
+- سورس `packages/1-framework/3-tooling/cli/src/migration-cli.ts` صریحاً `MigrationCLI` را CLI فایل Migration معرفی می‌کند، نه apply-time runner.
+- `MigrationCLI.run(import.meta.url, MigrationClass)` فقط وقتی فایل مستقیماً اجرا شده باشد وارد orchestration می‌شود؛ Config را بارگذاری می‌کند، کلاس Migration را نمونه‌سازی می‌کند، Target را تطبیق می‌دهد، ControlStack را می‌سازد و Artifactها را تولید می‌کند.
+- `serializeMigrationToDisk` در همین فایل، خروجی `buildMigrationArtifacts` را در `ops.json` و `migration.json` می‌نویسد. در حالت `--dry-run` فقط آن‌ها را چاپ می‌کند. این مسیر به‌خودی‌خود عملیات Apply روی دیتابیس انجام نمی‌دهد.
+- خود سورس این CLI را از apply-time runner که JSON operationها را روی دیتابیس اجرا می‌کند، صریحاً متمایز کرده است. بنابراین وجود `MigrationCLI.run` در `migration.ts` به معنی اجرای Migration روی دیتابیس نیست.
+
+**مسیر واقعی Apply:**
+
+- در `packages/1-framework/3-tooling/cli/src/control-api/operations/run-migration.ts` تابع `runMigration` به‌عنوان مسیر مشترک Runner برای `db init`، `db update` و `migrate` معرفی شده است.
+- این تابع `migrations.createRunner(familyInstance)` را فراخوانی می‌کند، ورودی‌های هر Space را آماده می‌کند و `runner.execute(...)` را اجرا می‌کند.
+- در نسخه PostgreSQL، پیاده‌سازی `packages/3-targets/postgres/1-target/src/core/migrations/runner.ts` پیش از اجرای Spaceها `BEGIN` می‌زند؛ همه Spaceهای ورودی را در همان اجرای Runner پردازش می‌کند؛ در موفقیت `COMMIT` می‌کند.
+- اگر اجرای Spaceها Failure برگرداند، Runner ابتدا `ROLLBACK` می‌کند و Failure را با `databaseUnchanged: true` برمی‌گرداند. اگر Exception رخ دهد نیز Rollback را تلاش می‌کند و Exception اصلی را دوباره پرتاب می‌کند.
+- اگر خود `COMMIT` شکست بخورد، Runner تلاش می‌کند `ROLLBACK` کند و سپس خطای Commit را پرتاب می‌کند. خطای احتمالی Rollback نباید خطای اصلی را جایگزین کند.
+- اجرای Operationها، بررسی‌های Precheck/Postcheck، به‌روزرسانی Signature و ثبت Ledger در مسیر `executeOnConnection` و پیش از پایان تراکنش Runner انجام می‌شوند؛ بنابراین این نوشتن‌ها نیز در محدوده همان تراکنش PostgreSQL قرار دارند.
+
+**تأیید با تست‌های رسمی همان نسخه:**
+
+- `packages/3-targets/postgres/2-adapter/test/migrations/runner.errors.integration.test.ts` شکست Schema Verification و Precheck را بررسی می‌کند و نبود Signature/Ledger را پس از شکست Assert می‌کند.
+- همین تست، شکست Postcheck را نیز بررسی می‌کند و Rollback شدن جدول ایجادشده و نبود Signature/Ledger را Assert می‌کند.
+- `runner.basic.integration.test.ts` مسیر موفق را بررسی می‌کند: اجرای Plan، ایجاد Schema و ثبت Signature و Ledger.
+- `control-adapter.with-transaction.test.ts` نیز رفتار `BEGIN`/`COMMIT` در موفقیت و `BEGIN`/`ROLLBACK` در Exception را به‌صورت مستقل تست می‌کند.
+
+**نتیجه و محدودیت استنتاج:**
+
+- در نسخه دقیق بررسی‌شده، `MigrationCLI.run` ابزار تولید Artifact است؛ فرمان Apply دیتابیس نیست.
+- مسیر Apply رسمی PostgreSQL دارای تراکنش صریح برای اجرای Plan و ثبت Signature/Ledger است و در Failure تلاش به Rollback می‌کند.
+- این نتیجه درباره Runner رسمی PostgreSQL در تگ `v8.0.0-rc.28` است؛ آن را بدون بررسی به Targetهای دیگر تعمیم نده.
+- رفتار تراکنشی Runner جایگزین بررسی محتوای واقعی `ops.json` و سازگاری Migration با Contract پروژه نیست. قبل از هر Apply باید Plan و Operationهای Migration واقعی پروژه جداگانه ممیزی شوند.
+- Migration محلی OTP با مسیر `20261215T2038_add_otp_persistence` همچنان در GitHub شاخه `dev` مشاهده نشده است؛ محتوای آن از Git قابل تأیید نیست.
+- این ممیزی فقط سورس و تست‌های منتشرشده را خوانده است؛ هیچ دستور دیتابیس، Migration، `db init`، `db update` یا `migrate` اجرا نشده و وضعیت واقعی دیتابیس همچنان نامعلوم است.
+- تا بررسی کامل Artifact محلی و تطبیق آن با Contract و Snapshotها و تأیید صریح کاربر، هیچ فرمان تغییردهنده دیتابیس اجرا نشود.
 
 #### 36-12-4. سایر یافته‌های بک‌اند
 
