@@ -1,17 +1,17 @@
-# MSG-SEED: fc714acb
+# MSG-SEED: a97c57ef
 [APPLY]
 
-# PATCH_ID: 354
+# PATCH_ID: 356
 
-[P354] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+[P356] [EDIT] apps/frontend/src/components/layout/Header.tsx
   [OK]   [1/1] applied
-[P354] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+[P356] [EDIT] apps/frontend/src/components/layout/Header.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 354  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 356  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0354-20261216-230525.txt
+[ARCH] _work\applied\P0356-20261216-231210.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -28,10 +28,10 @@ MODIFIED: 9 files
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/globals.css
   apps/frontend/src/components/home/FeaturesSection.tsx
+  apps/frontend/src/components/layout/Header.tsx
   __pycache__/
   "apps/frontend/public/images/New Text Document.txt"
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 206
-LAST: P354  OK:2  SKIP:0  FAIL:0
+LAST: P356  OK:2  SKIP:0  FAIL:0

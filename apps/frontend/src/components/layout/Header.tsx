@@ -8,6 +8,7 @@ import { getUser, logout, type AuthUser } from '@/lib/auth';
 
 type NavIconName =
   | 'compass'
+  | 'target'
   | 'users'
   | 'workflow'
   | 'telescope'
@@ -19,11 +20,13 @@ type NavIconName =
   | 'chevron';
 
 const navItems: { href: string; label: string; icon: NavIconName }[] = [
+  // { href: '/', label: 'خانه', icon: 'compass' },
   { href: '/#features', label: 'چرا توکپا؟', icon: 'compass' },
   { href: '/#audiences', label: 'مخاطبان', icon: 'users' },
-  { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
+  { href: '/#growth-journey', label: 'مسیر رشد فردی', icon: 'target' },
   { href: '/#future', label: 'چشم‌انداز', icon: 'telescope' },
   { href: '/#report-preview', label: 'معرفی گزارش', icon: 'file' },
+  { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
 ];
 
 function NavIcon({ name }: { name: NavIconName }) {
@@ -42,6 +45,13 @@ function NavIcon({ name }: { name: NavIconName }) {
         <>
           <circle cx="12" cy="12" r="9" />
           <path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8 4.8-2.2Z" />
+        </>
+      )}
+      {name === 'target' && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="5" />
+          <circle cx="12" cy="12" r="1.5" />
         </>
       )}
       {name === 'users' && (
@@ -264,7 +274,7 @@ export function Header() {
         </Link>
 
         <nav
-          className="hidden items-center gap-6 lg:flex"
+          className="hidden items-center gap-4 xl:flex"
           aria-label="ناوبری اصلی"
         >
           {navItems.map((item) => (
@@ -279,7 +289,7 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           {user ? (
             <div className="relative" ref={accountMenuRef}>
               <button
@@ -324,7 +334,7 @@ export function Header() {
 
         <button
           type="button"
-          className="rounded-lg p-2 text-white transition hover:bg-white/10 md:hidden"
+          className="rounded-lg p-2 text-white transition hover:bg-white/10 xl:hidden"
           onClick={() => setIsMenuOpen((open) => !open)}
           aria-label={isMenuOpen ? 'بستن منو' : 'باز کردن منو'}
           aria-expanded={isMenuOpen}
@@ -359,7 +369,7 @@ export function Header() {
       {isMenuOpen && (
         <nav
           id="mobile-navigation"
-          className="border-t border-white/10 bg-[#24183f]/98 p-5 shadow-xl backdrop-blur-xl md:hidden"
+          className="border-t border-white/10 bg-[#24183f]/98 p-5 shadow-xl backdrop-blur-xl xl:hidden"
           aria-label="ناوبری موبایل"
         >
           <div className="flex flex-col gap-4">

@@ -450,7 +450,7 @@ export function FeaturesSection() {
             ))}
           </div>
 
-          <section aria-labelledby="growth-journey-title" className="mt-28 border-t border-purple-100 pt-20">
+          <section id="growth-journey" aria-labelledby="growth-journey-title" className="mt-28 border-t border-purple-100 pt-20 scroll-mt-24">
             <header className="mx-auto mb-12 max-w-3xl text-center">
               <span className="inline-flex rounded-full border border-fuchsia-200 bg-fuchsia-50 px-4 py-2 text-xs font-bold text-fuchsia-700">
                 مسیر رشد و پیشرفت فردی
