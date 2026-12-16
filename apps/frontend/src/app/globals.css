@@ -14,6 +14,13 @@ html {
   }
 }
 
+/* P325: Refine decorative orbit ring thickness */
+.tk-orbit,
+.tk-orbit::before,
+.tk-orbit::after {
+  border-width: 0.6px !important;
+}
+
 /* P140: Liquid Glass — MotionSites style */
 .liquid-glass {
   background: linear-gradient(165deg, rgba(255,255,255,0.005) 0%, rgba(255,255,255,0.002) 40%, rgba(255,255,255,0.001) 100%);
