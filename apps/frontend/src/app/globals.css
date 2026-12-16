@@ -60,6 +60,7 @@ html {
 /* P140: RTL + dark base */
 html {
   direction: rtl;
+  overflow-x: clip;
 }
 
 body {

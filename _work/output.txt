@@ -1,15 +1,17 @@
-# MSG-SEED: d6f8221e
+# MSG-SEED: 29481fc6
 [APPLY]
 
-# PATCH_ID: 341
+# PATCH_ID: 343
 
-[P341] [EDIT] apps/frontend/src/app/globals.css
+[P343] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
+[P343] [EDIT] apps/frontend/src/app/globals.css
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 341  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 343  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0341-20261216-223351.txt
+[ARCH] _work\applied\P0343-20261216-223937.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,13 +23,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 7 files
-  .idea/workspace.xml
+MODIFIED: 8 files
   PROJECT_CONTEXT.md
   _work/.patch_id
+  _work/output.txt
   apps/frontend/src/app/globals.css
+  apps/frontend/src/components/home/FeaturesSection.tsx
   __pycache__/
   "apps/frontend/public/images/New Text Document.txt"
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 206
-LAST: P341  OK:1  SKIP:0  FAIL:0
+LAST: P343  OK:2  SKIP:0  FAIL:0
