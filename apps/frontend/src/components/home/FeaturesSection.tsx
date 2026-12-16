@@ -159,9 +159,9 @@ export function FeaturesSection() {
               <div className="absolute right-[10%] bottom-[10%] h-40 w-40 rounded-full bg-indigo-300/25 blur-[75px] motion-safe:animate-pulse motion-reduce:animate-none" />
 
               {/* Orbit rings */}
-              <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-purple-200/50 sm:h-80 sm:w-80" />
-              <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-fuchsia-200/60 motion-safe:animate-[spin_45s_linear_infinite] motion-reduce:animate-none sm:h-[27rem] sm:w-[27rem]" />
-              <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border border-indigo-100/50 motion-safe:animate-[spin_65s_linear_infinite_reverse] motion-reduce:animate-none sm:h-[34rem] sm:w-[34rem]" />
+              <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px] border-purple-300/50 sm:h-80 sm:w-80" />
+              <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-dashed border-fuchsia-300/55 motion-safe:animate-[spin_45s_linear_infinite] motion-reduce:animate-none sm:h-[27rem] sm:w-[27rem]" />
+              <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-indigo-300/50 motion-safe:animate-[spin_65s_linear_infinite_reverse] motion-reduce:animate-none sm:h-[34rem] sm:w-[34rem]" />
 
               {/* Floating sparks */}
               <span className="absolute left-[18%] top-[28%] h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_18px_5px_rgba(232,121,249,0.35)] motion-safe:animate-bounce motion-reduce:animate-none" />
