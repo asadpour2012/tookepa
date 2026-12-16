@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import {
   CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
   LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
@@ -122,6 +123,27 @@ function FeatureCard({ feature }: {
 }
 
 export function FeaturesSection() {
+  const headerRef = useRef<HTMLElement | null>(null);
+  const [headerVisible, setHeaderVisible] = useState(false);
+
+  useEffect(() => {
+    const element = headerRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHeaderVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.18, rootMargin: '0px 0px -8% 0px' },
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <section id="features" className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
@@ -129,7 +151,7 @@ export function FeaturesSection() {
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
         <div className="container relative z-10 mx-auto px-4">
-          <header className="relative isolate mx-auto mb-20 max-w-5xl overflow-hidden py-12 text-center sm:py-16">
+          <header ref={headerRef} className="relative isolate mx-auto mb-20 max-w-5xl overflow-hidden py-12 text-center sm:py-16">
             {/* Ambient light */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
               <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-300/25 blur-[90px] sm:h-96 sm:w-96" />
@@ -148,7 +170,13 @@ export function FeaturesSection() {
               <span className="absolute bottom-[20%] right-[27%] text-xl text-fuchsia-300 motion-safe:animate-pulse motion-reduce:animate-none">✦</span>
             </div>
 
-            <div className="relative mx-auto max-w-4xl">
+            <div
+              className={`relative mx-auto max-w-4xl transition-[opacity,filter,transform] duration-1000 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-0 ${
+                headerVisible
+                  ? 'translate-y-0 opacity-100 blur-0 saturate-100'
+                  : 'translate-y-3 opacity-30 blur-[3px] saturate-50'
+              }`}
+            >
               <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/75 px-5 py-2.5 text-xs font-extrabold text-purple-700 shadow-[0_8px_30px_rgba(109,40,217,0.09)] backdrop-blur-md transition duration-500 hover:-translate-y-1 hover:shadow-[0_12px_35px_rgba(109,40,217,0.16)]">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 motion-safe:animate-ping motion-reduce:animate-none" />
@@ -162,7 +190,6 @@ export function FeaturesSection() {
                 توکپا؛
                 <span className="relative mx-2 inline-block bg-gradient-to-l from-fuchsia-600 via-purple-700 to-indigo-600 bg-clip-text text-transparent">
                   فراتر از یک ابزار ارزیابی
-                  <span aria-hidden="true" className="absolute -bottom-1 left-0 h-1 w-full origin-right rounded-full bg-gradient-to-l from-fuchsia-400 via-purple-500 to-indigo-400 opacity-70 motion-safe:animate-[pulse_3s_ease-in-out_infinite] motion-reduce:animate-none" />
                 </span>
               </h2>
 
