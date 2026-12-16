@@ -150,6 +150,29 @@ export function FeaturesSection() {
         <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-purple-100/50 blur-3xl" />
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
+        {/* Viewport-edge floating orbits */}
+        <div aria-hidden="true" className="pointer-events-none absolute left-[-4.75rem] top-[32%] z-0 h-36 w-36 tk-edge-orbit-left sm:left-[-5.5rem] sm:h-44 sm:w-44 lg:left-[-6rem] lg:h-48 lg:w-48">
+          <div className="absolute inset-0 rounded-full border border-fuchsia-300/55 bg-fuchsia-100/10 shadow-[0_0_34px_rgba(232,121,249,0.18)]" />
+          <div className="absolute inset-[12px] rounded-full border border-dashed border-purple-300/55 motion-safe:animate-[spin_24s_linear_infinite] motion-reduce:animate-none" />
+          <div className="absolute inset-[30px] rounded-full border border-indigo-200/40" />
+          <span className="absolute left-1/2 top-2 h-3 w-3 -translate-x-1/2 rounded-full bg-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.9)]" />
+          <span className="absolute bottom-5 right-5 h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_10px_rgba(196,181,253,0.8)]" />
+        </div>
+
+        <div aria-hidden="true" className="pointer-events-none absolute right-[-4.75rem] top-[54%] z-0 h-32 w-32 tk-edge-orbit-right sm:right-[-5.5rem] sm:h-40 sm:w-40 lg:right-[-6rem] lg:h-44 lg:w-44">
+          <div className="absolute inset-0 rounded-full border border-indigo-300/55 bg-indigo-100/10 shadow-[0_0_34px_rgba(129,140,248,0.18)]" />
+          <div className="absolute inset-[11px] rounded-full border border-dashed border-violet-300/55 motion-safe:animate-[spin_28s_linear_infinite_reverse] motion-reduce:animate-none" />
+          <div className="absolute inset-[28px] rounded-full border border-fuchsia-200/40" />
+          <span className="absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-indigo-300 shadow-[0_0_15px_rgba(129,140,248,0.9)]" />
+          <span className="absolute bottom-4 left-5 h-2 w-2 rounded-full bg-fuchsia-300 shadow-[0_0_10px_rgba(232,121,249,0.8)]" />
+        </div>
+
+        {/* Small stars near the viewport edges */}
+        <span aria-hidden="true" className="pointer-events-none absolute left-[3%] top-[23%] z-0 text-base text-fuchsia-300/75 drop-shadow-[0_0_8px_rgba(232,121,249,0.65)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[67%] z-0 text-xs text-violet-300/70 motion-safe:animate-[pulse_4.5s_ease-in-out_infinite_500ms] motion-reduce:animate-none">✦</span>
+        <span aria-hidden="true" className="pointer-events-none absolute right-[3%] top-[39%] z-0 text-sm text-indigo-300/75 drop-shadow-[0_0_8px_rgba(165,180,252,0.6)] motion-safe:animate-[pulse_4.2s_ease-in-out_infinite_700ms] motion-reduce:animate-none">✦</span>
+        <span aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[76%] z-0 text-xs text-fuchsia-300/70 motion-safe:animate-[pulse_3.6s_ease-in-out_infinite_300ms] motion-reduce:animate-none">✦</span>
+
         <div className="container relative z-10 mx-auto px-4">
           <header ref={headerRef} className="relative isolate mx-auto mb-20 max-w-5xl overflow-hidden py-12 text-center sm:py-16">
             {/* Ambient light */}
@@ -158,36 +181,6 @@ export function FeaturesSection() {
               <div className="absolute left-[12%] top-[15%] h-36 w-36 rounded-full bg-fuchsia-300/25 blur-[70px] motion-safe:animate-pulse motion-reduce:animate-none" />
               <div className="absolute right-[10%] bottom-[10%] h-40 w-40 rounded-full bg-indigo-300/25 blur-[75px] motion-safe:animate-pulse motion-reduce:animate-none" />
 
-              {/* Floating side orbits */}
-              <div aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[43%] hidden h-14 w-14 rounded-full border border-fuchsia-300/45 bg-fuchsia-100/10 shadow-[0_0_22px_rgba(232,121,249,0.12)] motion-safe:animate-[spin_24s_linear_infinite] motion-reduce:animate-none sm:block">
-                <span className="absolute -right-1 top-2 h-2 w-2 rounded-full bg-fuchsia-300/80 shadow-[0_0_10px_rgba(232,121,249,0.8)]" />
-                <span className="absolute bottom-1 left-2 h-1.5 w-1.5 rounded-full bg-purple-300/70" />
-              </div>
-              <div aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[55%] hidden h-[4.5rem] w-[4.5rem] rounded-full border border-indigo-300/45 border-dashed bg-indigo-100/10 shadow-[0_0_24px_rgba(129,140,248,0.12)] motion-safe:animate-[spin_30s_linear_infinite_reverse] motion-reduce:animate-none sm:block">
-                <span className="absolute -left-1 top-3 h-2 w-2 rounded-full bg-indigo-300/80 shadow-[0_0_10px_rgba(129,140,248,0.8)]" />
-                <span className="absolute bottom-2 right-1 h-1.5 w-1.5 rounded-full bg-violet-300/70" />
-              </div>
-
-              {/* Additional side stars */}
-              <span aria-hidden="true" className="absolute left-[8%] top-[25%] hidden text-sm text-fuchsia-300/70 drop-shadow-[0_0_7px_rgba(232,121,249,0.55)] motion-safe:animate-[pulse_3.6s_ease-in-out_infinite] motion-reduce:animate-none sm:block">✦</span>
-              <span aria-hidden="true" className="absolute left-[13%] bottom-[17%] hidden text-[10px] text-violet-300/65 drop-shadow-[0_0_6px_rgba(196,181,253,0.5)] motion-safe:animate-[pulse_4.4s_ease-in-out_infinite_600ms] motion-reduce:animate-none sm:block">✦</span>
-              <span aria-hidden="true" className="absolute right-[8%] top-[31%] hidden text-xs text-indigo-300/70 drop-shadow-[0_0_7px_rgba(165,180,252,0.55)] motion-safe:animate-[pulse_4s_ease-in-out_infinite_900ms] motion-reduce:animate-none sm:block">✦</span>
-              <span aria-hidden="true" className="absolute right-[13%] bottom-[15%] hidden text-sm text-fuchsia-300/65 drop-shadow-[0_0_7px_rgba(232,121,249,0.5)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite_400ms] motion-reduce:animate-none sm:block">✦</span>
-
-              {/* Floating edge orbits */}
-              <div aria-hidden="true" className="pointer-events-none absolute left-[1%] top-[42%] hidden h-16 w-16 motion-safe:animate-[bounce_4.8s_ease-in-out_infinite] motion-reduce:animate-none sm:block md:left-[2%] md:h-20 md:w-20">
-                <div className="absolute inset-0 rounded-full border border-fuchsia-300/50 bg-fuchsia-100/10 shadow-[0_0_24px_rgba(232,121,249,0.16)]" />
-                <div className="absolute inset-[7px] rounded-full border border-dashed border-purple-300/50 motion-safe:animate-[spin_18s_linear_infinite] motion-reduce:animate-none" />
-                <span className="absolute left-1/2 top-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-fuchsia-300 shadow-[0_0_12px_rgba(232,121,249,0.9)]" />
-                <span className="absolute bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-violet-300/80" />
-              </div>
-
-              <div aria-hidden="true" className="pointer-events-none absolute right-[1%] top-[52%] hidden h-[4.5rem] w-[4.5rem] motion-safe:animate-[bounce_5.6s_ease-in-out_infinite_700ms] motion-reduce:animate-none sm:block md:right-[2%] md:h-24 md:w-24">
-                <div className="absolute inset-0 rounded-full border border-indigo-300/50 bg-indigo-100/10 shadow-[0_0_26px_rgba(129,140,248,0.16)]" />
-                <div className="absolute inset-[8px] rounded-full border border-dashed border-violet-300/50 motion-safe:animate-[spin_22s_linear_infinite_reverse] motion-reduce:animate-none" />
-                <span className="absolute right-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-indigo-300 shadow-[0_0_12px_rgba(129,140,248,0.9)]" />
-                <span className="absolute bottom-1/2 left-0 h-1.5 w-1.5 translate-y-1/2 rounded-full bg-fuchsia-300/80" />
-              </div>
 
               {/* Orbit rings */}
 <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px] border-purple-300/35 sm:h-80 sm:w-80" />
