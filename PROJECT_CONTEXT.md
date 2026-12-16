@@ -5,10 +5,10 @@
 
 | Field | Value |
 |-------|-------|
-| Last patch | P317 |
+| Last patch | P318 |
 | Last tag | `-` |
-| Time | 2026-12-16 09:36 |
-| MSG-SEED | `2092823c` |
+| Time | 2026-12-16 10:03 |
+| MSG-SEED | `b1f20343` |
 <!-- AUTO:END -->
 
 > این سند، مرجع واحد پروژه (Single Source of Truth) و پروتکل تداوم برای توسعه پلتفرم استعدادیابی، مسیرسنجی و رشد فردی است. این نسخه بر اساس سند مادر نسخه ۶ (تاریخ ۲۰ آذر ۱۴۰۵) و برای شروع پروژه جدید تنظیم شده است.
@@ -1232,6 +1232,19 @@
 - schema.prisma فایل قدیمی با generator `prisma-client-js` است و با مسیر contract.prisma/ORM 8 تفاوت دارد؛ نقش آن را مشخص کن و بدون بررسی حذف نکن.
 - پیش از اصلاح Migrationها، تطبیق contract.prisma، contract.json، snapshots، refs/db.json، migration.json، migration.ts و ops.json لازم است.
 - اجرای `db init`، `db migrate`، `db update` یا هر فرمان تغییردهنده دیتابیس بدون شناخت کامل tooling، Backup و تأیید صریح کاربر ممنوع است.
+
+#### 36-12-3-A. ممیزی GitHub درباره MigrationCLI (2026-12-16)
+
+- آخرین HEAD مشاهده‌شده شاخه `dev` برابر `88901cfb0cec2efb8a8d5140421bd24ce7d18eb1` با عنوان `14050925:logo & home & login` است. این Commit سازوکار Migration را تغییر نداده است.
+- Commit مربوط به P317 برابر `8d5575c6b7c95bca4f6bc98d198ee724f118e8e4` است. وضعیت ثبت‌شده در ابتدای PROJECT_CONTEXT برابر P317 است.
+- در `apps/backend/package-lock.json` نسخه Prisma CLI برابر `8.0.0-rc.43` و نسخه `@prisma/orm-toolchain`، `@prisma/orm-postgres` و `@prisma/orm-target-postgres` برابر `8.0.0-rc.28` ثبت شده است. این ترکیب به‌تنهایی اثبات ناسازگاری نیست؛ نسخه‌ها را خودسرانه تغییر نده.
+- در درخت Git شاخه `dev` فقط دو Migration با مسیرهای `20261212T1753_init` و `20261212T1810_init` در پوشه `apps/backend/migrations/app` مشاهده شدند. هر دو در انتهای `migration.ts` فراخوانی `MigrationCLI.run(import.meta.url, M)` دارند.
+- پوشه محلی `20261215T2038_add_otp_persistence` در درخت GitHub شاخه `dev` وجود ندارد؛ بنابراین محتوای آن و وضعیت Push شدنش از Git قابل تأیید نیست.
+- فایل‌های اجرایی و Declaration نصب‌شده در `node_modules/@prisma/orm-toolchain/dist` در Git ردیابی نمی‌شوند. جست‌وجوی محلی قبلی مسیر Declarationها با پسوند `.d.mts` را مشخص کرده است؛ محدود کردن جست‌وجو به `.d.ts` این Declarationها را پیدا نمی‌کند.
+- تا این ممیزی، پیاده‌سازی واقعی `MigrationCLI.run` و کلاس پایه `Migration` از محتوای قابل‌دسترسی Git استخراج نشده است. صرف وجود فراخوانی `MigrationCLI.run` اثبات نمی‌کند که عملیات Apply، تراکنش یا Rollback در همان CLI انجام می‌شود.
+- گام بعدی بررسی باید از سورس انتشار‌یافته دقیق `@prisma/orm-toolchain@8.0.0-rc.28` آغاز شود؛ ابتدا پیاده‌سازی CLI و سپس فقط وابستگی اجرایی مشخصی که به آن ارجاع می‌دهد بررسی شود. جست‌وجوی بازگشتی تکراری در پکیج‌های قبلاً بررسی‌شده انجام نشود.
+- تا روشن شدن مسیر اجرای عملیات، مسئولیت Transaction و رفتار خطا/Rollback، هیچ Migration، `db init`، `db migrate` یا فرمان تغییردهنده دیتابیس اجرا نشود. وضعیت واقعی دیتابیس همچنان نامعلوم است.
+
 
 #### 36-12-4. سایر یافته‌های بک‌اند
 
