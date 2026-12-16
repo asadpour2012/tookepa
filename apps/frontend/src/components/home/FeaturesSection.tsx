@@ -108,11 +108,32 @@ const growthAreas = [
 
 
 
-function FeatureCard({ feature }: {
+function FeatureCard({ feature, index = 0 }: {
   feature: { icon: React.ReactNode; title: string; description: string };
+  index?: number;
 }) {
+  const cardRef = useRef<HTMLElement | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const element = cardRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <article className="group/card rounded-2xl border border-slate-200/80 bg-white/95 p-5 text-right shadow-[0_8px_30px_rgba(30,27,75,0.06)] transition duration-300 hover:-translate-y-1 hover:border-purple-300 hover:shadow-[0_16px_38px_rgba(109,40,217,0.12)] sm:p-6">
+    <article
+      ref={cardRef}
+      style={{ '--tk-drop-delay': `${(index % 4) * 110}ms` } as React.CSSProperties}
+      className={`tk-drop-card group/card rounded-2xl border border-slate-200/80 bg-white/95 p-5 text-right shadow-[0_8px_30px_rgba(30,27,75,0.06)] transition duration-300 hover:border-purple-300 hover:shadow-[0_16px_38px_rgba(109,40,217,0.12)] sm:p-6 ${isVisible ? 'tk-drop-card-visible' : ''}`}
+    >
       <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700 transition-transform duration-300 group-hover/card:scale-110">
         {feature.icon}
       </div>
@@ -124,7 +145,9 @@ function FeatureCard({ feature }: {
 
 export function FeaturesSection() {
   const headerRef = useRef<HTMLElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [headerVisible, setHeaderVisible] = useState(false);
+  const [sectionVisible, setSectionVisible] = useState(false);
 
   useEffect(() => {
     const element = headerRef.current;
@@ -144,14 +167,31 @@ export function FeaturesSection() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const element = sectionRef.current;
+    if (!element) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setSectionVisible(entry.isIntersecting),
+      { threshold: 0 },
+    );
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
-      <section id="features" className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
+      <section ref={sectionRef} id="features" className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
         <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-purple-100/50 blur-3xl" />
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
-        {/* Viewport-edge floating orbits */}
-        <div aria-hidden="true" className="pointer-events-none absolute left-[-4.75rem] top-[32%] z-[5] h-36 w-36 tk-edge-orbit-left sm:left-[-5.5rem] sm:h-44 sm:w-44 lg:left-[-6rem] lg:h-48 lg:w-48">
+        {/* Viewport-pinned decorations: visible only while Features is in view */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none fixed inset-0 z-20 transition-opacity duration-500 ${sectionVisible ? 'opacity-100' : 'opacity-0'}`}
+        >
+        <div aria-hidden="true" className="pointer-events-none absolute left-[-4.75rem] top-[32vh] z-20 h-36 w-36 tk-edge-orbit-left sm:left-[-5.5rem] sm:h-44 sm:w-44 lg:left-[-6rem] lg:h-48 lg:w-48">
           <div className="absolute inset-0 rounded-full border border-fuchsia-300/55 bg-fuchsia-100/10 shadow-[0_0_34px_rgba(232,121,249,0.18)]" />
           <div className="absolute inset-[12px] rounded-full border border-dashed border-purple-300/55 motion-safe:animate-[spin_24s_linear_infinite] motion-reduce:animate-none" />
           <div className="absolute inset-[30px] rounded-full border border-indigo-200/40" />
@@ -159,7 +199,7 @@ export function FeaturesSection() {
           <span className="absolute bottom-5 right-5 h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_10px_rgba(196,181,253,0.8)]" />
         </div>
 
-        <div aria-hidden="true" className="pointer-events-none absolute right-[-4.75rem] top-[54%] z-[5] h-32 w-32 tk-edge-orbit-right sm:right-[-5.5rem] sm:h-40 sm:w-40 lg:right-[-6rem] lg:h-44 lg:w-44">
+        <div aria-hidden="true" className="pointer-events-none absolute right-[-4.75rem] top-[54vh] z-20 h-32 w-32 tk-edge-orbit-right sm:right-[-5.5rem] sm:h-40 sm:w-40 lg:right-[-6rem] lg:h-44 lg:w-44">
           <div className="absolute inset-0 rounded-full border border-indigo-300/55 bg-indigo-100/10 shadow-[0_0_34px_rgba(129,140,248,0.18)]" />
           <div className="absolute inset-[11px] rounded-full border border-dashed border-violet-300/55 motion-safe:animate-[spin_28s_linear_infinite_reverse] motion-reduce:animate-none" />
           <div className="absolute inset-[28px] rounded-full border border-fuchsia-200/40" />
@@ -168,10 +208,12 @@ export function FeaturesSection() {
         </div>
 
         {/* Small stars near the viewport edges */}
-        <span aria-hidden="true" className="pointer-events-none absolute left-[3%] top-[23%] z-[5] text-base text-fuchsia-300/75 drop-shadow-[0_0_8px_rgba(232,121,249,0.65)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
-        <span aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[67%] z-[5] text-xs text-violet-300/70 motion-safe:animate-[pulse_4.5s_ease-in-out_infinite_500ms] motion-reduce:animate-none">✦</span>
-        <span aria-hidden="true" className="pointer-events-none absolute right-[3%] top-[39%] z-[5] text-sm text-indigo-300/75 drop-shadow-[0_0_8px_rgba(165,180,252,0.6)] motion-safe:animate-[pulse_4.2s_ease-in-out_infinite_700ms] motion-reduce:animate-none">✦</span>
-        <span aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[76%] z-[5] text-xs text-fuchsia-300/70 motion-safe:animate-[pulse_3.6s_ease-in-out_infinite_300ms] motion-reduce:animate-none">✦</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-[3%] top-[23vh] z-20 text-base text-fuchsia-300/75 drop-shadow-[0_0_8px_rgba(232,121,249,0.65)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
+        <span aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[67vh] z-20 text-xs text-violet-300/70 motion-safe:animate-[pulse_4.5s_ease-in-out_infinite_500ms] motion-reduce:animate-none">✦</span>
+        <span aria-hidden="true" className="pointer-events-none absolute right-[3%] top-[39vh] z-20 text-sm text-indigo-300/75 drop-shadow-[0_0_8px_rgba(165,180,252,0.6)] motion-safe:animate-[pulse_4.2s_ease-in-out_infinite_700ms] motion-reduce:animate-none">✦</span>
+        <span aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[76vh] z-20 text-xs text-fuchsia-300/70 motion-safe:animate-[pulse_3.6s_ease-in-out_infinite_300ms] motion-reduce:animate-none">✦</span>
+
+        </div>
 
         <div className="container relative z-10 mx-auto px-4">
           <header ref={headerRef} className="relative isolate mx-auto mb-20 max-w-5xl overflow-hidden py-12 text-center sm:py-16">
@@ -307,7 +349,7 @@ export function FeaturesSection() {
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {audience.features.map((feature, i) => (
-                      <FeatureCard key={`${audience.variant}-${i}`} feature={feature} />
+                      <FeatureCard key={`${audience.variant}-${i}`} feature={feature} index={i} />
                     ))}
                   </div>
                 </div>
@@ -331,7 +373,7 @@ export function FeaturesSection() {
             </header>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {growthAreas.map((feature, index) => (
-                <FeatureCard key={`growth-${index}`} feature={feature} />
+                <FeatureCard key={`growth-${index}`} feature={feature} index={index} />
               ))}
             </div>
           </section>
