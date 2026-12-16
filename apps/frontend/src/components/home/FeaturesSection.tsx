@@ -162,6 +162,24 @@ export function FeaturesSection() {
 <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px] border-purple-300/35 sm:h-80 sm:w-80" />
 <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-dashed border-fuchsia-300/40 motion-safe:animate-[spin_45s_linear_infinite] motion-reduce:animate-none sm:h-[27rem] sm:w-[27rem]" />
 <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-indigo-300/35 motion-safe:animate-[spin_65s_linear_infinite_reverse] motion-reduce:animate-none sm:h-[34rem] sm:w-[34rem]" />
+              {/* Subtle twinkling stars around the orbits */}
+              <span aria-hidden="true" className="absolute left-[31%] top-[19%] text-[11px] text-fuchsia-300/60 drop-shadow-[0_0_5px_rgba(232,121,249,0.45)] motion-safe:animate-[pulse_3.2s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute right-[29%] top-[27%] text-xs text-violet-300/70 drop-shadow-[0_0_6px_rgba(196,181,253,0.55)] motion-safe:animate-[pulse_4.1s_ease-in-out_infinite_700ms] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute left-[21%] top-[56%] text-[10px] text-indigo-300/60 drop-shadow-[0_0_5px_rgba(165,180,252,0.45)] motion-safe:animate-[pulse_3.7s_ease-in-out_infinite_300ms] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute right-[19%] bottom-[23%] text-[11px] text-fuchsia-300/65 drop-shadow-[0_0_6px_rgba(232,121,249,0.5)] motion-safe:animate-[pulse_4.5s_ease-in-out_infinite_1s] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute left-[39%] bottom-[12%] text-[9px] text-purple-300/55 drop-shadow-[0_0_5px_rgba(216,180,254,0.4)] motion-safe:animate-[pulse_3.5s_ease-in-out_infinite_500ms] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute right-[40%] top-[11%] text-[10px] text-indigo-300/65 drop-shadow-[0_0_5px_rgba(165,180,252,0.5)] motion-safe:animate-[pulse_4.3s_ease-in-out_infinite_900ms] motion-reduce:animate-none">✦</span>
+
+              {/* Three subtle stars placed directly on the orbit rings */}
+              <span aria-hidden="true" className="absolute left-[calc(50%+124px)] top-1/2 -translate-y-1/2 text-[11px] text-fuchsia-300/75 drop-shadow-[0_0_6px_rgba(232,121,249,0.55)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute left-[calc(50%-116px)] top-[calc(50%-116px)] text-xs text-violet-300/75 drop-shadow-[0_0_7px_rgba(196,181,253,0.6)] motion-safe:animate-[pulse_4.6s_ease-in-out_infinite_800ms] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute left-[calc(50%+136px)] top-[calc(50%+136px)] text-[11px] text-indigo-300/70 drop-shadow-[0_0_6px_rgba(165,180,252,0.55)] motion-safe:animate-[pulse_4.2s_ease-in-out_infinite_400ms] motion-reduce:animate-none">✦</span>
+
+              {/* Three subtle stars placed directly on orbit rings */}
+              <span aria-hidden="true" className="absolute left-[22%] top-[35%] text-[11px] text-fuchsia-300/65 drop-shadow-[0_0_6px_rgba(232,121,249,0.5)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute right-[19%] top-[48%] text-xs text-violet-300/70 drop-shadow-[0_0_7px_rgba(196,181,253,0.55)] motion-safe:animate-[pulse_4.6s_ease-in-out_infinite_800ms] motion-reduce:animate-none">✦</span>
+              <span aria-hidden="true" className="absolute left-[43%] bottom-[10%] text-[10px] text-indigo-300/60 drop-shadow-[0_0_5px_rgba(165,180,252,0.45)] motion-safe:animate-[pulse_3.4s_ease-in-out_infinite_400ms] motion-reduce:animate-none">✦</span>
+
               {/* Floating sparks */}
               <span className="absolute left-[18%] top-[28%] h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_18px_5px_rgba(232,121,249,0.35)] motion-safe:animate-bounce motion-reduce:animate-none" />
               <span className="absolute right-[20%] top-[22%] h-3 w-3 rounded-full bg-violet-400 shadow-[0_0_20px_5px_rgba(167,139,250,0.4)] motion-safe:animate-pulse motion-reduce:animate-none" />
@@ -201,13 +219,14 @@ export function FeaturesSection() {
 
               <div className="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 {[
-                  { title: 'شناخت', color: 'border-violet-200 bg-violet-50 text-violet-700' },
-                  { title: 'انتخاب مسیر', color: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700' },
-                  { title: 'اقدام و رشد', color: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
-                  { title: 'ساختن فرصت', color: 'border-purple-200 bg-purple-50 text-purple-700' },
+                  { title: 'شناخت', icon: <CompassIcon className="h-4 w-4" />, color: 'border-violet-200 bg-violet-50 text-violet-700' },
+                  { title: 'انتخاب مسیر', icon: <MapIcon className="h-4 w-4" />, color: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700' },
+                  { title: 'اقدام و رشد', icon: <TrendIcon className="h-4 w-4" />, color: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
+                  { title: 'ساختن فرصت', icon: <TargetIcon className="h-4 w-4" />, color: 'border-purple-200 bg-purple-50 text-purple-700' },
                 ].map((step, index) => (
                   <div key={step.title} className="flex items-center gap-2.5">
-                    <span className={`rounded-full border px-4 py-2 text-xs font-extrabold shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:text-sm ${step.color}`}>
+                    <span className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:text-sm ${step.color}`}>
+                      <span aria-hidden="true">{step.icon}</span>
                       {step.title}
                     </span>
                     {index < 3 && (
