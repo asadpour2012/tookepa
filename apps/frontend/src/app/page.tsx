@@ -21,7 +21,7 @@ const structuredData = {
       name: 'توکپا',
       alternateName: 'tookepa',
       url: 'https://tookepa.ir',
-      logo: 'https://tookepa.ir/og-image.png',
+      logo: 'https://tookepa.ir/logo.png',
     },
     {
       '@type': 'WebSite',

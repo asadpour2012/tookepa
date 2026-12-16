@@ -5755,6 +5755,472 @@ def do_sync_github():
         return fail(str(e))
 
 
+def do_sync_github():
+    """Compare every eligible local disk file with origin/dev and push local differences."""
+    import os
+    from datetime import datetime as _datetime
+
+    def git(*args, binary=False):
+        return subprocess.run(
+            ['git', *args],
+            capture_output=True,
+            text=not binary,
+            encoding=None if binary else 'utf-8',
+            errors=None if binary else 'replace',
+        )
+
+    def fail(message):
+        print('[SYNC] STOP: ' + message)
+        print('[SYNC] No force push or destructive reset was performed.')
+        return 1
+
+    excluded_dirs = {
+        '.git', '.idea', '.vscode', '_work', 'node_modules', '.next',
+        'dist', 'build', 'coverage', '__pycache__', '.venv', 'venv',
+        '.pytest_cache', '.mypy_cache', '.turbo',
+    }
+
+    def excluded(path):
+        p = path.replace('\\', '/').strip('/')
+        parts = p.split('/')
+        name = parts[-1].lower()
+
+        if any(part.lower() in excluded_dirs for part in parts[:-1]):
+            return True
+
+        if name in excluded_dirs:
+            return True
+
+        if name == '.env' or (name.startswith('.env.') and name != '.env.example'):
+            return True
+
+        if name in {
+            'credentials.json', 'secrets.json', 'secrets.yaml',
+            'secrets.yml', 'id_rsa', 'id_ed25519',
+            'new text document.txt', '.ds_store', 'thumbs.db',
+            'desktop.ini',
+        }:
+            return True
+
+        if name.endswith((
+            '.tsbuildinfo', '.log', '.tmp', '.bak', '.orig',
+            '.swp', '.swo', '.pyc', '.pyo', '.pem', '.key',
+            '.p12', '.pfx',
+        )):
+            return True
+
+        if '.before-' in name:
+            return True
+
+        return False
+
+    def checked(*args, binary=False):
+        result = git(*args, binary=binary)
+
+        if result.returncode != 0:
+            detail = ''
+            if not binary:
+                detail = (result.stderr or result.stdout or '').strip()
+
+            raise RuntimeError(
+                detail or 'Git command failed: ' + ' '.join(args)
+            )
+
+        return result.stdout
+
+    def remote_tree():
+        raw = checked(
+            'ls-tree', '-r', '-z', '--full-tree', 'origin/dev',
+            binary=True,
+        )
+
+        result = {}
+
+        for record in raw.split(b'\0'):
+            if not record:
+                continue
+
+            meta, raw_path = record.split(b'\t', 1)
+            mode, obj_type, oid = meta.decode('ascii').split(' ')
+
+            if obj_type == 'blob':
+                path = raw_path.decode(
+                    'utf-8', errors='surrogateescape'
+                )
+                result[path] = (oid, mode)
+
+        return result
+
+    def local_blob(path):
+        return checked(
+            'hash-object', '--path=' + path, '--', path
+        ).strip()
+
+    try:
+        branch = checked('branch', '--show-current').strip()
+
+        if branch != 'dev':
+            return fail('Current branch is %r, not dev.' % branch)
+
+        remotes = checked('remote').splitlines()
+
+        if 'origin' not in remotes:
+            return fail('Git remote origin does not exist.')
+
+        print('[SYNC] Fetching origin/dev...')
+        checked('fetch', 'origin', 'dev')
+
+        if git('rev-parse', '--verify', 'origin/dev').returncode != 0:
+            return fail('origin/dev could not be resolved.')
+
+        ancestry = git(
+            'merge-base', '--is-ancestor', 'origin/dev', 'HEAD'
+        )
+
+        if ancestry.returncode != 0:
+            return fail(
+                'origin/dev is not an ancestor of local HEAD. '
+                'Divergent history must be reconciled first.'
+            )
+
+        staged = git(
+            'diff', '--cached', '--name-only', '-z', binary=True
+        )
+
+        if staged.returncode != 0:
+            return fail('Could not inspect the Git staging area.')
+
+        pre_staged = [
+            p for p in staged.stdout.split(b'\0') if p
+        ]
+
+        if pre_staged:
+            return fail(
+                'Git staging area already contains files. '
+                'Commit or unstage them deliberately, then retry.'
+            )
+
+        # Remove index flags that can hide real disk changes.
+        index_result = checked('ls-files', '-v', '-z', binary=True)
+        cleared_flags = 0
+
+        for record in index_result.split(b'\0'):
+            if not record or b' ' not in record:
+                continue
+
+            tag, raw_path = record.split(b' ', 1)
+
+            if tag[:1].islower() or tag[:1] == b'S':
+                path = raw_path.decode(
+                    'utf-8', errors='surrogateescape'
+                )
+
+                checked(
+                    'update-index', '--no-assume-unchanged', '--', path
+                )
+                checked(
+                    'update-index', '--no-skip-worktree', '--', path
+                )
+
+                cleared_flags += 1
+
+        if cleared_flags:
+            print(
+                '[SYNC] Cleared hidden-change index flags: %d'
+                % cleared_flags
+            )
+
+        remote = remote_tree()
+        local_paths = []
+        skipped = []
+        symlink_skipped = 0
+
+        # Scan the actual project directory, not Git's changed-file list.
+        for root, dirs, files in os.walk(
+            '.', topdown=True, followlinks=False
+        ):
+            kept_dirs = []
+
+            for dirname in dirs:
+                full_dir = Path(root) / dirname
+                rel_dir = full_dir.as_posix()
+
+                if dirname.lower() in excluded_dirs:
+                    skipped.append(
+                        rel_dir + '/ (excluded directory)'
+                    )
+                    continue
+
+                if full_dir.is_symlink():
+                    symlink_skipped += 1
+                    skipped.append(rel_dir + '/ (symlink)')
+                    continue
+
+                kept_dirs.append(dirname)
+
+            dirs[:] = kept_dirs
+
+            for filename in files:
+                full = Path(root) / filename
+                path = full.as_posix()
+
+                if excluded(path):
+                    skipped.append(path + ' (excluded)')
+                    continue
+
+                if full.is_symlink():
+                    symlink_skipped += 1
+                    skipped.append(path + ' (symlink)')
+                    continue
+
+                try:
+                    if not full.is_file():
+                        continue
+
+                    size = full.stat().st_size
+
+                except OSError as exc:
+                    return fail(
+                        'Could not inspect %s: %s' % (path, exc)
+                    )
+
+                if size > 90 * 1024 * 1024:
+                    skipped.append(path + ' (over 90 MB)')
+                    continue
+
+                local_paths.append(path)
+
+        local_paths.sort()
+
+        changed = []
+        unchanged = []
+        local_oids = {}
+
+        secret_patterns = [
+            re.compile(
+                rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'
+            ),
+            re.compile(rb'\bAKIA[0-9A-Z]{16}\b'),
+            re.compile(rb'\bgh[pousr]_[A-Za-z0-9]{20,}\b'),
+            re.compile(rb'\bgithub_pat_[A-Za-z0-9_]{20,}\b'),
+            re.compile(
+                rb'''(?i)\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|'''
+                rb'''refresh[_-]?token|password)\b\s*[:=]\s*["']?'''
+                rb'''[A-Za-z0-9_./+=-]{16,}'''
+            ),
+        ]
+
+        print(
+            '[SYNC] Comparing local disk files directly with origin/dev...'
+        )
+
+        for index, path in enumerate(local_paths, 1):
+            try:
+                oid = local_blob(path)
+
+            except Exception as exc:
+                return fail(
+                    'Could not hash local file %s: %s' % (path, exc)
+                )
+
+            local_oids[path] = oid
+            remote_entry = remote.get(path)
+
+            if remote_entry and remote_entry[0] == oid:
+                unchanged.append(path)
+                continue
+
+            try:
+                content = Path(path).read_bytes()
+
+            except OSError as exc:
+                return fail(
+                    'Could not read local file %s: %s' % (path, exc)
+                )
+
+            if b'\0' not in content:
+                for pattern in secret_patterns:
+                    if pattern.search(content):
+                        return fail(
+                            'Possible secret detected in local file: '
+                            + path
+                        )
+
+            changed.append(path)
+
+            if index % 500 == 0:
+                print(
+                    '[SYNC] Scanned %d/%d files...'
+                    % (index, len(local_paths))
+                )
+
+        print('[SYNC] Local eligible files: %d' % len(local_paths))
+        print('[SYNC] Already identical to GitHub: %d' % len(unchanged))
+        print('[SYNC] Different or missing on GitHub: %d' % len(changed))
+        print('[SYNC] Excluded/skipped entries: %d' % len(skipped))
+
+        if symlink_skipped:
+            print('[SYNC] Symlinks skipped: %d' % symlink_skipped)
+
+        for item in skipped:
+            print('[SYNC] EXCLUDED: ' + item)
+
+        # Protect remote-only files from deletions in pending local commits.
+        deleted = git(
+            'diff', '--name-only', '--diff-filter=D',
+            'origin/dev..HEAD', '-z', binary=True,
+        )
+
+        if deleted.returncode != 0:
+            return fail('Could not inspect pending local commit deletions.')
+
+        pending_deletions = [
+            p for p in deleted.stdout.split(b'\0') if p
+        ]
+
+        if pending_deletions:
+            names = [
+                p.decode('utf-8', errors='replace')
+                for p in pending_deletions
+            ]
+
+            return fail(
+                'Pending local commits contain deletions. '
+                'Remote-only files are protected. Reconcile: '
+                + ', '.join(names)
+            )
+
+        if changed:
+            print('[SYNC] Files to transfer:')
+
+            for path in changed:
+                print('[SYNC] INCLUDE: ' + path)
+
+            # Force-add eligible ignored files too.
+            for start in range(0, len(changed), 100):
+                batch = changed[start:start + 100]
+                checked('add', '-f', '--', *batch)
+
+            staged_result = checked(
+                'diff', '--cached', '--name-only', '-z',
+                binary=True,
+            )
+
+            staged_paths = [
+                p.decode('utf-8', errors='surrogateescape')
+                for p in staged_result.split(b'\0') if p
+            ]
+
+            if set(staged_paths) != set(changed):
+                return fail(
+                    'Staged file set differs from disk comparison. '
+                    'No commit was created.'
+                )
+
+            for path in changed:
+                staged_oid = checked(
+                    'rev-parse', ':' + path
+                ).strip()
+
+                if staged_oid != local_oids[path]:
+                    return fail(
+                        'Staged content does not match local file: ' + path
+                    )
+
+            message = (
+                'chore(sync): full disk comparison '
+                + _datetime.now().strftime('%Y%m%d-%H%M%S')
+            )
+
+            checked('commit', '-m', message)
+            print('[SYNC] Local disk differences committed.')
+
+        else:
+            print('[SYNC] No local disk differences found.')
+
+        ahead = int(
+            checked(
+                'rev-list', '--count', 'origin/dev..HEAD'
+            ).strip() or '0'
+        )
+
+        if ahead:
+            print(
+                '[SYNC] Pushing %d commit(s) to origin/dev...' % ahead
+            )
+
+            pushed = git('push', 'origin', 'HEAD:dev')
+
+            if pushed.returncode != 0:
+                detail = (
+                    pushed.stderr or pushed.stdout or ''
+                ).strip()
+
+                return fail(
+                    'Push rejected; local commits are preserved. '
+                    + (detail or 'Inspect remote state and retry.')
+                )
+
+            if pushed.stdout.strip():
+                print(pushed.stdout.strip())
+
+        else:
+            print('[SYNC] No push required.')
+
+        print('[SYNC] Fetching again for full verification...')
+        checked('fetch', 'origin', 'dev')
+
+        verified_remote = remote_tree()
+        mismatches = []
+
+        # Re-hash every eligible local file and compare with GitHub.
+        for path in local_paths:
+            try:
+                current_oid = local_blob(path)
+
+            except Exception as exc:
+                mismatches.append(
+                    path + ' (local hash failed: ' + str(exc) + ')'
+                )
+                continue
+
+            remote_entry = verified_remote.get(path)
+
+            if not remote_entry or remote_entry[0] != current_oid:
+                mismatches.append(path)
+
+        local_head = checked('rev-parse', 'HEAD').strip()
+        remote_head = checked('rev-parse', 'origin/dev').strip()
+
+        if mismatches:
+            print(
+                '[SYNC] Verification mismatches: %d' % len(mismatches)
+            )
+
+            for path in mismatches[:100]:
+                print('[SYNC] MISMATCH: ' + path)
+
+            return fail(
+                'Not all eligible local files match GitHub after push.'
+            )
+
+        if local_head != remote_head:
+            return fail(
+                'Files match, but local HEAD differs from origin/dev.'
+            )
+
+        print(
+            '[SYNC] SUCCESS: every eligible local disk file matches origin/dev.'
+        )
+        print('[SYNC] Remote-only files were not deleted.')
+        print('[SYNC] Local and remote dev commits are identical.')
+
+        return 0
+
+    except Exception as exc:
+        return fail(str(exc))
+
+
 def dispatch(args):
     global AUTO_VERIFY, FORCE_APPLY, FUZZY, DRY_RUN, BACKUP, PROGRESS, INTERACTIVE, REVIEW, TIMEOUT_LONG, TIMEOUT_FOREVER
     if not args: return None

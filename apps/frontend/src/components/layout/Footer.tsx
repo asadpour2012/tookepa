@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 
 const footerGroups = [
@@ -42,9 +43,20 @@ export function Footer() {
           <div>
             <Link
               href="/"
-              className="inline-flex bg-gradient-to-l from-[#83205e] to-[#39296a] bg-clip-text text-3xl font-black text-transparent"
+              className="inline-flex items-center gap-3"
+              aria-label="صفحه اصلی توکپا"
             >
-              tookepa
+              <Image
+                src="/logo.png"
+                alt="توکپا"
+                width={300}
+                height={300}
+                unoptimized
+                className="h-12 w-12 shrink-0 object-contain"
+              />
+              <span className="bg-gradient-to-l from-[#83205e] to-[#39296a] bg-clip-text text-3xl font-black text-transparent">
+                tookepa
+              </span>
             </Link>
 
             <p className="mt-5 max-w-xs text-sm leading-8 text-white/65">
