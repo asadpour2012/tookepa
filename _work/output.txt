@@ -1,19 +1,23 @@
-# MSG-SEED: ee278d83
+# MSG-SEED: f4cde067
 [APPLY]
 
-# PATCH_ID: 323
+# PATCH_ID: 324
 
-[P323] [PYTHON] محدود کردن شماره‌های آزمایشی OTP به ۱۵ رقم
-  | OK: nextPhone now generates a 15-digit test number.
+[P324] [PYTHON] همگام‌سازی وضعیت OTP و Session Tracker در PROJECT_CONTEXT
+  | P324 documentation update completed.
+  | Updated: PROJECT_CONTEXT.md
+  | Session Tracker: P324 / 2026-12-16
+  | Added: Section 36-15
+  | UTF-8 BOM preserved: False
   [OK]   exit 0
 
 ============================================================
-PATCH_ID: 323  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 324  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0323-20261216-110933.txt
+[ARCH] _work\applied\P0324-20261216-112349.txt
        input.txt emptied - ready for next patch
 
-[GIT] commit: patch 323: 20261216-110933
+[GIT] commit: patch 324: 20261216-112349
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -22,18 +26,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 12 files
+MODIFIED: 5 files
   .idea/workspace.xml
-  apps/backend/migrations/app/20261215T2038_add_otp_persistence/
-  apps/backend/migrations/snapshots/02842a4c8c5143e583b6ebcc930ef89e8eb0b2cb6ccb63970ac4aac6aa4961fb/
-  apps/backend/src/modules/auth/auth.security.ts
-  apps/backend/src/modules/auth/auth.service.integration.spec.ts
-  apps/backend/src/modules/auth/auth.service.spec.ts
-  apps/backend/src/modules/auth/otp/kavenegar-otp.provider.spec.ts
-  apps/backend/src/modules/auth/otp/kavenegar-otp.provider.ts
   apps/frontend/public/images/
   apps/frontend/src/app/fonts.ts
   apps/frontend/src/components/home/AudienceScene.tsx
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 205
-LAST: P323  OK:1  SKIP:0  FAIL:0
+LAST: P324  OK:1  SKIP:0  FAIL:0
