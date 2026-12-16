@@ -1,105 +1,33 @@
-# MSG-SEED: 63a5deca
+# MSG-SEED: d6f8221e
 [APPLY]
 
-# PATCH_ID: 340
+# PATCH_ID: 341
 
-RATE WARN: 19s since last run. Wait 6s before sending to the assistant.
-Hint: batch 2-3 patches per input.txt to reduce message count.
-
-[P340] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
-  [FAIL] [1/1] no anchor matched (1 alternative(s))
-         first anchor:               {/* Floating side orbits */}
-[P340] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
-  [SKIP] [1/1] already applied
-[P340] [EDIT] apps/frontend/src/app/globals.css
-  [SKIP] [1/1] already applied
+[P341] [EDIT] apps/frontend/src/app/globals.css
+  [OK]   [1/1] applied
 
 ============================================================
-AUTODUMP (failed files - content for re-anchoring)
-============================================================
+PATCH_ID: 341  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-------------------------------------------------------------
-FILE: apps/frontend/src/components/home/FeaturesSection.tsx  (size: 32856 bytes)
-------------------------------------------------------------
-[total 415 lines; showing first 25 + last 25]
-
---- HEAD (first 25 lines) ---
-'use client';
-
-import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import {
-  CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
-  LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
-  RefreshIcon, TargetIcon, BookIcon, UsersIcon,
-  BuildingIcon, FamilyIcon, ToolIcon,
-} from './FeatureIcons';
-
-
-const audiences = [
-  {
-    title: 'برای نوجوانان؛ شناخت بهتر خود و آینده',
-    subtitle: 'مخاطب اصلی نسخه فعلی · ۱۵ تا ۱۸ سال',
-    variant: 'students' as const,
-    icon: <CompassIcon className="h-8 w-8" />,
-    status: 'available',
-    statusLabel: 'نسخه فعلی',
-    description: 'از شناخت علایق و ویژگی‌های فردی شروع کن و ببین چه مسیرهای شغلی می‌توانند با تو تناسب داشته باشند.',
-    features: [
-      { icon: <CompassIcon />, title: 'ارزیابی چندبُعدی', description: 'بررسی علایق شغلی، ویژگی‌های شخصیتی، توانایی‌های شناختی و ارزش‌های کاری.' },
-      { icon: <TargetIcon />, title: 'نتیجه اولیه رایگان', description: 'آشنایی با تیپ علاقه شغلی، سه شغل پیشنهادی و زمینه‌های اصلی قابل بهبود.' },
-      { icon: <ClipboardIcon />, title: 'گزارش تحلیلی', description: 'در گزارش کامل، شناخت دقیق‌تر ابعاد ارزیابی و تحلیل فاصله تا مسیرهای پیشنهادی را دریافت کن.' },
-
---- TAIL (last 25 lines) ---
-      <section id="report-preview" className="bg-white py-20 sm:py-24">
-        <div className="container mx-auto px-4">
-          <div className="overflow-hidden rounded-[2rem] border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-8 shadow-sm sm:p-12">
-            <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
-              <div>
-                <span className="text-xs font-bold text-purple-700">قبل از تصمیم‌گیری، با خروجی آشنا شو</span>
-                <h2 className="mt-3 text-2xl font-black leading-relaxed text-gray-900 sm:text-3xl">
-                  نمونه گزارش توکپا را ببین
-                </h2>
-                <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-600 sm:text-base">
-                  پیش از تهیه گزارش کامل، با ساختار و نوع تحلیل آن آشنا شو؛
-                  از جمع‌بندی ارزیابی و پیشنهادهای شغلی تا تحلیل زمینه‌های قابل
-                  توسعه و برنامه اقدام.
-                </p>
-              </div>
-              <Link href="/sample-report" className="inline-flex items-center justify-center rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
-                مشاهده نمونه گزارش
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-============================================================
-PATCH_ID: 340  |  OK: 0  |  SKIP: 2  |  FAIL: 1
-
-[ARCH] _work\applied\P0340-20261216-223039.txt
-       1 patch(es) FAILED
-       input.txt emptied anyway
-[RESUME] failed content saved -> _work\failed\P0340-20261216-223039.txt
+[ARCH] _work\applied\P0341-20261216-223351.txt
+       input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
+
+[CTX] ctx_delta saved -> _work/ctx_delta.txt
 
 ============================================================
 AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 8 files
+MODIFIED: 7 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  _work/output.txt
   apps/frontend/src/app/globals.css
-  apps/frontend/src/components/home/FeaturesSection.tsx
   __pycache__/
   "apps/frontend/public/images/New Text Document.txt"
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 206
-LAST: P340  OK:0  SKIP:2  FAIL:1
+LAST: P341  OK:1  SKIP:0  FAIL:0
