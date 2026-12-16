@@ -129,19 +129,68 @@ export function FeaturesSection() {
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
         <div className="container relative z-10 mx-auto px-4">
-          <header className="mx-auto mb-20 max-w-3xl text-center">
-            <span className="inline-flex rounded-full border border-purple-200 bg-purple-50 px-4 py-2 text-xs font-bold text-purple-700">
-              از شناخت استعداد تا ساختن فرصت
-            </span>
-            <h2 className="mt-5 text-3xl font-black leading-relaxed text-gray-900 sm:text-4xl md:text-5xl">
-              توکپا؛ فراتر از یک ابزار ارزیابی
-            </h2>
-            <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
-              توکپا چشم‌اندازی فراتر از یک آزمون دارد؛ بستری هوشمند برای شناخت
-              استعدادها، توسعه توانمندی‌ها، تصمیم‌گیری آگاهانه و ایجاد ارتباط
-              میان افراد، متخصصان، مراکز آموزشی و کسب‌وکارها. از شناخت فردی
-              آغاز می‌کنیم و مسیر را به رشد و همکاری در یک شبکه گسترده پیوند می‌دهیم.
-            </p>
+          <header className="relative isolate mx-auto mb-20 max-w-5xl overflow-hidden py-12 text-center sm:py-16">
+            {/* Ambient light */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+              <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-300/25 blur-[90px] sm:h-96 sm:w-96" />
+              <div className="absolute left-[12%] top-[15%] h-36 w-36 rounded-full bg-fuchsia-300/25 blur-[70px] motion-safe:animate-pulse motion-reduce:animate-none" />
+              <div className="absolute right-[10%] bottom-[10%] h-40 w-40 rounded-full bg-indigo-300/25 blur-[75px] motion-safe:animate-pulse motion-reduce:animate-none" />
+
+              {/* Orbit rings */}
+              <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border border-purple-200/50 sm:h-80 sm:w-80" />
+              <div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-fuchsia-200/60 motion-safe:animate-[spin_45s_linear_infinite] motion-reduce:animate-none sm:h-[27rem] sm:w-[27rem]" />
+              <div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border border-indigo-100/50 motion-safe:animate-[spin_65s_linear_infinite_reverse] motion-reduce:animate-none sm:h-[34rem] sm:w-[34rem]" />
+
+              {/* Floating sparks */}
+              <span className="absolute left-[18%] top-[28%] h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_18px_5px_rgba(232,121,249,0.35)] motion-safe:animate-bounce motion-reduce:animate-none" />
+              <span className="absolute right-[20%] top-[22%] h-3 w-3 rounded-full bg-violet-400 shadow-[0_0_20px_5px_rgba(167,139,250,0.4)] motion-safe:animate-pulse motion-reduce:animate-none" />
+              <span className="absolute bottom-[24%] left-[28%] h-1.5 w-1.5 rounded-full bg-indigo-400 shadow-[0_0_16px_4px_rgba(129,140,248,0.4)] motion-safe:animate-ping motion-reduce:animate-none" />
+              <span className="absolute bottom-[20%] right-[27%] text-xl text-fuchsia-300 motion-safe:animate-pulse motion-reduce:animate-none">✦</span>
+            </div>
+
+            <div className="relative mx-auto max-w-4xl">
+              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/75 px-5 py-2.5 text-xs font-extrabold text-purple-700 shadow-[0_8px_30px_rgba(109,40,217,0.09)] backdrop-blur-md transition duration-500 hover:-translate-y-1 hover:shadow-[0_12px_35px_rgba(109,40,217,0.16)]">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 motion-safe:animate-ping motion-reduce:animate-none" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-purple-600" />
+                </span>
+                از شناخت استعداد تا ساختن فرصت
+                <span className="text-fuchsia-500">✦</span>
+              </div>
+
+              <h2 className="text-4xl font-black leading-[1.65] tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
+                توکپا؛
+                <span className="relative mx-2 inline-block bg-gradient-to-l from-fuchsia-600 via-purple-700 to-indigo-600 bg-clip-text text-transparent">
+                  فراتر از یک ابزار ارزیابی
+                  <span aria-hidden="true" className="absolute -bottom-1 left-0 h-1 w-full origin-right rounded-full bg-gradient-to-l from-fuchsia-400 via-purple-500 to-indigo-400 opacity-70 motion-safe:animate-[pulse_3s_ease-in-out_infinite] motion-reduce:animate-none" />
+                </span>
+              </h2>
+
+              <p className="mx-auto mt-9 max-w-3xl text-base leading-9 text-slate-600 sm:text-lg sm:leading-10">
+                توکپا چشم‌اندازی فراتر از یک آزمون دارد؛ بستری هوشمند برای
+                <span className="font-bold text-purple-700"> شناخت استعدادها، توسعه توانمندی‌ها </span>
+                و تصمیم‌گیری آگاهانه. جایی که شناخت فردی به برنامه‌ریزی،
+                رشد و در نهایت ارتباط با افراد، متخصصان، مراکز آموزشی و کسب‌وکارها پیوند می‌خورد.
+              </p>
+
+              <div className="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                {[
+                  { title: 'شناخت', color: 'border-violet-200 bg-violet-50 text-violet-700' },
+                  { title: 'انتخاب مسیر', color: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700' },
+                  { title: 'اقدام و رشد', color: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
+                  { title: 'ساختن فرصت', color: 'border-purple-200 bg-purple-50 text-purple-700' },
+                ].map((step, index) => (
+                  <div key={step.title} className="flex items-center gap-2.5">
+                    <span className={`rounded-full border px-4 py-2 text-xs font-extrabold shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:text-sm ${step.color}`}>
+                      {step.title}
+                    </span>
+                    {index < 3 && (
+                      <span aria-hidden="true" className="text-sm font-bold text-purple-300">←</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           </header>
 
           <div id="audiences" className="space-y-24 sm:space-y-32">
