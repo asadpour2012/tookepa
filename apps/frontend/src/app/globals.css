@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* P319: Smooth navigation for fixed header */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 /* P140: Liquid Glass — MotionSites style */
 .liquid-glass {
   background: linear-gradient(165deg, rgba(255,255,255,0.005) 0%, rgba(255,255,255,0.002) 40%, rgba(255,255,255,0.001) 100%);

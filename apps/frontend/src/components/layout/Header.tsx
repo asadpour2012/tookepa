@@ -258,8 +258,8 @@ export function Header() {
             priority
             className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
           />
-          <span className="hidden border-r border-white/20 pr-3 text-xs text-white/65 sm:inline">
-            مسیرت را بساز
+          <span className="hidden text-xs text-white/65 sm:inline">
+           شبکه هوشمند رشد و ارتباط
           </span>
         </Link>
 

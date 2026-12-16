@@ -1,38 +1,123 @@
-# MSG-SEED: 73e2afa5
+# MSG-SEED: b4cc0ba4
 [APPLY]
 
-# PATCH_ID: 311
+# PATCH_ID: 315
 
-[P311] [PYTHON] Use original Tookepa logo on login page
-  | P311: Login now uses the original logo.png directly.
-  | Original image dimensions and bytes remain unchanged.
-  [OK]   exit 0
+[P315] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
+[P315] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
+[P315] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
+[P315] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
+[P315] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [FAIL] [1/1] no anchor matched (1 alternative(s))
+         first anchor:           </div>
+         nearest: 94% match, line 269
+         ------------------------------------------------------------
+         |         </div>
+         |       </section>
+         | 
+         |       <section id="future" className="relative overflow-hidden bg-[#17102c] py-24 text-white sm:py-28">
+         ------------------------------------------------------------
+[P315] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [FAIL] [1/1] no anchor matched (1 alternative(s))
+         first anchor:               توکپا با شناخت استعدادها و نیازهای افراد آغاز می‌کند، ام
+[P315] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 311  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+AUTODUMP (failed files - content for re-anchoring)
+============================================================
 
-[ARCH] _work\applied\P0311-20261216-143808.txt
-       input.txt emptied - ready for next patch
+------------------------------------------------------------
+FILE: apps/frontend/src/components/home/FeaturesSection.tsx  (size: 25673 bytes)
+------------------------------------------------------------
+[total 346 lines; showing first 25 + last 25]
 
-[GIT] commit: patch 311: 20261216-143808
+--- HEAD (first 25 lines) ---
+'use client';
 
-[CTX] ctx_delta saved -> _work/ctx_delta.txt
+import Link from 'next/link';
+import {
+  CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
+  LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
+  RefreshIcon, TargetIcon, BookIcon, UsersIcon,
+  BuildingIcon, FamilyIcon, ToolIcon,
+} from './FeatureIcons';
+
+
+const audiences = [
+  {
+    title: 'برای نوجوانان؛ شناخت بهتر خود و آینده',
+    subtitle: 'مخاطب اصلی نسخه فعلی · ۱۵ تا ۱۸ سال',
+    variant: 'students' as const,
+    icon: <CompassIcon className="h-8 w-8" />,
+    status: 'available',
+    statusLabel: 'نسخه فعلی',
+    description: 'از شناخت علایق و ویژگی‌های فردی شروع کن و ببین چه مسیرهای شغلی می‌توانند با تو تناسب داشته باشند.',
+    features: [
+      { icon: <CompassIcon />, title: 'ارزیابی چندبُعدی', description: 'بررسی علایق شغلی، ویژگی‌های شخصیتی، توانایی‌های شناختی و ارزش‌های کاری.' },
+      { icon: <TargetIcon />, title: 'نتیجه اولیه رایگان', description: 'آشنایی با تیپ علاقه شغلی، سه شغل پیشنهادی و زمینه‌های اصلی قابل بهبود.' },
+      { icon: <ClipboardIcon />, title: 'گزارش تحلیلی', description: 'در گزارش کامل، شناخت دقیق‌تر ابعاد ارزیابی و تحلیل فاصله تا مسیرهای پیشنهادی را دریافت کن.' },
+      { icon: <MapIcon />, title: 'برنامه اقدام ۹۰ روزه', description: 'گزارش کامل می‌تواند مسیر پیشنهادی و گام‌های اجرایی ۹۰ روز آینده را در اختیارت قرار دهد.' },
+
+--- TAIL (last 25 lines) ---
+      <section id="report-preview" className="bg-white py-20 sm:py-24">
+        <div className="container mx-auto px-4">
+          <div className="overflow-hidden rounded-[2rem] border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-8 shadow-sm sm:p-12">
+            <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
+              <div>
+                <span className="text-xs font-bold text-purple-700">قبل از تصمیم‌گیری، با خروجی آشنا شو</span>
+                <h2 className="mt-3 text-2xl font-black leading-relaxed text-gray-900 sm:text-3xl">
+                  نمونه گزارش توکپا را ببین
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-600 sm:text-base">
+                  پیش از تهیه گزارش کامل، با ساختار و نوع تحلیل آن آشنا شو؛
+                  از جمع‌بندی ارزیابی و پیشنهادهای شغلی تا تحلیل زمینه‌های قابل
+                  توسعه و برنامه اقدام.
+                </p>
+              </div>
+              <Link href="/sample-report" className="inline-flex items-center justify-center rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
+                مشاهده نمونه گزارش
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+============================================================
+PATCH_ID: 315  |  OK: 5  |  SKIP: 0  |  FAIL: 2
+
+[ARCH] _work\applied\P0315-20261216-193412.txt
+       2 patch(es) FAILED
+       input.txt emptied anyway
+[RESUME] failed content saved -> _work\failed\P0315-20261216-193412.txt
 
 ============================================================
 AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 10 files
+MODIFIED: 15 files
   .idea/workspace.xml
+  PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/(auth)/login/page.tsx
+  apps/frontend/public/logo.png
+  apps/frontend/src/app/globals.css
+  apps/frontend/src/app/layout.tsx
+  apps/frontend/src/app/manifest.ts
+  apps/frontend/src/app/page.tsx
+  apps/frontend/src/components/home/FeaturesSection.tsx
   apps/frontend/src/components/layout/Header.tsx
   apps/frontend/public/images/
-  apps/frontend/public/logo.png
   apps/frontend/src/app/fonts.ts
   apps/frontend/src/components/home/AudienceScene.tsx
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 205
-LAST: P311  OK:1  SKIP:0  FAIL:0
+LAST: P315  OK:5  SKIP:0  FAIL:2

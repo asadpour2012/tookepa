@@ -7,7 +7,7 @@ import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { CTASection } from '@/components/home/CTASection';
 
 export const metadata: Metadata = {
-  title: 'استعدادیابی نوجوانان و شناخت مسیر شغلی',
+  title: 'شبکه هوشمند رشد و ارتباط',
   description:
     'با ارزیابی علایق، ویژگی‌های شخصیتی و توانایی‌ها، مسیرهای شغلی متناسب را بررسی کن. ارزیابی اولیه و آشنایی با گزارش تحلیلی توکپا.',
 };

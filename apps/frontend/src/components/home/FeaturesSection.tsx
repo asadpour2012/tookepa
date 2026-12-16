@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
@@ -9,12 +8,6 @@ import {
   BuildingIcon, FamilyIcon, ToolIcon,
 } from './FeatureIcons';
 
-const AudienceScene = dynamic(() => import('./AudienceScene'), {
-  ssr: false,
-  loading: () => (
-    <div className="h-full w-full animate-pulse bg-gradient-to-br from-slate-950 via-purple-950 to-indigo-950" />
-  ),
-});
 
 const audiences = [
   {
@@ -79,6 +72,77 @@ const audiences = [
   },
 ];
 
+const growthAreas = [
+  {
+    icon: <CompassIcon />,
+    title: 'خودشناسی و کشف توانمندی‌ها',
+    description: 'شناخت بهتر شخصیت، علایق، استعدادها، نقاط قوت و زمینه‌های قابل بهبود؛ برای اینکه هر فرد تصویر روشن‌تری از خودش و ظرفیت‌های رشدش داشته باشد.',
+  },
+  {
+    icon: <TargetIcon />,
+    title: 'هدف‌گذاری و برنامه‌ریزی شخصی',
+    description: 'تبدیل خواسته‌ها و آرزوها به هدف‌های مشخص و قابل پیگیری؛ با برنامه‌های روزانه، هفتگی و ماهانه متناسب با شرایط و اولویت‌های هر فرد.',
+  },
+  {
+    icon: <ClipboardIcon />,
+    title: 'تمرین روزانه و ساخت عادت‌های مثبت',
+    description: 'انجام تمرین‌های کوچک و مستمر، ثبت فعالیت‌های روزانه و ایجاد عادت‌هایی که به یادگیری، نظم شخصی و پیشرفت تدریجی کمک می‌کنند.',
+  },
+  {
+    icon: <TrendIcon />,
+    title: 'امتیازدهی و رقابت سالم با خود',
+    description: 'سنجش میزان تلاش و پایبندی به برنامه، مشاهده روند پیشرفت و مقایسه عملکرد امروز با روزهای گذشته؛ با هدف بهتر شدن نسبت به خودِ دیروز.',
+  },
+  {
+    icon: <UsersIcon />,
+    title: 'ارتباط با افراد هم‌مسیر و هم‌سطح',
+    description: 'پیدا کردن افراد دارای علایق، هدف‌ها یا سطح پیشرفت نزدیک، تشکیل گروه‌های همراهی و تجربه رقابت سالم و انگیزه‌بخش در مسیر رشد.',
+  },
+  {
+    icon: <LightbulbIcon />,
+    title: 'اشتراک‌گذاری تجربه‌ها و دستاوردها',
+    description: 'انتشار ایده‌ها، آموخته‌ها، تجربه‌ها و موفقیت‌های شخصی؛ تعامل با محتوای دیگران و الهام گرفتن از مسیر رشد اعضای جامعه توکپا.',
+  },
+];
+
+const growthAreas = [
+  {
+    icon: <CompassIcon />,
+    title: 'خودشناسی و کشف توانمندی‌ها',
+    description: 'شناخت بهتر شخصیت، علایق، استعدادها، نقاط قوت و زمینه‌های قابل بهبود؛ برای داشتن تصویری روشن‌تر از ظرفیت‌های رشد.',
+  },
+  {
+    icon: <TargetIcon />,
+    title: 'هدف‌گذاری و برنامه‌ریزی شخصی',
+    description: 'تبدیل خواسته‌ها به هدف‌های مشخص و قابل پیگیری با برنامه‌های روزانه، هفتگی و ماهانه متناسب با شرایط هر فرد.',
+  },
+  {
+    icon: <ClipboardIcon />,
+    title: 'تمرین روزانه و ساخت عادت‌های مثبت',
+    description: 'انجام تمرین‌های مستمر، ثبت فعالیت‌های روزانه و ایجاد عادت‌هایی برای یادگیری، نظم شخصی و پیشرفت تدریجی.',
+  },
+  {
+    icon: <TrendIcon />,
+    title: 'سنجش عملکرد و مشاهده پیشرفت',
+    description: 'بررسی روند فعالیت‌ها، میزان پایبندی به برنامه و تغییرات عملکرد در طول زمان برای شناخت بهتر مسیر رشد.',
+  },
+  {
+    icon: <ScaleIcon />,
+    title: 'امتیازدهی و رقابت سالم با خود',
+    description: 'سنجش تلاش و پیشرفت بر اساس برنامه شخصی و مقایسه عملکرد امروز با روزهای گذشته؛ با هدف بهتر شدن نسبت به خودِ دیروز.',
+  },
+  {
+    icon: <UsersIcon />,
+    title: 'ارتباط با افراد هم‌مسیر و هم‌سطح',
+    description: 'پیدا کردن افراد دارای علایق و هدف‌های نزدیک، همراهی در مسیر رشد و تجربه رقابت سالم و انگیزه‌بخش.',
+  },
+  {
+    icon: <LightbulbIcon />,
+    title: 'اشتراک تجربه‌ها و دستاوردها',
+    description: 'انتشار ایده‌ها، آموخته‌ها و موفقیت‌های شخصی، تعامل با محتوای دیگران و الهام گرفتن از تجربه اعضای جامعه توکپا.',
+  },
+];
+
 function FeatureCard({ feature }: {
   feature: { icon: React.ReactNode; title: string; description: string };
 }) {
@@ -120,18 +184,30 @@ export function FeaturesSection() {
             {audiences.map((audience, idx) => (
               <article key={audience.variant} className="grid grid-cols-1 items-center gap-9 lg:grid-cols-5 lg:gap-12">
                 <div className={`relative lg:col-span-2 ${idx % 2 === 0 ? 'lg:order-1' : 'lg:order-2'}`}>
-                  <div className="group relative aspect-[4/3] overflow-hidden rounded-[2rem] border border-white shadow-[0_25px_70px_rgba(30,27,75,0.2)] ring-1 ring-slate-900/5 lg:aspect-[4/5]">
-                    <AudienceScene variant={audience.variant} />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                    <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between gap-3">
-                      <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/30 px-4 py-2 text-white backdrop-blur-xl">
-                        <span>{audience.icon}</span>
-                        <span className="text-xs font-semibold sm:text-sm">{audience.subtitle}</span>
-                      </div>
-                      <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-md">
-                        0{idx + 1} / 04
+                  <div className={`group relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-white/80 bg-gradient-to-br shadow-[0_20px_55px_rgba(30,27,75,0.12)] ring-1 ring-slate-900/5 lg:aspect-[4/5] ${
+                    idx === 0 ? 'from-violet-100 via-purple-50 to-fuchsia-100' :
+                    idx === 1 ? 'from-sky-100 via-indigo-50 to-blue-100' :
+                    idx === 2 ? 'from-cyan-100 via-teal-50 to-emerald-100' :
+                    'from-amber-100 via-orange-50 to-rose-100'
+                  }`}>
+                    <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
+                    <div className="pointer-events-none absolute -bottom-16 -right-10 h-56 w-56 rounded-full bg-white/60 blur-2xl" />
+                    <div className="relative z-10 flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/80 bg-white/70 text-purple-700 shadow-xl shadow-purple-900/10 backdrop-blur-sm transition duration-500 group-hover:scale-105 sm:h-36 sm:w-36">
+                      <span className="[&>svg]:h-14 [&>svg]:w-14 sm:[&>svg]:h-16 sm:[&>svg]:w-16">
+                        {audience.icon}
                       </span>
                     </div>
+                    <div className="relative z-10 mt-7 max-w-[85%] text-center">
+                      <p className="text-lg font-black leading-8 text-slate-800 sm:text-xl">
+                        {audience.title}
+                      </p>
+                      <span className="mt-3 inline-flex rounded-full border border-white/80 bg-white/65 px-4 py-2 text-xs font-semibold text-slate-600 backdrop-blur-sm">
+                        {audience.subtitle}
+                      </span>
+                    </div>
+                    <span className="absolute bottom-5 left-5 rounded-full border border-white/70 bg-white/60 px-3 py-2 text-xs font-bold text-slate-600 backdrop-blur-sm">
+                      0{idx + 1} / 04
+                    </span>
                   </div>
                   <div className={`absolute -z-10 h-2/3 w-2/3 rounded-[2rem] blur-sm ${
                     idx === 0 ? '-bottom-5 -right-5 bg-fuchsia-200/70' :
@@ -169,6 +245,27 @@ export function FeaturesSection() {
               </article>
             ))}
           </div>
+
+          <section aria-labelledby="growth-journey-title" className="mt-28 border-t border-purple-100 pt-20">
+            <header className="mx-auto mb-12 max-w-3xl text-center">
+              <span className="inline-flex rounded-full border border-fuchsia-200 bg-fuchsia-50 px-4 py-2 text-xs font-bold text-fuchsia-700">
+                مسیر رشد و پیشرفت فردی
+              </span>
+              <h2 id="growth-journey-title" className="mt-5 text-3xl font-black leading-relaxed text-gray-900 sm:text-4xl">
+                از خودشناسی تا ساختن نسخه بهتر خودت
+              </h2>
+              <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
+                رشد واقعی با شناخت خود آغاز می‌شود و با هدف‌گذاری، تمرین و استمرار ادامه پیدا می‌کند.
+                چشم‌انداز توکپا ایجاد مسیری یکپارچه است تا افراد بتوانند توانمندی‌های خود را بشناسند،
+                برای زندگی و آینده‌شان برنامه‌ریزی کنند، پیشرفتشان را بسنجند و در کنار دیگران انگیزه بگیرند.
+              </p>
+            </header>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {growthAreas.map((feature, index) => (
+                <FeatureCard key={`growth-${index}`} feature={feature} />
+              ))}
+            </div>
+          </section>
         </div>
       </section>
 
@@ -184,11 +281,14 @@ export function FeaturesSection() {
               از شناخت فردی تا توسعه یک اکوسیستم هوشمند
             </h2>
             <p className="mt-6 text-base leading-9 text-purple-100/80">
-              توکپا با شناخت استعدادها و نیازهای افراد آغاز می‌کند، اما مقصد آن
-              ساخت یک شبکه پویا برای رشد فردی، آموزشی و اقتصادی است. افراد
-              می‌توانند مسیر توسعه خود را دنبال کنند؛ سازمان‌ها ظرفیت‌هایشان
-              را بشناسند؛ متخصصان و مشاوران ارتباط برقرار کنند و کسب‌وکارها
-              فرصت‌های همکاری، معرفی و عرضه محصولات و خدمات خود را گسترش دهند.
+              توکپا با شناخت استعدادها و نیازهای افراد آغاز می‌کند، اما چشم‌انداز آن
+              فراتر از ارزیابی و انتخاب مسیر است. در این مسیر، هر فرد می‌تواند برای
+              خودش هدف تعیین کند، تمرین‌های روزانه انجام دهد، میزان پیشرفتش را بسنجد
+              و با عملکرد گذشته خود و افراد هم‌مسیر رقابت سالم داشته باشد. در ادامه،
+              توکپا به بستری اجتماعی برای ارتباط افراد هم‌سن‌وسال و هم‌سطح، پیدا کردن
+              دوستان هم‌مسیر، انتشار تجربه‌ها و دستاوردها و تعامل با محتوای دیگران
+              تبدیل خواهد شد؛ شبکه‌ای که در کنار رشد فردی، فرصت یادگیری و همکاری را
+              نیز فراهم می‌کند.
             </p>
             <p className="mt-4 text-sm leading-8 text-purple-200/70">
               این قابلیت‌ها چشم‌انداز توسعه توکپا را نشان می‌دهند و به معنای
@@ -199,10 +299,12 @@ export function FeaturesSection() {
           <div className="grid grid-cols-2 gap-4">
             {[
               ['شناخت و تشخیص', 'ارزیابی استعدادها، توانمندی‌ها و نیازهای فردی و سازمانی'],
-              ['رشد و یادگیری', 'تمرین‌ها و برنامه‌های توسعه فردی و کسب‌وکار'],
-              ['مدیریت اهداف', 'برنامه‌ریزی روزانه و پیگیری هدف‌های کوتاه‌مدت و بلندمدت'],
-              ['پایش پیشرفت', 'بررسی عملکرد و شناسایی فاصله با اهداف تعیین‌شده'],
-              ['شبکه استعدادها', 'معرفی توانمندی‌ها و ارتباط افراد با فرصت‌های حرفه‌ای'],
+              ['برنامه رشد شخصی', 'هدف‌گذاری و برنامه‌ریزی روزانه، هفتگی و ماهانه'],
+              ['تمرین و عادت‌سازی', 'تمرین‌های مستمر و پیگیری فعالیت‌های روزانه'],
+              ['امتیاز پیشرفت', 'سنجش تلاش و مقایسه عملکرد با گذشته بر اساس برنامه شخصی'],
+              ['چالش‌های هم‌سطح', 'رقابت سالم و انگیزه‌بخش با افراد دارای شرایط نزدیک'],
+              ['جامعه اجتماعی سن‌محور', 'یافتن دوستان هم‌سن‌وسال و هم‌مسیر با رعایت ایمنی'],
+              ['انتشار و تعامل', 'اشتراک تجربه‌ها، محتوا، دستاوردها و تعامل با دیگران'],
               ['شبکه مشاوران', 'ارتباط مدارس، مشاوران، متخصصان و مراکز آموزشی'],
               ['همکاری تجاری', 'شبکه‌سازی و ایجاد فرصت همکاری میان کسب‌وکارها'],
               ['بازار توکپا', 'معرفی و در آینده عرضه محصولات و خدمات در شبکه تجاری'],

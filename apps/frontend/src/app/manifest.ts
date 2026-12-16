@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'tookepa — مسیرت را بساز',
+    name: 'tookepa — شبکه هوشمند رشد و ارتباط',
     short_name: 'tookepa',
     description: 'پلتفرم استعدادیابی، مسیرسنجی و رشد فردی',
     start_url: '/',
