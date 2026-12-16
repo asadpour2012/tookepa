@@ -1,0 +1,247 @@
+import {
+  HttpException,
+  HttpStatus,
+  ServiceUnavailableException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { AuthService } from './auth.service.js';
+import type { OtpProvider } from './otp/otp-provider.interface.js';
+
+interface FakeRate {
+  id: string;
+  phone: string;
+  windowStartedAt: Date;
+  requestCount: number;
+  blockedUntil: Date | null;
+}
+
+interface FakeChallenge {
+  id: string;
+  phone: string;
+  codeHash: string;
+  expiresAt: Date;
+  attempts: number;
+  consumedAt: Date | null;
+  createdAt: Date;
+}
+
+function createHarness() {
+  const state: {
+    rate: FakeRate | null;
+    challenges: FakeChallenge[];
+    users: Array<{ id: string; phone: string; role: string }>;
+  } = { rate: null, challenges: [], users: [] };
+
+  const matches = (row: Record<string, unknown>, filter: Record<string, unknown>) =>
+    Object.entries(filter).every(([key, value]) => row[key] === value);
+
+  const challengeCollection = {
+    where(filter: Record<string, unknown>) {
+      const builder = {
+        orderBy: vi.fn(() => builder),
+        forUpdate: vi.fn(() => builder),
+        first: vi.fn(async () => {
+          const rows = state.challenges.filter((row) => matches(row, filter));
+          rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+          return rows[0] ?? null;
+        }),
+        update: vi.fn(async (data: Partial<FakeChallenge>) => {
+          const row = state.challenges.find((item) => matches(item, filter));
+          if (!row) return null;
+          Object.assign(row, data);
+          return row;
+        }),
+        updateAll: vi.fn(async (data: Partial<FakeChallenge>) => {
+          const rows = state.challenges.filter((row) => matches(row, filter));
+          rows.forEach((row) => Object.assign(row, data));
+          return rows;
+        }),
+      };
+      return builder;
+    },
+    create: vi.fn(async (data: Omit<FakeChallenge, 'id' | 'createdAt'>) => {
+      const row: FakeChallenge = {
+        id: `challenge-${state.challenges.length + 1}`,
+        createdAt: new Date(),
+        ...data,
+      };
+      state.challenges.push(row);
+      return row;
+    }),
+  };
+
+  const rateCollection = {
+    upsert: vi.fn(async ({ create }: { create: Omit<FakeRate, 'id'> }) => {
+      if (!state.rate) state.rate = { id: 'rate-1', ...create };
+      return state.rate;
+    }),
+    where(filter: Record<string, unknown>) {
+      const builder = {
+        forUpdate: vi.fn(() => builder),
+        first: vi.fn(async () => state.rate && matches(state.rate, filter) ? state.rate : null),
+        update: vi.fn(async (data: Partial<FakeRate>) => {
+          if (!state.rate || !matches(state.rate, filter)) return null;
+          Object.assign(state.rate, data);
+          return state.rate;
+        }),
+      };
+      return builder;
+    },
+  };
+
+  const userCollection = {
+    upsert: vi.fn(async ({ create }: { create: { phone: string; role: string } }) => {
+      let user = state.users.find((item) => item.phone === create.phone);
+      if (!user) {
+        user = { id: `user-${state.users.length + 1}`, ...create };
+        state.users.push(user);
+      }
+      return user;
+    }),
+  };
+
+  const orm = {
+    public: {
+      OtpRateLimit: rateCollection,
+      OtpChallenge: challengeCollection,
+      User: userCollection,
+    },
+  };
+
+  const tx = { orm };
+  const transaction = vi.fn(async (callback: (value: typeof tx) => Promise<unknown>) => callback(tx));
+  const client = { transaction, orm };
+  const prisma = { client, orm } as unknown as PrismaService;
+
+  return { state, prisma, transaction, rateCollection, challengeCollection, userCollection };
+}
+
+describe('AuthService persistent OTP', () => {
+  const send = vi.fn();
+  const signAsync = vi.fn();
+  const otp = { send } as unknown as OtpProvider;
+  const jwt = { signAsync } as unknown as JwtService;
+
+  let service: AuthService;
+  let harness: ReturnType<typeof createHarness>;
+
+  const phone = '09123456789';
+
+  beforeEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+    process.env.OTP_HASH_SECRET = 'test-only-secret-with-at-least-32-characters';
+    signAsync.mockResolvedValue('test-access-token');
+    send.mockResolvedValue(undefined);
+    harness = createHarness();
+    service = new AuthService(otp, jwt, harness.prisma);
+  });
+
+  it('stores only an HMAC hash and sends a six-digit code', async () => {
+    await service.requestOtp(phone);
+
+    const sentCode = String(send.mock.calls[0]?.[1] ?? '');
+    expect(sentCode).toMatch(/^\d{6}$/);
+    expect(harness.state.challenges).toHaveLength(1);
+    expect(harness.state.challenges[0]?.codeHash).not.toBe(sentCode);
+    expect(harness.state.challenges[0]?.codeHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(harness.transaction).toHaveBeenCalledOnce();
+  });
+
+  it('creates or reuses the real user and signs JWT with User.id as sub', async () => {
+    await service.requestOtp(phone);
+    const code = String(send.mock.calls[0]?.[1] ?? '');
+
+    const result = await service.verifyOtp(phone, code);
+
+    expect(result).toEqual({
+      accessToken: 'test-access-token',
+      user: { phone, role: 'STUDENT' },
+    });
+    expect(signAsync).toHaveBeenCalledWith({
+      sub: 'user-1',
+      phone,
+      role: 'STUDENT',
+    });
+    expect(harness.state.users).toHaveLength(1);
+    expect(harness.state.challenges[0]?.consumedAt).toBeInstanceOf(Date);
+  });
+
+  it('rejects an incorrect code and increments the persisted attempt count', async () => {
+    await service.requestOtp(phone);
+
+    await expect(service.verifyOtp(phone, '000000')).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(harness.state.challenges[0]?.attempts).toBe(1);
+  });
+
+  it('rejects verification after five incorrect attempts', async () => {
+    await service.requestOtp(phone);
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await expect(service.verifyOtp(phone, '000000')).rejects.toBeInstanceOf(UnauthorizedException);
+    }
+
+    const correctCode = String(send.mock.calls[0]?.[1] ?? '');
+    await expect(service.verifyOtp(phone, correctCode)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(harness.state.challenges[0]?.attempts).toBe(5);
+  });
+
+  it('rejects an expired challenge', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-16T08:00:00.000Z'));
+    await service.requestOtp(phone);
+    const code = String(send.mock.calls[0]?.[1] ?? '');
+
+    vi.advanceTimersByTime(2 * 60 * 1000 + 1);
+
+    await expect(service.verifyOtp(phone, code)).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(harness.state.challenges[0]?.consumedAt).toBeInstanceOf(Date);
+  });
+
+  it('allows three requests per fifteen-minute window and blocks the fourth', async () => {
+    await service.requestOtp(phone);
+    await service.requestOtp(phone);
+    await service.requestOtp(phone);
+
+    const error = await service.requestOtp(phone).catch((value: unknown) => value);
+    expect(error).toBeInstanceOf(HttpException);
+    expect((error as HttpException).getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+
+    expect(send).toHaveBeenCalledTimes(3);
+    expect(harness.state.rate?.requestCount).toBe(3);
+    expect(harness.state.rate?.blockedUntil).toBeInstanceOf(Date);
+  });
+
+  it('invalidates an earlier outstanding code when a new one is requested', async () => {
+    await service.requestOtp(phone);
+    const firstCode = String(send.mock.calls[0]?.[1] ?? '');
+
+    await service.requestOtp(phone);
+    const secondCode = String(send.mock.calls[1]?.[1] ?? '');
+
+    await expect(service.verifyOtp(phone, firstCode)).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(service.verifyOtp(phone, secondCode)).resolves.toMatchObject({
+      accessToken: 'test-access-token',
+    });
+  });
+
+  it('does not leave a verifiable challenge when the SMS provider fails', async () => {
+    send.mockRejectedValueOnce(new Error('provider failure'));
+
+    await expect(service.requestOtp(phone)).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(harness.state.challenges[0]?.consumedAt).toBeInstanceOf(Date);
+  });
+
+  it('rejects verification when no code was requested', async () => {
+    await expect(service.verifyOtp(phone, '123456')).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('rejects missing or weak OTP hash secrets', async () => {
+    delete process.env.OTP_HASH_SECRET;
+    await expect(service.requestOtp(phone)).rejects.toThrow(/OTP_HASH_SECRET/);
+  });
+});
