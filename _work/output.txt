@@ -1,23 +1,20 @@
-# MSG-SEED: 02ba24d2
+# MSG-SEED: 9e260968
 [APPLY]
 
-# PATCH_ID: 320
+# PATCH_ID: 322
 
-[P320] [PYTHON] اتصال OTP پایدار به PostgreSQL، محدودیت نرخ، هش امن، مصرف یک‌باره و JWT مبتنی بر User.id
-  | P320: wrote 6 files.
-  | AuthService: PostgreSQL OTP persistence, HMAC, rate limiting, attempts, one-time use, real User.id JWT.
-  | JWT: insecure fallback removed; JWT_SECRET is required.
-  | Tests: persistent OTP behavior covered with ORM transaction/locking fakes.
-  | Database and migrations were not executed.
+[P322] [PYTHON] افزودن تست Integration امن برای OTP روی PostgreSQL آزمایشی
+  | Created: apps\backend\src\modules\auth\auth.service.integration.spec.ts
+  | Bytes: 5002
   [OK]   exit 0
 
 ============================================================
-PATCH_ID: 320  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 322  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0320-20261216-102513.txt
+[ARCH] _work\applied\P0322-20261216-110013.txt
        input.txt emptied - ready for next patch
 
-[GIT] commit: patch 320: 20261216-102513
+[GIT] commit: patch 322: 20261216-110013
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -26,16 +23,15 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 16 files
+MODIFIED: 15 files
   .idea/workspace.xml
   _work/output.txt
-  apps/backend/.env.example
-  apps/backend/src/modules/auth/auth.module.ts
   apps/backend/src/modules/auth/auth.service.ts
-  apps/backend/src/modules/auth/jwt.strategy.ts
+  apps/backend/tsconfig.build.tsbuildinfo
   apps/backend/migrations/app/20261215T2038_add_otp_persistence/
   apps/backend/migrations/snapshots/02842a4c8c5143e583b6ebcc930ef89e8eb0b2cb6ccb63970ac4aac6aa4961fb/
   apps/backend/src/modules/auth/auth.security.ts
+  apps/backend/src/modules/auth/auth.service.integration.spec.ts
   apps/backend/src/modules/auth/auth.service.spec.ts
   apps/backend/src/modules/auth/otp/kavenegar-otp.provider.spec.ts
   apps/backend/src/modules/auth/otp/kavenegar-otp.provider.ts
@@ -43,5 +39,5 @@ MODIFIED: 16 files
   apps/frontend/src/app/fonts.ts
   apps/frontend/src/components/home/AudienceScene.tsx
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
-TOTAL FILES: 204
-LAST: P320  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 205
+LAST: P322  OK:1  SKIP:0  FAIL:0

@@ -1,8 +1,9 @@
 import {
   Inject,
   Injectable,
+  HttpException,
+  HttpStatus,
   ServiceUnavailableException,
-  TooManyRequestsException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -127,7 +128,10 @@ export class AuthService {
 
     if (result.kind === 'limited') {
       const seconds = Math.max(1, Math.ceil((result.retryAt.getTime() - Date.now()) / 1000));
-      throw new TooManyRequestsException(`درخواست کد بیش از حد مجاز است. ${seconds} ثانیه دیگر تلاش کنید.`);
+      throw new HttpException(
+        `درخواست کد بیش از حد مجاز است. ${seconds} ثانیه دیگر تلاش کنید.`,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     try {
