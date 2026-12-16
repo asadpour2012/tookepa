@@ -19,7 +19,7 @@ type NavIconName =
   | 'chevron';
 
 const navItems: { href: string; label: string; icon: NavIconName }[] = [
-  { href: '/#features', label: 'حوزه‌های فعالیت', icon: 'compass' },
+  { href: '/#features', label: 'چرا توکپا؟', icon: 'compass' },
   { href: '/#audiences', label: 'مخاطبان', icon: 'users' },
   { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
   { href: '/#future', label: 'چشم‌انداز', icon: 'telescope' },

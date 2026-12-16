@@ -108,6 +108,82 @@ const growthAreas = [
 
 
 
+function FeatureCardDeck({ children, className }: {
+  children: React.ReactNode;
+  className: string;
+}) {
+  const deckRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const deck = deckRef.current;
+    if (!deck) return;
+
+    const cards = Array.from(
+      deck.querySelectorAll<HTMLElement>('.tk-drop-card'),
+    );
+    if (!cards.length) return;
+
+    const arrangeStack = () => {
+      const centerX = deck.clientWidth / 2;
+      const centerY = deck.clientHeight / 2;
+
+      cards.forEach((card, index) => {
+        const layer = (index % 5) - 2;
+        const cardCenterX = card.offsetLeft + card.offsetWidth / 2;
+        const cardCenterY = card.offsetTop + card.offsetHeight / 2;
+
+        card.style.setProperty(
+          '--tk-stack-x',
+          `${centerX - cardCenterX + layer * 4}px`,
+        );
+        card.style.setProperty(
+          '--tk-stack-y',
+          `${centerY - cardCenterY + layer * 3}px`,
+        );
+        card.style.setProperty('--tk-stack-rotate', `${layer * 2.5}deg`);
+        card.style.setProperty('--tk-deal-delay', `${index * 150}ms`);
+        card.style.zIndex = String(cards.length - index);
+      });
+    };
+
+    arrangeStack();
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          arrangeStack();
+          requestAnimationFrame(() => {
+            deck.classList.add('tk-card-deck--dealt');
+          });
+        } else {
+          deck.classList.remove('tk-card-deck--dealt');
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+    );
+
+    observer.observe(deck);
+
+    return () => {
+      observer.disconnect();
+      deck.classList.remove('tk-card-deck--dealt');
+      cards.forEach((card) => {
+        card.style.removeProperty('--tk-stack-x');
+        card.style.removeProperty('--tk-stack-y');
+        card.style.removeProperty('--tk-stack-rotate');
+        card.style.removeProperty('--tk-deal-delay');
+        card.style.removeProperty('z-index');
+      });
+    };
+  }, []);
+
+  return (
+    <div ref={deckRef} className={`tk-card-deck ${className}`}>
+      {children}
+    </div>
+  );
+}
+
 function FeatureCard({ feature, index = 0 }: {
   feature: { icon: React.ReactNode; title: string; description: string };
   index?: number;
@@ -120,7 +196,24 @@ function FeatureCard({ feature, index = 0 }: {
     if (!element) return;
 
     const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
+      ([entry]) => {
+        const card = entry.target as HTMLElement;
+
+        if (entry.isIntersecting) {
+          const startOffset = -card.getBoundingClientRect().top;
+
+          card.style.setProperty(
+            '--tk-drop-start',
+            `${startOffset}px`,
+          );
+
+          // Apply the starting position before triggering the drop.
+          void card.offsetHeight;
+          setIsVisible(true);
+        } else {
+          setIsVisible(false);
+        }
+      },
       { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
     );
 
@@ -132,9 +225,9 @@ function FeatureCard({ feature, index = 0 }: {
     <article
       ref={cardRef}
       style={{ '--tk-drop-delay': `${(index % 4) * 110}ms` } as React.CSSProperties}
-      className={`tk-drop-card group/card rounded-2xl border border-slate-200/80 bg-white/95 p-5 text-right shadow-[0_8px_30px_rgba(30,27,75,0.06)] transition duration-300 hover:border-purple-300 hover:shadow-[0_16px_38px_rgba(109,40,217,0.12)] sm:p-6 ${isVisible ? 'tk-drop-card-visible' : ''}`}
+      className={`tk-drop-card group/card flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-4 text-center shadow-[0_8px_30px_rgba(30,27,75,0.06)] transition duration-300 hover:border-purple-300 hover:shadow-[0_16px_38px_rgba(109,40,217,0.12)] sm:p-6 ${isVisible ? 'tk-drop-card-visible' : ''}`}
     >
-      <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700 transition-transform duration-300 group-hover/card:scale-110">
+      <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700 transition-transform duration-300 group-hover/card:scale-110">
         {feature.icon}
       </div>
       <h4 className="mb-2 text-base font-bold text-slate-900 sm:text-lg">{feature.title}</h4>
@@ -347,11 +440,11 @@ export function FeaturesSection() {
                       <p className="mt-2 text-sm leading-8 text-gray-600">{audience.description}</p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <FeatureCardDeck className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {audience.features.map((feature, i) => (
-                      <FeatureCard key={`${audience.variant}-${i}`} feature={feature} index={i} />
+                      <FeatureCard key={`${audience.variant}-${i}`} feature={feature} />
                     ))}
-                  </div>
+                  </FeatureCardDeck>
                 </div>
               </article>
             ))}
@@ -371,11 +464,11 @@ export function FeaturesSection() {
                 برای زندگی و آینده‌شان برنامه‌ریزی کنند، پیشرفتشان را بسنجند و در کنار دیگران انگیزه بگیرند.
               </p>
             </header>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <FeatureCardDeck className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {growthAreas.map((feature, index) => (
-                <FeatureCard key={`growth-${index}`} feature={feature} index={index} />
+                <FeatureCard key={`growth-${index}`} feature={feature} />
               ))}
-            </div>
+            </FeatureCardDeck>
           </section>
         </div>
       </section>
