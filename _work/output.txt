@@ -1,20 +1,19 @@
-# MSG-SEED: 9e260968
+# MSG-SEED: ee278d83
 [APPLY]
 
-# PATCH_ID: 322
+# PATCH_ID: 323
 
-[P322] [PYTHON] افزودن تست Integration امن برای OTP روی PostgreSQL آزمایشی
-  | Created: apps\backend\src\modules\auth\auth.service.integration.spec.ts
-  | Bytes: 5002
+[P323] [PYTHON] محدود کردن شماره‌های آزمایشی OTP به ۱۵ رقم
+  | OK: nextPhone now generates a 15-digit test number.
   [OK]   exit 0
 
 ============================================================
-PATCH_ID: 322  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 323  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0322-20261216-110013.txt
+[ARCH] _work\applied\P0323-20261216-110933.txt
        input.txt emptied - ready for next patch
 
-[GIT] commit: patch 322: 20261216-110013
+[GIT] commit: patch 323: 20261216-110933
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -23,11 +22,8 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 15 files
+MODIFIED: 12 files
   .idea/workspace.xml
-  _work/output.txt
-  apps/backend/src/modules/auth/auth.service.ts
-  apps/backend/tsconfig.build.tsbuildinfo
   apps/backend/migrations/app/20261215T2038_add_otp_persistence/
   apps/backend/migrations/snapshots/02842a4c8c5143e583b6ebcc930ef89e8eb0b2cb6ccb63970ac4aac6aa4961fb/
   apps/backend/src/modules/auth/auth.security.ts
@@ -40,4 +36,4 @@ MODIFIED: 15 files
   apps/frontend/src/components/home/AudienceScene.tsx
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 205
-LAST: P322  OK:1  SKIP:0  FAIL:0
+LAST: P323  OK:1  SKIP:0  FAIL:0
