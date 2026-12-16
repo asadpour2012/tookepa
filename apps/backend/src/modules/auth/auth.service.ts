@@ -1,34 +1,151 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  ServiceUnavailableException,
+  TooManyRequestsException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
+import { PrismaService } from '../../prisma/prisma.service.js';
 import { OTP_PROVIDER } from './otp/otp-provider.interface.js';
 import type { OtpProvider } from './otp/otp-provider.interface.js';
 import type { JwtPayload } from './jwt.strategy.js';
 
-interface OtpRecord {
-  code: string;
-  expiresAt: number;
-  attempts: number;
+const OTP_TTL_MS = 2 * 60 * 1000;
+const OTP_MAX_ATTEMPTS = 5;
+const RATE_WINDOW_MS = 15 * 60 * 1000;
+const RATE_MAX_REQUESTS = 3;
+
+type VerifyOutcome =
+  | { kind: 'missing' }
+  | { kind: 'expired' }
+  | { kind: 'attempts-exceeded' }
+  | { kind: 'invalid' }
+  | { kind: 'success'; user: { id: string; phone: string; role: string } };
+
+function otpHashSecret(): string {
+  const secret = process.env.OTP_HASH_SECRET?.trim();
+  if (!secret || secret.length < 32 || secret.toLowerCase().includes('replace_with')) {
+    throw new Error('OTP_HASH_SECRET must be configured with a random secret of at least 32 characters.');
+  }
+  return secret;
+}
+
+function hashOtp(phone: string, code: string): Buffer {
+  return createHmac('sha256', otpHashSecret())
+    .update(`${phone}:${code}`, 'utf8')
+    .digest();
+}
+
+function matchesOtp(phone: string, code: string, storedHash: string): boolean {
+  const expected = hashOtp(phone, code);
+  const actual = Buffer.from(storedHash, 'hex');
+  return actual.length === expected.length && timingSafeEqual(expected, actual);
 }
 
 @Injectable()
 export class AuthService {
-  private readonly store = new Map<string, OtpRecord>();
-  private readonly ttlMs = 2 * 60 * 1000; // ۲ دقیقه
-  private readonly maxAttempts = 5;
-
   constructor(
     @Inject(OTP_PROVIDER) private readonly otp: OtpProvider,
     private readonly jwt: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async requestOtp(phone: string): Promise<{ sent: boolean }> {
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    this.store.set(phone, {
-      code,
-      expiresAt: Date.now() + this.ttlMs,
-      attempts: 0,
+    const code = randomInt(100000, 1000000).toString();
+    const codeHash = hashOtp(phone, code);
+    const now = new Date();
+
+    const result = await this.prisma.client.transaction(async (tx) => {
+      // Upsert creates the per-phone rate-limit row once; the following
+      // FOR UPDATE serializes concurrent requests for the same phone.
+      await tx.orm.public.OtpRateLimit.upsert({
+        create: {
+          phone,
+          windowStartedAt: now,
+          requestCount: 0,
+          blockedUntil: null,
+        },
+        update: {},
+        conflictOn: { phone },
+      });
+
+      const rate = await tx.orm.public.OtpRateLimit
+        .where({ phone })
+        .forUpdate()
+        .first();
+
+      if (!rate) {
+        throw new Error('OTP rate-limit row could not be loaded after upsert.');
+      }
+
+      if (rate.blockedUntil && rate.blockedUntil > now) {
+        return { kind: 'limited' as const, retryAt: rate.blockedUntil };
+      }
+
+      let windowStartedAt = rate.windowStartedAt;
+      let requestCount = rate.requestCount;
+
+      if (now.getTime() - windowStartedAt.getTime() >= RATE_WINDOW_MS) {
+        windowStartedAt = now;
+        requestCount = 0;
+      }
+
+      if (requestCount >= RATE_MAX_REQUESTS) {
+        const retryAt = new Date(windowStartedAt.getTime() + RATE_WINDOW_MS);
+        await tx.orm.public.OtpRateLimit
+          .where({ phone })
+          .update({ windowStartedAt, requestCount, blockedUntil: retryAt });
+
+        return { kind: 'limited' as const, retryAt };
+      }
+
+      await tx.orm.public.OtpRateLimit
+        .where({ phone })
+        .update({
+          windowStartedAt,
+          requestCount: requestCount + 1,
+          blockedUntil: null,
+        });
+
+      // A new code invalidates every earlier outstanding code for this phone.
+      await tx.orm.public.OtpChallenge
+        .where({ phone, consumedAt: null })
+        .updateAll({ consumedAt: now });
+
+      const challenge = await tx.orm.public.OtpChallenge.create({
+        phone,
+        codeHash: codeHash.toString('hex'),
+        expiresAt: new Date(now.getTime() + OTP_TTL_MS),
+        attempts: 0,
+        consumedAt: null,
+      });
+
+      return { kind: 'created' as const, challengeId: challenge.id };
     });
-    await this.otp.send(phone, code);
+
+    if (result.kind === 'limited') {
+      const seconds = Math.max(1, Math.ceil((result.retryAt.getTime() - Date.now()) / 1000));
+      throw new TooManyRequestsException(`درخواست کد بیش از حد مجاز است. ${seconds} ثانیه دیگر تلاش کنید.`);
+    }
+
+    try {
+      await this.otp.send(phone, code);
+    } catch {
+      // A code that could not be delivered must never remain verifiable.
+      try {
+        await this.prisma.client.transaction(async (tx) => {
+          await tx.orm.public.OtpChallenge
+            .where({ id: result.challengeId })
+            .update({ consumedAt: new Date() });
+        });
+      } catch {
+        // Do not expose provider or database details to the client.
+      }
+      throw new ServiceUnavailableException('ارسال کد تأیید انجام نشد. لطفاً بعداً تلاش کنید.');
+    }
+
     return { sent: true };
   }
 
@@ -36,26 +153,77 @@ export class AuthService {
     phone: string,
     code: string,
   ): Promise<{ accessToken: string; user: { phone: string; role: string } }> {
-    const record = this.store.get(phone);
-    if (!record) throw new UnauthorizedException('کدی درخواست نشده است');
-    if (Date.now() > record.expiresAt) {
-      this.store.delete(phone);
-      throw new UnauthorizedException('کد منقضی شده است');
-    }
-    if (record.attempts >= this.maxAttempts) {
-      this.store.delete(phone);
-      throw new UnauthorizedException('تعداد تلاش بیش از حد مجاز');
-    }
-    record.attempts++;
+    const outcome: VerifyOutcome = await this.prisma.client.transaction(async (tx) => {
+      // Lock the newest outstanding challenge. Concurrent verification
+      // attempts cannot both consume the same code.
+      const challenge = await tx.orm.public.OtpChallenge
+        .where({ phone, consumedAt: null })
+        .orderBy((row) => row.createdAt.desc())
+        .forUpdate()
+        .first();
 
-    if (record.code !== code) {
-      throw new UnauthorizedException('کد نادرست است');
+      if (!challenge) return { kind: 'missing' };
+
+      const now = new Date();
+
+      if (challenge.expiresAt <= now) {
+        await tx.orm.public.OtpChallenge
+          .where({ id: challenge.id })
+          .update({ consumedAt: now });
+        return { kind: 'expired' };
+      }
+
+      if (challenge.attempts >= OTP_MAX_ATTEMPTS) {
+        return { kind: 'attempts-exceeded' };
+      }
+
+      if (!/^\d{6}$/.test(code) || !matchesOtp(phone, code, challenge.codeHash)) {
+        await tx.orm.public.OtpChallenge
+          .where({ id: challenge.id })
+          .update({ attempts: challenge.attempts + 1 });
+        return { kind: 'invalid' };
+      }
+
+      await tx.orm.public.OtpChallenge
+        .where({ id: challenge.id })
+        .update({ consumedAt: now });
+
+      // User.id is the stable identity used by assessments and other FKs.
+      const user = await tx.orm.public.User.upsert({
+        create: { phone, role: 'STUDENT' },
+        update: {},
+        conflictOn: { phone },
+      });
+
+      return {
+        kind: 'success',
+        user: { id: user.id, phone: user.phone, role: user.role },
+      };
+    });
+
+    if (outcome.kind === 'missing') {
+      throw new UnauthorizedException('کدی برای این شماره درخواست نشده است');
+    }
+    if (outcome.kind === 'expired') {
+      throw new UnauthorizedException('کد تأیید منقضی شده است');
+    }
+    if (outcome.kind === 'attempts-exceeded') {
+      throw new UnauthorizedException('تعداد تلاش بیش از حد مجاز است');
+    }
+    if (outcome.kind === 'invalid') {
+      throw new UnauthorizedException('کد تأیید نادرست است');
     }
 
-    this.store.delete(phone);
-    const role = 'STUDENT';
-    const payload: JwtPayload = { sub: phone, phone, role };
+    const payload: JwtPayload = {
+      sub: outcome.user.id,
+      phone: outcome.user.phone,
+      role: outcome.user.role,
+    };
     const accessToken = await this.jwt.signAsync(payload);
-    return { accessToken, user: { phone, role } };
+
+    return {
+      accessToken,
+      user: { phone: outcome.user.phone, role: outcome.user.role },
+    };
   }
 }
