@@ -1820,9 +1820,10 @@ def _do_apply(patch_id=None):
         # Section 0-C-51: a mirror context is re-split in the same patch.
         _ctx_after_patch(None, out)
 
-    # POST failures block the commit (except with #@COMMIT_IF: always/never).
-    # This makes the promise in ADR-31 / Section 16-5 real: POST verify + TAG
-    # means the tag only appears when verification actually passed.
+    # Git commits are opt-in. A successful patch must remain visible as a
+    # local change in the IDE until the owner explicitly requests a commit.
+    # Use #@COMMIT_IF: always for an explicit commit decision.
+    # #@COMMIT_IF: any-ok is also explicit, but requires at least one OK block.
     if commit_if == 'always':
         should_commit = True
     elif commit_if == 'never':
@@ -1830,8 +1831,12 @@ def _do_apply(patch_id=None):
     elif commit_if == 'any-ok':
         should_commit = (ok > 0) and not post_failed
     else:
-        should_commit = (fail == 0) and not post_failed
-    if post_failed and should_commit is False:
+        should_commit = False
+
+    if commit_if is None and not post_failed:
+        out.append("")
+        out.append("[GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly")
+    elif post_failed and should_commit is False:
         out.append("")
         out.append("[GIT] commit skipped - POST verification failed")
 
@@ -5561,6 +5566,195 @@ def do_handoff():
     print(f"[OK] Handoff package saved to {out_file}")
     print("Send this file to the next AI model along with your prompt.")
 
+def do_sync_github():
+    """Safely commit eligible local changes and push the dev branch."""
+    def git(*args, binary=False):
+        return subprocess.run(
+            ['git', *args],
+            capture_output=True,
+            text=not binary,
+            encoding=None if binary else 'utf-8',
+            errors=None if binary else 'replace',
+        )
+
+    def fail(message):
+        print('[SYNC] STOP: ' + message)
+        print('[SYNC] No force push or destructive reset was performed.')
+        return 1
+
+    def excluded(path):
+        p = path.replace('\\', '/').strip('/')
+        parts = p.split('/')
+        name = parts[-1].lower()
+
+        if any(part.lower() in {
+            '.git', '.idea', '.vscode', '_work', 'node_modules',
+            '.next', 'dist', 'build', 'coverage', '__pycache__',
+            '.venv', 'venv'
+        } for part in parts):
+            return True
+
+        if name == '.env' or (name.startswith('.env.') and name != '.env.example'):
+            return True
+
+        if name in {
+            'credentials.json', 'secrets.json', 'secrets.yaml',
+            'secrets.yml', 'id_rsa', 'id_ed25519',
+            'new text document.txt'
+        }:
+            return True
+
+        if name.endswith((
+            '.tsbuildinfo', '.log', '.tmp', '.bak', '.orig',
+            '.swp', '.swo', '.pyc', '.pyo'
+        )):
+            return True
+
+        if '.before-' in name:
+            return True
+
+        if name.endswith(('.pem', '.key', '.p12', '.pfx')):
+            return True
+
+        try:
+            if Path(path).is_file() and Path(path).stat().st_size > 25 * 1024 * 1024:
+                return True
+        except OSError:
+            return True
+
+        return False
+
+    def run_checked(*args):
+        result = git(*args)
+        if result.returncode != 0:
+            detail = (result.stderr or result.stdout or '').strip()
+            raise RuntimeError(detail or 'git command failed: ' + ' '.join(args))
+        return result.stdout.strip()
+
+    try:
+        branch = run_checked('branch', '--show-current')
+        if branch != 'dev':
+            return fail('Current branch is %r, not dev.' % branch)
+
+        remotes = run_checked('remote')
+        if 'origin' not in remotes.splitlines():
+            return fail('Git remote origin does not exist.')
+
+        print('[SYNC] Fetching origin/dev...')
+        run_checked('fetch', 'origin', 'dev')
+
+        remote_ref = git('rev-parse', '--verify', 'origin/dev')
+        if remote_ref.returncode != 0:
+            return fail('origin/dev could not be resolved.')
+
+        ancestry = git('merge-base', '--is-ancestor', 'origin/dev', 'HEAD')
+        if ancestry.returncode != 0:
+            return fail(
+                'origin/dev is not an ancestor of local HEAD. '
+                'Remote changes or divergent history need reconciliation first.'
+            )
+
+        ahead = int(run_checked('rev-list', '--count', 'origin/dev..HEAD') or '0')
+        print('[SYNC] Local commits not on origin/dev: %d' % ahead)
+
+        print('[SYNC] Staging project changes...')
+        run_checked('add', '-A')
+
+        staged_result = git('diff', '--cached', '--name-only', '-z', binary=True)
+        if staged_result.returncode != 0:
+            return fail('Could not inspect staged paths.')
+
+        staged_paths = [
+            item.decode('utf-8', errors='replace')
+            for item in staged_result.stdout.split(b'\0') if item
+        ]
+
+        excluded_paths = [p for p in staged_paths if excluded(p)]
+        if excluded_paths:
+            reset = git('reset', '-q', '--', *excluded_paths)
+            if reset.returncode != 0:
+                return fail('Could not unstage excluded files: ' + (reset.stderr or ''))
+
+            for path in excluded_paths:
+                print('[SYNC] EXCLUDED: ' + path)
+
+        staged_result = git('diff', '--cached', '--name-only', '-z', binary=True)
+        staged_paths = [
+            item.decode('utf-8', errors='replace')
+            for item in staged_result.stdout.split(b'\0') if item
+        ]
+
+        secret_patterns = [
+            re.compile(rb'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----'),
+            re.compile(rb'\bAKIA[0-9A-Z]{16}\b'),
+            re.compile(rb'\bgh[pousr]_[A-Za-z0-9]{20,}\b'),
+            re.compile(rb'\bgithub_pat_[A-Za-z0-9_]{20,}\b'),
+            re.compile(
+                rb'''(?i)\b(?:api[_-]?key|client[_-]?secret|access[_-]?token|'''
+                rb'''refresh[_-]?token|password)\b\s*[:=]\s*["']?'''
+                rb'''[A-Za-z0-9_./+=-]{16,}'''
+            ),
+        ]
+
+        for path in staged_paths:
+            if excluded(path):
+                return fail('An excluded path remained staged: ' + path)
+
+            entry = git('show', ':' + path, binary=True)
+            if entry.returncode != 0:
+                return fail('Could not inspect staged file: ' + path)
+
+            content = entry.stdout
+            if b'\0' not in content:
+                for pattern in secret_patterns:
+                    if pattern.search(content):
+                        return fail(
+                            'Possible secret detected in staged file: ' + path
+                        )
+
+        if staged_paths:
+            print('[SYNC] Eligible changed files: %d' % len(staged_paths))
+            for path in staged_paths:
+                print('[SYNC] INCLUDE: ' + path)
+
+            from datetime import datetime as _datetime
+            message = 'chore(sync): local project sync ' + _datetime.now().strftime('%Y%m%d-%H%M%S')
+            run_checked('commit', '-m', message)
+            print('[SYNC] Local changes committed.')
+        else:
+            print('[SYNC] No eligible uncommitted changes.')
+
+        ahead = int(run_checked('rev-list', '--count', 'origin/dev..HEAD') or '0')
+        if ahead == 0:
+            print('[SYNC] Already synchronized. No push needed.')
+            return 0
+
+        print('[SYNC] Pushing %d commit(s) to origin/dev...' % ahead)
+        pushed = git('push', 'origin', 'HEAD:dev')
+        if pushed.returncode != 0:
+            detail = (pushed.stderr or pushed.stdout or '').strip()
+            return fail(
+                'Push rejected. Local commits are preserved. ' +
+                (detail or 'Remote may have changed; fetch and inspect again.')
+            )
+
+        print(pushed.stdout.strip())
+        print('[SYNC] Push completed. Verifying remote...')
+        run_checked('fetch', 'origin', 'dev')
+
+        local_head = run_checked('rev-parse', 'HEAD')
+        remote_head = run_checked('rev-parse', 'origin/dev')
+        if local_head != remote_head:
+            return fail('Post-push verification failed: local HEAD differs from origin/dev.')
+
+        print('[SYNC] SUCCESS: local dev and origin/dev are identical.')
+        print('[SYNC] Excluded temporary, IDE, cache and sensitive paths were left local.')
+        return 0
+
+    except Exception as e:
+        return fail(str(e))
+
+
 def dispatch(args):
     global AUTO_VERIFY, FORCE_APPLY, FUZZY, DRY_RUN, BACKUP, PROGRESS, INTERACTIVE, REVIEW, TIMEOUT_LONG, TIMEOUT_FOREVER
     if not args: return None
@@ -5588,6 +5782,7 @@ def dispatch(args):
             return do_revert(args[1])
         print("[FAIL] usage: python run.py revert P<id>")
         return 1
+    if cmd == '--sync-github':          return do_sync_github()
     if cmd == '--sync-section35':       return do_sync_section35()
     if cmd == '--capabilities':         do_capabilities(); return 0
     if cmd == 'ctx':                    return do_ctx(args[1:])

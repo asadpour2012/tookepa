@@ -604,7 +604,7 @@
 -   ❌ **هرگز** از کاربر نخواهید دستور شل دیگری جز `python run.py` اجرا کند.
 -   ❌ **هرگز** از کاربر نخواهید فایلی را خارج از `input.txt` ویرایش کند.
 -   ❌ **هرگز** دستور تست خارج از بلوک `input.txt` ندهید.
--   ❌ **هرگز** دستور `git` خارج از `#@COMMIT:` / `#@TAG:` ندهید.
+-   ❌ **هرگز** دستور `git` خارج از سازوکارهای صریح `#@COMMIT:` / `#@COMMIT_IF:` / `#@TAG:` ندهید.
 -   ❌ **هرگز** پچی خارج از قالب `input.txt` نفرستید.
 
 **یک پاسخ پچ-چت شامل این بخش‌هاست:**
@@ -625,7 +625,8 @@
 -   فایل‌های `_work/input.txt` و `_work/output.txt`.
 -   سینتکس پچ: هدرهای بلوک، `<<<FIND>>>`، `<<<REPLACE>>>`، `<<<CONTENT>>>`، `<<<END>>>`، `<<<RUN>>>`.
 -   انواع بلوک: FILE, CREATE, DELETE, MOVE, MKDIR, CMD, DUMP.
--   دستورات: `#@ID`, `#@CMD`, `#@POST`, `#@NEED`, `#@COMMIT`, `#@TAG`, `#@NEXT`, `#@ROADMAP`, `#@PUSH`, `#@NODUMP`, `#@DUMP`.
+-   دستورات: `#@ID`, `#@CMD`, `#@POST`, `#@NEED`, `#@COMMIT`, `#@COMMIT_IF`, `#@TAG`, `#@NEXT`, `#@ROADMAP`, `#@PUSH`, `#@NODUMP`, `#@DUMP`.
+-   **سیاست Git:** Commit به‌صورت پیش‌فرض غیرفعال است. `#@COMMIT` فقط پیام Commit را تعیین می‌کند؛ برای اجازه صریح Commit باید `#@COMMIT_IF: always` درج شود. `#@COMMIT_IF: any-ok` نیز یک انتخاب صریح است و فقط در صورت وجود حداقل یک بلوک موفق و نبود خطای POST، Commit می‌کند. `#@COMMIT_IF: never` Commit را صریحاً ممنوع می‌کند. Push مستقل است و فقط با `#@PUSH` درخواست می‌شود.
 -   فلگ‌ها: `--status`, `--file X`, `--files ...`, `--errors`, `--diff`, `--ctx`, `--check-md`, `--check-sections`, `--init`, `--capabilities`, `--version`, `dump`, `apply`, `check`, `verify`, `clean`.
 
 **غیرثابت (پیاده‌سازی):**
@@ -1001,8 +1002,9 @@
 -   `#@CMD` — دستور اجرایی
 -   `#@POST` — دستور پس از پچ
 -   `#@NEED` — درخواست اطلاعات
--   `#@COMMIT` — کامیت خودکار
--   `#@TAG` — تگ خودکار
+-   `#@COMMIT` — تعیین پیام Commit؛ به‌تنهایی مجوز Commit نیست
+-   `#@COMMIT_IF` — تعیین صریح سیاست Commit؛ پیش‌فرض بدون Commit است
+-   `#@TAG` — تگ‌گذاری در صورت انجام Commit موفق
 -   `#@NEXT` — اقدام بعدی
 -   `#@ROADMAP` — نقشه راه
 -   `#@PUSH` — پوش به مخزن
