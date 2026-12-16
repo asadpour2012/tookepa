@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -248,9 +249,15 @@ export function Header() {
           aria-label="صفحه اصلی توکپا"
           onClick={closeMenu}
         >
-          <span className="bg-gradient-to-l from-[#83205e] to-[#39296a] bg-clip-text text-2xl font-black tracking-tight text-transparent">
-            tookepa
-          </span>
+          <Image
+            src="/logo.png"
+            alt=""
+            width={300}
+            height={300}
+            unoptimized
+            priority
+            className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
+          />
           <span className="hidden border-r border-white/20 pr-3 text-xs text-white/65 sm:inline">
             مسیرت را بساز
           </span>

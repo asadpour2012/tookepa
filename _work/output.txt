@@ -1,23 +1,20 @@
-# MSG-SEED: f4cde067
+# MSG-SEED: 73e2afa5
 [APPLY]
 
-# PATCH_ID: 324
+# PATCH_ID: 311
 
-[P324] [PYTHON] همگام‌سازی وضعیت OTP و Session Tracker در PROJECT_CONTEXT
-  | P324 documentation update completed.
-  | Updated: PROJECT_CONTEXT.md
-  | Session Tracker: P324 / 2026-12-16
-  | Added: Section 36-15
-  | UTF-8 BOM preserved: False
+[P311] [PYTHON] Use original Tookepa logo on login page
+  | P311: Login now uses the original logo.png directly.
+  | Original image dimensions and bytes remain unchanged.
   [OK]   exit 0
 
 ============================================================
-PATCH_ID: 324  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 311  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0324-20261216-112349.txt
+[ARCH] _work\applied\P0311-20261216-143808.txt
        input.txt emptied - ready for next patch
 
-[GIT] commit: patch 324: 20261216-112349
+[GIT] commit: patch 311: 20261216-143808
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -26,11 +23,16 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 5 files
+MODIFIED: 10 files
   .idea/workspace.xml
+  _work/.patch_id
+  _work/output.txt
+  apps/frontend/src/app/(auth)/login/page.tsx
+  apps/frontend/src/components/layout/Header.tsx
   apps/frontend/public/images/
+  apps/frontend/public/logo.png
   apps/frontend/src/app/fonts.ts
   apps/frontend/src/components/home/AudienceScene.tsx
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 205
-LAST: P324  OK:1  SKIP:0  FAIL:0
+LAST: P311  OK:1  SKIP:0  FAIL:0

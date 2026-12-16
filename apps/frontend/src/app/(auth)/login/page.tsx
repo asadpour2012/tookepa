@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -123,9 +124,15 @@ export default function LoginPage() {
 
       <div className="relative z-10 flex max-h-full w-full max-w-md flex-col items-center justify-center">
         <div className="mb-4 shrink-0 text-center">
-          <div className="mb-1 text-3xl font-black tracking-[0.16em] text-white drop-shadow-[0_0_24px_rgba(131,32,94,0.65)]">
-            tookepa
-          </div>
+          <Image
+            src="/logo.png"
+            alt="توکپا"
+            width={300}
+            height={300}
+            unoptimized
+            priority
+            className="mx-auto h-16 w-16 object-contain"
+          />
           <p className="text-sm font-medium tracking-wide text-white/75">
             شبکه هوشمند رشد و ارتباط
           </p>
