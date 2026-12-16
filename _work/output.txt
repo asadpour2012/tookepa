@@ -1,20 +1,22 @@
-# MSG-SEED: 3175192e
+# MSG-SEED: 2092823c
 [APPLY]
 
-# PATCH_ID: 315
+# PATCH_ID: 317
 
-[P315] [PYTHON] افزودن مدل‌های ذخیره‌سازی OTP و Rate Limit به قرارداد دیتابیس
-  | [OK] Added OtpChallenge and OtpRateLimit models
-  | [INFO] contract.json and migration files were not modified
+[P317] [PYTHON] ارجاع دستور آغاز جلسه به پروتکل اجباری بخش 36-14
+  | PATCH 317: PROJECT_CONTEXT updated successfully.
+  | Section 36-14 reference: inserted.
+  | UTF-8 BOM preserved: False
+  | Bytes written: 163999
   [OK]   exit 0
 
 ============================================================
-PATCH_ID: 315  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 317  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0315-20261216-000051.txt
+[ARCH] _work\applied\P0317-20261216-093607.txt
        input.txt emptied - ready for next patch
 
-[GIT] commit: patch 315: 20261216-000051
+[GIT] commit: patch 317: 20261216-093607
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -23,16 +25,13 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 16 files
+MODIFIED: 13 files
   .idea/workspace.xml
+  _work/.patch_id
   _work/output.txt
-  apps/backend/.env.example
-  apps/backend/src/modules/auth/auth.service.ts
-  apps/backend/src/modules/auth/otp/console-otp.provider.ts
-  apps/backend/src/modules/auth/otp/otp-provider.interface.ts
-  apps/backend/src/prisma/contract.prisma
   apps/backend/tsconfig.build.tsbuildinfo
-  apps/frontend/tsconfig.tsbuildinfo
+  apps/backend/migrations/app/20261215T2038_add_otp_persistence/
+  apps/backend/migrations/snapshots/02842a4c8c5143e583b6ebcc930ef89e8eb0b2cb6ccb63970ac4aac6aa4961fb/
   apps/backend/src/modules/auth/auth.service.spec.ts
   apps/backend/src/modules/auth/otp/kavenegar-otp.provider.spec.ts
   apps/backend/src/modules/auth/otp/kavenegar-otp.provider.ts
@@ -40,5 +39,5 @@ MODIFIED: 16 files
   apps/frontend/src/app/fonts.ts
   apps/frontend/src/components/home/AudienceScene.tsx
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
-TOTAL FILES: 198
-LAST: P315  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 203
+LAST: P317  OK:1  SKIP:0  FAIL:0
