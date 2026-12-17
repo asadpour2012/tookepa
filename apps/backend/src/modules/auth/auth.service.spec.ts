@@ -8,6 +8,7 @@ import { JwtService } from '@nestjs/jwt';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuthService } from './auth.service.js';
+import { WalletService } from '../wallet/wallet.service.js';
 import type { OtpProvider } from './otp/otp-provider.interface.js';
 
 interface FakeRate {
@@ -33,7 +34,22 @@ function createHarness() {
     rate: FakeRate | null;
     challenges: FakeChallenge[];
     users: Array<{ id: string; phone: string; role: string }>;
-  } = { rate: null, challenges: [], users: [] };
+    wallets: Array<{ id: string; userId: string; balance: number }>;
+    walletTransactions: Array<{
+      walletId: string;
+      type: 'CREDIT';
+      amount: number;
+      balanceAfter: number;
+      idempotencyKey: string;
+      description: string;
+    }>;
+  } = {
+    rate: null,
+    challenges: [],
+    users: [],
+    wallets: [],
+    walletTransactions: [],
+  };
 
   const matches = (row: Record<string, unknown>, filter: Record<string, unknown>) =>
     Object.entries(filter).every(([key, value]) => row[key] === value);
@@ -93,6 +109,13 @@ function createHarness() {
   };
 
   const userCollection = {
+    where(filter: Record<string, unknown>) {
+      return {
+        first: vi.fn(async () =>
+          state.users.find((item) => matches(item, filter)) ?? null,
+        ),
+      };
+    },
     upsert: vi.fn(async ({ create }: { create: { phone: string; role: string } }) => {
       let user = state.users.find((item) => item.phone === create.phone);
       if (!user) {
@@ -103,11 +126,47 @@ function createHarness() {
     }),
   };
 
+  const walletCollection = {
+    upsert: vi.fn(async ({ create }: {
+      create: { userId: string; balance: number };
+    }) => {
+      let wallet = state.wallets.find(
+        (item) => item.userId === create.userId,
+      );
+
+      if (!wallet) {
+        wallet = {
+          id: `wallet-${state.wallets.length + 1}`,
+          ...create,
+        };
+        state.wallets.push(wallet);
+      }
+
+      return wallet;
+    }),
+  };
+
+  const walletTransactionCollection = {
+    create: vi.fn(async (data: {
+      walletId: string;
+      type: 'CREDIT';
+      amount: number;
+      balanceAfter: number;
+      idempotencyKey: string;
+      description: string;
+    }) => {
+      state.walletTransactions.push(data);
+      return data;
+    }),
+  };
+
   const orm = {
     public: {
       OtpRateLimit: rateCollection,
       OtpChallenge: challengeCollection,
       User: userCollection,
+      Wallet: walletCollection,
+      WalletTransaction: walletTransactionCollection,
     },
   };
 
@@ -134,10 +193,11 @@ describe('AuthService persistent OTP', () => {
     vi.useRealTimers();
     vi.clearAllMocks();
     process.env.OTP_HASH_SECRET = 'test-only-secret-with-at-least-32-characters';
+    process.env.WALLET_INITIAL_CREDIT_TOMAN = '300000';
     signAsync.mockResolvedValue('test-access-token');
     send.mockResolvedValue(undefined);
     harness = createHarness();
-    service = new AuthService(otp, jwt, harness.prisma);
+    service = new AuthService(otp, jwt, harness.prisma, new WalletService());
   });
 
   it('stores only an HMAC hash and sends a six-digit code', async () => {
@@ -159,7 +219,7 @@ describe('AuthService persistent OTP', () => {
 
     expect(result).toEqual({
       accessToken: 'test-access-token',
-      user: { phone, role: 'STUDENT' },
+      user: { id: 'user-1', phone, role: 'STUDENT' },
     });
     expect(signAsync).toHaveBeenCalledWith({
       sub: 'user-1',
@@ -168,6 +228,58 @@ describe('AuthService persistent OTP', () => {
     });
     expect(harness.state.users).toHaveLength(1);
     expect(harness.state.challenges[0]?.consumedAt).toBeInstanceOf(Date);
+
+    expect(harness.state.wallets).toEqual([
+      { id: 'wallet-1', userId: 'user-1', balance: 300000 },
+    ]);
+    expect(harness.state.walletTransactions).toEqual([
+      {
+        walletId: 'wallet-1',
+        type: 'CREDIT',
+        amount: 300000,
+        balanceAfter: 300000,
+        idempotencyKey: 'welcome-credit:user-1:v1',
+        description: 'اعتبار اولیه خوشامدگویی',
+      },
+    ]);
+  });
+
+  it('does not grant welcome credit to an existing user', async () => {
+    harness.state.users.push({
+      id: 'user-existing',
+      phone,
+      role: 'STUDENT',
+    });
+
+    await service.requestOtp(phone);
+    const code = String(send.mock.calls[0]?.[1] ?? '');
+
+    await service.verifyOtp(phone, code);
+
+    expect(harness.state.users).toHaveLength(1);
+    expect(harness.state.wallets).toHaveLength(0);
+    expect(harness.state.walletTransactions).toHaveLength(0);
+  });
+
+  it('does not grant welcome credit again on subsequent logins', async () => {
+    await service.requestOtp(phone);
+    const firstCode = String(send.mock.calls[0]?.[1] ?? '');
+
+    await service.verifyOtp(phone, firstCode);
+
+    expect(harness.state.wallets).toHaveLength(1);
+    expect(harness.state.walletTransactions).toHaveLength(1);
+
+    await service.requestOtp(phone);
+    const secondCode = String(send.mock.calls[1]?.[1] ?? '');
+
+    await service.verifyOtp(phone, secondCode);
+
+    expect(harness.state.users).toHaveLength(1);
+    expect(harness.state.wallets).toHaveLength(1);
+    expect(harness.state.walletTransactions).toHaveLength(1);
+    expect(harness.state.walletTransactions[0]?.idempotencyKey)
+      .toBe('welcome-credit:user-1:v1');
   });
 
   it('rejects an incorrect code and increments the persisted attempt count', async () => {

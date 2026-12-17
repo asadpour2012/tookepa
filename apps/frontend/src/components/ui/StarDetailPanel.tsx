@@ -33,7 +33,9 @@ export function StarDetailPanel() {
         onClick={() => selectStar(null)}
         className="absolute left-4 top-4 text-white/40 hover:text-white"
       >
-        ✕
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m18 6-12 12M6 6l12 12" />
+        </svg>
       </button>
       <h3 className="mb-2 text-xl font-light">{selectedStar.label}</h3>
 

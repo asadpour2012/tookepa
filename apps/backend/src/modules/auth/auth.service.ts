@@ -9,6 +9,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { WalletService } from '../wallet/wallet.service.js';
 import { OTP_PROVIDER } from './otp/otp-provider.interface.js';
 import type { OtpProvider } from './otp/otp-provider.interface.js';
 import type { JwtPayload } from './jwt.strategy.js';
@@ -51,6 +52,7 @@ export class AuthService {
     @Inject(OTP_PROVIDER) private readonly otp: OtpProvider,
     private readonly jwt: JwtService,
     private readonly prisma: PrismaService,
+    private readonly wallet?: WalletService,
   ) {}
 
   async requestOtp(phone: string): Promise<{ sent: boolean }> {
@@ -156,7 +158,7 @@ export class AuthService {
   async verifyOtp(
     phone: string,
     code: string,
-  ): Promise<{ accessToken: string; user: { phone: string; role: string } }> {
+  ): Promise<{ accessToken: string; user: { id: string; phone: string; role: string } }> {
     const outcome: VerifyOutcome = await this.prisma.client.transaction(async (tx) => {
       // Lock the newest outstanding challenge. Concurrent verification
       // attempts cannot both consume the same code.
@@ -192,18 +194,28 @@ export class AuthService {
         .where({ id: challenge.id })
         .update({ consumedAt: now });
 
-      // User.id is the stable identity used by assessments and other FKs.
-      const user = await tx.orm.public.User.upsert({
-        create: { phone, role: 'STUDENT' },
-        update: {},
-        conflictOn: { phone },
-      });
+          // Determine whether this is a genuinely new account before upsert.
+          const existingUser = await tx.orm.public.User
+            .where({ phone })
+            .first();
 
-      return {
-        kind: 'success',
-        user: { id: user.id, phone: user.phone, role: user.role },
-      };
-    });
+          // User.id is the stable identity used by assessments and other FKs.
+          const user = await tx.orm.public.User.upsert({
+            create: { phone, role: 'STUDENT' },
+            update: {},
+            conflictOn: { phone },
+          });
+
+          // Welcome credit is granted only during first account creation.
+          // Wallet and transaction writes share this OTP verification transaction.
+          if (!existingUser && this.wallet) {
+            await this.wallet.grantWelcomeCredit(tx, user.id);
+          }
+
+          return {
+            kind: 'success',
+            user: { id: user.id, phone: user.phone, role: user.role },
+          };    });
 
     if (outcome.kind === 'missing') {
       throw new UnauthorizedException('کدی برای این شماره درخواست نشده است');
@@ -227,7 +239,11 @@ export class AuthService {
 
     return {
       accessToken,
-      user: { phone: outcome.user.phone, role: outcome.user.role },
+      user: {
+        id: outcome.user.id,
+        phone: outcome.user.phone,
+        role: outcome.user.role,
+      },
     };
   }
 }

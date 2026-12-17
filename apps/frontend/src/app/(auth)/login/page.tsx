@@ -206,8 +206,11 @@ export default function LoginPage() {
                 className="group relative w-full overflow-hidden rounded-xl bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-4 font-bold text-white shadow-[0_8px_28px_rgba(90,27,91,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_34px_rgba(131,32,94,0.4)] disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={loading}
               >
-                <span className="relative z-10">
-                  {loading ? 'در حال ارسال کد...' : 'دریافت کد ورود'}
+                <span className="relative z-10 inline-flex items-center justify-center gap-2">
+                  <svg className={`h-[18px] w-[18px] ${loading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {loading ? <path d="M21 12a9 9 0 1 1-2.64-6.36" /> : <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>}
+                  </svg>
+                  <span>{loading ? 'در حال ارسال کد...' : 'دریافت کد ورود'}</span>
                 </span>
               </button>
             </form>
@@ -247,7 +250,12 @@ export default function LoginPage() {
                 className="w-full rounded-xl bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-4 font-bold text-white shadow-[0_8px_28px_rgba(90,27,91,0.35)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_34px_rgba(131,32,94,0.4)] disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={loading}
               >
-                {loading ? 'در حال بررسی...' : 'تأیید کد و ورود'}
+                <span className="inline-flex items-center justify-center gap-2">
+                  <svg className={`h-[18px] w-[18px] ${loading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {loading ? <path d="M21 12a9 9 0 1 1-2.64-6.36" /> : <><path d="M9 12l2 2 4-4" /><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" /></>}
+                  </svg>
+                  <span>{loading ? 'در حال بررسی...' : 'تأیید کد و ورود'}</span>
+                </span>
               </button>
 
               <button
@@ -260,7 +268,13 @@ export default function LoginPage() {
                 className="w-full py-2 text-sm text-white/65 transition hover:text-white disabled:opacity-50"
                 disabled={loading}
               >
-                تغییر شماره موبایل
+                <span className="inline-flex items-center justify-center gap-2">
+                  <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 20h9" />
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                  </svg>
+                  <span>تغییر شماره موبایل</span>
+                </span>
               </button>
             </form>
           )}

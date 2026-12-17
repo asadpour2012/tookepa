@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AuthService as AuthServiceType } from './auth.service.js';
 import type { PrismaService as PrismaServiceType } from '../../prisma/prisma.service.js';
 import type { OtpProvider } from './otp/otp-provider.interface.js';
+import { WalletService } from '../wallet/wallet.service.js';
 
 const integrationEnabled = process.env.RUN_OTP_INTEGRATION === 'true';
 
@@ -53,6 +54,7 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
     }
 
     process.env.OTP_HASH_SECRET = 'integration-only-secret-with-at-least-32-characters';
+    process.env.WALLET_INITIAL_CREDIT_TOMAN = '300000';
 
     const [
       { AuthService: AuthServiceClass },
@@ -75,7 +77,12 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
     );
     const jwt = { signAsync } as unknown as JwtService;
 
-    service = new AuthServiceClass(provider, jwt, prisma);
+    service = new AuthServiceClass(
+      provider,
+      jwt,
+      prisma,
+      new WalletService(),
+    );
   });
 
   afterAll(async () => {
@@ -105,9 +112,25 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
     expect(challenge?.codeHash).toMatch(/^[a-f0-9]{64}$/);
 
     const result = await getService().verifyOtp(phone, code);
+    expect(result.user.id).toBeTruthy();
     expect(result.user.phone).toBe(phone);
     expect(result.user.role).toBe('STUDENT');
     expect(result.accessToken).toMatch(/^integration-token:/);
+
+    const wallet = await getPrisma().client.orm.public.Wallet
+      .first({ userId: result.user.id });
+
+    expect(wallet).toBeTruthy();
+    expect(wallet?.balance).toBe(300000);
+
+    const welcomeTransaction = await getPrisma().client.orm.public.WalletTransaction
+      .where({ walletId: wallet!.id })
+      .first();
+
+    expect(welcomeTransaction).toBeTruthy();
+    expect(welcomeTransaction?.type).toBe('CREDIT');
+    expect(welcomeTransaction?.amount).toBe(300000);
+    expect(welcomeTransaction?.balanceAfter).toBe(300000);
 
     await expect(getService().verifyOtp(phone, code))
       .rejects.toBeInstanceOf(UnauthorizedException);
@@ -116,6 +139,86 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
       .where({ phone })
       .first();
     expect(consumed?.consumedAt).toBeInstanceOf(Date);
+  });
+
+  it('does not grant welcome credit to an existing user', async () => {
+    const phone = nextPhone();
+
+    await getPrisma().client.orm.public.User.upsert({
+      create: { phone, role: 'STUDENT' },
+      update: {},
+      conflictOn: { phone },
+    });
+
+    const existingUser = await getPrisma().client.orm.public.User
+      .where({ phone })
+      .first();
+
+    if (!existingUser) throw new Error('The existing test user was not persisted.');
+
+    await getService().requestOtp(phone);
+
+    const code = sentCodes.get(phone);
+    if (!code) throw new Error('The test OTP provider did not capture a code.');
+
+    const result = await getService().verifyOtp(phone, code);
+
+    expect(result.user.id).toBeTruthy();
+    expect(result.user.phone).toBe(phone);
+
+    const wallet = await getPrisma().client.orm.public.Wallet
+      .first({ userId: result.user.id });
+
+    const transaction = wallet
+      ? await getPrisma().client.orm.public.WalletTransaction
+          .first({ walletId: wallet.id })
+      : null;
+
+    expect(wallet).toBeNull();
+    expect(transaction).toBeNull();
+  });
+
+  it('does not grant welcome credit again on subsequent logins', async () => {
+    const phone = nextPhone();
+
+    await getService().requestOtp(phone);
+
+    const firstCode = sentCodes.get(phone);
+    if (!firstCode) throw new Error('The test OTP provider did not capture a code.');
+
+    const firstResult = await getService().verifyOtp(phone, firstCode);
+
+    const firstWallet = await getPrisma().client.orm.public.Wallet
+      .first({ userId: firstResult.user.id });
+
+    const firstTransaction = firstWallet
+      ? await getPrisma().client.orm.public.WalletTransaction
+          .first({ walletId: firstWallet.id })
+      : null;
+
+    expect(firstWallet?.balance).toBe(300000);
+    expect(firstTransaction?.amount).toBe(300000);
+
+    await getService().requestOtp(phone);
+
+    const secondCode = sentCodes.get(phone);
+    if (!secondCode) throw new Error('The test OTP provider did not capture a second code.');
+
+    const secondResult = await getService().verifyOtp(phone, secondCode);
+
+    expect(secondResult.user.id).toBe(firstResult.user.id);
+
+    const secondWallet = await getPrisma().client.orm.public.Wallet
+      .first({ userId: firstResult.user.id });
+
+    const secondTransaction = secondWallet
+      ? await getPrisma().client.orm.public.WalletTransaction
+          .first({ walletId: secondWallet.id })
+      : null;
+
+    expect(secondWallet?.id).toBe(firstWallet?.id);
+    expect(secondWallet?.balance).toBe(300000);
+    expect(secondTransaction?.id).toBe(firstTransaction?.id);
   });
 
   it('persists failed verification attempts in PostgreSQL', async () => {
@@ -131,6 +234,73 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
 
     expect(challenge?.attempts).toBe(1);
     expect(challenge?.consumedAt).toBeNull();
+  });
+
+  it('serializes concurrent verification attempts and grants welcome credit only once', async () => {
+    const phone = nextPhone();
+
+    await getService().requestOtp(phone);
+
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    await getService().requestOtp(phone);
+
+    const latestCode = sentCodes.get(phone);
+    if (!latestCode) throw new Error('The test OTP provider did not capture the latest code.');
+
+    const outcomes = await Promise.allSettled([
+      getService().verifyOtp(phone, latestCode),
+      getService().verifyOtp(phone, latestCode),
+    ]);
+
+    const fulfilled = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+    const rejected = outcomes.filter((outcome) => outcome.status === 'rejected');
+
+    expect(fulfilled).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+
+    if (rejected[0]?.status === 'rejected') {
+      expect(rejected[0].reason).toBeInstanceOf(UnauthorizedException);
+    }
+
+    const user = await getPrisma().client.orm.public.User
+      .where({ phone })
+      .first();
+
+    expect(user).toBeTruthy();
+
+    const wallet = await getPrisma().client.orm.public.Wallet
+      .first({ userId: user!.id });
+
+    expect(wallet?.balance).toBe(300000);
+
+    const transaction = wallet
+      ? await getPrisma().client.orm.public.WalletTransaction
+          .first({ walletId: wallet.id })
+      : null;
+
+    expect(transaction?.amount).toBe(300000);
+    expect(transaction?.idempotencyKey).toBe(`welcome-credit:${user!.id}:v1`);
+  });
+
+  it('executes a parameterized PostgreSQL advisory transaction lock through the ORM', async () => {
+    const lockKey = 987654321n;
+
+    const result = await getPrisma().client.transaction(async (tx) => {
+      const plan = tx.raw.sql`
+        WITH lock AS MATERIALIZED (
+          SELECT pg_advisory_xact_lock(${lockKey})
+        )
+        SELECT true AS locked
+        FROM lock
+      `
+        .returnsRow({ locked: 'pg/bool@1' })
+        .build();
+
+      return tx.query(plan).first();
+    });
+
+    expect(result).toEqual({ locked: true });
   });
 
   it('persists the rate limit and rejects the fourth request', async () => {

@@ -2,6 +2,7 @@ const TOKEN_KEY = 'tookepa_token';
 const USER_KEY = 'tookepa_user';
 
 export interface AuthUser {
+  id: string;
   phone: string;
   role: string;
 }

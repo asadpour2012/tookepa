@@ -8,10 +8,17 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/.patch_id" beforeDir="false" afterPath="$PROJECT_DIR$/_work/.patch_id" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/src/prisma/contract.d.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/prisma/contract.d.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/src/prisma/contract.json" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/prisma/contract.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/src/prisma/contract.prisma" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/prisma/contract.prisma" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.controller.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.controller.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.module.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.integration.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.integration.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/auth/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/lib/auth.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/lib/auth.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -105,7 +112,7 @@
       <workItem from="1797428404962" duration="611000" />
       <workItem from="1797432286709" duration="15708000" />
       <workItem from="1797484547932" duration="2274000" />
-      <workItem from="1797516716451" duration="5356000" />
+      <workItem from="1797516716451" duration="12846000" />
     </task>
     <task id="LOCAL-00001" summary="14050924: home &amp; login">
       <option name="closed" value="true" />
@@ -339,7 +346,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797519628725</updated>
     </task>
-    <option name="localTasksCounter" value="30" />
+    <task id="LOCAL-00030" summary="14050926:logo &amp; home &amp; wallet">
+      <option name="closed" value="true" />
+      <created>1797522533828</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1797522533828</updated>
+    </task>
+    <option name="localTasksCounter" value="31" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

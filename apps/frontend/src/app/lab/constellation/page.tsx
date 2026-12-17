@@ -41,7 +41,14 @@ export default function ConstellationPage() {
           }}
           className="fixed left-4 top-4 z-[100] rounded-xl border border-white/25 bg-[#39296a]/95 px-5 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-md hover:bg-[#83205e]"
         >
-          ذخیره تصویر کهکشان
+          <span className="inline-flex items-center justify-center gap-2">
+            <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M12 15V3" />
+            </svg>
+            <span>ذخیره تصویر کهکشان</span>
+          </span>
         </button>
       )}
 

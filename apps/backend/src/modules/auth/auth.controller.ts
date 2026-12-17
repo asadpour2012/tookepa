@@ -39,6 +39,7 @@ export class AuthController {
   me(@Req() req: AuthenticatedRequest) {
     return {
       user: {
+        id: req.user.userId,
         phone: req.user.phone,
         role: req.user.role,
       },
