@@ -10,6 +10,7 @@ model User {
   assessments   Assessment[]
   reports       Report[]
   subscriptions Subscription[]
+  wallet        Wallet?
 }
 
 enum Role {
@@ -173,4 +174,35 @@ enum InviteStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+// One wallet per user. Balance is stored in integer credit units.
+model Wallet {
+  id           String              @id @onCreate(cuid(2))
+  userId       String              @unique
+  user         User                @relation(fields: [userId], references: [id])
+  balance      Int                 @default(0)
+  transactions WalletTransaction[]
+  createdAt    DateTime            @default(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+// Immutable financial ledger. Every balance change must have a ledger entry.
+model WalletTransaction {
+  id             String                @id @onCreate(cuid(2))
+  walletId       String
+  wallet         Wallet                @relation(fields: [walletId], references: [id])
+  type           WalletTransactionType
+  amount         Int
+  balanceAfter   Int
+  idempotencyKey String                @unique
+  description    String?
+  createdAt      DateTime              @default(now())
+
+  @@index([walletId, createdAt])
+}
+
+enum WalletTransactionType {
+  CREDIT
+  DEBIT
 }
