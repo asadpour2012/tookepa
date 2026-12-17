@@ -8,7 +8,6 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/.patch_id" beforeDir="false" afterPath="$PROJECT_DIR$/_work/.patch_id" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/home/HowItWorksSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/home/HowItWorksSection.tsx" afterDir="false" />
@@ -104,7 +103,7 @@
       <workItem from="1797397461609" duration="12424000" />
       <workItem from="1797428404962" duration="611000" />
       <workItem from="1797432286709" duration="15708000" />
-      <workItem from="1797484547932" duration="1145000" />
+      <workItem from="1797484547932" duration="2274000" />
     </task>
     <task id="LOCAL-00001" summary="14050924: home &amp; login">
       <option name="closed" value="true" />
@@ -298,7 +297,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797485163751</updated>
     </task>
-    <option name="localTasksCounter" value="25" />
+    <task id="LOCAL-00025" summary="14050925:logo &amp; home">
+      <option name="closed" value="true" />
+      <created>1797485940939</created>
+      <option name="number" value="00025" />
+      <option name="presentableId" value="LOCAL-00025" />
+      <option name="project" value="LOCAL" />
+      <updated>1797485940939</updated>
+    </task>
+    <option name="localTasksCounter" value="26" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

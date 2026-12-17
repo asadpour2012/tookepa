@@ -1,92 +1,22 @@
-# MSG-SEED: ded475c6
+# MSG-SEED: cf1aab2f
 [APPLY]
 
-# PATCH_ID: 363
+# PATCH_ID: 373
 
-[P363] [EDIT] apps/frontend/src/components/home/HowItWorksSection.tsx
-  [FAIL] [1/1] no anchor matched (1 alternative(s))
-         first anchor: const steps = [
-[P363] [EDIT] apps/frontend/src/components/home/HowItWorksSection.tsx
-  [FAIL] [1/1] no anchor matched (1 alternative(s))
-         first anchor:             در نسخه فعلی، تجربه توکپا با ارزیابی نوجوانان آغاز می‌شود؛
-[P363] [EDIT] apps/frontend/src/components/home/HowItWorksSection.tsx
-  [FAIL] [1/1] no anchor matched (1 alternative(s))
-         first anchor:                 <path className="tk-journey-glow" d="M10 205 C85 195 9
-[P363] [EDIT] apps/frontend/src/components/home/HowItWorksSection.tsx
+[P373] [EDIT] apps/frontend/src/app/globals.css
+  [OK]   [1/1] applied
+[P373] [EDIT] apps/frontend/src/app/globals.css
   [OK]   [1/1] applied
 
 ============================================================
-AUTODUMP (failed files - content for re-anchoring)
-============================================================
+PATCH_ID: 373  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-------------------------------------------------------------
-FILE: apps/frontend/src/components/home/HowItWorksSection.tsx  (size: 8776 bytes)
-------------------------------------------------------------
-[total 122 lines; showing first 25 + last 25]
-
---- HEAD (first 25 lines) ---
-import Link from 'next/link';
-
-const steps = [
-  {
-    number: '۰۱',
-    title: 'آینده ایده‌آلت را تعریف کن',
-    description: 'پروفایل کاربری بساز و مشخص کن از زندگی چه می‌خواهی، به چه آینده‌ای علاقه داری و دوست داری به کجا برسی.',
-  },
-  {
-    number: '۰۲',
-    title: 'خودت را بهتر بشناس',
-    description: 'علایق، استعدادها، توانمندی‌ها، ویژگی‌های شخصیتی و ارزش‌هایت را با ارزیابی‌های هدفمند کشف کن.',
-  },
-  {
-    number: '۰۳',
-    title: 'مسیرهای مناسب را کشف کن',
-    description: 'مسیرهای تحصیلی، شغلی یا راه‌اندازی کسب‌وکار را متناسب با ویژگی‌ها و اهداف خودت بررسی کن.',
-  },
-  {
-    number: '۰۴',
-    title: 'فاصله تا هدفت را بشناس',
-    description: 'توانایی‌های فعلی، فرصت‌های پیش رو و مهارت‌هایی را که برای رسیدن به آینده مطلوبت نیاز داری، مشخص کن.',
-  },
-  {
-    number: '۰۵',
-
---- TAIL (last 25 lines) ---
-              <p className="relative z-10 mt-3 text-sm leading-8 text-gray-600">
-                {step.description}
-              </p>
-
-              <div className="relative z-10 mt-auto flex items-center justify-center gap-1 pt-5 opacity-60 transition-all duration-300 group-hover:gap-2 group-hover:opacity-100">
-                <span className="h-1 w-1 rounded-full bg-purple-300" />
-                <span className="h-1.5 w-5 rounded-full bg-gradient-to-l from-purple-400 to-fuchsia-400" />
-                <span className="h-1 w-1 rounded-full bg-fuchsia-300" />
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/register" className="rounded-full bg-purple-700 px-8 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
-            شروع ارزیابی رایگان
-          </Link>
-          <Link href="/sample-report" className="rounded-full border border-purple-200 bg-white px-8 py-4 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
-            دیدن نمونه گزارش
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-============================================================
-PATCH_ID: 363  |  OK: 1  |  SKIP: 0  |  FAIL: 3
-
-[ARCH] _work\applied\P0363-20261217-090843.txt
-       3 patch(es) FAILED
-       input.txt emptied anyway
-[RESUME] failed content saved -> _work\failed\P0363-20261217-090843.txt
+[ARCH] _work\applied\P0373-20261217-092329.txt
+       input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
+
+[CTX] ctx_delta saved -> _work/ctx_delta.txt
 
 ============================================================
 AUTO STATUS
@@ -104,4 +34,4 @@ MODIFIED: 9 files
   "apps/frontend/public/images/New Text Document.txt"
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 206
-LAST: P363  OK:1  SKIP:0  FAIL:3
+LAST: P373  OK:2  SKIP:0  FAIL:0
