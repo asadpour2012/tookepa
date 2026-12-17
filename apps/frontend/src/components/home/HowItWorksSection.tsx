@@ -3,28 +3,28 @@ import Link from 'next/link';
 const steps = [
   {
     number: '۰۱',
-    title: 'ثبت‌نام و معرفی هدف',
-    description: 'حساب کاربری بساز و مسیرهای شغلی موردعلاقه‌ات را مشخص کن.',
+    title: 'آینده ایده‌آلت را تعریف کن',
+    description: 'پروفایل کاربری بساز و مشخص کن از زندگی چه می‌خواهی، به چه آینده‌ای علاقه داری و دوست داری به کجا برسی.',
   },
   {
     number: '۰۲',
-    title: 'انجام ارزیابی',
-    description: 'به پرسش‌های مربوط به علایق، ویژگی‌های شخصیتی، توانایی‌های شناختی و ارزش‌های کاری پاسخ بده.',
+    title: 'خودت را بهتر بشناس',
+    description: 'علایق، استعدادها، توانمندی‌ها، ویژگی‌های شخصیتی و ارزش‌هایت را با ارزیابی‌های هدفمند کشف کن.',
   },
   {
     number: '۰۳',
-    title: 'مشاهده نتیجه اولیه',
-    description: 'با تیپ علاقه شغلی، سه شغل نزدیک‌تر و زمینه‌های اصلی قابل بهبود آشنا شو.',
+    title: 'مسیرهای مناسب را کشف کن',
+    description: 'مسیرهای تحصیلی، شغلی یا راه‌اندازی کسب‌وکار را متناسب با ویژگی‌ها و اهداف خودت بررسی کن.',
   },
   {
     number: '۰۴',
-    title: 'بررسی گزارش کامل',
-    description: 'در صورت تمایل، گزارش تحلیلی شامل جزئیات بیشتر و تحلیل فاصله تا مسیر هدف را دریافت کن.',
+    title: 'فاصله تا هدفت را بشناس',
+    description: 'توانایی‌های فعلی، فرصت‌های پیش رو و مهارت‌هایی را که برای رسیدن به آینده مطلوبت نیاز داری، مشخص کن.',
   },
   {
     number: '۰۵',
-    title: 'تبدیل شناخت به اقدام',
-    description: 'از برنامه پیشنهادی ۹۰ روزه گزارش برای شروع قدم‌های بعدی استفاده کن.',
+    title: 'برای آینده‌ات اقدام کن',
+    description: 'یک برنامه عملی و مرحله‌بندی‌شده برای حرکت به سوی هدفت بساز و میزان پیشرفتت را دنبال کن.',
   },
 ];
 
@@ -41,44 +41,44 @@ export function HowItWorksSection() {
             شروع مسیر رشد با شناخت بهتر
           </h2>
           <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
-            در نسخه فعلی، تجربه توکپا با ارزیابی نوجوانان آغاز می‌شود؛ از شناخت
-            علایق و توانمندی‌ها تا دریافت نتیجه اولیه و در صورت تمایل،
-            گزارش تحلیلی و برنامه اقدام.
+            توکپا به تو کمک می‌کند خواسته‌ها و توانمندی‌هایت را بهتر بشناسی،
+            مسیر تحصیلی، شغلی یا کسب‌وکاری متناسب با خودت را پیدا کنی و
+            برای رسیدن به آینده مطلوبت برنامه‌ای عملی داشته باشی.
           </p>
         </header>
 
         <div className="relative isolate grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
-          {/* Decorative background: ambient glows and a curved journey path */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -inset-y-12 z-0 overflow-visible">
-            <div className="absolute -right-16 top-8 h-56 w-56 rounded-full bg-purple-200/35 blur-[85px]" />
-            <div className="absolute -left-16 bottom-0 h-56 w-56 rounded-full bg-fuchsia-200/30 blur-[85px]" />
-            <div className="absolute left-[38%] top-[42%] h-40 w-40 rounded-full bg-violet-100/35 blur-[75px]" />
-            <svg className="absolute inset-0 hidden h-full w-full overflow-visible lg:block" viewBox="0 0 1000 340" fill="none" preserveAspectRatio="none">
-              <path d="M70 150 C155 35 245 35 330 150 S505 265 590 150 S765 35 850 150 S940 235 970 150" stroke="url(#journey-gradient)" strokeWidth="2" strokeDasharray="5 9" opacity="0.65" />
-              <path d="M70 150 C155 35 245 35 330 150 S505 265 590 150 S765 35 850 150 S940 235 970 150" stroke="url(#journey-gradient)" strokeWidth="8" opacity="0.08" />
-              {[70, 290, 500, 710, 930].map((x, i) => (
-                <g key={x}>
-                  <circle cx={x} cy={i % 2 === 0 ? 150 : 90} r="9" fill="#c084fc" opacity="0.12" />
-                  <circle cx={x} cy={i % 2 === 0 ? 150 : 90} r="3" fill="#a855f7" opacity="0.65" />
+          {/* Visible decorative composition around the cards */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-16 z-0 h-[calc(100%+8rem)] overflow-visible">
+            <div className="absolute -right-10 top-16 h-64 w-64 rounded-full bg-purple-300/45 blur-[70px]" />
+            <div className="absolute -left-10 bottom-10 h-64 w-64 rounded-full bg-fuchsia-300/40 blur-[70px]" />
+            <div className="absolute right-[22%] top-[38%] h-32 w-32 rounded-full bg-violet-300/25 blur-[55px]" />
+            <div className="absolute left-[22%] bottom-[25%] h-36 w-36 rounded-full bg-fuchsia-200/35 blur-[60px]" />
+
+            {/* Curved route above the cards */}
+            <svg className="tk-journey-motion absolute inset-0 hidden h-full w-full overflow-visible lg:block" viewBox="0 0 1000 340" fill="none" preserveAspectRatio="none">
+              <path className="tk-journey-glow" d="M10 205 C85 195 92 92 185 118 C260 138 250 260 365 245 C465 230 440 65 555 88 C655 108 625 220 735 185 C830 155 825 55 910 92 C950 110 960 150 990 132" stroke="#c084fc" strokeWidth="50" strokeLinecap="round" opacity="0.3" />
+              <path className="tk-journey-line" d="M10 205 C85 195 92 92 185 118 C260 138 250 260 365 245 C465 230 440 65 555 88 C655 108 625 220 735 185 C830 155 825 55 910 92 C950 110 960 150 990 132" stroke="#9333ea" strokeWidth="9" strokeDasharray="12 15" strokeLinecap="round" />
+              {[20, 210, 410, 610, 810, 980].map((x, i) => (
+                <g className="tk-journey-node" style={{ animationDelay: `${i * 350}ms` }} key={x}>
+                  <circle cx={x} cy={i % 2 === 0 ? 170 : 75} r="11" fill="#c084fc" opacity="0.22" />
+                  <circle cx={x} cy={i % 2 === 0 ? 170 : 75} r="4.5" fill="#9333ea" />
                 </g>
               ))}
-              <defs>
-                <linearGradient id="journey-gradient" x1="70" y1="150" x2="970" y2="150" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#c084fc" stopOpacity="0.15" />
-                  <stop offset="0.5" stopColor="#a855f7" />
-                  <stop offset="1" stopColor="#e879f9" stopOpacity="0.2" />
-                </linearGradient>
-              </defs>
             </svg>
-            <span className="absolute right-[5%] top-[18%] text-xl text-purple-300/70">✦</span>
-            <span className="absolute left-[8%] top-[68%] text-sm text-fuchsia-300/70">✧</span>
-            <span className="absolute right-[48%] bottom-[5%] h-2 w-2 rounded-full bg-purple-300/50 shadow-[0_0_16px_5px_rgba(192,132,252,0.2)]" />
+
+            {/* Decorative stars and glowing particles */}
+            <span className="tk-journey-star tk-journey-star-one absolute right-[3%] top-[20%] text-3xl text-purple-400">✦</span>
+            <span className="tk-journey-star tk-journey-star-two absolute right-[28%] top-[7%] text-xl text-fuchsia-400">✧</span>
+            <span className="tk-journey-star tk-journey-star-three absolute left-[29%] top-[18%] text-2xl text-violet-400">✦</span>
+            <span className="tk-journey-star tk-journey-star-four absolute left-[4%] bottom-[18%] text-3xl text-fuchsia-400">✧</span>
+            <span className="absolute right-[15%] bottom-[8%] h-3 w-3 rounded-full bg-fuchsia-400 shadow-[0_0_0_7px_rgba(232,121,249,0.12),0_0_22px_8px_rgba(232,121,249,0.35)]" />
+            <span className="absolute left-[48%] top-[45%] h-2.5 w-2.5 rounded-full bg-purple-400 shadow-[0_0_0_6px_rgba(192,132,252,0.15),0_0_20px_7px_rgba(168,85,247,0.3)]" />
           </div>
-          <div className="pointer-events-none absolute right-[8%] top-14 z-[1] hidden h-px w-[84%] bg-gradient-to-l from-purple-200/20 via-fuchsia-300 to-purple-200/20 lg:block" />
           {steps.map((step, index) => (
             <article
               key={step.number}
-              className={`group relative flex min-h-[270px] flex-col items-center overflow-hidden rounded-[1.75rem] border border-purple-100/80 bg-white/90 px-5 py-7 text-center shadow-[0_8px_30px_rgba(88,28,135,0.06)] backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-purple-200 hover:shadow-[0_20px_45px_rgba(88,28,135,0.14)] motion-reduce:transform-none ${
+              className={`group relative z-10 flex min-h-[270px] flex-col items-center overflow-hidden rounded-[1.75rem] border border-purple-200/70 bg-white/30 px-5 py-7 text-center shadow-[0_8px_30px_rgba(88,28,135,0.06)] backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-purple-200 hover:shadow-[0_20px_45px_rgba(88,28,135,0.14)] motion-reduce:transform-none ${
                 index % 2 === 1 ? 'lg:translate-y-3' : ''
               }`}
             >

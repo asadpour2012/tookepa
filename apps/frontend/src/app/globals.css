@@ -363,3 +363,74 @@ body {
     transition: none;
   }
 }
+
+/* P360: Living journey path, pulsing stars and glowing route nodes */
+.tk-journey-motion {
+  overflow: visible;
+}
+
+.tk-journey-line {
+  stroke-dasharray: 9 13;
+  animation: tk-journey-flow 18s linear infinite;
+}
+
+.tk-journey-glow {
+  animation: tk-journey-breathe 5s ease-in-out infinite;
+}
+
+.tk-journey-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tk-journey-node-pulse 3.2s ease-in-out infinite;
+}
+
+.tk-journey-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 0 5px currentColor);
+  animation: tk-journey-star-float 5s ease-in-out infinite,
+    tk-journey-star-glow 3s ease-in-out infinite;
+}
+
+.tk-journey-star-two { animation-delay: -1.4s, -0.8s; }
+.tk-journey-star-three { animation-delay: -2.2s, -1.6s; }
+.tk-journey-star-four { animation-delay: -0.7s, -2.3s; }
+
+@keyframes tk-journey-flow {
+  to { stroke-dashoffset: -220; }
+}
+
+@keyframes tk-journey-breathe {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.38; }
+}
+
+@keyframes tk-journey-node-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes tk-journey-star-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg) scale(0.92); }
+  50% { transform: translate3d(5px, -10px, 0) rotate(12deg) scale(1.12); }
+}
+
+@keyframes tk-journey-star-glow {
+  0%, 100% {
+    opacity: 0.48;
+    filter: drop-shadow(0 0 3px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 13px currentColor);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-journey-line,
+  .tk-journey-glow,
+  .tk-journey-node,
+  .tk-journey-star {
+    animation: none !important;
+  }
+}
