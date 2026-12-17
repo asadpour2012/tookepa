@@ -1,15 +1,19 @@
-# MSG-SEED: 2e0483f6
+# MSG-SEED: ddf4c198
 [APPLY]
 
-# PATCH_ID: 376
+# PATCH_ID: 379
 
-[P376] [EDIT] apps/frontend/src/components/shared/ScrollExperience.tsx
+[P379] [EDIT] apps/frontend/src/components/home/CTASection.tsx
+  [OK]   [1/1] applied
+[P379] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
+[P379] [EDIT] apps/frontend/src/components/home/HowItWorksSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 376  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 379  |  OK: 3  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0376-20261217-180457.txt
+[ARCH] _work\applied\P0379-20261217-182542.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,13 +25,16 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 7 files
+MODIFIED: 10 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  apps/frontend/src/components/shared/ScrollExperience.tsx
+  _work/output.txt
+  apps/frontend/src/components/home/CTASection.tsx
+  apps/frontend/src/components/home/FeaturesSection.tsx
+  apps/frontend/src/components/home/HowItWorksSection.tsx
   __pycache__/
   "apps/frontend/public/images/New Text Document.txt"
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 206
-LAST: P376  OK:1  SKIP:0  FAIL:0
+LAST: P379  OK:3  SKIP:0  FAIL:0

@@ -21,7 +21,7 @@ export function CTASection() {
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-4">
               <Link href="/register" className="rounded-full bg-white px-8 py-4 text-sm font-black text-purple-800 shadow-xl transition hover:-translate-y-1 hover:bg-fuchsia-50 sm:text-base">
-                شروع رایگان
+                شروع با اعتبار اولیه
               </Link>
               <Link href="/sample-report" className="rounded-full border border-white/30 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20 sm:text-base">
                 آشنایی با نمونه گزارش

@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 
 const steps = [
@@ -29,6 +32,106 @@ const steps = [
 ];
 
 export function HowItWorksSection() {
+  const cardsRef = useRef<HTMLDivElement>(null);
+
+
+    useEffect(() => {
+        const container = cardsRef.current;
+        if (!container) return;
+
+        const cards = Array.from(
+            container.querySelectorAll<HTMLElement>('[data-step-card]'),
+        );
+
+        if (cards.length < 2) return;
+
+        const reducedMotion = window.matchMedia(
+            '(prefers-reduced-motion: reduce)',
+        ).matches;
+
+        if (reducedMotion || !('IntersectionObserver' in window)) {
+            cards.forEach((card) => {
+                card.style.opacity = '1';
+                card.style.transform = 'none';
+            });
+            return;
+        }
+
+        let isOpen = false;
+
+        const arrangeCards = (animate: boolean) => {
+            const firstLeft = cards[0].offsetLeft;
+            const firstTop = cards[0].offsetTop;
+
+            cards.forEach((card, index) => {
+                if (animate) {
+                    card.style.transition =
+                        'transform 900ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease';
+                    card.style.transitionDelay = `${index * 110}ms`;
+                } else {
+                    card.style.transition = 'none';
+                    card.style.transitionDelay = '0ms';
+                }
+
+                if (isOpen) {
+                    card.style.transform = 'translate3d(0, 0, 0) rotate(0deg) scale(1)';
+                    card.style.zIndex = '10';
+                } else {
+                    const offset = index * 1.4;
+                    const rotation = (index - (cards.length - 1) / 2) * 1.1;
+
+                    card.style.transform =
+                        `translate3d(${firstLeft - card.offsetLeft + offset}px, ${firstTop - card.offsetTop + offset}px, 0) rotate(${rotation}deg) scale(0.97)`;
+                    card.style.zIndex = String(cards.length - index + 10);
+                }
+
+                card.style.opacity = '1';
+            });
+        };
+
+        arrangeCards(false);
+
+        const resizeObserver = new ResizeObserver(() => {
+            arrangeCards(false);
+        });
+
+        resizeObserver.observe(container);
+
+        const revealObserver = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0];
+                if (!entry) return;
+
+                const shouldOpen = entry.isIntersecting;
+
+                if (shouldOpen === isOpen) return;
+
+                isOpen = shouldOpen;
+                arrangeCards(true);
+            },
+            {
+                threshold: 0.18,
+                rootMargin: '0px 0px -8% 0px',
+            },
+        );
+
+        revealObserver.observe(container);
+
+        return () => {
+            revealObserver.disconnect();
+            resizeObserver.disconnect();
+
+            cards.forEach((card) => {
+                card.style.transform = '';
+                card.style.transition = '';
+                card.style.transitionDelay = '';
+                card.style.zIndex = '';
+                card.style.opacity = '';
+            });
+        };
+    }, []);
+
+
   return (
     <section id="how-it-works" className="relative overflow-hidden bg-slate-50 py-24 sm:py-28">
       <div className="pointer-events-none absolute left-0 top-0 h-80 w-80 rounded-full bg-purple-100/50 blur-3xl" />
@@ -47,7 +150,10 @@ export function HowItWorksSection() {
           </p>
         </header>
 
-        <div className="relative isolate grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5">
+        <div
+          ref={cardsRef}
+          className="relative isolate grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-5 lg:gap-5"
+        >
           {/* Visible decorative composition around the cards */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-16 z-0 h-[calc(100%+8rem)] overflow-visible">
             <div className="absolute -right-10 top-16 h-64 w-64 rounded-full bg-purple-300/45 blur-[70px]" />
@@ -84,6 +190,8 @@ export function HowItWorksSection() {
           {steps.map((step, index) => (
             <article
               key={step.number}
+              data-step-card
+              style={{ opacity: 0 }}
               className={`group relative z-10 flex min-h-[270px] flex-col items-center overflow-hidden rounded-[1.75rem] border border-purple-200/70 bg-white/30 px-5 py-7 text-center shadow-[0_8px_30px_rgba(88,28,135,0.06)] backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-purple-200 hover:shadow-[0_20px_45px_rgba(88,28,135,0.14)] motion-reduce:transform-none ${
                 index % 2 === 1 ? 'lg:translate-y-3' : ''
               }`}
@@ -161,7 +269,7 @@ export function HowItWorksSection() {
 
         <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
           <Link href="/register" className="rounded-full bg-purple-700 px-8 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
-            شروع ارزیابی رایگان
+            شروع ارزیابی با اعتبار اولیه
           </Link>
           <Link href="/sample-report" className="rounded-full border border-purple-200 bg-white px-8 py-4 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
             دیدن نمونه گزارش
