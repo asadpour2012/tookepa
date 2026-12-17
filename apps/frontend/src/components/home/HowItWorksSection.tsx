@@ -57,8 +57,8 @@ export function HowItWorksSection() {
 
             {/* Curved route above the cards */}
             <svg className="tk-journey-motion absolute inset-0 hidden h-full w-full overflow-visible lg:block" viewBox="0 0 1000 340" fill="none" preserveAspectRatio="none">
-              <path className="tk-journey-glow" d="M10 65 C85 75 92 225 185 195 C260 170 250 55 365 75 C465 95 440 285 555 250 C655 220 625 95 735 135 C830 170 825 305 910 265 C950 245 960 225 990 275" stroke="#c084fc" strokeWidth="50" strokeLinecap="round" opacity="0.3" />
-              <path className="tk-journey-line" d="M10 65 C85 75 92 225 185 195 C260 170 250 55 365 75 C465 95 440 285 555 250 C655 220 625 95 735 135 C830 170 825 305 910 265 C950 245 960 225 990 275" stroke="#9333ea" strokeWidth="9" strokeDasharray="12 15" strokeLinecap="round" />              {[
+              <path className="tk-journey-glow" d="M10 65 C85 75 92 225 185 195 C260 170 250 55 365 75 C465 95 440 285 555 250 C655 220 625 95 735 135 C830 170 825 305 910 265 C950 245 960 225 990 275" stroke="#2563eb" strokeWidth="50" strokeLinecap="round" opacity="0.3" />
+              <path className="tk-journey-line" d="M10 65 C85 75 92 225 185 195 C260 170 250 55 365 75 C465 95 440 285 555 250 C655 220 625 95 735 135 C830 170 825 305 910 265 C950 245 960 225 990 275" stroke="#ffffff" strokeWidth="9" strokeDasharray="12 15" strokeLinecap="round" />              {[
                 [10, 65],
                 [185, 195],
                 [365, 75],
@@ -92,7 +92,52 @@ export function HowItWorksSection() {
               <div className="pointer-events-none absolute -bottom-16 -left-12 h-32 w-32 rounded-full bg-fuchsia-100/30 blur-2xl transition-all duration-700 group-hover:scale-125" />
 
               <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-[5px] border-purple-50 bg-gradient-to-br from-purple-600 via-purple-700 to-fuchsia-600 text-lg font-black text-white shadow-[0_8px_22px_rgba(126,34,206,0.25)] transition-all duration-500 group-hover:rotate-[8deg] group-hover:scale-110 group-hover:shadow-[0_12px_28px_rgba(126,34,206,0.35)]">
-                {step.number}
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-8 w-8"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {index === 0 && (
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="3" />
+                      <path d="m14.5 9.5 4-4-1 5-3 2" />
+                    </>
+                  )}
+                  {index === 1 && (
+                    <>
+                      <circle cx="12" cy="8" r="3.5" />
+                      <path d="M5 20c.5-3.5 3-5.5 7-5.5s6.5 2 7 5.5" />
+                    </>
+                  )}
+                  {index === 2 && (
+                    <>
+                      <circle cx="12" cy="12" r="9" />
+                      <circle cx="12" cy="12" r="5" />
+                      <circle cx="12" cy="12" r="1.5" />
+                      <path d="m15.5 8.5 4-4" />
+                    </>
+                  )}
+                  {index === 3 && (
+                    <>
+                      <path d="M3 3v18h18" />
+                      <path d="m6 15 5-5 4 3 6-7" />
+                      <path d="M16 6h5v5" />
+                    </>
+                  )}
+                  {index === 4 && (
+                    <>
+                      <path d="M12 2c3.5 3 5.5 6.5 5.5 11L12 21l-5.5-8C6.5 8.5 8.5 5 12 2Z" />
+                      <circle cx="12" cy="10" r="2" />
+                      <path d="m8 15-3 3m11-3 3 3" />
+                    </>
+                  )}
+                </svg>
               </div>
 
               <span className="relative z-10 mt-5 text-[10px] font-extrabold tracking-[0.18em] text-purple-500">
