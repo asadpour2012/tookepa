@@ -31,7 +31,7 @@ export function ScrollExperience({ children }: ScrollExperienceProps) {
       root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((element) => {
         if (
           element.dataset.scrollReveal === 'off' ||
-          element.closest('header, nav, footer, button, [aria-hidden="true"], .sr-only, [data-scroll-reveal="off"]') ||
+          element.closest('header:has(nav), nav, footer, button, [aria-hidden="true"], .sr-only, [data-scroll-reveal="off"]') ||
           element.classList.contains('tk-reveal-observed')
         ) {
           return;

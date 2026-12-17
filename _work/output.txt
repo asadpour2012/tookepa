@@ -1,15 +1,15 @@
-# MSG-SEED: 27c4b770
+# MSG-SEED: 2e0483f6
 [APPLY]
 
-# PATCH_ID: 375
+# PATCH_ID: 376
 
-[P375] [EDIT] apps/frontend/src/components/home/HowItWorksSection.tsx
+[P376] [EDIT] apps/frontend/src/components/shared/ScrollExperience.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 375  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 376  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0375-20261217-175223.txt
+[ARCH] _work\applied\P0376-20261217-180457.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,14 +21,13 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 8 files
+MODIFIED: 7 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  _work/output.txt
-  apps/frontend/src/components/home/HowItWorksSection.tsx
+  apps/frontend/src/components/shared/ScrollExperience.tsx
   __pycache__/
   "apps/frontend/public/images/New Text Document.txt"
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
 TOTAL FILES: 206
-LAST: P375  OK:1  SKIP:0  FAIL:0
+LAST: P376  OK:1  SKIP:0  FAIL:0
