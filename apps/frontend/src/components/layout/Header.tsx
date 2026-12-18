@@ -15,6 +15,7 @@ type NavIconName =
   | 'file'
   | 'tag'
   | 'message-circle'
+  | 'phone'
   | 'circle-help'
   | 'login'
   | 'dashboard'
@@ -30,10 +31,10 @@ const navItems: { href: string; label: string; icon: NavIconName }[] = [
   // { href: '/#future', label: 'چشم‌انداز', icon: 'telescope' },
   // { href: '/#report-preview', label: 'معرفی گزارش', icon: 'file' },
   // { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
-  { href: '/#testimonials', label: 'نظرات کاربران', icon: 'message-circle' },
+  // { href: '/#testimonials', label: 'نظرات کاربران', icon: 'message-circle' },
   { href: '/pricing', label: 'تعرفه‌ها', icon: 'tag' },
   { href: '/about', label: 'درباره ما', icon: 'users' },
-  { href: '/contact', label: 'تماس با ما', icon: 'message-circle' },
+  { href: '/contact', label: 'تماس با ما', icon: 'phone' },
   { href: '/faq', label: 'سوالات متداول', icon: 'circle-help' },
 ];
 
@@ -100,6 +101,9 @@ function NavIcon({ name }: { name: NavIconName }) {
         <>
           <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
         </>
+      )}
+      {name === 'phone' && (
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.06 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92Z" />
       )}
       {name === 'circle-help' && (
         <>
