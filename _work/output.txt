@@ -1,25 +1,15 @@
-# MSG-SEED: f807421d
+# MSG-SEED: 390b7490
 [APPLY]
 
-# PATCH_ID: 399
+# PATCH_ID: 418
 
-[P399] [EDIT] apps/frontend/src/app/(auth)/invite/page.tsx
-  [OK]   [1/1] applied
-[P399] [EDIT] apps/frontend/src/app/(auth)/login/page.tsx
-  [OK]   [1/3] applied
-  [OK]   [2/3] applied
-  [OK]   [3/3] applied
-[P399] [EDIT] apps/frontend/src/app/(dashboard)/profile/page.tsx
-  [OK]   [1/1] applied
-[P399] [EDIT] apps/frontend/src/app/lab/constellation/page.tsx
-  [OK]   [1/1] applied
-[P399] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+[P418] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 399  |  OK: 7  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 418  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0399-20261217-214353.txt
+[ARCH] _work\applied\P0418-20261218-112626.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -31,26 +21,25 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 26 files
+MODIFIED: 19 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/backend/.env.example
-  apps/backend/src/modules/auth/auth.controller.ts
-  apps/backend/src/modules/auth/auth.module.ts
-  apps/backend/src/modules/auth/auth.service.integration.spec.ts
-  apps/backend/src/modules/auth/auth.service.spec.ts
-  apps/backend/src/modules/auth/auth.service.ts
-  apps/backend/tsconfig.build.tsbuildinfo
-  apps/frontend/src/app/(auth)/invite/page.tsx
-  apps/frontend/src/app/(auth)/login/page.tsx
-  apps/frontend/src/app/(dashboard)/profile/page.tsx
-  apps/frontend/src/app/lab/constellation/page.tsx
-  apps/frontend/src/components/ui/StarDetailPanel.tsx
-  apps/frontend/src/lib/auth.ts
+  apps/frontend/src/app/(dashboard)/dashboard/page.tsx
+  apps/frontend/src/app/globals.css
+  apps/frontend/src/components/home/CTASection.tsx
+  apps/frontend/src/components/home/FeaturesSection.tsx
+  apps/frontend/src/components/home/HeroSection.tsx
+  apps/frontend/src/components/home/HowItWorksSection.tsx
   apps/frontend/tsconfig.tsbuildinfo
   __pycache__/
   apps/backend/migrations/app/20261217T1524_add_wallet_foundation/
+  apps/backend/migrations/snapshots/2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326/
+  apps/backend/src/modules/wallet/
+  "apps/frontend/public/images/New Text Document.txt"
+  apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
+  q
+  "t \357\200\242`n===== PRISMA CLI =====\357\200\242"
 TOTAL FILES: 216
-LAST: P399  OK:7  SKIP:0  FAIL:0
+LAST: P418  OK:1  SKIP:0  FAIL:0

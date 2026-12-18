@@ -8,6 +8,7 @@ import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
 const heroPhrases = [
   'تا آیندتو بسازی!',
   'تا استعدادت رو کشف کنی!',
+  'تا تو مدارت قرار بگیری!',
   'تا مسیرت رو پیدا کنی!',
   'تا به هدف‌هات برسی!',
   'تا خودت رو بهتر بشناسی!',

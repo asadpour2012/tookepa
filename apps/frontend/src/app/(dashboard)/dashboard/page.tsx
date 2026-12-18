@@ -79,9 +79,13 @@ export default function DashboardPage() {
 
       <a
         href="/report/latest"
-        className="liquid-glass-strong inline-block rounded-full px-6 py-3 text-sm"
+        className="liquid-glass-strong inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm"
       >
-        مشاهده گزارش کامل
+        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18" />
+          <path d="m19 9-5 5-4-4-5 5" />
+        </svg>
+        <span>مشاهده گزارش کامل</span>
       </a>
     </div>
   );

@@ -128,19 +128,19 @@ function FeatureCardDeck({ children, className }: {
       const centerY = deck.clientHeight / 2;
 
       cards.forEach((card, index) => {
-        const layer = (index % 5) - 2;
+        const layer = index - (cards.length - 1) / 2;
         const cardCenterX = card.offsetLeft + card.offsetWidth / 2;
         const cardCenterY = card.offsetTop + card.offsetHeight / 2;
 
         card.style.setProperty(
           '--tk-stack-x',
-          `${centerX - cardCenterX + layer * 4}px`,
+          `${centerX - cardCenterX + layer * 14}px`,
         );
         card.style.setProperty(
           '--tk-stack-y',
-          `${centerY - cardCenterY + layer * 3}px`,
+          `${centerY - cardCenterY + layer * 9}px`,
         );
-        card.style.setProperty('--tk-stack-rotate', `${layer * 2.5}deg`);
+        card.style.setProperty('--tk-stack-rotate', `${layer * 5.5}deg`);
         card.style.setProperty('--tk-deal-delay', `${index * 150}ms`);
         card.style.zIndex = String(cards.length - index);
       });
@@ -148,14 +148,32 @@ function FeatureCardDeck({ children, className }: {
 
     arrangeStack();
 
+    let dealTimeout: number | undefined;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           arrangeStack();
-          requestAnimationFrame(() => {
+          deck.classList.remove('tk-card-deck--dealt');
+
+          // Force the browser to register the stacked starting position.
+          void deck.offsetHeight;
+
+          if (dealTimeout !== undefined) {
+            window.clearTimeout(dealTimeout);
+          }
+
+          // Keep the stacked cards visible before spreading them into the grid.
+          dealTimeout = window.setTimeout(() => {
             deck.classList.add('tk-card-deck--dealt');
-          });
+            dealTimeout = undefined;
+          }, 420);
         } else {
+          if (dealTimeout !== undefined) {
+            window.clearTimeout(dealTimeout);
+            dealTimeout = undefined;
+          }
+
           deck.classList.remove('tk-card-deck--dealt');
         }
       },
@@ -166,6 +184,11 @@ function FeatureCardDeck({ children, className }: {
 
     return () => {
       observer.disconnect();
+
+      if (dealTimeout !== undefined) {
+        window.clearTimeout(dealTimeout);
+      }
+
       deck.classList.remove('tk-card-deck--dealt');
       cards.forEach((card) => {
         card.style.removeProperty('--tk-stack-x');
@@ -271,6 +294,125 @@ export function FeaturesSection() {
 
     observer.observe(element);
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const deck = document.querySelector<HTMLElement>('.tk-future-deck');
+    if (!deck) return;
+
+    const cards = Array.from(
+      deck.querySelectorAll<HTMLElement>('[data-future-card]'),
+    );
+
+    if (!cards.length) return;
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+
+    let activeAnimations: Animation[] = [];
+    let isVisible = false;
+
+    const cancelAnimations = () => {
+      activeAnimations.forEach((animation) => animation.cancel());
+      activeAnimations = [];
+    };
+
+    const resetCards = () => {
+      cancelAnimations();
+
+      cards.forEach((card) => {
+        card.style.removeProperty('z-index');
+        card.style.removeProperty('will-change');
+      });
+    };
+
+    const playDealAnimation = () => {
+      resetCards();
+
+      if (reducedMotion.matches) return;
+
+      cards.forEach((card, index) => {
+        const direction = index % 2 === 0 ? -1 : 1;
+        const horizontalDistance = window.innerWidth + card.offsetWidth;
+        const verticalOffset = ((index % 3) - 1) * 75;
+
+        const entryTransform = [
+          `translate3d(${direction * horizontalDistance}px, ${verticalOffset}px, -650px)`,
+          `rotateX(${index % 2 === 0 ? -38 : 38}deg)`,
+          `rotateY(${direction * -62}deg)`,
+          `rotateZ(${direction * 24}deg)`,
+          'scale(0.68)',
+        ].join(' ');
+
+        card.style.zIndex = String(cards.length - index);
+        card.style.willChange = 'transform, opacity, filter';
+
+        const animation = card.animate(
+          [
+            {
+              offset: 0,
+              transform: entryTransform,
+              opacity: 0.15,
+              filter: 'blur(8px) drop-shadow(0 35px 45px rgba(0,0,0,0.48))',
+            },
+            {
+              offset: 0.76,
+              transform:
+                'translate3d(0,0,90px) rotateX(7deg) rotateY(-7deg) rotateZ(2deg) scale(1.035)',
+              opacity: 1,
+              filter: 'blur(0) drop-shadow(0 24px 30px rgba(0,0,0,0.32))',
+            },
+            {
+              offset: 1,
+              transform:
+                'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)',
+              opacity: 1,
+              filter: 'blur(0) drop-shadow(0 0 0 rgba(0,0,0,0))',
+            },
+          ],
+          {
+            duration: 1650,
+            delay: 180 + index * 145,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            fill: 'both',
+          },
+        );
+
+        activeAnimations.push(animation);
+
+        animation.finished.then(
+          () => {
+            card.style.removeProperty('z-index');
+            card.style.removeProperty('will-change');
+          },
+          () => {
+            // Animation was cancelled because the deck left the viewport.
+          },
+        );
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && !isVisible) {
+          isVisible = true;
+          playDealAnimation();
+        } else if (!entry.isIntersecting && isVisible) {
+          isVisible = false;
+          resetCards();
+        }
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(deck);
+
+    return () => {
+      observer.disconnect();
+      isVisible = false;
+      resetCards();
+    };
   }, []);
 
   return (
@@ -473,18 +615,29 @@ export function FeaturesSection() {
         </div>
       </section>
 
-      <section id="future" className="relative overflow-hidden bg-[#17102c] py-24 text-white sm:py-28">
-        <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-purple-700/20 blur-3xl" />
-        <div className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-fuchsia-700/20 blur-3xl" />
-        <div className="container relative mx-auto grid items-center gap-12 px-4 lg:grid-cols-2">
-          <div>
-            <span className="inline-flex rounded-full border border-fuchsia-300/20 bg-fuchsia-300/10 px-4 py-2 text-xs font-bold text-fuchsia-200">
+      <section
+        id="future"
+        className="relative isolate overflow-hidden bg-[#110b24] py-24 text-white sm:py-28"
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.30),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.25),transparent_45%),linear-gradient(120deg,#15102c_0%,#35105b_52%,#17102d_100%)]" />
+        <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-violet-600/20 blur-[110px]" />
+        <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-[110px]" />
+
+        <div className="container relative mx-auto px-4">
+          <header className="mx-auto mb-14 max-w-3xl text-center sm:mb-16">
+            <span className="inline-flex items-center gap-2 rounded-full border border-purple-200/20 bg-white/[0.08] px-5 py-2 text-xs font-bold text-purple-100 shadow-[0_0_28px_rgba(168,85,247,0.12)] backdrop-blur-xl">
+              <span aria-hidden="true" className="text-fuchsia-300">✦</span>
               چشم‌انداز بلندمدت توکپا
             </span>
-            <h2 className="mt-6 text-3xl font-black leading-relaxed sm:text-4xl">
-              از شناخت فردی تا توسعه یک اکوسیستم هوشمند
+
+            <h2 className="mt-7 text-3xl font-black leading-relaxed sm:text-4xl lg:text-5xl">
+              از شناخت فردی تا توسعه
+              <span className="block bg-gradient-to-l from-fuchsia-300 via-purple-200 to-indigo-300 bg-clip-text text-transparent">
+                یک اکوسیستم هوشمند
+              </span>
             </h2>
-            <p className="mt-6 text-base leading-9 text-purple-100/80">
+
+            <p className="mt-6 text-sm leading-8 text-purple-100/80 sm:text-base sm:leading-9">
               توکپا با شناخت استعدادها و نیازهای افراد آغاز می‌کند، اما چشم‌انداز آن
               فراتر از ارزیابی و انتخاب مسیر است. در این مسیر، هر فرد می‌تواند برای
               خودش هدف تعیین کند، تمرین‌های روزانه انجام دهد، میزان پیشرفتش را بسنجد
@@ -494,13 +647,15 @@ export function FeaturesSection() {
               تبدیل خواهد شد؛ شبکه‌ای که در کنار رشد فردی، فرصت یادگیری و همکاری را
               نیز فراهم می‌کند.
             </p>
-            <p className="mt-4 text-sm leading-8 text-purple-200/70">
+
+            <p className="mt-4 text-xs leading-7 text-purple-200/65 sm:text-sm">
               این قابلیت‌ها چشم‌انداز توسعه توکپا را نشان می‌دهند و به معنای
               فعال بودن همه آن‌ها در نسخه فعلی نیست. قابلیت‌های قابل استفاده
               امروز در بخش‌های مربوط به نسخه فعلی مشخص شده‌اند.
             </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+          </header>
+
+          <div className="tk-future-deck mx-auto grid w-full max-w-6xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
             {[
               ['شناخت و تشخیص', 'ارزیابی استعدادها، توانمندی‌ها و نیازهای فردی و سازمانی'],
               ['برنامه رشد شخصی', 'هدف‌گذاری و برنامه‌ریزی روزانه، هفتگی و ماهانه'],
@@ -513,10 +668,30 @@ export function FeaturesSection() {
               ['همکاری تجاری', 'شبکه‌سازی و ایجاد فرصت همکاری میان کسب‌وکارها'],
               ['بازار توکپا', 'معرفی و در آینده عرضه محصولات و خدمات در شبکه تجاری'],
             ].map(([title, description], index) => (
-              <div key={title} className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-md sm:p-6">
-                <span className="text-xs font-bold text-fuchsia-300">۰{index + 1}</span>
-                <h3 className="mt-4 text-base font-bold sm:text-lg">{title}</h3>
-                <p className="mt-2 text-xs leading-7 text-purple-100/65 sm:text-sm">{description}</p>
+              <div
+                key={title}
+                data-future-card
+                style={{ '--future-index': index } as React.CSSProperties}
+                className="tk-future-card group relative overflow-hidden rounded-xl border p-3 backdrop-blur-2xl sm:rounded-2xl sm:p-4"
+              >
+                <div className="relative z-10 flex h-full flex-col items-center text-center">
+                  <div className="flex w-full flex-col items-center gap-2">
+                    <span className="tk-future-card__icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border text-lg sm:h-10 sm:w-10 sm:text-xl" aria-hidden="true">
+                      {['✦', '◎', '↗', '◈', '◇', '◉', '⇧', '✧', '⇄', '▣'][index]}
+                    </span>
+                    <span className="font-mono text-xs font-bold tracking-widest text-purple-200/60">
+                      ۰{index + 1}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3 w-full text-center text-sm font-black leading-6 text-white sm:text-base">
+                    {title}
+                  </h3>
+
+                  <p className="mt-1 min-h-[3rem] w-full text-center text-xs leading-6 text-purple-100/75 sm:text-[13px]">
+                    {description}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -538,8 +713,12 @@ export function FeaturesSection() {
                   توسعه و برنامه اقدام.
                 </p>
               </div>
-              <Link href="/sample-report" className="inline-flex items-center justify-center rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
-                مشاهده نمونه گزارش
+              <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
+                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6M8 13h8M8 17h8" />
+                </svg>
+                <span>مشاهده نمونه گزارش</span>
               </Link>
             </div>
           </div>

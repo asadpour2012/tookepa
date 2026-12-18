@@ -268,11 +268,20 @@ export function HowItWorksSection() {
         </div>
 
         <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/register" className="rounded-full bg-purple-700 px-8 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
-            شروع ارزیابی با اعتبار اولیه
+          <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-8 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
+            <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="10" cy="7" r="4" />
+              <path d="M20 8v6m-3-3h6" />
+            </svg>
+            <span>شروع ارزیابی با اعتبار اولیه</span>
           </Link>
-          <Link href="/sample-report" className="rounded-full border border-purple-200 bg-white px-8 py-4 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
-            دیدن نمونه گزارش
+          <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full border border-purple-200 bg-white px-8 py-4 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
+            <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+              <path d="M14 2v6h6M8 13h8M8 17h8" />
+            </svg>
+            <span>دیدن نمونه گزارش</span>
           </Link>
         </div>
       </div>
