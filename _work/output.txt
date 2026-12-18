@@ -1,15 +1,37 @@
-# MSG-SEED: 737b4ca2
+# MSG-SEED: 0dce5d4f
 [APPLY]
 
-# PATCH_ID: 495
+# PATCH_ID: 499
 
-[P495] [EDIT] apps/frontend/src/components/layout/Footer.tsx
+[P499] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 495  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 499  |  OK: 12  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0495-20261218-202830.txt
+[ARCH] _work\applied\P0499-20261218-204433.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,10 +43,12 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 21 files
+MODIFIED: 23 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
+  apps/frontend/src/app/globals.css
+  apps/frontend/src/components/home/HeroSection.tsx
   apps/frontend/src/components/layout/Footer.tsx
   apps/frontend/src/components/layout/Header.tsx
   apps/frontend/tsconfig.tsbuildinfo
@@ -40,7 +64,5 @@ MODIFIED: 21 files
   apps/frontend/src/app/pricing/
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
   apps/frontend/src/components/home/PlannerSuiteSection.tsx
-  apps/frontend/src/i18n/
-  q
 TOTAL FILES: 228
-LAST: P495  OK:1  SKIP:0  FAIL:0
+LAST: P499  OK:12  SKIP:0  FAIL:0
