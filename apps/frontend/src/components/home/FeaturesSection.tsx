@@ -297,6 +297,8 @@ export function FeaturesSection() {
   }, []);
 
   useEffect(() => {
+    return;
+
     const deck = document.querySelector<HTMLElement>('.tk-future-deck');
     if (!deck) return;
 
@@ -312,14 +314,27 @@ export function FeaturesSection() {
 
     let activeAnimations: Animation[] = [];
     let isVisible = false;
+    let animationLayer: HTMLDivElement | null = null;
+    const originalVisibility = new Map<HTMLElement, string>();
 
     const cancelAnimations = () => {
       activeAnimations.forEach((animation) => animation.cancel());
       activeAnimations = [];
     };
 
+    const cleanupAnimationLayer = () => {
+      animationLayer?.remove();
+      animationLayer = null;
+
+      originalVisibility.forEach((visibility, card) => {
+        card.style.visibility = visibility;
+      });
+      originalVisibility.clear();
+    };
+
     const resetCards = () => {
       cancelAnimations();
+      cleanupAnimationLayer();
 
       cards.forEach((card) => {
         card.style.removeProperty('z-index');
@@ -365,84 +380,143 @@ export function FeaturesSection() {
 
       activeAnimations.push(lightSweep);
 
+      const deckRect = deck.getBoundingClientRect();
+
+      const layer = document.createElement('div');
+      layer.setAttribute('aria-hidden', 'true');
+
+      Object.assign(layer.style, {
+        position: 'fixed',
+        inset: '0',
+        zIndex: '999',
+        overflow: 'visible',
+        pointerEvents: 'none',
+        perspective: '1250px',
+        perspectiveOrigin: '50% 42%',
+        transformStyle: 'preserve-3d',
+      });
+
+      document.body.appendChild(layer);
+      animationLayer = layer;
+
+      const cardAnimations: Animation[] = [];
+
+      // Copy computed styles recursively so detached visual clones retain
+      // the original card appearance, including child-specific CSS rules.
+      const copyComputedStyles = (source: Element, target: Element) => {
+        const computed = window.getComputedStyle(source);
+        const targetStyle = (target as HTMLElement).style;
+
+        for (let i = 0; i < computed.length; i += 1) {
+          const property = computed.item(i);
+          targetStyle.setProperty(
+            property,
+            computed.getPropertyValue(property),
+            computed.getPropertyPriority(property),
+          );
+        }
+
+        Array.from(source.children).forEach((child, childIndex) => {
+          const targetChild = target.children[childIndex];
+          if (targetChild) {
+            copyComputedStyles(child, targetChild);
+          }
+        });
+      };
+
+      // Measure every original card before hiding any of them.
+      const cardRects = cards.map((card) => card.getBoundingClientRect());
+
       cards.forEach((card, index) => {
         const row = Math.floor(index / columnCount);
-        const column = index % columnCount;
-
-        const cardRect = card.getBoundingClientRect();
-        const deckRect = deck.getBoundingClientRect();
+        const rowStart = row * columnCount;
+        const rowRects = cardRects.slice(
+          rowStart,
+          rowStart + columnCount,
+        );
+        const rect = cardRects[index];
         const direction = row % 2 === 0 ? 1 : -1;
 
-        const rowCards = cards.slice(
-          row * columnCount,
-          (row + 1) * columnCount,
-        );
-
         const rowCenterY =
-          rowCards.reduce((sum, rowCard) => {
-            const rect = rowCard.getBoundingClientRect();
-            return sum + rect.top + rect.height / 2;
-          }, 0) / rowCards.length;
+          rowRects.reduce(
+            (sum, rowRect) => sum + rowRect.top + rowRect.height / 2,
+            0,
+          ) / rowRects.length;
 
         const stackCenterX =
           direction > 0
-            ? window.innerWidth - cardRect.width / 2
-            : cardRect.width / 2;
+            ? deckRect.right - rect.width / 2
+            : deckRect.left + rect.width / 2;
 
-        const cardCenterX = cardRect.left + cardRect.width / 2;
-        const cardCenterY = cardRect.top + cardRect.height / 2;
+        // Start and destination use the same viewport coordinate system.
+        const startLeft = stackCenterX - rect.width / 2;
+        const startTop = rowCenterY - rect.height / 2;
 
-        // Every card in this row converges on this exact shared center.
-        const sharedStartPoint = {
-          x: stackCenterX,
-          y: rowCenterY,
-        };
+        const middleLeft = startLeft + (rect.left - startLeft) * 0.32;
+        const middleTop = startTop + (rect.top - startTop) * 0.32;
 
-        const translateX = sharedStartPoint.x - cardCenterX;
-        const translateY = sharedStartPoint.y - cardCenterY;
+        const clone = card.cloneNode(true) as HTMLElement;
 
-        const rotateX = 0;
-        const rotateY = direction * 85;
-        const approachAngle = 0;
+        copyComputedStyles(card, clone);
 
-        card.style.transformOrigin = '50% 50%';
+        clone.removeAttribute('data-future-card');
+        clone.setAttribute('aria-hidden', 'true');
 
-        const entryTransform =
-          `translate3d(${translateX}px, ${translateY}px, -360px) ` +
-          `rotateX(${rotateX}deg) ` +
-          `rotateY(${rotateY}deg) ` +
-          `rotateZ(${approachAngle}deg) scale(0.88)`;
+        // Override layout properties after copying the original appearance.
+        Object.assign(clone.style, {
+          position: 'absolute',
+          left: `${startLeft}px`,
+          top: `${startTop}px`,
+          width: `${rect.width}px`,
+          height: `${rect.height}px`,
+          minWidth: '0',
+          boxSizing: 'border-box',
+          margin: '0',
+          transform: 'none',
+          transformOrigin: '50% 50%',
+          transformStyle: 'preserve-3d',
+          backfaceVisibility: 'visible',
+          pointerEvents: 'none',
+          zIndex: String(cards.length - index),
+          willChange: 'left, top, transform, filter',
+        });
 
-        card.style.zIndex = String(cards.length - index);
-        card.style.transformOrigin = '50% 50%';
-        card.style.willChange = 'transform, opacity, filter';
+        layer.appendChild(clone);
 
-        const animation = card.animate(
+        originalVisibility.set(card, card.style.visibility);
+        card.style.visibility = 'hidden';
+
+        const animation = clone.animate(
           [
             {
               offset: 0,
-              transform: entryTransform,
+              left: `${startLeft}px`,
+              top: `${startTop}px`,
+              transform: `rotateY(${direction * 85}deg) scale(0.96)`,
               opacity: 1,
               filter: 'blur(2px) drop-shadow(0 22px 30px rgba(5,0,25,0.28))',
             },
             {
               offset: 0.62,
-              transform:
-                `translate3d(${translateX * 0.32}px, ${translateY * 0.32}px, -100px) rotateX(0deg) rotateY(${direction * 83}deg) rotateZ(0deg) scale(0.9)`,
+              left: `${middleLeft}px`,
+              top: `${middleTop}px`,
+              transform: `rotateY(${direction * 83}deg) scale(0.9)`,
               opacity: 1,
               filter: 'blur(1px) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
             },
             {
               offset: 0.84,
-              transform:
-                `translate3d(0,0,42px) rotateX(0deg) rotateY(${direction * 5}deg) rotateZ(${approachAngle * -0.12}deg) scale(1.018)`,
+              left: `${rect.left}px`,
+              top: `${rect.top}px`,
+              transform: `rotateY(${direction * 5}deg) scale(1.018)`,
               opacity: 1,
               filter: 'blur(0) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
             },
             {
               offset: 1,
-              transform:
-                'translate3d(0,0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1)',
+              left: `${rect.left}px`,
+              top: `${rect.top}px`,
+              transform: 'rotateY(0deg) scale(1)',
               opacity: 1,
               filter: 'blur(0) drop-shadow(0 0 0 rgba(0,0,0,0))',
             },
@@ -455,16 +529,21 @@ export function FeaturesSection() {
           },
         );
 
+        cardAnimations.push(animation);
         activeAnimations.push(animation);
+      });
 
-        animation.finished.then(
-          () => {
-            card.style.removeProperty('z-index');
-            card.style.removeProperty('will-change');
-          },
-          () => {
-            // Animation was cancelled because the deck left the viewport.
-          },
+      // Reveal the original grid only after every temporary card has arrived.
+      Promise.all(
+        cardAnimations.map((animation) =>
+          animation.finished.catch(() => undefined),
+        ),
+      ).then(() => {
+        if (animationLayer !== layer) return;
+
+        cleanupAnimationLayer();
+        activeAnimations = activeAnimations.filter(
+          (animation) => animation !== lightSweep,
         );
       });
     };
