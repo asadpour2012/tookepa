@@ -998,3 +998,73 @@ const zh = {
     item5Role: '更好地了解孩子',
     item5Quote: '作为家长，我希望了解孩子的天赋和兴趣，而不是把自己的期待强加给他们。这样的工具可以成为我们展开更好沟通的起点。',
     item6Author: '青少年家长',
+    item6Role: '支持孩子选择未来',
+    item6Quote: '在孩子的教育和未来问题上，我不希望只凭猜测和个人经验做决定。更准确地了解孩子的特点和兴趣，能帮助我给予适当支持。',
+    item7Author: '企业主',
+    item7Role: '了解并发展团队人才',
+    item7Quote: '了解团队成员的能力和潜力对企业成长非常重要。更清楚地认识同事的优势和发展空间，有助于做出更好的团队决策。',
+    item8Author: '企业管理者',
+    item8Role: '人员与职责匹配',
+    item8Quote: '有能力的人有时并未处于合适岗位，这会影响积极性和表现。了解个人特点有助于更合理地分配职责。',
+    item9Author: '顾问',
+    item9Role: '了解并指导服务对象',
+    item9Quote: '关于个人兴趣、能力和优先事项的结构化信息，可以让咨询交流更有针对性。评估工具应补充专业经验，而不是取代专业判断。',
+    item10Author: '机构代表',
+    item10Role: '人力资本发展',
+    item10Quote: '组织需要更好地了解员工潜力，以支持人才发展。系统的评估与分析框架有助于制定学习计划、职业发展方案并做出明智决策。',
+  },
+  homeCta: {
+    badge: 'Tookepa：更大旅程的起点',
+    title: '你想创造的未来，始于理解与连接',
+    description: '从 Tookepa 当前提供的人才与职业方向探索体验开始，并进一步了解一个旨在促进个人成长、企业发展和合作机会的网络愿景。',
+    startButton: '使用欢迎额度开始',
+    sampleButton: '了解报告示例',
+  },
+  footer: {
+    brandDescription:
+      'Tookepa 是一个智能平台，帮助用户发现自身才能、促进个人成长、发展教育与职业能力，并连接个人、专业人士和企业。',
+    brandTagline:
+      '从发现自身优势到创造成长、学习与合作的新机会。',
+    growthTitle: '探索与成长',
+    ecosystemTitle: 'Tookepa 生态系统',
+    supportTitle: '帮助与联系',
+    about: '关于我们',
+    pricing: '价格',
+    faq: '常见问题',
+    contact: '联系我们',
+    services: 'Tookepa 服务',
+    audiences: '服务对象',
+    usage: '使用流程',
+    testimonials: '用户评价',
+    sampleReport: '报告示例',
+    future: '未来愿景与功能',
+    opportunities: '人才与职业机会网络',
+    partnerships: '组织与商业合作',
+    specialists: '顾问与专家网络',
+    privacy: '隐私政策',
+    terms: '使用条款',
+    instagram: 'Instagram',
+    telegram: 'Telegram',
+    linkedin: 'LinkedIn',
+    copyright: '版权所有。',
+    disclaimer:
+      'Tookepa 评估旨在帮助用户认识自我并进行教育与职业规划，不构成对个人能力、未来或职业适合性的最终判断，也不能替代临床诊断或专业心理咨询。开发路线图中介绍的功能不一定已在当前版本中开放。',
+  },
+} as const;
+
+export const messages: Record<Locale, MessageDictionary> = {
+  fa,
+  en,
+  ar,
+  zh,
+};
+
+export type MessageDictionary = {
+  [Section in keyof typeof fa]: {
+    [Key in keyof (typeof fa)[Section]]: string;
+  };
+};
+
+export function getMessages(locale: Locale): MessageDictionary {
+  return messages[locale];
+}
