@@ -1,18 +1,15 @@
-# MSG-SEED: 5c2623e8
+# MSG-SEED: 737b4ca2
 [APPLY]
 
-# PATCH_ID: 489
+# PATCH_ID: 495
 
-RATE WARN: 23s since last run. Wait 2s before sending to the assistant.
-Hint: batch 2-3 patches per input.txt to reduce message count.
-
-[P489] [NEW]  apps/frontend/src/i18n/LanguageSwitcher.tsx
-  [OK]   created (1067 chars)
+[P495] [EDIT] apps/frontend/src/components/layout/Footer.tsx
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 489  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 495  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0489-20261218-201312.txt
+[ARCH] _work\applied\P0495-20261218-202830.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -28,9 +25,9 @@ MODIFIED: 21 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
-  apps/frontend/src/app/layout.tsx
   apps/frontend/src/components/layout/Footer.tsx
   apps/frontend/src/components/layout/Header.tsx
+  apps/frontend/tsconfig.tsbuildinfo
   __pycache__/
   apps/backend/migrations/app/20261217T1524_add_wallet_foundation/
   apps/backend/migrations/snapshots/2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326/
@@ -46,4 +43,4 @@ MODIFIED: 21 files
   apps/frontend/src/i18n/
   q
 TOTAL FILES: 228
-LAST: P489  OK:1  SKIP:0  FAIL:0
+LAST: P495  OK:1  SKIP:0  FAIL:0
