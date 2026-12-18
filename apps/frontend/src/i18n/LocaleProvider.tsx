@@ -21,10 +21,7 @@ type LocaleContextValue = {
   direction: 'rtl' | 'ltr';
   messages: MessageDictionary;
   setLocale: (locale: Locale) => void;
-  t: <Section extends keyof MessageDictionary>(
-    section: Section,
-    key: keyof MessageDictionary[Section],
-  ) => string;
+  t: (section: keyof MessageDictionary, key: string) => string;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -51,15 +48,12 @@ export function LocaleProvider({
 
   const messages = useMemo(() => getMessages(locale), [locale]);
   const t = useCallback(
-    <Section extends keyof MessageDictionary>(
-      section: Section,
-      key: keyof MessageDictionary[Section],
-    ) => {
-      const current = messages[section][key];
+    (section: keyof MessageDictionary, key: string) => {
+      const current = (messages[section] as Record<string, string>)[key];
       if (typeof current === 'string') return current;
 
-      const fallback = getMessages(defaultLocale)[section][key];
-      return typeof fallback === 'string' ? fallback : String(key);
+      const fallback = (getMessages(defaultLocale)[section] as Record<string, string>)[key];
+      return typeof fallback === 'string' ? fallback : key;
     },
     [messages],
   );
