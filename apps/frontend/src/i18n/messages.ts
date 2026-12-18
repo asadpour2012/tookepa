@@ -28,6 +28,7 @@ const fa = {
     faq: 'سوالات متداول',
     mainLabel: 'ناوبری اصلی',
     homeAriaLabel: 'صفحه اصلی توکپا',
+    brandTagline: 'شبکه هوشمند رشد و ارتباط',
   },
   hero: {
     badge: 'کشف استعداد، شناخت مسیر، ساختن آینده',
@@ -469,6 +470,7 @@ const en = {
     faq: 'FAQ',
     mainLabel: 'Main navigation',
     homeAriaLabel: 'Tookepa home page',
+    brandTagline: 'A smart network for growth and connection',
   },
   hero: {
     badge: 'Discover talent, find your path, shape your future',
@@ -910,6 +912,7 @@ const ar = {
     faq: 'الأسئلة الشائعة',
     mainLabel: 'التنقل الرئيسي',
     homeAriaLabel: 'الصفحة الرئيسية لتوكيبا',
+    brandTagline: 'شبكة ذكية للنمو والتواصل',
   },
   hero: {
     badge: 'اكتشف موهبتك، اعرف مسارك، واصنع مستقبلك',
@@ -1351,6 +1354,7 @@ const zh = {
     faq: '常见问题',
     mainLabel: '主导航',
     homeAriaLabel: 'Tookepa 首页',
+    brandTagline: '助力成长与连接的智能网络',
   },
   hero: {
     badge: '发现才能，明确方向，创造未来',
