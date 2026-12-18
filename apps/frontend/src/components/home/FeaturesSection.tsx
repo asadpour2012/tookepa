@@ -370,6 +370,7 @@ export function FeaturesSection() {
         const column = index % columnCount;
 
         const cardRect = card.getBoundingClientRect();
+        const deckRect = deck.getBoundingClientRect();
         const direction = row % 2 === 0 ? 1 : -1;
 
         const rowCards = cards.slice(
@@ -385,28 +386,35 @@ export function FeaturesSection() {
 
         const stackCenterX =
           direction > 0
-            ? window.innerWidth + cardRect.width / 2
-            : -cardRect.width / 2;
+            ? window.innerWidth - cardRect.width / 2
+            : cardRect.width / 2;
 
         const cardCenterX = cardRect.left + cardRect.width / 2;
         const cardCenterY = cardRect.top + cardRect.height / 2;
 
-        const translateX = stackCenterX - cardCenterX;
-        const translateY = rowCenterY - cardCenterY;
+        // Every card in this row converges on this exact shared center.
+        const sharedStartPoint = {
+          x: stackCenterX,
+          y: rowCenterY,
+        };
+
+        const translateX = sharedStartPoint.x - cardCenterX;
+        const translateY = sharedStartPoint.y - cardCenterY;
 
         const rotateX = 0;
         const rotateY = direction * 85;
         const approachAngle = 0;
 
-        const entryTransform = [
-          `translate3d(${translateX}px, ${translateY}px, -360px)`,
-          `rotateX(${rotateX}deg)`,
-          `rotateY(${rotateY}deg)`,
-          `rotateZ(${approachAngle}deg)`,
-          'scale(0.88)',
-        ].join(' ');
+        card.style.transformOrigin = '50% 50%';
+
+        const entryTransform =
+          `translate3d(${translateX}px, ${translateY}px, -360px) ` +
+          `rotateX(${rotateX}deg) ` +
+          `rotateY(${rotateY}deg) ` +
+          `rotateZ(${approachAngle}deg) scale(0.88)`;
 
         card.style.zIndex = String(cards.length - index);
+        card.style.transformOrigin = '50% 50%';
         card.style.willChange = 'transform, opacity, filter';
 
         const animation = card.animate(
