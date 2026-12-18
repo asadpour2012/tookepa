@@ -8,6 +8,10 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/home/HeroSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/home/HeroSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/layout/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/layout/Footer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/layout/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/layout/Header.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -105,7 +109,7 @@
       <workItem from="1797516716451" duration="17735000" />
       <workItem from="1797575655247" duration="121000" />
       <workItem from="1797580138700" duration="5521000" />
-      <workItem from="1797594863946" duration="12257000" />
+      <workItem from="1797594863946" duration="14466000" />
     </task>
     <task id="LOCAL-00001" summary="14050924: home &amp; login">
       <option name="closed" value="true" />
@@ -451,7 +455,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797613544293</updated>
     </task>
-    <option name="localTasksCounter" value="44" />
+    <task id="LOCAL-00044" summary="14050927:home">
+      <option name="closed" value="true" />
+      <created>1797614212153</created>
+      <option name="number" value="00044" />
+      <option name="presentableId" value="LOCAL-00044" />
+      <option name="project" value="LOCAL" />
+      <updated>1797614212153</updated>
+    </task>
+    <option name="localTasksCounter" value="45" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

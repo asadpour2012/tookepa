@@ -1,65 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from '@/i18n/LocaleProvider';
 
-type Testimonial = {
-  author: string;
-  quote: string;
-  role: string;
-};
-
-const testimonials: Testimonial[] = [
-  {
-    author: 'مخاطب نوجوان',
-    role: 'شناخت استعدادها و علایق',
-    quote: 'گاهی نمی‌دانستم واقعاً به چه چیزی علاقه دارم و در چه زمینه‌ای توانایی بیشتری دارم. چنین ارزیابی‌ای می‌تواند کمک کند شناخت دقیق‌تری از خودم پیدا کنم و انتخاب‌هایم را آگاهانه‌تر انجام دهم.',
-  },
-  {
-    author: 'دانش‌آموز',
-    role: 'انتخاب رشته و آینده تحصیلی',
-    quote: 'برای انتخاب رشته و فکر کردن به آینده، توصیه‌های مختلفی می‌شنیدم و نمی‌دانستم کدام مسیر با روحیه و توانایی‌هایم سازگارتر است. داشتن شناخت بهتر از خودم می‌تواند تصمیم‌گیری را آسان‌تر کند.',
-  },
-  {
-    author: 'مخاطب جوان',
-    role: 'برنامه‌ریزی مسیر شغلی',
-    quote: 'بین چند مسیر شغلی مردد بودم و نمی‌دانستم روی چه مهارت‌هایی سرمایه‌گذاری کنم. شناخت نقاط قوت و زمینه‌های قابل بهبود می‌تواند کمک کند برای آینده شغلی هدفمندتر برنامه‌ریزی کنم.',
-  },
-  {
-    author: 'جوان جویای رشد',
-    role: 'توسعه فردی و هدف‌گذاری',
-    quote: 'گاهی هدف‌های زیادی داشتم اما نمی‌توانستم آن‌ها را به برنامه‌های عملی تبدیل کنم. تبدیل شناخت خودم به قدم‌های کوچک و قابل پیگیری، چیزی است که می‌تواند مسیر رشد را روشن‌تر کند.',
-  },
-  {
-    author: 'والد',
-    role: 'شناخت بهتر فرزند',
-    quote: 'به‌عنوان والد، همیشه دغدغه‌ام این بوده که استعدادها و علایق فرزندم را بهتر بشناسم؛ نه اینکه خواسته‌های خودم را به او تحمیل کنم. چنین ابزاری می‌تواند نقطه شروع گفت‌وگوی بهتر میان ما باشد.',
-  },
-  {
-    author: 'والد نوجوان',
-    role: 'حمایت از انتخاب آینده فرزند',
-    quote: 'در تصمیم‌های مربوط به تحصیل و آینده فرزندم، نمی‌خواهم فقط بر اساس حدس و تجربه شخصی عمل کنم. شناخت دقیق‌تر ویژگی‌ها و علاقه‌مندی‌های او کمک می‌کند حمایت مناسب‌تری داشته باشم.',
-  },
-  {
-    author: 'صاحب کسب‌وکار',
-    role: 'شناخت و توسعه نیروی انسانی',
-    quote: 'برای رشد کسب‌وکار، شناخت توانایی‌ها و ظرفیت‌های افراد تیم اهمیت زیادی دارد. شناخت بهتر قابلیت‌ها و زمینه‌های رشد همکاران می‌تواند به تصمیم‌گیری بهتر برای توسعه تیم کمک کند.',
-  },
-  {
-    author: 'مدیر کسب‌وکار',
-    role: 'تناسب افراد با مسئولیت‌ها',
-    quote: 'گاهی افراد توانمند در جایگاه مناسبی قرار نمی‌گیرند و همین موضوع روی انگیزه و عملکردشان اثر می‌گذارد. شناخت بهتر ویژگی‌های افراد می‌تواند به انتخاب و تقسیم مسئولیت مناسب‌تر کمک کند.',
-  },
-  {
-    author: 'مشاور',
-    role: 'شناخت و راهنمایی مراجعان',
-    quote: 'در فرایند مشاوره، داشتن اطلاعات ساختارمند درباره علایق، توانمندی‌ها و اولویت‌های فرد می‌تواند گفت‌وگو را هدفمندتر کند. البته ابزار ارزیابی باید مکمل تخصص مشاور باشد، نه جایگزین قضاوت حرفه‌ای او.',
-  },
-  {
-    author: 'نماینده سازمان',
-    role: 'توسعه سرمایه انسانی',
-    quote: 'سازمان‌ها برای توسعه منابع انسانی به شناخت بهتر ظرفیت‌های کارکنان نیاز دارند. یک چارچوب منسجم برای ارزیابی و تحلیل می‌تواند به برنامه‌ریزی آموزشی، توسعه شغلی و تصمیم‌گیری آگاهانه‌تر کمک کند.',
-  },
-];
+const testimonials = Array.from({ length: 10 }, (_, index) => index + 1);
 
 const avatarPalettes = [
   { background: '#EDE9FE', skin: '#D9A17D', hair: '#382B48', shirt: '#7652B5' },
@@ -109,6 +53,7 @@ function ProfileAvatar({ index }: { index: number }) {
 export function TestimonialsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const { t, direction, locale } = useLocale();
 
   const goTo = (index: number) => {
     setActiveIndex((index + testimonials.length) % testimonials.length);
@@ -129,6 +74,7 @@ export function TestimonialsSection() {
     <section
       id="testimonials"
       aria-labelledby="testimonials-title"
+      dir={direction}
       className="relative overflow-hidden bg-white py-24 sm:py-28"
     >
       <div
@@ -143,19 +89,18 @@ export function TestimonialsSection() {
       <div className="container relative mx-auto px-4">
         <header className="mx-auto mb-12 max-w-3xl text-center">
           <span className="inline-flex items-center rounded-full border border-purple-200 bg-purple-50 px-4 py-2 text-xs font-bold text-purple-700">
-            صدای همراهان توکپا
+            {t('testimonials', 'badge')}
           </span>
 
           <h2
             id="testimonials-title"
             className="mt-6 text-3xl font-black leading-relaxed text-gray-900 sm:text-4xl md:text-5xl"
           >
-            دغدغه‌ها و نگاه مخاطبان
+            {t('testimonials', 'title')}
           </h2>
 
           <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
-            نمونه‌هایی از نیازها و انتظارات گروه‌های مختلفی که توکپا برای
-            شناخت، برنامه‌ریزی و رشد آن‌ها طراحی شده است.
+            {t('testimonials', 'description')}
           </p>
         </header>
 
@@ -164,7 +109,7 @@ export function TestimonialsSection() {
             <button
               type="button"
               onClick={goPrevious}
-              aria-label="نظر قبلی"
+              aria-label={t('testimonials', 'previous')}
               className="absolute -right-11 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-purple-200 bg-white text-purple-700 shadow-md transition hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 sm:-right-14 sm:h-11 sm:w-11"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -175,7 +120,7 @@ export function TestimonialsSection() {
             <button
               type="button"
               onClick={goNext}
-              aria-label="نظر بعدی"
+              aria-label={t('testimonials', 'next')}
               className="absolute -left-11 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-purple-200 bg-white text-purple-700 shadow-md transition hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 sm:-left-14 sm:h-11 sm:w-11"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -207,10 +152,12 @@ export function TestimonialsSection() {
               const testimonialIndex =
                 (activeIndex + depth) % testimonials.length;
               const testimonial = testimonials[testimonialIndex];
+              const testimonialAuthor = t('testimonials', `item${testimonial}Author`);
+              const testimonialQuote = t('testimonials', `item${testimonial}Quote`);
 
               return (
                 <article
-                  key={`${testimonial.author}-${activeIndex}`}
+                  key={`${testimonial}-${activeIndex}`}
                   aria-hidden="false"
                   aria-live={depth === 0 ? 'polite' : undefined}
                   className={`absolute top-0 h-full w-[40%] overflow-hidden rounded-2xl border p-3 transition-all duration-500 ease-out sm:rounded-3xl sm:p-5 ${
@@ -243,7 +190,7 @@ export function TestimonialsSection() {
                       key={`${activeIndex}-${depth}`}
                       className="mt-2 text-[10px] leading-6 text-gray-700 sm:text-sm sm:leading-7"
                     >
-                      {testimonial.quote}
+                      {testimonialQuote}
                     </p>
                   </div>
                 </article>
@@ -255,14 +202,14 @@ export function TestimonialsSection() {
           <div className="mt-7 flex flex-wrap items-center justify-center gap-5">
             <div
               className="flex items-center justify-center gap-2"
-              aria-label="انتخاب اسلاید"
+              aria-label={t('testimonials', 'slidePicker')}
             >
               {testimonials.map((item, index) => (
                 <button
-                  key={item.author}
+                  key={item}
                   type="button"
                   onClick={() => goTo(index)}
-                  aria-label={`نمایش نظر ${index + 1}`}
+                  aria-label={t('testimonials', 'showSlide').replace('{number}', new Intl.NumberFormat(locale).format(index + 1))}
                   aria-current={activeIndex === index ? 'true' : undefined}
                   className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
                     activeIndex === index

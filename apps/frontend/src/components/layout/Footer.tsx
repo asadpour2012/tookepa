@@ -1,5 +1,9 @@
+'use client';
+
 import Image from 'next/image';
 import Link from 'next/link';
+import { useLocale } from '@/i18n/LocaleProvider';
+import type { MessageDictionary } from '@/i18n/messages';
 
 type FooterIconName =
   | 'sparkles' | 'users' | 'route' | 'message' | 'file'
@@ -45,41 +49,56 @@ function FooterIcon({ name }: { name: FooterIconName }) {
   );
 }
 
-const footerGroups = [
+type FooterMessageKey = keyof MessageDictionary['footer'];
+
+const footerGroups: Array<{
+  title: FooterMessageKey;
+  links: Array<{
+    label: FooterMessageKey;
+    href: string;
+    icon: FooterIconName;
+  }>;
+}> = [
   {
-    title: 'شناخت و رشد',
+    title: 'growthTitle',
     links: [
-      { label: 'خدمات توکپا', href: '/#features', icon: 'sparkles' },
-      { label: 'مخاطبان توکپا', href: '/#audiences', icon: 'users' },
-      { label: 'مسیر استفاده', href: '/#how-it-works', icon: 'route' },
-      { label: 'نظرات کاربران', href: '/#testimonials', icon: 'message' },
-      { label: 'نمونه گزارش', href: '/sample-report', icon: 'file' },
+      { label: 'services', href: '/#features', icon: 'sparkles' },
+      { label: 'audiences', href: '/#audiences', icon: 'users' },
+      { label: 'usage', href: '/#how-it-works', icon: 'route' },
+      { label: 'testimonials', href: '/#testimonials', icon: 'message' },
+      { label: 'sampleReport', href: '/sample-report', icon: 'file' },
     ],
   },
   {
-    title: 'اکوسیستم توکپا',
+    title: 'ecosystemTitle',
     links: [
-      { label: 'چشم‌انداز و قابلیت‌های آینده', href: '/#future', icon: 'compass' },
-      { label: 'شبکه استعدادها و فرصت‌های شغلی', href: '/#future', icon: 'briefcase' },
-      { label: 'همکاری سازمانی و تجاری', href: '/#future', icon: 'handshake' },
-      { label: 'شبکه مشاوران و متخصصان', href: '/#future', icon: 'user' },
+      { label: 'future', href: '/#future', icon: 'compass' },
+      { label: 'opportunities', href: '/#future', icon: 'briefcase' },
+      { label: 'partnerships', href: '/#future', icon: 'handshake' },
+      { label: 'specialists', href: '/#future', icon: 'user' },
     ],
   },
   {
-    title: 'راهنما و ارتباط',
+    title: 'supportTitle',
     links: [
-      { label: 'درباره ما', href: '/about', icon: 'users' },
-      { label: 'تعرفه‌ها', href: '/pricing', icon: 'tag' },
-      { label: 'پرسش‌های متداول', href: '/faq', icon: 'help' },
-       { label: 'تماس با ما', href: '/contact', icon: 'phone' },      { label: 'حریم خصوصی', href: '/privacy', icon: 'shield' },
-      { label: 'شرایط استفاده', href: '/terms', icon: 'file-check' },
+      { label: 'about', href: '/about', icon: 'users' },
+      { label: 'pricing', href: '/pricing', icon: 'tag' },
+      { label: 'faq', href: '/faq', icon: 'help' },
+      { label: 'contact', href: '/contact', icon: 'phone' },
+      { label: 'privacy', href: '/privacy', icon: 'shield' },
+      { label: 'terms', href: '/terms', icon: 'file-check' },
     ],
   },
 ];
 
 export function Footer() {
+  const { t, locale, direction } = useLocale();
+
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#17102c] py-16 text-white">
+    <footer
+      dir={direction}
+      className="relative overflow-hidden border-t border-white/10 bg-[#17102c] py-16 text-white"
+    >
       <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-[#39296a]/20 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-[#83205e]/20 blur-3xl" />
 
@@ -89,7 +108,7 @@ export function Footer() {
             <Link
               href="/"
               className="inline-flex items-center gap-3"
-              aria-label="صفحه اصلی توکپا"
+              aria-label={t('navigation', 'homeAriaLabel')}
             >
               <Image
                 src="/logo.png"
@@ -105,21 +124,18 @@ export function Footer() {
             </Link>
 
             <p className="mt-5 max-w-xs text-sm leading-8 text-white/65">
-              توکپا بستری هوشمند برای شناخت استعدادها، رشد فردی،
-              توسعه آموزشی و حرفه‌ای و ایجاد ارتباط میان افراد،
-              متخصصان و کسب‌وکارهاست.
+              {t('footer', 'brandDescription')}
             </p>
 
             <p className="mt-4 max-w-xs text-xs leading-7 text-white/45">
-              از شناخت توانمندی‌ها تا ساخت فرصت‌های تازه برای رشد،
-              یادگیری و همکاری.
+              {t('footer', 'brandTagline')}
             </p>
           </div>
 
           {footerGroups.map((group) => (
             <div key={group.title}>
               <h2 className="mb-5 text-sm font-bold text-white">
-                {group.title}
+                {t('footer', group.title)}
               </h2>
               <ul className="space-y-3 text-sm text-white/60">
                 {group.links.map((link) => (
@@ -129,7 +145,7 @@ export function Footer() {
                       className="inline-flex items-center gap-2 transition-colors duration-200 hover:text-[#d9a8c8]"
                     >
                       <FooterIcon name={link.icon} />
-                      <span>{link.label}</span>
+                      <span>{t('footer', link.label)}</span>
                     </Link>
                   </li>
                 ))}
@@ -141,7 +157,7 @@ export function Footer() {
         <div className="mt-14 border-t border-white/10 pt-8">
           <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-right">
             <p className="text-sm text-white/50">
-              © ۲۰۲۶ توکپا. تمامی حقوق محفوظ است.
+              © {new Intl.NumberFormat(locale).format(new Date().getFullYear())} توکپا. {t('footer', 'copyright')}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-white/55">
@@ -152,7 +168,7 @@ export function Footer() {
                 className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
                 <FooterIcon name="instagram" />
-                اینستاگرام
+                {t('footer', 'instagram')}
               </a>
               <a
                 href="https://t.me/tookepa"
@@ -161,7 +177,7 @@ export function Footer() {
                 className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
                 <FooterIcon name="telegram" />
-                تلگرام
+                {t('footer', 'telegram')}
               </a>
               <a
                 href="https://linkedin.com/company/tookepa"
@@ -170,17 +186,13 @@ export function Footer() {
                 className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
                 <FooterIcon name="linkedin" />
-                لینکدین
+                {t('footer', 'linkedin')}
               </a>
             </div>
           </div>
 
           <p className="mx-auto mt-6 max-w-4xl text-center text-xs leading-8 text-white/40">
-            نتایج ارزیابی توکپا برای خودشناسی و برنامه‌ریزی آموزشی و شغلی
-            ارائه می‌شوند و به‌تنهایی تشخیص قطعی درباره توانایی، آینده یا
-            مناسب بودن یک شغل نیستند. این ابزار جایگزین تشخیص بالینی یا
-            مشاوره تخصصی روان‌شناسی نیست. قابلیت‌های معرفی‌شده در چشم‌انداز
-            توسعه نیز لزوماً در نسخه فعلی فعال نیستند.
+            {t('footer', 'disclaimer')}
           </p>
         </div>
       </div>

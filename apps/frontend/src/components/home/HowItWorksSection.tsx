@@ -2,37 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useLocale } from '@/i18n/LocaleProvider';
 
-const steps = [
-  {
-    number: '۰۱',
-    title: 'آینده ایده‌آلت را تعریف کن',
-    description: 'پروفایل کاربری بساز و مشخص کن از زندگی چه می‌خواهی، چه آینده‌ای برای خودت یا کسب‌وکارت تصور می‌کنی و دوست داری به کجا برسی.',
-  },
-  {
-    number: '۰۲',
-    title: 'خودت و نقطه شروع را بشناس',
-    description: 'علایق، استعدادها، توانمندی‌ها، ارزش‌ها و شرایط فعلی‌ات را بررسی کن تا شناخت روشنی از نقطه شروع و ظرفیت‌های رشد خودت یا کسب‌وکارت داشته باشی.',
-  },
-  {
-    number: '۰۳',
-    title: 'استراتژی رشدت را طراحی کن',
-    description: 'هر هدفی که داری، می‌توانی استراتژی رشد خودت را بسازی؛ از پیشرفت فردی و تحصیلی تا توسعه مسیر شغلی یا رشد کسب‌وکار. مسیر و اولویت‌ها را متناسب با شرایط خودت مشخص کن.',
-  },
-  {
-    number: '۰۴',
-    title: 'هر روز پیشرفتت را رصد کن',
-    description: 'برای حرکتت روتین و برنامه روزانه داشته باش؛ عملکردت را با هدف‌هایت مقایسه کن، انحراف‌ها را به‌موقع بشناس و برای بازگشت به مسیر تصمیم بگیر.',
-  },
-  {
-    number: '۰۵',
-    title: 'اقدام کن و استراتژی‌ات را بهبود بده',
-    description: 'برنامه را اجرا کن، نتایج را بسنج و از تجربه‌هایت یاد بگیر؛ با اصلاح تصمیم‌ها و به‌روزرسانی استراتژی، قدم‌به‌قدم به آینده دلخواهت نزدیک‌تر شو.',
-  },
-];
+const steps = [1, 2, 3, 4, 5];
 
 export function HowItWorksSection() {
   const cardsRef = useRef<HTMLDivElement>(null);
+  const { t, direction, locale } = useLocale();
 
 
     useEffect(() => {
@@ -133,20 +109,18 @@ export function HowItWorksSection() {
 
 
   return (
-    <section id="how-it-works" className="relative overflow-hidden bg-slate-50 py-24 sm:py-28">
+    <section id="how-it-works" dir={direction} className="relative overflow-hidden bg-slate-50 py-24 sm:py-28">
       <div className="pointer-events-none absolute left-0 top-0 h-80 w-80 rounded-full bg-purple-100/50 blur-3xl" />
       <div className="container relative mx-auto px-4">
         <header className="mx-auto mb-16 max-w-3xl text-center">
           <span className="rounded-full border border-purple-200 bg-white px-4 py-2 text-xs font-bold text-purple-700">
-            تجربه‌ای مرحله‌به‌مرحله
+            {t('howItWorks', 'badge')}
           </span>
           <h2 className="mt-6 text-3xl font-black leading-relaxed text-gray-900 sm:text-4xl md:text-5xl">
-            شروع مسیر رشد با شناخت بهتر
+            {t('howItWorks', 'title')}
           </h2>
           <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
-            توکپا به تو کمک می‌کند خواسته‌ها و توانمندی‌هایت را بهتر بشناسی،
-            مسیر تحصیلی، شغلی یا کسب‌وکاری متناسب با خودت را پیدا کنی و
-            برای رسیدن به آینده مطلوبت برنامه‌ای عملی داشته باشی.
+            {t('howItWorks', 'description')}
           </p>
         </header>
 
@@ -189,7 +163,7 @@ export function HowItWorksSection() {
           </div>
           {steps.map((step, index) => (
             <article
-              key={step.number}
+              key={step}
               data-step-card
               style={{ opacity: 0 }}
               className={`group relative z-10 flex min-h-[270px] flex-col items-center overflow-hidden rounded-[1.75rem] border border-purple-200/70 bg-white/30 px-5 py-7 text-center shadow-[0_8px_30px_rgba(88,28,135,0.06)] backdrop-blur-sm transition-all duration-500 hover:-translate-y-2 hover:border-purple-200 hover:shadow-[0_20px_45px_rgba(88,28,135,0.14)] motion-reduce:transform-none ${
@@ -249,13 +223,13 @@ export function HowItWorksSection() {
               </div>
 
               <span className="relative z-10 mt-5 text-[10px] font-extrabold tracking-[0.18em] text-purple-500">
-                مرحله {index + 1}
+                {t('howItWorks', 'stepLabel').replace('{number}', new Intl.NumberFormat(locale).format(index + 1))}
               </span>
               <h3 className="relative z-10 mt-2 text-base font-extrabold leading-8 text-gray-900 transition-colors duration-300 group-hover:text-purple-800">
-                {step.title}
+                {t('howItWorks', `step${step}Title`)}
               </h3>
               <p className="relative z-10 mt-3 text-sm leading-8 text-gray-600">
-                {step.description}
+                {t('howItWorks', `step${step}Description`)}
               </p>
 
               <div className="relative z-10 mt-auto flex items-center justify-center gap-1 pt-5 opacity-60 transition-all duration-300 group-hover:gap-2 group-hover:opacity-100">
@@ -274,14 +248,14 @@ export function HowItWorksSection() {
               <circle cx="10" cy="7" r="4" />
               <path d="M20 8v6m-3-3h6" />
             </svg>
-            <span>شروع ارزیابی با اعتبار اولیه</span>
+            <span>{t('howItWorks', 'startButton')}</span>
           </Link>
           <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full border border-purple-200 bg-white px-8 py-4 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
             <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
               <path d="M14 2v6h6M8 13h8M8 17h8" />
             </svg>
-            <span>دیدن نمونه گزارش</span>
+            <span>{t('howItWorks', 'sampleButton')}</span>
           </Link>
         </div>
       </div>

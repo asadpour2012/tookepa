@@ -1,37 +1,15 @@
-# MSG-SEED: 0dce5d4f
+# MSG-SEED: 9be8ba65
 [APPLY]
 
-# PATCH_ID: 499
+# PATCH_ID: 507
 
-[P499] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P499] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
+[P507] [NEW]  _work/export_about_contact.py
+  [OK]   created (720 chars)
 
 ============================================================
-PATCH_ID: 499  |  OK: 12  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 507  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0499-20261218-204433.txt
+[ARCH] _work\applied\P0507-20261218-215051.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -43,12 +21,16 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 23 files
+MODIFIED: 27 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
   apps/frontend/src/app/globals.css
+  apps/frontend/src/components/home/CTASection.tsx
+  apps/frontend/src/components/home/FeaturesSection.tsx
   apps/frontend/src/components/home/HeroSection.tsx
+  apps/frontend/src/components/home/HowItWorksSection.tsx
+  apps/frontend/src/components/home/TestimonialsSection.tsx
   apps/frontend/src/components/layout/Footer.tsx
   apps/frontend/src/components/layout/Header.tsx
   apps/frontend/tsconfig.tsbuildinfo
@@ -60,9 +42,5 @@ MODIFIED: 23 files
   apps/frontend/public/images/testimonials/
   apps/frontend/src/app/about/
   apps/frontend/src/app/contact/
-  apps/frontend/src/app/faq/
-  apps/frontend/src/app/pricing/
-  apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
-  apps/frontend/src/components/home/PlannerSuiteSection.tsx
 TOTAL FILES: 228
-LAST: P499  OK:12  SKIP:0  FAIL:0
+LAST: P507  OK:1  SKIP:0  FAIL:0

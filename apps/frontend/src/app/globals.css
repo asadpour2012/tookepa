@@ -84,10 +84,29 @@ html {
   box-shadow: 4px 4px 4px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.15);
 }
 
-/* P140: RTL + dark base */
+/* P496: Locale-aware document direction.
+   The active direction is supplied by the root HTML dir attribute. */
 html {
-  direction: rtl;
   overflow-x: clip;
+}
+
+/* The existing layout was authored RTL-first.
+   Mirror its explicit text alignment when the active locale is LTR. */
+html[dir="ltr"] .text-right {
+  text-align: left;
+}
+
+html[dir="ltr"] .text-left {
+  text-align: right;
+}
+
+/* Preserve explicitly LTR content such as phone numbers and identifiers. */
+html[dir="ltr"] [dir="ltr"].text-left {
+  text-align: left;
+}
+
+html[dir="ltr"] [dir="ltr"].text-right {
+  text-align: right;
 }
 
 body {

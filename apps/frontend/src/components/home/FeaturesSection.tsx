@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from '@/i18n/LocaleProvider';
 import {
   CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
   LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
@@ -233,6 +234,7 @@ function FeatureCard({ feature, index = 0 }: {
 }
 
 function AudienceShowcase() {
+  const { t, direction } = useLocale();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
@@ -254,6 +256,32 @@ function AudienceShowcase() {
   ];
   const audience = orderedAudiences[activeIndex];
 
+  const audienceSuffix =
+    audience.variant === 'students' ? 'Teenagers' :
+    audience.variant === 'organization' ? 'Parents' :
+    audience.variant === 'career' ? 'Students' : 'Business';
+
+  const featurePrefix =
+    audience.variant === 'students' ? 'teenagers' :
+    audience.variant === 'organization' ? 'parents' :
+    audience.variant === 'career' ? 'students' : 'business';
+
+  const audienceTitle = t('features', `audience${audienceSuffix}Title`);
+  const audienceSubtitle = t('features', `audience${audienceSuffix}Subtitle`);
+  const audienceDescription = t('features', `audience${audienceSuffix}Description`);
+
+  const audienceFeatures = audience.features.map((feature, index) => ({
+    ...feature,
+    title: t('features', `${featurePrefix}Feature${index + 1}Title`),
+    description: t('features', `${featurePrefix}Feature${index + 1}Description`),
+  }));
+
+  const audienceStatus = audience.variant === 'organization'
+    ? t('features', 'mvpStatus')
+    : audience.status === 'available'
+      ? t('features', 'availableStatus')
+      : t('features', 'plannedStatus');
+
   const visualBackgrounds = [
     'from-violet-100 via-purple-50 to-fuchsia-100',
     'from-sky-100 via-indigo-50 to-blue-100',
@@ -268,18 +296,24 @@ function AudienceShowcase() {
     'bg-violet-200/70',
   ];
 
-  const tabLabels = ['نوجوانان', 'دانشجویان', 'والدین', 'کسب‌وکارها'];
+  const tabLabels = [
+    t('features', 'tabTeenagers'),
+    t('features', 'tabStudents'),
+    t('features', 'tabParents'),
+    t('features', 'tabBusinesses'),
+  ];
 
   return (
     <div
       id="audiences"
+      dir={direction}
       className="mx-auto max-w-6xl"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <div
         role="tablist"
-        aria-label="خدمات توکپا برای گروه‌های مختلف"
+        aria-label={t('features', 'tablistLabel')}
         className="mx-auto mb-3 grid w-fit max-w-full grid-cols-2 items-center justify-center gap-1.5 rounded-xl border border-purple-100 bg-white/80 p-1.5 shadow-sm backdrop-blur-sm sm:flex sm:flex-nowrap sm:gap-2 sm:p-2"
       >
         {orderedAudiences.map((item, index) => (
@@ -341,7 +375,7 @@ function AudienceShowcase() {
                   {tabLabels[activeIndex]}
                 </p>
                 <span className="mt-2 inline-flex rounded-full border border-white/80 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-slate-600 backdrop-blur-sm">
-                  {audience.subtitle}
+                  {audienceSubtitle}
                 </span>
               </div>
 
@@ -367,14 +401,14 @@ function AudienceShowcase() {
                       : 'bg-amber-50 text-amber-700'
                   }`}
                 >
-                  {audience.statusLabel}
+                  {audienceStatus}
                 </span>
 
                 <h3 className="mt-1 text-lg font-black leading-7 text-gray-900 sm:text-xl">
-                  {audience.title}
+                  {audienceTitle}
                 </h3>
                 <p className="mt-1 text-xs leading-6 text-gray-600 sm:text-sm sm:leading-6">
-                  {audience.description}
+                  {audienceDescription}
                 </p>
               </div>
             </div>
@@ -383,7 +417,7 @@ function AudienceShowcase() {
               key={audience.variant}
               className="grid grid-cols-1 gap-2 sm:grid-cols-2"
             >
-              {audience.features.map((feature, index) => (
+              {audienceFeatures.map((feature, index) => (
                 <FeatureCard
                   key={`${audience.variant}-${index}`}
                   feature={feature}
@@ -394,13 +428,16 @@ function AudienceShowcase() {
         </div>
 
         <div className="relative mt-4 flex items-center justify-between border-t border-purple-100 pt-3">
-          <div className="flex items-center gap-2" aria-label={`اسلاید ${activeIndex + 1} از ۴`}>
+          <div
+            className="flex items-center gap-2"
+            aria-label={t('features', 'slideLabel').replace('{current}', String(activeIndex + 1))}
+          >
             {audiences.map((item, index) => (
               <button
                 key={item.variant}
                 type="button"
                 onClick={() => setActiveIndex(index)}
-                aria-label={`نمایش بخش ${tabLabels[index]}`}
+                aria-label={t('features', 'showSectionLabel').replace('{name}', tabLabels[index])}
                 aria-current={activeIndex === index ? 'true' : undefined}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   activeIndex === index
@@ -412,7 +449,9 @@ function AudienceShowcase() {
           </div>
 
           <span className="text-xs font-medium text-slate-400">
-            {isPaused ? 'توقف با قرارگیری نشانگر روی اسلاید' : 'تغییر خودکار هر ۵ ثانیه'}
+            {isPaused
+              ? t('features', 'pauseMessage')
+              : t('features', 'autoChangeMessage')}
           </span>
         </div>
       </article>
@@ -421,6 +460,7 @@ function AudienceShowcase() {
 }
 
 export function FeaturesSection() {
+  const { t, direction } = useLocale();
   const headerRef = useRef<HTMLElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const [headerVisible, setHeaderVisible] = useState(false);
@@ -733,7 +773,7 @@ export function FeaturesSection() {
 
   return (
     <>
-      <section ref={sectionRef} id="features" className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
+      <section ref={sectionRef} id="features" dir={direction} className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
         <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-purple-100/50 blur-3xl" />
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
@@ -776,30 +816,29 @@ export function FeaturesSection() {
                   <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 motion-safe:animate-ping motion-reduce:animate-none" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-purple-600" />
                 </span>
-                از شناخت استعداد تا ساختن فرصت
+                {t('features', 'badge')}
                 <span className="text-fuchsia-500">✦</span>
               </div>
 
               <h2 className="text-4xl font-black leading-[1.65] tracking-tight text-slate-900 sm:text-5xl md:text-6xl">
-                توکپا؛
+                {t('features', 'titleLead')}
                 <span className="relative mx-2 inline-block bg-gradient-to-l from-fuchsia-600 via-purple-700 to-indigo-600 bg-clip-text text-transparent">
-                  فراتر از یک ابزار ارزیابی
+                  {t('features', 'titleHighlight')}
                 </span>
               </h2>
 
               <p className="mx-auto mt-9 max-w-3xl text-base leading-9 text-slate-600 sm:text-lg sm:leading-10">
-                توکپا چشم‌اندازی فراتر از یک آزمون دارد؛ بستری هوشمند برای
-                <span className="font-bold text-purple-700"> شناخت استعدادها، توسعه توانمندی‌ها </span>
-                و تصمیم‌گیری آگاهانه. جایی که شناخت فردی به برنامه‌ریزی،
-                رشد و در نهایت ارتباط با افراد، متخصصان، مراکز آموزشی و کسب‌وکارها پیوند می‌خورد.
+                {t('features', 'descriptionLead')}
+                <span className="font-bold text-purple-700"> {t('features', 'descriptionHighlight')} </span>
+                {t('features', 'descriptionTail')}
               </p>
 
               <div className="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                 {[
-                  { title: 'شناخت', icon: <CompassIcon className="h-4 w-4" />, color: 'border-violet-200 bg-violet-50 text-violet-700' },
-                  { title: 'انتخاب مسیر', icon: <MapIcon className="h-4 w-4" />, color: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700' },
-                  { title: 'اقدام و رشد', icon: <TrendIcon className="h-4 w-4" />, color: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
-                  { title: 'ساختن فرصت', icon: <TargetIcon className="h-4 w-4" />, color: 'border-purple-200 bg-purple-50 text-purple-700' },
+                  { title: t('features', 'step1'), icon: <CompassIcon className="h-4 w-4" />, color: 'border-violet-200 bg-violet-50 text-violet-700' },
+                  { title: t('features', 'step2'), icon: <MapIcon className="h-4 w-4" />, color: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700' },
+                  { title: t('features', 'step3'), icon: <TrendIcon className="h-4 w-4" />, color: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
+                  { title: t('features', 'step4'), icon: <TargetIcon className="h-4 w-4" />, color: 'border-purple-200 bg-purple-50 text-purple-700' },
                 ].map((step, index) => (
                   <div key={step.title} className="flex items-center gap-2.5">
                     <span className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:text-sm ${step.color}`}>
@@ -833,47 +872,31 @@ export function FeaturesSection() {
           <header className="mx-auto mb-14 max-w-3xl text-center sm:mb-16">
             <span className="inline-flex items-center gap-2 rounded-full border border-purple-200/20 bg-white/[0.08] px-5 py-2 text-xs font-bold text-purple-100 shadow-[0_0_28px_rgba(168,85,247,0.12)] backdrop-blur-xl">
               <span aria-hidden="true" className="text-fuchsia-300">✦</span>
-              چشم‌انداز بلندمدت توکپا
+              {t('features', 'futureBadge')}
             </span>
 
             <h2 className="mt-7 text-3xl font-black leading-relaxed sm:text-4xl lg:text-5xl">
-              از شناخت فردی تا توسعه
+              {t('features', 'futureTitleLead')}
               <span className="block bg-gradient-to-l from-fuchsia-300 via-purple-200 to-indigo-300 bg-clip-text text-transparent">
-                یک اکوسیستم هوشمند
+                {t('features', 'futureTitleHighlight')}
               </span>
             </h2>
 
             <p className="mt-6 text-sm leading-8 text-purple-100/80 sm:text-base sm:leading-9">
-              توکپا با شناخت استعدادها و نیازهای افراد آغاز می‌کند، اما چشم‌انداز آن
-              فراتر از ارزیابی و انتخاب مسیر است. در این مسیر، هر فرد می‌تواند برای
-              خودش هدف تعیین کند، تمرین‌های روزانه انجام دهد، میزان پیشرفتش را بسنجد
-              و با عملکرد گذشته خود و افراد هم‌مسیر رقابت سالم داشته باشد. در ادامه،
-              توکپا به بستری اجتماعی برای ارتباط افراد هم‌سن‌وسال و هم‌سطح، پیدا کردن
-              دوستان هم‌مسیر، انتشار تجربه‌ها و دستاوردها و تعامل با محتوای دیگران
-              تبدیل خواهد شد؛ شبکه‌ای که در کنار رشد فردی، فرصت یادگیری و همکاری را
-              نیز فراهم می‌کند.
+              {t('features', 'futureDescription')}
             </p>
 
             <p className="mt-4 text-xs leading-7 text-purple-200/65 sm:text-sm">
-              این قابلیت‌ها چشم‌انداز توسعه توکپا را نشان می‌دهند و به معنای
-              فعال بودن همه آن‌ها در نسخه فعلی نیست. قابلیت‌های قابل استفاده
-              امروز در بخش‌های مربوط به نسخه فعلی مشخص شده‌اند.
+              {t('features', 'futureNotice')}
             </p>
           </header>
 
           <div className="tk-future-deck mx-auto grid w-full max-w-6xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-            {[
-              ['شناخت و تشخیص', 'ارزیابی استعدادها، توانمندی‌ها و نیازهای فردی و سازمانی'],
-              ['برنامه رشد شخصی', 'هدف‌گذاری و برنامه‌ریزی روزانه، هفتگی و ماهانه'],
-              ['تمرین و عادت‌سازی', 'تمرین‌های مستمر و پیگیری فعالیت‌های روزانه'],
-              ['امتیاز پیشرفت', 'سنجش تلاش و مقایسه عملکرد با گذشته بر اساس برنامه شخصی'],
-              ['چالش‌های هم‌سطح', 'رقابت سالم و انگیزه‌بخش با افراد دارای شرایط نزدیک'],
-              ['جامعه اجتماعی سن‌محور', 'یافتن دوستان هم‌سن‌وسال و هم‌مسیر با رعایت ایمنی'],
-              ['انتشار و تعامل', 'اشتراک تجربه‌ها، محتوا، دستاوردها و تعامل با دیگران'],
-              ['شبکه مشاوران', 'ارتباط مدارس، مشاوران، متخصصان و مراکز آموزشی'],
-              ['همکاری تجاری', 'شبکه‌سازی و ایجاد فرصت همکاری میان کسب‌وکارها'],
-              ['بازار توکپا', 'معرفی و در آینده عرضه محصولات و خدمات در شبکه تجاری'],
-            ].map(([title, description], index) => (
+            {Array.from({ length: 10 }, (_, index) => index + 1).map((cardNumber, index) => {
+              const title = t('features', `futureCard${cardNumber}Title`);
+              const description = t('features', `futureCard${cardNumber}Description`);
+
+              return (
               <div
                 key={title}
                 data-future-card
@@ -899,7 +922,8 @@ export function FeaturesSection() {
                   </p>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -909,14 +933,12 @@ export function FeaturesSection() {
           <div className="overflow-hidden rounded-[2rem] border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-8 shadow-sm sm:p-12">
             <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
               <div>
-                <span className="text-xs font-bold text-purple-700">قبل از تصمیم‌گیری، با خروجی آشنا شو</span>
+                <span className="text-xs font-bold text-purple-700">{t('features', 'reportBadge')}</span>
                 <h2 className="mt-3 text-2xl font-black leading-relaxed text-gray-900 sm:text-3xl">
-                  نمونه گزارش توکپا را ببین
+                  {t('features', 'reportTitle')}
                 </h2>
                 <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-600 sm:text-base">
-                  پیش از تهیه گزارش کامل، با ساختار و نوع تحلیل آن آشنا شو؛
-                  از جمع‌بندی ارزیابی و پیشنهادهای شغلی تا تحلیل زمینه‌های قابل
-                  توسعه و برنامه اقدام.
+                  {t('features', 'reportDescription')}
                 </p>
               </div>
               <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
@@ -924,7 +946,7 @@ export function FeaturesSection() {
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
                   <path d="M14 2v6h6M8 13h8M8 17h8" />
                 </svg>
-                <span>مشاهده نمونه گزارش</span>
+                <span>{t('features', 'reportButton')}</span>
               </Link>
             </div>
           </div>

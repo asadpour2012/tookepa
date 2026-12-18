@@ -4,21 +4,14 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ConstellationScene } from '@/components/three/ConstellationScene';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
-
-const heroPhrases = [
-  'تا آیندتو بسازی!',
-  'تا استعدادت رو کشف کنی!',
-  'تا تو مدارت قرار بگیری!',
-  'تا مسیرت رو پیدا کنی!',
-  'تا به هدف‌هات برسی!',
-  'تا خودت رو بهتر بشناسی!',
-  'تا فرصت‌های تازه پیدا کنی!',
-  'تا آدم‌های هم‌مسیرت رو پیدا کنی!',
-  'تا کسب‌وکارت رو رشد بدی!',
-  'تا ایده‌هات رو به واقعیت تبدیل کنی!',
-];
+import { useLocale } from '@/i18n/LocaleProvider';
 
 export function HeroSection() {
+  const { t, direction } = useLocale();
+  const heroPhrases = Array.from({ length: 10 }, (_, index) =>
+    t('hero', `phrase${index + 1}`),
+  );
+
   const [mounted, setMounted] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -74,7 +67,7 @@ export function HeroSection() {
   }, [phraseIndex, charIndex, isDeleting, reducedMotion]);
 
   return (
-    <section className="relative isolate flex h-[100svh] min-h-[640px] w-full items-center overflow-hidden bg-[#160d2d] pt-20 text-white">
+    <section dir={direction} className="relative isolate flex h-[100svh] min-h-[640px] w-full items-center overflow-hidden bg-[#160d2d] pt-20 text-white">
 
       <picture
         className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
@@ -112,7 +105,7 @@ export function HeroSection() {
 
 
       <div className="pointer-events-none container relative z-20 mx-auto grid h-full w-full grid-cols-1 items-center gap-8 px-5 py-6 lg:grid-cols-2 lg:gap-10 lg:py-8">
-        <div className="relative isolate max-w-2xl text-right">
+        <div className="relative isolate max-w-2xl text-start">
           <div className="pointer-events-none absolute -inset-x-16 -inset-y-12 z-0 bg-[radial-gradient(ellipse_at_55%_38%,rgba(57,41,106,0.48)_0%,rgba(131,32,94,0.22)_38%,transparent_74%)] blur-3xl" aria-hidden="true" />
           <div className="relative z-10">
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#83205e]/55 bg-[#39296a]/35 px-4 py-2 text-xs font-bold text-white shadow-[0_0_10px_rgba(131,32,94,0.35),0_0_28px_rgba(57,41,106,0.55)] backdrop-blur-sm sm:text-sm">
@@ -120,18 +113,18 @@ export function HeroSection() {
               <span className="absolute h-full w-full rounded-full bg-[#83205e] opacity-80 shadow-[0_0_12px_4px_rgba(131,32,94,0.75)] animate-ping motion-reduce:animate-none" />
               <span className="relative h-2 w-2 rounded-full bg-[#f3dfff] shadow-[0_0_4px_2px_rgba(255,255,255,0.95),0_0_10px_4px_rgba(131,32,94,0.95),0_0_22px_7px_rgba(57,41,106,0.8)] animate-pulse motion-reduce:animate-none" />
             </span>
-            کشف استعداد، شناخت مسیر، ساختن آینده
+            {t('hero', 'badge')}
           </span>
 
               <h1 className="text-2xl font-black leading-[1.3] tracking-tight sm:text-3xl md:text-4xl">
-                  <span className="block text-white [text-shadow:0_0_2px_rgba(255,255,255,0.9),0_0_9px_rgba(255,255,255,0.42),0_0_22px_rgba(57,41,106,0.95),0_0_42px_rgba(131,32,94,0.42)]">یه توکپا کافیه،</span>
+                  <span className="block text-white [text-shadow:0_0_2px_rgba(255,255,255,0.9),0_0_9px_rgba(255,255,255,0.42),0_0_22px_rgba(57,41,106,0.95),0_0_42px_rgba(131,32,94,0.42)]">{t('hero', 'title')}</span>
                   <span
                       className="block min-h-[1.5em] bg-gradient-to-l from-[#b9a9df] via-[#f2efff] to-[#9b8bc8] bg-clip-text text-transparent [filter:drop-shadow(0_0_2px_rgba(226,218,255,0.42))_drop-shadow(0_0_9px_rgba(91,72,151,0.58))_drop-shadow(0_0_20px_rgba(57,41,106,0.38))]"
-                      dir="rtl"
+                      dir={direction}
                   >
               <span>{heroPhrases[phraseIndex].slice(0, charIndex)}</span>
               <span
-                  className="mr-1 inline-block h-[0.9em] translate-y-1 border-r-2 border-[#e8e1ff] shadow-[0_0_4px_1px_rgba(226,218,255,0.55),0_0_12px_3px_rgba(91,72,151,0.65)] align-baseline"
+                  className="ms-1 inline-block h-[0.9em] translate-y-1 border-s-2 border-[#e8e1ff] shadow-[0_0_4px_1px_rgba(226,218,255,0.55),0_0_12px_3px_rgba(91,72,151,0.65)] align-baseline"
                   aria-hidden="true"
               />
             </span>

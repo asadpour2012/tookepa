@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getUser, logout, type AuthUser } from '@/lib/auth';
+import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
+import { useLocale } from '@/i18n/LocaleProvider';
 
 type NavIconName =
   | 'compass'
@@ -37,6 +39,16 @@ const navItems: { href: string; label: string; icon: NavIconName }[] = [
   { href: '/contact', label: 'تماس با ما', icon: 'phone' },
   { href: '/faq', label: 'سوالات متداول', icon: 'circle-help' },
 ];
+
+const navTranslationKeys: Record<string, string> = {
+  '/': 'home',
+  '/#features': 'features',
+  '/#testimonials': 'testimonials',
+  '/pricing': 'pricing',
+  '/about': 'about',
+  '/contact': 'contact',
+  '/faq': 'faq',
+};
 
 function NavIcon({ name }: { name: NavIconName }) {
   return (
@@ -158,6 +170,7 @@ function UserAvatar({ user, size = 'normal' }: { user: AuthUser; size?: 'normal'
 
 export function Header() {
   const router = useRouter();
+  const { t } = useLocale();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -251,7 +264,7 @@ export function Header() {
         onClick={closeMenu}
       >
         <NavIcon name="dashboard" />
-        <span>پنل کاربری</span>
+        <span>{t('account', 'dashboard')}</span>
       </Link>
       <Link
         href="/profile"
@@ -259,7 +272,7 @@ export function Header() {
         onClick={closeMenu}
       >
         <NavIcon name="profile" />
-        <span>پروفایل من</span>
+        <span>{t('account', 'profile')}</span>
       </Link>
       <button
         type="button"
@@ -267,7 +280,7 @@ export function Header() {
         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm text-rose-200 transition hover:bg-rose-500/10 hover:text-rose-100"
       >
         <NavIcon name="logout" />
-        <span>خروج از حساب</span>
+        <span>{t('account', 'logout')}</span>
       </button>
     </>
   );
@@ -286,7 +299,7 @@ export function Header() {
         <Link
           href="/"
           className="flex items-center gap-3"
-          aria-label="صفحه اصلی توکپا"
+          aria-label={t('navigation', 'homeAriaLabel')}
           onClick={closeMenu}
         >
           <Image
@@ -305,7 +318,7 @@ export function Header() {
 
         <nav
           className="hidden items-center gap-4 xl:flex"
-          aria-label="ناوبری اصلی"
+          aria-label={t('navigation', 'mainLabel')}
         >
           {navItems.map((item) => (
             <Link
@@ -314,12 +327,13 @@ export function Header() {
               className="inline-flex items-center gap-2 text-sm text-white/75 transition hover:text-white"
             >
               <NavIcon name={item.icon} />
-              <span>{item.label}</span>
+              <span>{t('navigation', navTranslationKeys[item.href])}</span>
             </Link>
           ))}
         </nav>
 
         <div className="hidden items-center gap-3 xl:flex">
+          <LanguageSwitcher />
           {user ? (
             <div className="relative" ref={accountMenuRef}>
               <button
@@ -342,7 +356,7 @@ export function Header() {
                   className="absolute left-0 top-full mt-3 w-60 rounded-2xl border border-white/10 bg-[#24183f]/98 p-2 shadow-2xl shadow-black/30 backdrop-blur-xl"
                 >
                   <div className="border-b border-white/10 px-3 py-3">
-                    <p className="text-xs text-white/50">حساب کاربری</p>
+                    <p className="text-xs text-white/50">{t('account', 'title')}</p>
                     <p dir="ltr" className="mt-1 truncate text-sm font-semibold text-white">
                       {user.phone}
                     </p>
@@ -357,7 +371,7 @@ export function Header() {
               className="inline-flex items-center gap-2 rounded-full bg-gradient-to-l from-[#39296a] to-[#83205e] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#39296a]/30 transition hover:-translate-y-0.5 hover:brightness-110"
             >
               <NavIcon name="login" />
-              <span>ورود / ثبت‌نام</span>
+              <span>{t('common', 'login')}</span>
             </Link>
           )}
         </div>
@@ -366,7 +380,7 @@ export function Header() {
           type="button"
           className="rounded-lg p-2 text-white transition hover:bg-white/10 xl:hidden"
           onClick={() => setIsMenuOpen((open) => !open)}
-          aria-label={isMenuOpen ? 'بستن منو' : 'باز کردن منو'}
+          aria-label={isMenuOpen ? t('common', 'close') : t('navigation', 'mainLabel')}
           aria-expanded={isMenuOpen}
           aria-controls="mobile-navigation"
         >
@@ -400,7 +414,7 @@ export function Header() {
         <nav
           id="mobile-navigation"
           className="border-t border-white/10 bg-[#24183f]/98 p-5 shadow-xl backdrop-blur-xl xl:hidden"
-          aria-label="ناوبری موبایل"
+          aria-label={t('navigation', 'mainLabel')}
         >
           <div className="flex flex-col gap-4">
             {navItems.map((item) => (
@@ -411,9 +425,13 @@ export function Header() {
                 onClick={closeMenu}
               >
                 <NavIcon name={item.icon} />
-                <span>{item.label}</span>
+                <span>{t('navigation', navTranslationKeys[item.href])}</span>
               </Link>
             ))}
+
+            <div className="my-1 border-t border-white/10" />
+
+            <LanguageSwitcher className="w-full justify-start" />
 
             <div className="my-1 border-t border-white/10" />
 
@@ -422,7 +440,7 @@ export function Header() {
                 <div className="flex items-center gap-3 py-2">
                   <UserAvatar user={user} />
                   <div className="min-w-0">
-                    <p className="text-xs text-white/50">حساب کاربری</p>
+                    <p className="text-xs text-white/50">{t('account', 'title')}</p>
                     <p dir="ltr" className="truncate text-sm font-semibold text-white">
                       {user.phone}
                     </p>

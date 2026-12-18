@@ -1,8 +1,13 @@
+'use client';
+
 import Link from 'next/link';
+import { useLocale } from '@/i18n/LocaleProvider';
 
 export function CTASection() {
+  const { t, direction } = useLocale();
+
   return (
-    <section className="relative overflow-hidden bg-white py-24 sm:py-28">
+    <section dir={direction} className="relative overflow-hidden bg-white py-24 sm:py-28">
       <div className="container mx-auto px-4">
         <div className="relative overflow-hidden rounded-[2rem] border border-purple-800/20 bg-gradient-to-l from-[#24113f] via-[#482064] to-[#82215d] px-6 py-16 text-center shadow-2xl shadow-purple-950/15 sm:px-12 sm:py-20">
         <div className="cta-circle-breathe pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full border border-white/15" />
@@ -25,15 +30,13 @@ export function CTASection() {
         <span className="pointer-events-none absolute left-[38%] top-[12%] h-1.5 w-1.5 rounded-full bg-white/80 motion-safe:animate-ping" />
         <span className="pointer-events-none absolute bottom-[30%] right-[12%] h-1.5 w-1.5 rounded-full bg-fuchsia-200/80 motion-safe:animate-ping" />          <div className="relative z-10 mx-auto max-w-3xl">
             <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-bold text-fuchsia-100">
-              توکپا؛ نقطه شروع یک مسیر بزرگ‌تر
+              {t('homeCta', 'badge')}
             </span>
             <h2 className="mt-6 text-3xl font-black leading-relaxed text-white sm:text-4xl md:text-5xl">
-              آینده‌ای که می‌خواهی بسازی، از شناخت و ارتباط آغاز می‌شود
+              {t('homeCta', 'title')}
             </h2>
             <p className="mx-auto mt-5 max-w-2xl text-base leading-9 text-purple-100/85">
-              با تجربه فعلی توکپا از شناخت استعدادها و مسیرهای شغلی آغاز کن و
-              با چشم‌انداز شبکه‌ای آشنا شو که برای رشد افراد، توسعه کسب‌وکارها
-              و ایجاد فرصت‌های همکاری شکل می‌گیرد.
+              {t('homeCta', 'description')}
             </p>
             <div className="mt-9 flex flex-wrap justify-center gap-4">
               <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-black text-purple-800 shadow-xl transition hover:-translate-y-1 hover:bg-fuchsia-50 sm:text-base">
@@ -42,14 +45,14 @@ export function CTASection() {
                   <circle cx="10" cy="7" r="4" />
                   <path d="M20 8v6m-3-3h6" />
                 </svg>
-                <span>شروع با اعتبار اولیه</span>
+                <span>{t('homeCta', 'startButton')}</span>
               </Link>
               <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-8 py-4 text-sm font-bold text-white backdrop-blur transition hover:bg-white/20 sm:text-base">
                 <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
                   <path d="M14 2v6h6M8 13h8M8 17h8" />
                 </svg>
-                <span>آشنایی با نمونه گزارش</span>
+                <span>{t('homeCta', 'sampleButton')}</span>
               </Link>
             </div>
           </div>
