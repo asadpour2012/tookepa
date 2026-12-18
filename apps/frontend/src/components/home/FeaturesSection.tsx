@@ -277,7 +277,13 @@ function AudienceShowcase() {
     return () => window.clearInterval(interval);
   }, [isPaused]);
 
-  const audience = audiences[activeIndex];
+  const orderedAudiences = [
+    audiences[0],
+    audiences[2],
+    audiences[1],
+    audiences[3],
+  ];
+  const audience = orderedAudiences[activeIndex];
 
   const visualBackgrounds = [
     'from-violet-100 via-purple-50 to-fuchsia-100',
@@ -293,7 +299,7 @@ function AudienceShowcase() {
     'bg-violet-200/70',
   ];
 
-  const tabLabels = ['نوجوانان', 'والدین', 'دانشجویان', 'کسب‌وکارها'];
+  const tabLabels = ['نوجوانان', 'دانشجویان', 'والدین', 'کسب‌وکارها'];
 
   return (
     <div
@@ -307,7 +313,7 @@ function AudienceShowcase() {
         aria-label="خدمات توکپا برای گروه‌های مختلف"
         className="mx-auto mb-7 flex w-full max-w-full flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-2xl border border-purple-100 bg-white/80 p-1.5 shadow-sm backdrop-blur-sm sm:w-fit sm:gap-1.5 sm:p-2"
       >
-        {audiences.map((item, index) => (
+        {orderedAudiences.map((item, index) => (
           <button
             key={item.variant}
             id={`audience-tab-${index}`}
@@ -353,8 +359,7 @@ function AudienceShowcase() {
             <div
               className={`group relative flex aspect-[5/4] flex-col items-center justify-center overflow-hidden rounded-[1.75rem] border border-white/80 bg-gradient-to-br ${visualBackgrounds[activeIndex]} shadow-[0_20px_55px_rgba(30,27,75,0.12)] sm:aspect-[4/3]`}
             >
-              <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
-              <div className="pointer-events-none absolute -bottom-16 -right-10 h-56 w-56 rounded-full bg-white/60 blur-2xl" />
+
 
               <div className="relative z-10 flex h-24 w-24 items-center justify-center rounded-[1.75rem] border border-white/80 bg-white/75 text-purple-700 shadow-xl shadow-purple-900/10 backdrop-blur-sm transition duration-500 group-hover:scale-105 sm:h-32 sm:w-32">
                 <span className="[&>svg]:h-12 [&>svg]:w-12 sm:[&>svg]:h-16 sm:[&>svg]:w-16">
@@ -375,7 +380,7 @@ function AudienceShowcase() {
                 ۰{activeIndex + 1} / ۰۴
               </span>
 
-              <div className={`absolute -bottom-10 -right-10 h-36 w-36 rounded-full ${visualAccents[activeIndex]} opacity-70 blur-2xl`} />
+
             </div>
           </div>
 
@@ -763,34 +768,7 @@ export function FeaturesSection() {
         <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-purple-100/50 blur-3xl" />
         <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
-        {/* Viewport-pinned decorations: visible only while Features is in view */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none fixed inset-0 z-20 transition-opacity duration-500 ${sectionVisible ? 'opacity-100' : 'opacity-0'}`}
-        >
-        <div aria-hidden="true" className="pointer-events-none absolute left-[-4.75rem] top-[32vh] z-20 h-36 w-36 tk-edge-orbit-left sm:left-[-5.5rem] sm:h-44 sm:w-44 lg:left-[-6rem] lg:h-48 lg:w-48">
-          <div className="absolute inset-0 rounded-full border border-fuchsia-300/55 bg-fuchsia-100/10 shadow-[0_0_34px_rgba(232,121,249,0.18)]" />
-          <div className="absolute inset-[12px] rounded-full border border-dashed border-purple-300/55 motion-safe:animate-[spin_24s_linear_infinite] motion-reduce:animate-none" />
-          <div className="absolute inset-[30px] rounded-full border border-indigo-200/40" />
-          <span className="absolute left-1/2 top-2 h-3 w-3 -translate-x-1/2 rounded-full bg-fuchsia-300 shadow-[0_0_15px_rgba(232,121,249,0.9)]" />
-          <span className="absolute bottom-5 right-5 h-2 w-2 rounded-full bg-violet-300 shadow-[0_0_10px_rgba(196,181,253,0.8)]" />
-        </div>
 
-        <div aria-hidden="true" className="pointer-events-none absolute right-[-4.75rem] top-[54vh] z-20 h-32 w-32 tk-edge-orbit-right sm:right-[-5.5rem] sm:h-40 sm:w-40 lg:right-[-6rem] lg:h-44 lg:w-44">
-          <div className="absolute inset-0 rounded-full border border-indigo-300/55 bg-indigo-100/10 shadow-[0_0_34px_rgba(129,140,248,0.18)]" />
-          <div className="absolute inset-[11px] rounded-full border border-dashed border-violet-300/55 motion-safe:animate-[spin_28s_linear_infinite_reverse] motion-reduce:animate-none" />
-          <div className="absolute inset-[28px] rounded-full border border-fuchsia-200/40" />
-          <span className="absolute right-2 top-1/2 h-3 w-3 -translate-y-1/2 rounded-full bg-indigo-300 shadow-[0_0_15px_rgba(129,140,248,0.9)]" />
-          <span className="absolute bottom-4 left-5 h-2 w-2 rounded-full bg-fuchsia-300 shadow-[0_0_10px_rgba(232,121,249,0.8)]" />
-        </div>
-
-        {/* Small stars near the viewport edges */}
-        <span aria-hidden="true" className="pointer-events-none absolute left-[3%] top-[23vh] z-20 text-base text-fuchsia-300/75 drop-shadow-[0_0_8px_rgba(232,121,249,0.65)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
-        <span aria-hidden="true" className="pointer-events-none absolute left-[7%] top-[67vh] z-20 text-xs text-violet-300/70 motion-safe:animate-[pulse_4.5s_ease-in-out_infinite_500ms] motion-reduce:animate-none">✦</span>
-        <span aria-hidden="true" className="pointer-events-none absolute right-[3%] top-[39vh] z-20 text-sm text-indigo-300/75 drop-shadow-[0_0_8px_rgba(165,180,252,0.6)] motion-safe:animate-[pulse_4.2s_ease-in-out_infinite_700ms] motion-reduce:animate-none">✦</span>
-        <span aria-hidden="true" className="pointer-events-none absolute right-[7%] top-[76vh] z-20 text-xs text-fuchsia-300/70 motion-safe:animate-[pulse_3.6s_ease-in-out_infinite_300ms] motion-reduce:animate-none">✦</span>
-
-        </div>
 
         <div className="container relative z-10 mx-auto px-4">
           <header ref={headerRef} className="relative isolate mx-auto mb-20 max-w-5xl overflow-hidden py-12 text-center sm:py-16">

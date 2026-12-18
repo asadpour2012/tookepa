@@ -1,109 +1,35 @@
-# MSG-SEED: aad72434
+# MSG-SEED: fdb56101
 [APPLY]
 
-# PATCH_ID: 474
+# PATCH_ID: 477
 
-[P474] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+[P477] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
   [OK]   [1/1] applied
-[P474] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
-  [FAIL] [1/1] no anchor matched (1 alternative(s))
-         first anchor:               <div className={`pointer-events-none absolute -bottom-10
-         nearest: 66% match, line 355
-         ------------------------------------------------------------
-         |             >
-         |               <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
-         ------------------------------------------------------------
-[P474] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
-  [FAIL] [1/1] no anchor matched (1 alternative(s))
-         first anchor:               <div className="pointer-events-none absolute inset-0 bg-
+[P477] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
+[P477] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/1] applied
 
 ============================================================
-AUTODUMP (failed files - content for re-anchoring)
-============================================================
+PATCH_ID: 477  |  OK: 3  |  SKIP: 0  |  FAIL: 0
 
-------------------------------------------------------------
-FILE: apps/frontend/src/components/home/FeaturesSection.tsx  (size: 52013 bytes)
-------------------------------------------------------------
-[total 1007 lines; showing first 25 + last 25]
-
---- HEAD (first 25 lines) ---
-'use client';
-
-import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import {
-  CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
-  LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
-  RefreshIcon, TargetIcon, BookIcon, UsersIcon,
-  BuildingIcon, FamilyIcon, ToolIcon,
-} from './FeatureIcons';
-
-
-const audiences = [
-  {
-    title: 'برای نوجوانان؛ شناخت بهتر خود و آینده',
-    subtitle: 'مخاطب اصلی نسخه فعلی · ۱۵ تا ۱۸ سال',
-    variant: 'students' as const,
-    visualSrc: '/images/audiences/teenagers.gif',
-    icon: <CompassIcon className="h-8 w-8" />,
-    status: 'available',
-    statusLabel: 'نسخه فعلی',
-    description: 'از شناخت علایق و ویژگی‌های فردی شروع کن و ببین چه مسیرهای شغلی می‌توانند با تو تناسب داشته باشند.',
-    features: [
-      { icon: <CompassIcon />, title: 'ارزیابی چندبُعدی', description: 'بررسی علایق شغلی، ویژگی‌های شخصیتی، توانایی‌های شناختی و ارزش‌های کاری.' },
-      { icon: <TargetIcon />, title: 'آشنایی با نتیجه اولیه', description: 'با استفاده از اعتبار اولیه کیف پول، تیپ علاقه شغلی، سه شغل پیشنهادی و زمینه‌های اصلی قابل بهبود را تجربه کن.' },
-
---- TAIL (last 25 lines) ---
-              <div>
-                <span className="text-xs font-bold text-purple-700">قبل از تصمیم‌گیری، با خروجی آشنا شو</span>
-                <h2 className="mt-3 text-2xl font-black leading-relaxed text-gray-900 sm:text-3xl">
-                  نمونه گزارش توکپا را ببین
-                </h2>
-                <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-600 sm:text-base">
-                  پیش از تهیه گزارش کامل، با ساختار و نوع تحلیل آن آشنا شو؛
-                  از جمع‌بندی ارزیابی و پیشنهادهای شغلی تا تحلیل زمینه‌های قابل
-                  توسعه و برنامه اقدام.
-                </p>
-              </div>
-              <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
-                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-                  <path d="M14 2v6h6M8 13h8M8 17h8" />
-                </svg>
-                <span>مشاهده نمونه گزارش</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-    </>
-  );
-}
-
-============================================================
-PATCH_ID: 474  |  OK: 1  |  SKIP: 0  |  FAIL: 2
-
-[ARCH] _work\applied\P0474-20261218-193750.txt
-       2 patch(es) FAILED
-       input.txt emptied anyway
-[RESUME] failed content saved -> _work\failed\P0474-20261218-193750.txt
+[ARCH] _work\applied\P0477-20261218-194308.txt
+       input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
+
+[CTX] ctx_delta saved -> _work/ctx_delta.txt
 
 ============================================================
 AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 20 files
+MODIFIED: 16 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
-  apps/frontend/public/images/planner-suite.png
-  apps/frontend/src/app/page.tsx
   apps/frontend/src/components/home/FeaturesSection.tsx
-  apps/frontend/src/components/layout/Footer.tsx
-  apps/frontend/src/components/layout/Header.tsx
   __pycache__/
   apps/backend/migrations/app/20261217T1524_add_wallet_foundation/
   apps/backend/migrations/snapshots/2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326/
@@ -117,4 +43,4 @@ MODIFIED: 20 files
   q
   "t \357\200\242`n===== PRISMA CLI =====\357\200\242"
 TOTAL FILES: 221
-LAST: P474  OK:1  SKIP:0  FAIL:2
+LAST: P477  OK:3  SKIP:0  FAIL:0
