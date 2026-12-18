@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 
 import { ConstellationClient } from '@/components/three/ConstellationClient';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
+import { useLocale } from '@/i18n/LocaleProvider';
 
 export default function ConstellationPage() {
+  const { locale, direction } = useLocale();
   const [captureMode, setCaptureMode] = useState(false);
 
   useEffect(() => {
@@ -15,7 +17,7 @@ export default function ConstellationPage() {
   }, []);
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-[#1A1A2E]" dir="rtl">
+    <div className="relative h-screen w-full overflow-hidden bg-[#1A1A2E]" dir={direction}>
       {captureMode && (
         <button
           type="button"
@@ -39,7 +41,7 @@ export default function ConstellationPage() {
               window.alert('ثبت تصویر ناموفق بود. لطفاً دوباره تلاش کن.');
             }
           }}
-          className="fixed left-4 top-4 z-[100] rounded-xl border border-white/25 bg-[#39296a]/95 px-5 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-md hover:bg-[#83205e]"
+          className="fixed start-4 top-4 z-[100] rounded-xl border border-white/25 bg-[#39296a]/95 px-5 py-3 text-sm font-bold text-white shadow-lg backdrop-blur-md transition-colors hover:bg-[#83205e]"
         >
           <span className="inline-flex items-center justify-center gap-2">
             <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -47,7 +49,7 @@ export default function ConstellationPage() {
               <path d="m7 10 5 5 5-5" />
               <path d="M12 15V3" />
             </svg>
-            <span>ذخیره تصویر کهکشان</span>
+            <span>{locale === 'fa' ? 'ذخیره تصویر کهکشان' : locale === 'ar' ? 'حفظ صورة المجرة' : locale === 'zh' ? '保存星系图像' : 'Save galaxy image'}</span>
           </span>
         </button>
       )}

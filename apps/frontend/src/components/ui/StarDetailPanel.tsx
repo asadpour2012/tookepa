@@ -1,76 +1,98 @@
 'use client';
 
-// P143s: StarDetailPanel — تیپ شخصیتی، تقاضا، مهارت‌ها، IQ (بدون حقوق)
 import { useConstellationStore } from '@/store/constellation-store';
+import { useLocale } from '@/i18n/LocaleProvider';
+import {
+  getConstellationJobTitle,
+  getConstellationPersonalityLabel,
+  getConstellationSkillLabel,
+  getConstellationUiLabels,
+} from '@/lib/constellation-localization';
 
-const DEMAND_LABELS = { HIGH: 'تقاضای بالا', MID: 'تقاضای متوسط', LOW: 'تقاضای کم' };
-const DEMAND_COLORS = { HIGH: 'text-green-400', MID: 'text-yellow-400', LOW: 'text-red-400' };
+const DEMAND_COLORS = {
+  HIGH: 'text-green-400',
+  MID: 'text-yellow-400',
+  LOW: 'text-red-400',
+};
 
-const IQ_LABELS = { HIGH: 'بالا', MID: 'متوسط', LOW: 'ضعیف' };
-const IQ_COLORS = { HIGH: 'text-green-400', MID: 'text-yellow-400', LOW: 'text-blue-400' };
-
-const RIASEC_FA: Record<string, string> = {
-  R: 'واقع‌گرا', I: 'جستجوگر', A: 'هنری', S: 'اجتماعی', E: 'متهور', C: 'منظم',
+const IQ_COLORS = {
+  HIGH: 'text-green-400',
+  MID: 'text-yellow-400',
+  LOW: 'text-blue-400',
 };
 
 export function StarDetailPanel() {
   const selectedStar = useConstellationStore((s) => s.selectedStar);
   const selectStar = useConstellationStore((s) => s.selectStar);
+  const { locale, direction } = useLocale();
+  const labels = getConstellationUiLabels(locale);
 
   if (!selectedStar) return null;
 
-  const personality = selectedStar.riasecCode
-    .split('')
-    .map((c) => RIASEC_FA[c] ?? c)
-    .join(' - ');
+  const jobTitle = getConstellationJobTitle(
+    selectedStar.id,
+    selectedStar.label,
+    locale,
+  );
+  const personality = getConstellationPersonalityLabel(
+    selectedStar.riasecCode,
+    locale,
+  );
 
   return (
-    <div
+    <section
       id="star-detail-panel"
-      className="liquid-glass-strong absolute left-6 top-1/2 z-10 w-80 -translate-y-1/2 rounded-2xl p-6 text-white"
+      dir={direction}
+      aria-label={labels.personality}
+      className="liquid-glass-strong absolute inset-x-4 bottom-4 z-10 max-h-[min(70dvh,32rem)] overflow-y-auto rounded-2xl p-5 text-white shadow-2xl sm:inset-x-auto sm:start-6 sm:top-1/2 sm:bottom-auto sm:w-80 sm:max-h-[calc(100dvh-3rem)] sm:-translate-y-1/2 sm:p-6"
     >
       <button
+        type="button"
         onClick={() => selectStar(null)}
-        className="absolute left-4 top-4 text-white/40 hover:text-white"
+        aria-label={labels.close}
+        className="absolute end-4 top-4 rounded-full p-1 text-white/55 transition-colors hover:bg-white/10 hover:text-white"
       >
         <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m18 6-12 12M6 6l12 12" />
         </svg>
       </button>
-      <h3 className="mb-2 text-xl font-light">{selectedStar.label}</h3>
 
-      {/* P143s: تیپ شخصیتی */}
+      <h3 className="mb-5 pe-8 text-xl font-semibold leading-relaxed">
+        {jobTitle}
+      </h3>
+
       <div className="mb-4">
-        <span className="text-xs text-white/40">تیپ شخصیتی:</span>
-        <p className="mt-1 text-sm">{personality}</p>
+        <span className="text-xs text-white/55">{labels.personality}</span>
+        <p className="mt-1 text-sm leading-relaxed">{personality}</p>
       </div>
 
-      {/* P143t: شرایط بازار */}
-      <div className="mb-4 flex justify-between text-sm">
-        <span className="text-white/40">شرایط بازار:</span>
-        <span className={DEMAND_COLORS[selectedStar.demand]}>
-          {DEMAND_LABELS[selectedStar.demand]}
+      <div className="mb-4 flex items-center justify-between gap-3 text-sm">
+        <span className="text-white/55">{labels.demandTitle}</span>
+        <span className={`shrink-0 font-medium ${DEMAND_COLORS[selectedStar.demand]}`}>
+          {labels.demand[selectedStar.demand]}
         </span>
       </div>
 
-      {/* P143s: IQ مورد نیاز */}
-      <div className="mb-4 flex justify-between text-sm">
-        <span className="text-white/40">IQ مورد نیاز:</span>
-        <span className={IQ_COLORS[selectedStar.iqLevel]}>
-          {IQ_LABELS[selectedStar.iqLevel]}
+      <div className="mb-4 flex items-center justify-between gap-3 text-sm">
+        <span className="text-white/55">{labels.iqTitle}</span>
+        <span className={`shrink-0 font-medium ${IQ_COLORS[selectedStar.iqLevel]}`}>
+          {labels.iq[selectedStar.iqLevel]}
         </span>
       </div>
 
-      {/* P143s: مهارت‌های لازم */}
-      <div className="mb-4">
-        <span className="text-xs text-white/40">مهارت‌های لازم:</span>
-        <div className="mt-1 flex flex-wrap gap-1">
-          {selectedStar.skills.map((s) => (
-            <span key={s} className="rounded-full bg-white/10 px-2 py-0.5 text-xs">{s}</span>
+      <div className="mb-1">
+        <span className="text-xs text-white/55">{labels.skills}</span>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {selectedStar.skills.map((skill) => (
+            <span
+              key={skill}
+              className="max-w-full break-words rounded-full border border-white/10 bg-white/[0.08] px-3 py-1 text-xs leading-relaxed text-white/90"
+            >
+              {getConstellationSkillLabel(skill, locale)}
+            </span>
           ))}
         </div>
       </div>
-
-    </div>
+    </section>
   );
 }

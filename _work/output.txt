@@ -1,15 +1,37 @@
-# MSG-SEED: 9be8ba65
+# MSG-SEED: bb5794aa
 [APPLY]
 
-# PATCH_ID: 507
+# PATCH_ID: 314
 
-[P507] [NEW]  _work/export_about_contact.py
-  [OK]   created (720 chars)
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
+[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 507  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 314  |  OK: 12  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0507-20261218-215051.txt
+[ARCH] _work\applied\P0314-20261218-231335.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,26 +43,20 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 27 files
+MODIFIED: 14 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
-  apps/frontend/src/app/globals.css
-  apps/frontend/src/components/home/CTASection.tsx
-  apps/frontend/src/components/home/FeaturesSection.tsx
-  apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/home/HowItWorksSection.tsx
-  apps/frontend/src/components/home/TestimonialsSection.tsx
-  apps/frontend/src/components/layout/Footer.tsx
-  apps/frontend/src/components/layout/Header.tsx
+  apps/frontend/src/app/lab/constellation/page.tsx
+  apps/frontend/src/components/three/StarConnector.tsx
+  apps/frontend/src/components/ui/StarDetailPanel.tsx
   apps/frontend/tsconfig.tsbuildinfo
-  __pycache__/
   apps/backend/migrations/app/20261217T1524_add_wallet_foundation/
   apps/backend/migrations/snapshots/2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326/
   apps/backend/src/modules/wallet/
-  "apps/frontend/public/images/New Text Document.txt"
-  apps/frontend/public/images/testimonials/
-  apps/frontend/src/app/about/
-  apps/frontend/src/app/contact/
-TOTAL FILES: 228
-LAST: P507  OK:1  SKIP:0  FAIL:0
+  apps/frontend/src/components/home/PlannerSuiteSection.tsx
+  apps/frontend/src/lib/constellation-localization.ts
+  apps/frontend/src/lib/constellation-skill-translation-data.ts
+  apps/frontend/src/lib/constellation-translation-data.ts
+TOTAL FILES: 231
+LAST: P314  OK:12  SKIP:0  FAIL:0

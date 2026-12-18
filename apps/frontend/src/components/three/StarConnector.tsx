@@ -37,9 +37,16 @@ export function StarConnector() {
     let targetX = 0, targetY = 0, targetZ = 0;
     if (panelEl) {
       const rect = panelEl.getBoundingClientRect();
-      // P143r-fix2: مرکز لبه راست پنل (نزدیک‌ترین نقطه به کهکشان)
-      const panelX = rect.right;
-      const panelY = rect.top + rect.height / 2;
+      // Mobile panel is anchored at the bottom; desktop panel uses the
+      // logical start edge, which changes with the active text direction.
+      const isMobileBottomPanel = rect.top > size.height * 0.55;
+      const isRTL = document.documentElement.dir === 'rtl';
+      const panelX = isMobileBottomPanel
+        ? rect.left + rect.width / 2
+        : isRTL ? rect.left : rect.right;
+      const panelY = isMobileBottomPanel
+        ? rect.top
+        : rect.top + rect.height / 2;
       // P143r-fix2: تبدیل به NDC (0-1 → -1..1)
       const ndcX = (panelX / size.width) * 2 - 1;
       const ndcY = -(panelY / size.height) * 2 + 1;
