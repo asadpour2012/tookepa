@@ -232,7 +232,7 @@ export function TestimonialsSection() {
                     </div>
                   </div>
 
-                  <div className="mt-3 border-t border-purple-100 pt-3 sm:mt-5 sm:pt-4">
+                  <div className="mt-3 pt-3 sm:mt-5 sm:pt-4">
                     <span
                       aria-hidden="true"
                       className="block text-3xl font-black leading-none text-purple-200 sm:text-4xl"
@@ -281,10 +281,7 @@ export function TestimonialsSection() {
             </span>
           </div>
 
-          <p className="mt-7 text-center text-xs leading-7 text-gray-400">
-            متن‌ها و تصاویر این بخش صرفاً نمونه‌های نمایشی هستند و به کاربران
-            واقعی یا مشتریان تأییدشده توکپا تعلق ندارند.
-          </p>
+
         </div>
       </div>
     </section>

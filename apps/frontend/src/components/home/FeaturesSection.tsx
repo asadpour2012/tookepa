@@ -180,7 +180,7 @@ function FeatureCardDeck({ children, className }: {
       { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
     );
 
-    observer.observe(deck);
+    observer.observe(deck!);
 
     return () => {
       observer.disconnect();
@@ -349,12 +349,12 @@ export function FeaturesSection() {
 
       const columnCount = Math.max(
         1,
-        getComputedStyle(deck).gridTemplateColumns
+        getComputedStyle(deck!).gridTemplateColumns
           .split(/\s+/)
           .filter(Boolean).length,
       );
 
-      const lightSweep = deck.animate(
+      const lightSweep = deck!.animate(
         [
           {
             opacity: 0,
@@ -380,7 +380,7 @@ export function FeaturesSection() {
 
       activeAnimations.push(lightSweep);
 
-      const deckRect = deck.getBoundingClientRect();
+      const deckRect = deck!.getBoundingClientRect();
 
       const layer = document.createElement('div');
       layer.setAttribute('aria-hidden', 'true');
@@ -561,7 +561,7 @@ export function FeaturesSection() {
       { threshold: 0.15 },
     );
 
-    observer.observe(deck);
+    observer.observe(deck!);
 
     return () => {
       observer.disconnect();

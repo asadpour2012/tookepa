@@ -1,15 +1,15 @@
-# MSG-SEED: b388f45b
+# MSG-SEED: 47b3d6e9
 [APPLY]
 
-# PATCH_ID: 449
+# PATCH_ID: 464
 
-[P449] [EDIT] apps/frontend/src/components/home/TestimonialsSection.tsx
+[P464] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 449  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 464  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0449-20261218-124622.txt
+[ARCH] _work\applied\P0464-20261218-182934.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -26,20 +26,20 @@ MODIFIED: 19 files
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/page.tsx
-  apps/frontend/src/app/sitemap.ts
   apps/frontend/src/components/home/FeaturesSection.tsx
-  apps/frontend/src/components/layout/Footer.tsx
+  apps/frontend/src/components/home/TestimonialsSection.tsx
   apps/frontend/src/components/layout/Header.tsx
+  apps/frontend/tsconfig.tsbuildinfo
   __pycache__/
   apps/backend/migrations/app/20261217T1524_add_wallet_foundation/
   apps/backend/migrations/snapshots/2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326/
   apps/backend/src/modules/wallet/
   "apps/frontend/public/images/New Text Document.txt"
+  apps/frontend/public/images/testimonials/
   apps/frontend/src/app/faq/
+  apps/frontend/src/app/pricing/
   apps/frontend/src/components/home/FeaturesSection.before-p267.tsx
-  apps/frontend/src/components/home/TestimonialsSection.tsx
   q
   "t \357\200\242`n===== PRISMA CLI =====\357\200\242"
-TOTAL FILES: 218
-LAST: P449  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 220
+LAST: P464  OK:1  SKIP:0  FAIL:0

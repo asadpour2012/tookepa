@@ -13,6 +13,8 @@ type NavIconName =
   | 'workflow'
   | 'telescope'
   | 'file'
+  | 'message-circle'
+  | 'circle-help'
   | 'login'
   | 'dashboard'
   | 'profile'
@@ -20,15 +22,15 @@ type NavIconName =
   | 'chevron';
 
 const navItems: { href: string; label: string; icon: NavIconName }[] = [
-  // { href: '/', label: 'خانه', icon: 'compass' },
+  { href: '/', label: 'خانه', icon: 'compass' },
   { href: '/#features', label: 'چرا توکپا؟', icon: 'compass' },
-  { href: '/#audiences', label: 'مخاطبان', icon: 'users' },
-  { href: '/#growth-journey', label: 'مسیر رشد فردی', icon: 'target' },
-  { href: '/#future', label: 'چشم‌انداز', icon: 'telescope' },
-  { href: '/#report-preview', label: 'معرفی گزارش', icon: 'file' },
-  { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
-  { href: '/#testimonials', label: 'نظرات کاربران', icon: 'users' },
-  { href: '/faq', label: 'سوالات متداول', icon: 'file' },
+  // { href: '/#audiences', label: 'مخاطبان', icon: 'users' },
+  // { href: '/#growth-journey', label: 'مسیر رشد فردی', icon: 'target' },
+  // { href: '/#future', label: 'چشم‌انداز', icon: 'telescope' },
+  // { href: '/#report-preview', label: 'معرفی گزارش', icon: 'file' },
+  // { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
+  { href: '/#testimonials', label: 'نظرات کاربران', icon: 'message-circle' },
+  { href: '/faq', label: 'سوالات متداول', icon: 'circle-help' },
 ];
 
 function NavIcon({ name }: { name: NavIconName }) {
@@ -82,6 +84,18 @@ function NavIcon({ name }: { name: NavIconName }) {
         <>
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
           <path d="M14 2v6h6M8 13h8M8 17h8" />
+        </>
+      )}
+      {name === 'message-circle' && (
+        <>
+          <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 3.9a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+        </>
+      )}
+      {name === 'circle-help' && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-.9.9-1.9 1.3-1.9 2.8" />
+          <path d="M12 17h.01" />
         </>
       )}
       {name === 'login' && (
