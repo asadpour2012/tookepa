@@ -262,6 +262,10 @@ const fa = {
       'نتایج ارزیابی توکپا برای خودشناسی و برنامه‌ریزی آموزشی و شغلی ارائه می‌شوند و به‌تنهایی تشخیص قطعی درباره توانایی، آینده یا مناسب بودن یک شغل نیستند. این ابزار جایگزین تشخیص بالینی یا مشاوره تخصصی روان‌شناسی نیست. قابلیت‌های معرفی‌شده در چشم‌انداز توسعه نیز لزوماً در نسخه فعلی فعال نیستند.',
   },
   about: {
+    metaTitle: "درباره ما | توکپا",
+    metaDescription: "با توکپا آشنا شوید؛ بستری هوشمند برای شناخت استعدادها، توسعه توانمندی‌ها و ساختن مسیرهای بهتر برای رشد فردی، آموزشی و حرفه‌ای.",
+    ogTitle: "درباره توکپا",
+    ogDescription: "توکپا؛ از شناخت استعدادها تا توسعه توانمندی‌ها و ایجاد فرصت‌های تازه برای رشد و همکاری.",
     heroBadge: "درباره توکپا",
     heroTitleLead: "هر رشد بزرگی،",
     heroTitleHighlight: "با شناخت آغاز می‌شود",
@@ -295,6 +299,10 @@ const fa = {
     faqCta: "پاسخ پرسش‌های متداول",
   },
   contact: {
+    metaTitle: "تماس با ما | توکپا",
+    metaDescription: "برای پرسش، پیشنهاد، پشتیبانی و همکاری با تیم توکپا از راه‌های ارتباطی رسمی با ما در ارتباط باشید.",
+    ogTitle: "تماس با ما | توکپا",
+    ogDescription: "راه‌های ارتباط با تیم توکپا",
     heroBadge: "ارتباط با تیم توکپا",
     heroTitleLead: "صدای شما را",
     heroTitleHighlight: "می‌شنویم",
@@ -326,18 +334,6 @@ const fa = {
     finalDescription: "می‌توانید ابتدا با خدمات و مسیر استفاده از توکپا آشنا شوید.",
     aboutCta: "درباره توکپا",
     pricingCta: "مشاهده تعرفه‌ها",
-  },
-  about: {
-    metaTitle: "درباره ما | توکپا",
-    metaDescription: "با توکپا آشنا شوید؛ بستری هوشمند برای شناخت استعدادها، توسعه توانمندی‌ها و ساختن مسیرهای بهتر برای رشد فردی، آموزشی و حرفه‌ای.",
-    ogTitle: "درباره توکپا",
-    ogDescription: "توکپا؛ از شناخت استعدادها تا توسعه توانمندی‌ها و ایجاد فرصت‌های تازه برای رشد و همکاری.",
-  },
-  contact: {
-    metaTitle: "تماس با ما | توکپا",
-    metaDescription: "برای پرسش، پیشنهاد، پشتیبانی و همکاری با تیم توکپا از راه‌های ارتباطی رسمی با ما در ارتباط باشید.",
-    ogTitle: "تماس با ما | توکپا",
-    ogDescription: "راه‌های ارتباط با تیم توکپا",
   },
   faq: {
     metaTitle: "سوالات متداول | توکپا",
@@ -707,6 +703,10 @@ const en = {
       'Tookepa assessments support self-discovery and educational and career planning. They are not definitive judgments about ability, the future, or career suitability, and do not replace clinical diagnosis or professional psychological counseling. Features described in the development roadmap may not yet be available in the current version.',
   },
   about: {
+    metaTitle: "About us | Tookepa",
+    metaDescription: "Learn about Tookepa, an intelligent platform for discovering talents, developing capabilities, and creating better paths for personal, educational, and professional growth.",
+    ogTitle: "About Tookepa",
+    ogDescription: "Tookepa connects talent discovery and capability development with new opportunities for growth and collaboration.",
     heroBadge: "About Tookepa",
     heroTitleLead: "Every great journey of growth",
     heroTitleHighlight: "begins with understanding",
@@ -740,6 +740,10 @@ const en = {
     faqCta: "Frequently asked questions",
   },
   contact: {
+    metaTitle: "Contact us | Tookepa",
+    metaDescription: "Contact the Tookepa team through our official channels for questions, suggestions, support, and collaboration.",
+    ogTitle: "Contact us | Tookepa",
+    ogDescription: "Ways to reach the Tookepa team",
     heroBadge: "Connect with the Tookepa team",
     heroTitleLead: "We are here",
     heroTitleHighlight: "to listen",
@@ -771,18 +775,6 @@ const en = {
     finalDescription: "Learn about our services and how to get started.",
     aboutCta: "About Tookepa",
     pricingCta: "View pricing",
-  },
-  about: {
-    metaTitle: "About us | Tookepa",
-    metaDescription: "Learn about Tookepa, an intelligent platform for discovering talents, developing capabilities, and creating better paths for personal, educational, and professional growth.",
-    ogTitle: "About Tookepa",
-    ogDescription: "Tookepa connects talent discovery and capability development with new opportunities for growth and collaboration.",
-  },
-  contact: {
-    metaTitle: "Contact us | Tookepa",
-    metaDescription: "Contact the Tookepa team through our official channels for questions, suggestions, support, and collaboration.",
-    ogTitle: "Contact us | Tookepa",
-    ogDescription: "Ways to reach the Tookepa team",
   },
   faq: {
     metaTitle: "Frequently asked questions | Tookepa",
@@ -1152,6 +1144,10 @@ const ar = {
       'تهدف تقييمات توكيبا إلى دعم اكتشاف الذات والتخطيط التعليمي والمهني، ولا تمثل حكماً نهائياً على القدرات أو المستقبل أو مدى ملاءمة مهنة معينة، كما أنها لا تغني عن التشخيص السريري أو الاستشارة النفسية المتخصصة. وقد لا تكون الميزات المذكورة ضمن رؤية التطوير متاحة في الإصدار الحالي.',
   },
   about: {
+    metaTitle: "من نحن | توكبا",
+    metaDescription: "تعرّف على توكبا؛ منصة ذكية لاكتشاف المواهب وتطوير القدرات وبناء مسارات أفضل للنمو الشخصي والتعليمي والمهني.",
+    ogTitle: "عن توكبا",
+    ogDescription: "تربط توكبا اكتشاف المواهب وتطوير القدرات بفرص جديدة للنمو والتعاون.",
     heroBadge: "عن توكبا",
     heroTitleLead: "كل رحلة نمو عظيمة",
     heroTitleHighlight: "تبدأ بالفهم",
@@ -1185,6 +1181,10 @@ const ar = {
     faqCta: "الأسئلة الشائعة",
   },
   contact: {
+    metaTitle: "اتصل بنا | توكبا",
+    metaDescription: "تواصل مع فريق توكبا عبر قنواتنا الرسمية للأسئلة والاقتراحات والدعم والتعاون.",
+    ogTitle: "اتصل بنا | توكبا",
+    ogDescription: "طرق التواصل مع فريق توكبا",
     heroBadge: "تواصل مع فريق توكبا",
     heroTitleLead: "نحن هنا",
     heroTitleHighlight: "لنستمع إليك",
@@ -1216,18 +1216,6 @@ const ar = {
     finalDescription: "يمكنك أولاً التعرف على خدماتنا وكيفية البدء.",
     aboutCta: "عن توكبا",
     pricingCta: "عرض الأسعار",
-  },
-  about: {
-    metaTitle: "من نحن | توكبا",
-    metaDescription: "تعرّف على توكبا؛ منصة ذكية لاكتشاف المواهب وتطوير القدرات وبناء مسارات أفضل للنمو الشخصي والتعليمي والمهني.",
-    ogTitle: "عن توكبا",
-    ogDescription: "تربط توكبا اكتشاف المواهب وتطوير القدرات بفرص جديدة للنمو والتعاون.",
-  },
-  contact: {
-    metaTitle: "اتصل بنا | توكبا",
-    metaDescription: "تواصل مع فريق توكبا عبر قنواتنا الرسمية للأسئلة والاقتراحات والدعم والتعاون.",
-    ogTitle: "اتصل بنا | توكبا",
-    ogDescription: "طرق التواصل مع فريق توكبا",
   },
   faq: {
     metaTitle: "الأسئلة الشائعة | توكبا",
@@ -1597,6 +1585,10 @@ const zh = {
       'Tookepa 评估旨在帮助用户认识自我并进行教育与职业规划，不构成对个人能力、未来或职业适合性的最终判断，也不能替代临床诊断或专业心理咨询。开发路线图中介绍的功能不一定已在当前版本中开放。',
   },
   about: {
+    metaTitle: "关于我们 | Tookepa",
+    metaDescription: "了解 Tookepa：一个帮助用户发现才能、发展能力并构建个人、教育和职业成长道路的智能平台。",
+    ogTitle: "关于 Tookepa",
+    ogDescription: "Tookepa 将才能发现与能力发展连接起来，帮助用户获得新的成长与合作机会。",
     heroBadge: "关于 Tookepa",
     heroTitleLead: "每一段伟大的成长旅程",
     heroTitleHighlight: "都始于自我认知",
@@ -1630,6 +1622,10 @@ const zh = {
     faqCta: "常见问题",
   },
   contact: {
+    metaTitle: "联系我们 | Tookepa",
+    metaDescription: "如有问题、建议、支持需求或合作意向，请通过 Tookepa 官方渠道联系团队。",
+    ogTitle: "联系我们 | Tookepa",
+    ogDescription: "联系 Tookepa 团队的方式",
     heroBadge: "联系 Tookepa 团队",
     heroTitleLead: "我们愿意",
     heroTitleHighlight: "倾听您的声音",
@@ -1661,18 +1657,6 @@ const zh = {
     finalDescription: "您可以先了解我们的服务以及如何开始使用。",
     aboutCta: "关于 Tookepa",
     pricingCta: "查看价格",
-  },
-  about: {
-    metaTitle: "关于我们 | Tookepa",
-    metaDescription: "了解 Tookepa：一个帮助用户发现才能、发展能力并构建个人、教育和职业成长道路的智能平台。",
-    ogTitle: "关于 Tookepa",
-    ogDescription: "Tookepa 将才能发现与能力发展连接起来，帮助用户获得新的成长与合作机会。",
-  },
-  contact: {
-    metaTitle: "联系我们 | Tookepa",
-    metaDescription: "如有问题、建议、支持需求或合作意向，请通过 Tookepa 官方渠道联系团队。",
-    ogTitle: "联系我们 | Tookepa",
-    ogDescription: "联系 Tookepa 团队的方式",
   },
   faq: {
     metaTitle: "常见问题 | Tookepa",
