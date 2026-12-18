@@ -4,8 +4,9 @@ import Link from 'next/link';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 export function PricingPageContent() {
-  const { t, direction } = useLocale();
+  const { t, direction, locale } = useLocale();
 
+  const plannedPriceRange = `${new Intl.NumberFormat(locale).format(199)}–${new Intl.NumberFormat(locale).format(349)}`;
   const freeFeatures = ['freeFeature1', 'freeFeature2', 'freeFeature3'] as const;
   const paidFeatures = ['paidFeature1', 'paidFeature2', 'paidFeature3'] as const;
   const futureServices = [
@@ -72,7 +73,7 @@ export function PricingPageContent() {
               <h3 className="mt-7 text-2xl font-extrabold text-slate-900">{t('pricing', 'paidTitle')}</h3>
               <p className="mt-3 min-h-14 leading-7 text-slate-600">{t('pricing', 'paidDescription')}</p>
               <div className="my-7 border-y border-slate-100 py-6">
-                <div className="text-3xl font-extrabold text-[#482064]">{t('pricing', 'paidPrice')}</div>
+                <div className="text-3xl font-extrabold text-[#482064]">{plannedPriceRange}</div>
                 <p className="mt-2 text-sm text-slate-500">{t('pricing', 'paidPriceUnit')}</p>
                 <p className="mt-2 text-xs leading-6 text-slate-500">{t('pricing', 'paidPriceNote')}</p>
               </div>
