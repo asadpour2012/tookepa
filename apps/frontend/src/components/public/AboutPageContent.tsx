@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 export function AboutPageContent() {
-  const { t, direction } = useLocale();
+  const { t, direction, locale } = useLocale();
 
   const stages = [
     ['stage1Title', 'stage1Description'],
@@ -67,7 +67,7 @@ export function AboutPageContent() {
                 {stages.map(([titleKey, descriptionKey], index) => (
                   <div key={titleKey} className="flex items-center gap-4 rounded-2xl border border-white bg-white/85 p-4 shadow-sm">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-100 to-fuchsia-100 text-sm font-black text-purple-800">
-                      {new Intl.NumberFormat(direction === 'rtl' ? 'fa' : 'en', { minimumIntegerDigits: 2, useGrouping: false }).format(index + 1)}
+                      {new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(index + 1)}
                     </span>
                     <div>
                       <h3 className="font-black text-slate-900">{t('about', titleKey)}</h3>
@@ -92,7 +92,7 @@ export function AboutPageContent() {
             {principles.map(([titleKey, descriptionKey], index) => (
               <article key={titleKey} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:p-7">
                 <span className="inline-flex rounded-xl bg-purple-50 px-3 py-2 font-mono text-sm font-black text-purple-700">
-                  {new Intl.NumberFormat(direction === 'rtl' ? 'fa' : 'en', { minimumIntegerDigits: 2, useGrouping: false }).format(index + 1)}
+                  {new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(index + 1)}
                 </span>
                 <h3 className="mt-5 text-lg font-black text-slate-900">{t('about', titleKey)}</h3>
                 <p className="mt-3 text-sm leading-8 text-slate-600">{t('about', descriptionKey)}</p>
