@@ -67,6 +67,7 @@ const footerGroups = [
   {
     title: 'راهنما و ارتباط',
     links: [
+      { label: 'درباره ما', href: '/about', icon: 'users' },
       { label: 'تعرفه‌ها', href: '/pricing', icon: 'tag' },
       { label: 'پرسش‌های متداول', href: '/faq', icon: 'help' },
       { label: 'تماس با ما', href: '/contact', icon: 'mail' },

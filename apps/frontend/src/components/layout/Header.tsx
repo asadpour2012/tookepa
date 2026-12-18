@@ -32,6 +32,8 @@ const navItems: { href: string; label: string; icon: NavIconName }[] = [
   // { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
   { href: '/#testimonials', label: 'نظرات کاربران', icon: 'message-circle' },
   { href: '/pricing', label: 'تعرفه‌ها', icon: 'tag' },
+  { href: '/about', label: 'درباره ما', icon: 'users' },
+  { href: '/contact', label: 'تماس با ما', icon: 'message-circle' },
   { href: '/faq', label: 'سوالات متداول', icon: 'circle-help' },
 ];
 

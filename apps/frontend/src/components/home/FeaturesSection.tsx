@@ -77,38 +77,7 @@ const audiences = [
   },
 ];
 
-const growthAreas = [
-  {
-    icon: <CompassIcon />,
-    title: 'خودشناسی و کشف توانمندی‌ها',
-    description: 'شناخت بهتر شخصیت، علایق، استعدادها، نقاط قوت و زمینه‌های قابل بهبود؛ برای اینکه هر فرد تصویر روشن‌تری از خودش و ظرفیت‌های رشدش داشته باشد.',
-  },
-  {
-    icon: <TargetIcon />,
-    title: 'هدف‌گذاری و برنامه‌ریزی شخصی',
-    description: 'تبدیل خواسته‌ها و آرزوها به هدف‌های مشخص و قابل پیگیری؛ با برنامه‌های روزانه، هفتگی و ماهانه متناسب با شرایط و اولویت‌های هر فرد.',
-  },
-  {
-    icon: <ClipboardIcon />,
-    title: 'تمرین روزانه و ساخت عادت‌های مثبت',
-    description: 'انجام تمرین‌های کوچک و مستمر، ثبت فعالیت‌های روزانه و ایجاد عادت‌هایی که به یادگیری، نظم شخصی و پیشرفت تدریجی کمک می‌کنند.',
-  },
-  {
-    icon: <TrendIcon />,
-    title: 'امتیازدهی و رقابت سالم با خود',
-    description: 'سنجش میزان تلاش و پایبندی به برنامه، مشاهده روند پیشرفت و مقایسه عملکرد امروز با روزهای گذشته؛ با هدف بهتر شدن نسبت به خودِ دیروز.',
-  },
-  {
-    icon: <UsersIcon />,
-    title: 'ارتباط با افراد هم‌مسیر و هم‌سطح',
-    description: 'پیدا کردن افراد دارای علایق، هدف‌ها یا سطح پیشرفت نزدیک، تشکیل گروه‌های همراهی و تجربه رقابت سالم و انگیزه‌بخش در مسیر رشد.',
-  },
-  {
-    icon: <LightbulbIcon />,
-    title: 'اشتراک‌گذاری تجربه‌ها و دستاوردها',
-    description: 'انتشار ایده‌ها، آموخته‌ها، تجربه‌ها و موفقیت‌های شخصی؛ تعامل با محتوای دیگران و الهام گرفتن از مسیر رشد اعضای جامعه توکپا.',
-  },
-];
+
 
 
 
@@ -252,13 +221,13 @@ function FeatureCard({ feature, index = 0 }: {
     <article
       ref={cardRef}
       style={{ '--tk-drop-delay': `${(index % 4) * 110}ms` } as React.CSSProperties}
-      className={`tk-drop-card group/card flex flex-col items-center rounded-2xl border border-slate-200/80 bg-white/95 px-4 py-4 text-center shadow-[0_8px_30px_rgba(30,27,75,0.06)] transition duration-300 hover:border-purple-300 hover:shadow-[0_16px_38px_rgba(109,40,217,0.12)] sm:p-6 ${isVisible ? 'tk-drop-card-visible' : ''}`}
+      className={`tk-drop-card group/card flex flex-col items-center rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2.5 text-center shadow-[0_6px_20px_rgba(30,27,75,0.05)] transition duration-300 hover:border-purple-300 hover:shadow-[0_12px_28px_rgba(109,40,217,0.10)] sm:p-3 ${isVisible ? 'tk-drop-card-visible' : ''}`}
     >
-      <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700 transition-transform duration-300 group-hover/card:scale-110">
+      <div className="mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700 transition-transform duration-300 group-hover/card:scale-110">
         {feature.icon}
       </div>
-      <h4 className="mb-2 text-base font-bold text-slate-900 sm:text-lg">{feature.title}</h4>
-      <p className="text-sm leading-7 text-slate-600">{feature.description}</p>
+      <h4 className="mb-1 text-sm font-bold text-slate-900">{feature.title}</h4>
+      <p className="text-xs leading-5 text-slate-600">{feature.description}</p>
     </article>
   );
 }
@@ -311,7 +280,7 @@ function AudienceShowcase() {
       <div
         role="tablist"
         aria-label="خدمات توکپا برای گروه‌های مختلف"
-        className="mx-auto mb-7 flex w-full max-w-full flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-2xl border border-purple-100 bg-white/80 p-1.5 shadow-sm backdrop-blur-sm sm:w-fit sm:gap-1.5 sm:p-2"
+        className="mx-auto mb-3 grid w-fit max-w-full grid-cols-2 items-center justify-center gap-1.5 rounded-xl border border-purple-100 bg-white/80 p-1.5 shadow-sm backdrop-blur-sm sm:flex sm:flex-nowrap sm:gap-2 sm:p-2"
       >
         {orderedAudiences.map((item, index) => (
           <button
@@ -322,7 +291,7 @@ function AudienceShowcase() {
             aria-selected={activeIndex === index}
             aria-controls="audience-panel"
             onClick={() => setActiveIndex(index)}
-            className={`relative flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-extrabold transition-all duration-300 sm:min-h-12 sm:gap-2 sm:rounded-xl sm:px-4 sm:text-sm ${
+            className={`relative flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-extrabold transition-all duration-300 sm:min-h-12 sm:w-auto sm:gap-2 sm:rounded-xl sm:px-4 sm:text-sm ${
               activeIndex === index
                 ? 'bg-gradient-to-l from-purple-700 to-fuchsia-600 text-white shadow-lg shadow-purple-200'
                 : 'bg-transparent text-slate-600 hover:bg-purple-50 hover:text-purple-700'
@@ -347,31 +316,31 @@ function AudienceShowcase() {
         role="tabpanel"
         aria-labelledby={`audience-tab-${activeIndex}`}
         aria-live="off"
-        className="relative overflow-hidden rounded-[2rem] border border-purple-100 bg-white p-5 shadow-[0_20px_65px_rgba(46,30,90,0.09)] sm:p-8 lg:p-10"
+        className="relative overflow-hidden rounded-2xl border border-purple-100 bg-white p-3 shadow-[0_12px_35px_rgba(46,30,90,0.08)] sm:p-4 lg:p-5"
       >
 
 
         <div
           key={audience.variant}
-          className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-5 lg:gap-12"
+          className="relative grid grid-cols-1 items-center gap-4 lg:grid-cols-5 lg:gap-6"
         >
           <div className="relative lg:col-span-2">
             <div
-              className={`group relative flex aspect-[5/4] flex-col items-center justify-center overflow-hidden rounded-[1.75rem] border border-white/80 bg-gradient-to-br ${visualBackgrounds[activeIndex]} shadow-[0_20px_55px_rgba(30,27,75,0.12)] sm:aspect-[4/3]`}
+              className={`group relative flex aspect-[16/10] flex-col items-center justify-center overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-br ${visualBackgrounds[activeIndex]} shadow-[0_12px_35px_rgba(30,27,75,0.10)] sm:aspect-[16/10] lg:aspect-[4/3]`}
             >
 
 
-              <div className="relative z-10 flex h-24 w-24 items-center justify-center rounded-[1.75rem] border border-white/80 bg-white/75 text-purple-700 shadow-xl shadow-purple-900/10 backdrop-blur-sm transition duration-500 group-hover:scale-105 sm:h-32 sm:w-32">
+              <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/80 bg-white/75 text-purple-700 shadow-lg shadow-purple-900/10 backdrop-blur-sm transition duration-500 group-hover:scale-105 sm:h-20 sm:w-20">
                 <span className="[&>svg]:h-12 [&>svg]:w-12 sm:[&>svg]:h-16 sm:[&>svg]:w-16">
                   {audience.icon}
                 </span>
               </div>
 
-              <div className="relative z-10 mt-6 max-w-[88%] text-center">
-                <p className="text-xl font-black leading-9 text-slate-800 sm:text-2xl">
+              <div className="relative z-10 mt-3 max-w-[88%] text-center">
+                <p className="text-lg font-black leading-7 text-slate-800 sm:text-xl">
                   {tabLabels[activeIndex]}
                 </p>
-                <span className="mt-3 inline-flex rounded-full border border-white/80 bg-white/70 px-4 py-2 text-xs font-semibold text-slate-600 backdrop-blur-sm">
+                <span className="mt-2 inline-flex rounded-full border border-white/80 bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-slate-600 backdrop-blur-sm">
                   {audience.subtitle}
                 </span>
               </div>
@@ -385,8 +354,8 @@ function AudienceShowcase() {
           </div>
 
           <div className="lg:col-span-3">
-            <div className="mb-6 flex items-start gap-4">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 shadow-sm ring-1 ring-purple-200/70 sm:h-14 sm:w-14">
+            <div className="mb-3 flex items-start gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 shadow-sm ring-1 ring-purple-200/70 sm:h-11 sm:w-11">
                 {audience.icon}
               </span>
 
@@ -401,10 +370,10 @@ function AudienceShowcase() {
                   {audience.statusLabel}
                 </span>
 
-                <h3 className="mt-2 text-xl font-black leading-relaxed text-gray-900 sm:text-2xl md:text-3xl">
+                <h3 className="mt-1 text-lg font-black leading-7 text-gray-900 sm:text-xl">
                   {audience.title}
                 </h3>
-                <p className="mt-2 text-sm leading-8 text-gray-600">
+                <p className="mt-1 text-xs leading-6 text-gray-600 sm:text-sm sm:leading-6">
                   {audience.description}
                 </p>
               </div>
@@ -412,7 +381,7 @@ function AudienceShowcase() {
 
             <FeatureCardDeck
               key={audience.variant}
-              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
             >
               {audience.features.map((feature, index) => (
                 <FeatureCard
@@ -424,7 +393,7 @@ function AudienceShowcase() {
           </div>
         </div>
 
-        <div className="relative mt-8 flex items-center justify-between border-t border-purple-100 pt-5">
+        <div className="relative mt-4 flex items-center justify-between border-t border-purple-100 pt-3">
           <div className="flex items-center gap-2" aria-label={`اسلاید ${activeIndex + 1} از ۴`}>
             {audiences.map((item, index) => (
               <button
@@ -848,26 +817,7 @@ export function FeaturesSection() {
 
           <AudienceShowcase />
 
-          <section id="growth-journey" aria-labelledby="growth-journey-title" className="mt-28 border-t border-purple-100 pt-20 scroll-mt-24">
-            <header className="mx-auto mb-12 max-w-3xl text-center">
-              <span className="inline-flex rounded-full border border-fuchsia-200 bg-fuchsia-50 px-4 py-2 text-xs font-bold text-fuchsia-700">
-                مسیر رشد و پیشرفت فردی
-              </span>
-              <h2 id="growth-journey-title" className="mt-5 text-3xl font-black leading-relaxed text-gray-900 sm:text-4xl">
-                از خودشناسی تا ساختن نسخه بهتر خودت
-              </h2>
-              <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
-                رشد واقعی با شناخت خود آغاز می‌شود و با هدف‌گذاری، تمرین و استمرار ادامه پیدا می‌کند.
-                چشم‌انداز توکپا ایجاد مسیری یکپارچه است تا افراد بتوانند توانمندی‌های خود را بشناسند،
-                برای زندگی و آینده‌شان برنامه‌ریزی کنند، پیشرفتشان را بسنجند و در کنار دیگران انگیزه بگیرند.
-              </p>
-            </header>
-            <FeatureCardDeck className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {growthAreas.map((feature, index) => (
-                <FeatureCard key={`growth-${index}`} feature={feature} />
-              ))}
-            </FeatureCardDeck>
-          </section>
+
         </div>
       </section>
 
