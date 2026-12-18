@@ -13,6 +13,7 @@ type NavIconName =
   | 'workflow'
   | 'telescope'
   | 'file'
+  | 'tag'
   | 'message-circle'
   | 'circle-help'
   | 'login'
@@ -30,6 +31,7 @@ const navItems: { href: string; label: string; icon: NavIconName }[] = [
   // { href: '/#report-preview', label: 'معرفی گزارش', icon: 'file' },
   // { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
   { href: '/#testimonials', label: 'نظرات کاربران', icon: 'message-circle' },
+  { href: '/pricing', label: 'تعرفه‌ها', icon: 'tag' },
   { href: '/faq', label: 'سوالات متداول', icon: 'circle-help' },
 ];
 
@@ -84,6 +86,12 @@ function NavIcon({ name }: { name: NavIconName }) {
         <>
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
           <path d="M14 2v6h6M8 13h8M8 17h8" />
+        </>
+      )}
+      {name === 'tag' && (
+        <>
+          <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l3.59-3.59a2 2 0 0 0 0-2.59Z" />
+          <circle cx="7.5" cy="7.5" r="1" />
         </>
       )}
       {name === 'message-circle' && (

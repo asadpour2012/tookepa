@@ -1,34 +1,77 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+type FooterIconName =
+  | 'sparkles' | 'users' | 'route' | 'message' | 'file'
+  | 'compass' | 'briefcase' | 'handshake' | 'user'
+  | 'tag' | 'help' | 'mail' | 'shield' | 'file-check'
+  | 'instagram' | 'telegram' | 'linkedin';
+
+const footerIconPaths: Record<FooterIconName, string> = {
+  sparkles: 'm12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3ZM19 14l1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  route: 'M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM18 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM6 9v3a3 3 0 0 0 3 3h6a3 3 0 0 1 3 3',
+  message: 'M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z',
+  file: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h8',
+  compass: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM16.2 7.8l-2.5 5.9-5.9 2.5 2.5-5.9 5.9-2.5Z',
+  briefcase: 'M3 7h18v13H3zM8 7V4h8v3M3 12h18M10 12v2h4v-2',
+  handshake: 'm11 17 2 2a2 2 0 0 0 3-3l-3-3M8 14l-2 2a2 2 0 0 1-3-3l5-5a3 3 0 0 1 4 0l1 1a3 3 0 0 0 4 0l1-1 3 3-7 7M2 12l4 4M22 12l-3 3',
+  user: 'M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z',
+  tag: 'M20.6 13.4 11 3.8A2 2 0 0 0 9.6 3H4a1 1 0 0 0-1 1v5.6a2 2 0 0 0 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.6ZM7.5 7.5h.01',
+  help: 'M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-.9.9-1.9 1.3-1.9 2.8M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
+  mail: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM22 7l-10 7L2 7',
+  shield: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11ZM9 12l2 2 4-4',
+  'file-check': 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 15l2 2 5-5',
+  instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM17.5 6.5h.01',
+  telegram: 'm22 2-7 20-4-9-9-4 20-7ZM22 2 11 13',
+  linkedin: 'M4 9H2v13h4V9H4ZM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM10 9h4v2a4 4 0 0 1 7 3v8h-4v-7a2 2 0 0 0-4 0v7h-4V9Z',
+};
+
+function FooterIcon({ name }: { name: FooterIconName }) {
+  return (
+    <svg
+      className="h-[17px] w-[17px] shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={footerIconPaths[name]} />
+    </svg>
+  );
+}
+
 const footerGroups = [
   {
     title: 'شناخت و رشد',
     links: [
-      { label: 'خدمات توکپا', href: '/#features' },
-      { label: 'مخاطبان توکپا', href: '/#audiences' },
-      { label: 'مسیر استفاده', href: '/#how-it-works' },
-      { label: 'نظرات کاربران', href: '/#testimonials' },
-      { label: 'نمونه گزارش', href: '/sample-report' },
+      { label: 'خدمات توکپا', href: '/#features', icon: 'sparkles' },
+      { label: 'مخاطبان توکپا', href: '/#audiences', icon: 'users' },
+      { label: 'مسیر استفاده', href: '/#how-it-works', icon: 'route' },
+      { label: 'نظرات کاربران', href: '/#testimonials', icon: 'message' },
+      { label: 'نمونه گزارش', href: '/sample-report', icon: 'file' },
     ],
   },
   {
     title: 'اکوسیستم توکپا',
     links: [
-      { label: 'چشم‌انداز و قابلیت‌های آینده', href: '/#future' },
-      { label: 'شبکه استعدادها و فرصت‌های شغلی', href: '/#future' },
-      { label: 'همکاری سازمانی و تجاری', href: '/#future' },
-      { label: 'شبکه مشاوران و متخصصان', href: '/#future' },
+      { label: 'چشم‌انداز و قابلیت‌های آینده', href: '/#future', icon: 'compass' },
+      { label: 'شبکه استعدادها و فرصت‌های شغلی', href: '/#future', icon: 'briefcase' },
+      { label: 'همکاری سازمانی و تجاری', href: '/#future', icon: 'handshake' },
+      { label: 'شبکه مشاوران و متخصصان', href: '/#future', icon: 'user' },
     ],
   },
   {
     title: 'راهنما و ارتباط',
     links: [
-      { label: 'تعرفه‌ها', href: '/pricing' },
-      { label: 'پرسش‌های متداول', href: '/faq' },
-      { label: 'تماس با ما', href: '/contact' },
-      { label: 'حریم خصوصی', href: '/privacy' },
-      { label: 'شرایط استفاده', href: '/terms' },
+      { label: 'تعرفه‌ها', href: '/pricing', icon: 'tag' },
+      { label: 'پرسش‌های متداول', href: '/faq', icon: 'help' },
+      { label: 'تماس با ما', href: '/contact', icon: 'mail' },
+      { label: 'حریم خصوصی', href: '/privacy', icon: 'shield' },
+      { label: 'شرایط استفاده', href: '/terms', icon: 'file-check' },
     ],
   },
 ];
@@ -82,9 +125,10 @@ export function Footer() {
                   <li key={`${group.title}-${link.label}`}>
                     <Link
                       href={link.href}
-                      className="transition-colors duration-200 hover:text-[#d9a8c8]"
+                      className="inline-flex items-center gap-2 transition-colors duration-200 hover:text-[#d9a8c8]"
                     >
-                      {link.label}
+                      <FooterIcon name={link.icon} />
+                      <span>{link.label}</span>
                     </Link>
                   </li>
                 ))}
@@ -104,24 +148,27 @@ export function Footer() {
                 href="https://instagram.com/tookepa"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
+                <FooterIcon name="instagram" />
                 اینستاگرام
               </a>
               <a
                 href="https://t.me/tookepa"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
+                <FooterIcon name="telegram" />
                 تلگرام
               </a>
               <a
                 href="https://linkedin.com/company/tookepa"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-white"
+                className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
+                <FooterIcon name="linkedin" />
                 لینکدین
               </a>
             </div>

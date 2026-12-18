@@ -15,6 +15,7 @@ const audiences = [
     title: 'برای نوجوانان؛ شناخت بهتر خود و آینده',
     subtitle: 'مخاطب اصلی نسخه فعلی · ۱۵ تا ۱۸ سال',
     variant: 'students' as const,
+    visualSrc: '/images/audiences/teenagers.gif',
     icon: <CompassIcon className="h-8 w-8" />,
     status: 'available',
     statusLabel: 'نسخه فعلی',
@@ -30,6 +31,7 @@ const audiences = [
     title: 'برای والدین؛ همراهی آگاهانه‌تر',
     subtitle: 'همراه مسیر رشد فرزند',
     variant: 'organization' as const,
+    visualSrc: '/images/audiences/parents.gif',
     icon: <FamilyIcon className="h-8 w-8" />,
     status: 'available',
     statusLabel: 'در محدوده MVP',
@@ -45,6 +47,7 @@ const audiences = [
     title: 'برای دانشجویان و بزرگسالان؛ توسعه مسیر حرفه‌ای',
     subtitle: 'چشم‌انداز توسعه محصول',
     variant: 'career' as const,
+    visualSrc: '/images/audiences/students.gif',
     icon: <BriefcaseIcon className="h-8 w-8" />,
     status: 'planned',
     statusLabel: 'مسیر توسعه',
@@ -60,6 +63,7 @@ const audiences = [
     title: 'برای کسب‌وکارها، مدارس و شبکه متخصصان',
     subtitle: 'چشم‌انداز همکاری‌های سازمانی',
     variant: 'business' as const,
+    visualSrc: '/images/audiences/businesses.gif',
     icon: <BuildingIcon className="h-8 w-8" />,
     status: 'planned',
     statusLabel: 'مسیر توسعه',
@@ -256,6 +260,189 @@ function FeatureCard({ feature, index = 0 }: {
       <h4 className="mb-2 text-base font-bold text-slate-900 sm:text-lg">{feature.title}</h4>
       <p className="text-sm leading-7 text-slate-600">{feature.description}</p>
     </article>
+  );
+}
+
+function AudienceShowcase() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    if (isPaused) return;
+
+    const interval = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % audiences.length);
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+  }, [isPaused]);
+
+  const audience = audiences[activeIndex];
+
+  const visualBackgrounds = [
+    'from-violet-100 via-purple-50 to-fuchsia-100',
+    'from-sky-100 via-indigo-50 to-blue-100',
+    'from-cyan-100 via-teal-50 to-emerald-100',
+    'from-amber-100 via-orange-50 to-rose-100',
+  ];
+
+  const visualAccents = [
+    'bg-fuchsia-200/70',
+    'bg-indigo-200/70',
+    'bg-cyan-200/70',
+    'bg-violet-200/70',
+  ];
+
+  const tabLabels = ['نوجوانان', 'والدین', 'دانشجویان', 'کسب‌وکارها'];
+
+  return (
+    <div
+      id="audiences"
+      className="mx-auto max-w-6xl"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+    >
+      <div
+        role="tablist"
+        aria-label="خدمات توکپا برای گروه‌های مختلف"
+        className="mx-auto mb-7 flex w-full max-w-full flex-nowrap items-center justify-center gap-1 overflow-x-auto rounded-2xl border border-purple-100 bg-white/80 p-1.5 shadow-sm backdrop-blur-sm sm:w-fit sm:gap-1.5 sm:p-2"
+      >
+        {audiences.map((item, index) => (
+          <button
+            key={item.variant}
+            id={`audience-tab-${index}`}
+            type="button"
+            role="tab"
+            aria-selected={activeIndex === index}
+            aria-controls="audience-panel"
+            onClick={() => setActiveIndex(index)}
+            className={`relative flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-extrabold transition-all duration-300 sm:min-h-12 sm:gap-2 sm:rounded-xl sm:px-4 sm:text-sm ${
+              activeIndex === index
+                ? 'bg-gradient-to-l from-purple-700 to-fuchsia-600 text-white shadow-lg shadow-purple-200'
+                : 'bg-transparent text-slate-600 hover:bg-purple-50 hover:text-purple-700'
+            }`}
+          >
+            <span className="[&>svg]:h-5 [&>svg]:w-5" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span>{tabLabels[index]}</span>
+            {activeIndex === index && (
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-[7px] left-1/2 h-0 w-0 -translate-x-1/2 border-x-[8px] border-t-[8px] border-x-transparent border-t-purple-700"
+              />
+            )}
+          </button>
+        ))}
+      </div>
+
+      <article
+        id="audience-panel"
+        role="tabpanel"
+        aria-labelledby={`audience-tab-${activeIndex}`}
+        aria-live="off"
+        className="relative overflow-hidden rounded-[2rem] border border-purple-100 bg-white p-5 shadow-[0_20px_65px_rgba(46,30,90,0.09)] sm:p-8 lg:p-10"
+      >
+
+
+        <div
+          key={audience.variant}
+          className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-5 lg:gap-12"
+        >
+          <div className="relative lg:col-span-2">
+            <div
+              className={`group relative flex aspect-[5/4] flex-col items-center justify-center overflow-hidden rounded-[1.75rem] border border-white/80 bg-gradient-to-br ${visualBackgrounds[activeIndex]} shadow-[0_20px_55px_rgba(30,27,75,0.12)] sm:aspect-[4/3]`}
+            >
+              <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
+              <div className="pointer-events-none absolute -bottom-16 -right-10 h-56 w-56 rounded-full bg-white/60 blur-2xl" />
+
+              <div className="relative z-10 flex h-24 w-24 items-center justify-center rounded-[1.75rem] border border-white/80 bg-white/75 text-purple-700 shadow-xl shadow-purple-900/10 backdrop-blur-sm transition duration-500 group-hover:scale-105 sm:h-32 sm:w-32">
+                <span className="[&>svg]:h-12 [&>svg]:w-12 sm:[&>svg]:h-16 sm:[&>svg]:w-16">
+                  {audience.icon}
+                </span>
+              </div>
+
+              <div className="relative z-10 mt-6 max-w-[88%] text-center">
+                <p className="text-xl font-black leading-9 text-slate-800 sm:text-2xl">
+                  {tabLabels[activeIndex]}
+                </p>
+                <span className="mt-3 inline-flex rounded-full border border-white/80 bg-white/70 px-4 py-2 text-xs font-semibold text-slate-600 backdrop-blur-sm">
+                  {audience.subtitle}
+                </span>
+              </div>
+
+              <span className="absolute bottom-4 left-4 rounded-full border border-white/70 bg-white/65 px-3 py-2 text-xs font-bold text-slate-600 backdrop-blur-sm">
+                ۰{activeIndex + 1} / ۰۴
+              </span>
+
+              <div className={`absolute -bottom-10 -right-10 h-36 w-36 rounded-full ${visualAccents[activeIndex]} opacity-70 blur-2xl`} />
+            </div>
+          </div>
+
+          <div className="lg:col-span-3">
+            <div className="mb-6 flex items-start gap-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 shadow-sm ring-1 ring-purple-200/70 sm:h-14 sm:w-14">
+                {audience.icon}
+              </span>
+
+              <div className="min-w-0">
+                <span
+                  className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
+                    audience.status === 'available'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {audience.statusLabel}
+                </span>
+
+                <h3 className="mt-2 text-xl font-black leading-relaxed text-gray-900 sm:text-2xl md:text-3xl">
+                  {audience.title}
+                </h3>
+                <p className="mt-2 text-sm leading-8 text-gray-600">
+                  {audience.description}
+                </p>
+              </div>
+            </div>
+
+            <FeatureCardDeck
+              key={audience.variant}
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+            >
+              {audience.features.map((feature, index) => (
+                <FeatureCard
+                  key={`${audience.variant}-${index}`}
+                  feature={feature}
+                />
+              ))}
+            </FeatureCardDeck>
+          </div>
+        </div>
+
+        <div className="relative mt-8 flex items-center justify-between border-t border-purple-100 pt-5">
+          <div className="flex items-center gap-2" aria-label={`اسلاید ${activeIndex + 1} از ۴`}>
+            {audiences.map((item, index) => (
+              <button
+                key={item.variant}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                aria-label={`نمایش بخش ${tabLabels[index]}`}
+                aria-current={activeIndex === index ? 'true' : undefined}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  activeIndex === index
+                    ? 'w-8 bg-purple-700'
+                    : 'w-2 bg-purple-200 hover:bg-purple-400'
+                }`}
+              />
+            ))}
+          </div>
+
+          <span className="text-xs font-medium text-slate-400">
+            {isPaused ? 'توقف با قرارگیری نشانگر روی اسلاید' : 'تغییر خودکار هر ۵ ثانیه'}
+          </span>
+        </div>
+      </article>
+    </div>
   );
 }
 
@@ -681,71 +868,7 @@ export function FeaturesSection() {
             </div>
           </header>
 
-          <div id="audiences" className="space-y-24 sm:space-y-32">
-            {audiences.map((audience, idx) => (
-              <article key={audience.variant} className="grid grid-cols-1 items-center gap-9 lg:grid-cols-5 lg:gap-12">
-                <div className={`relative lg:col-span-2 ${idx % 2 === 0 ? 'lg:order-1' : 'lg:order-2'}`}>
-                  <div className={`group relative flex aspect-[4/3] flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-white/80 bg-gradient-to-br shadow-[0_20px_55px_rgba(30,27,75,0.12)] ring-1 ring-slate-900/5 lg:aspect-[4/5] ${
-                    idx === 0 ? 'from-violet-100 via-purple-50 to-fuchsia-100' :
-                    idx === 1 ? 'from-sky-100 via-indigo-50 to-blue-100' :
-                    idx === 2 ? 'from-cyan-100 via-teal-50 to-emerald-100' :
-                    'from-amber-100 via-orange-50 to-rose-100'
-                  }`}>
-                    <div className="pointer-events-none absolute -left-12 -top-12 h-48 w-48 rounded-full bg-white/50 blur-2xl" />
-                    <div className="pointer-events-none absolute -bottom-16 -right-10 h-56 w-56 rounded-full bg-white/60 blur-2xl" />
-                    <div className="relative z-10 flex h-28 w-28 items-center justify-center rounded-[2rem] border border-white/80 bg-white/70 text-purple-700 shadow-xl shadow-purple-900/10 backdrop-blur-sm transition duration-500 group-hover:scale-105 sm:h-36 sm:w-36">
-                      <span className="[&>svg]:h-14 [&>svg]:w-14 sm:[&>svg]:h-16 sm:[&>svg]:w-16">
-                        {audience.icon}
-                      </span>
-                    </div>
-                    <div className="relative z-10 mt-7 max-w-[85%] text-center">
-                      <p className="text-lg font-black leading-8 text-slate-800 sm:text-xl">
-                        {audience.title}
-                      </p>
-                      <span className="mt-3 inline-flex rounded-full border border-white/80 bg-white/65 px-4 py-2 text-xs font-semibold text-slate-600 backdrop-blur-sm">
-                        {audience.subtitle}
-                      </span>
-                    </div>
-                    <span className="absolute bottom-5 left-5 rounded-full border border-white/70 bg-white/60 px-3 py-2 text-xs font-bold text-slate-600 backdrop-blur-sm">
-                      0{idx + 1} / 04
-                    </span>
-                  </div>
-                  <div className={`absolute -z-10 h-2/3 w-2/3 rounded-[2rem] blur-sm ${
-                    idx === 0 ? '-bottom-5 -right-5 bg-fuchsia-200/70' :
-                    idx === 1 ? '-bottom-5 -left-5 bg-indigo-200/70' :
-                    idx === 2 ? '-right-5 -top-5 bg-cyan-200/60' :
-                    '-bottom-5 -right-5 bg-violet-200/70'
-                  }`} />
-                </div>
-
-                <div className={`lg:col-span-3 ${idx % 2 === 0 ? 'lg:order-2' : 'lg:order-1'}`}>
-                  <div className="mb-7 flex items-start gap-4">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-100 to-fuchsia-100 text-purple-700 shadow-sm ring-1 ring-purple-200/70">
-                      {audience.icon}
-                    </span>
-                    <div className="min-w-0">
-                      <span className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${
-                        audience.status === 'available'
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : 'bg-amber-50 text-amber-700'
-                      }`}>
-                        {audience.statusLabel}
-                      </span>
-                      <h3 className="mt-2 text-xl font-black leading-relaxed text-gray-900 sm:text-2xl md:text-3xl">
-                        {audience.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-8 text-gray-600">{audience.description}</p>
-                    </div>
-                  </div>
-                  <FeatureCardDeck className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    {audience.features.map((feature, i) => (
-                      <FeatureCard key={`${audience.variant}-${i}`} feature={feature} />
-                    ))}
-                  </FeatureCardDeck>
-                </div>
-              </article>
-            ))}
-          </div>
+          <AudienceShowcase />
 
           <section id="growth-journey" aria-labelledby="growth-journey-title" className="mt-28 border-t border-purple-100 pt-20 scroll-mt-24">
             <header className="mx-auto mb-12 max-w-3xl text-center">

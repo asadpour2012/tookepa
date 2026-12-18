@@ -3,6 +3,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { HeroSection } from '@/components/home/HeroSection';
 import { FeaturesSection } from '@/components/home/FeaturesSection';
+import { PlannerSuiteSection } from '@/components/home/PlannerSuiteSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { TestimonialsSection } from '@/components/home/TestimonialsSection';
 import { CTASection } from '@/components/home/CTASection';
@@ -50,6 +51,7 @@ export default function HomePage() {
       <main>
         <HeroSection />
         <FeaturesSection />
+        <PlannerSuiteSection />
         <HowItWorksSection />
         <TestimonialsSection />
         <CTASection />
