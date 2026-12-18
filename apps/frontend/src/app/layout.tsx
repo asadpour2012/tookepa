@@ -1,6 +1,13 @@
 import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import './globals.css';
 import { ScrollExperience } from '@/components/shared/ScrollExperience';
+import { LocaleProvider } from '@/i18n/LocaleProvider';
+import {
+  defaultLocale,
+  getLocaleDirection,
+  isLocale,
+} from '@/i18n/config';
 import { vazirmatn, lalezar } from './fonts';
 
 export const metadata: Metadata = {
@@ -71,13 +78,24 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const cookieStore = await cookies();
+  const savedLocale = cookieStore.get('tookepa-locale')?.value;
+  const locale =
+    savedLocale && isLocale(savedLocale) ? savedLocale : defaultLocale;
+
   return (
-    <html lang="fa" dir="rtl" className={`${vazirmatn.variable} ${lalezar.variable}`}>
+    <html
+      lang={locale}
+      dir={getLocaleDirection(locale)}
+      className={`${vazirmatn.variable} ${lalezar.variable}`}
+    >
       <body className="min-h-screen bg-white font-sans text-gray-900">
-        <ScrollExperience>{children}</ScrollExperience>
+        <LocaleProvider initialLocale={locale}>
+          <ScrollExperience>{children}</ScrollExperience>
+        </LocaleProvider>
       </body>
     </html>
   );

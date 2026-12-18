@@ -5,7 +5,7 @@ type FooterIconName =
   | 'sparkles' | 'users' | 'route' | 'message' | 'file'
   | 'compass' | 'briefcase' | 'handshake' | 'user'
   | 'tag' | 'help' | 'mail' | 'shield' | 'file-check'
-  | 'instagram' | 'telegram' | 'linkedin';
+  | 'instagram' | 'telegram' | 'linkedin' | 'phone';
 
 const footerIconPaths: Record<FooterIconName, string> = {
   sparkles: 'm12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3ZM19 14l1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z',
@@ -20,6 +20,7 @@ const footerIconPaths: Record<FooterIconName, string> = {
   tag: 'M20.6 13.4 11 3.8A2 2 0 0 0 9.6 3H4a1 1 0 0 0-1 1v5.6a2 2 0 0 0 .6 1.4l9.6 9.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.6ZM7.5 7.5h.01',
   help: 'M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-.9.9-1.9 1.3-1.9 2.8M12 17h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z',
   mail: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM22 7l-10 7L2 7',
+  phone: 'M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.09 3.18 2 2 0 0 1 4.08 1h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.06 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92Z',
   shield: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11ZM9 12l2 2 4-4',
   'file-check': 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 15l2 2 5-5',
   instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5ZM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM17.5 6.5h.01',
@@ -70,8 +71,7 @@ const footerGroups = [
       { label: 'درباره ما', href: '/about', icon: 'users' },
       { label: 'تعرفه‌ها', href: '/pricing', icon: 'tag' },
       { label: 'پرسش‌های متداول', href: '/faq', icon: 'help' },
-      { label: 'تماس با ما', href: '/contact', icon: 'mail' },
-      { label: 'حریم خصوصی', href: '/privacy', icon: 'shield' },
+       { label: 'تماس با ما', href: '/contact', icon: 'phone' },      { label: 'حریم خصوصی', href: '/privacy', icon: 'shield' },
       { label: 'شرایط استفاده', href: '/terms', icon: 'file-check' },
     ],
   },
