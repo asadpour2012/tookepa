@@ -395,9 +395,31 @@ body {
 .tk-future-deck {
   position: relative;
   isolation: isolate;
-  perspective: 1600px;
-  perspective-origin: 50% 45%;
+  overflow: visible;
+  perspective: 1250px;
+  perspective-origin: 50% 42%;
   transform-style: preserve-3d;
+}
+
+.tk-future-deck::after {
+  position: absolute;
+  z-index: 20;
+  top: -12%;
+  bottom: -12%;
+  left: 0;
+  width: 28%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(216, 180, 254, 0.08) 25%,
+    rgba(233, 213, 255, 0.32) 50%,
+    rgba(216, 180, 254, 0.08) 75%,
+    transparent
+  );
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+  filter: blur(9px);
 }
 
 .tk-future-card {

@@ -332,17 +332,78 @@ export function FeaturesSection() {
 
       if (reducedMotion.matches) return;
 
+      const columnCount = Math.max(
+        1,
+        getComputedStyle(deck).gridTemplateColumns
+          .split(/\s+/)
+          .filter(Boolean).length,
+      );
+
+      const lightSweep = deck.animate(
+        [
+          {
+            opacity: 0,
+            transform: 'translate3d(-180%, 0, 0) skewX(-18deg)',
+          },
+          {
+            opacity: 0.85,
+            offset: 0.45,
+            transform: 'translate3d(-15%, 0, 0) skewX(-18deg)',
+          },
+          {
+            opacity: 0,
+            transform: 'translate3d(180%, 0, 0) skewX(-18deg)',
+          },
+        ],
+        {
+          duration: 1250,
+          delay: 100,
+          easing: 'ease-in-out',
+          pseudoElement: '::after',
+        },
+      );
+
+      activeAnimations.push(lightSweep);
+
       cards.forEach((card, index) => {
-        const direction = index % 2 === 0 ? -1 : 1;
-        const horizontalDistance = window.innerWidth + card.offsetWidth;
-        const verticalOffset = ((index % 3) - 1) * 75;
+        const row = Math.floor(index / columnCount);
+        const column = index % columnCount;
+
+        const cardRect = card.getBoundingClientRect();
+        const direction = row % 2 === 0 ? 1 : -1;
+
+        const rowCards = cards.slice(
+          row * columnCount,
+          (row + 1) * columnCount,
+        );
+
+        const rowCenterY =
+          rowCards.reduce((sum, rowCard) => {
+            const rect = rowCard.getBoundingClientRect();
+            return sum + rect.top + rect.height / 2;
+          }, 0) / rowCards.length;
+
+        const stackCenterX =
+          direction > 0
+            ? window.innerWidth + cardRect.width / 2
+            : -cardRect.width / 2;
+
+        const cardCenterX = cardRect.left + cardRect.width / 2;
+        const cardCenterY = cardRect.top + cardRect.height / 2;
+
+        const translateX = stackCenterX - cardCenterX;
+        const translateY = rowCenterY - cardCenterY;
+
+        const rotateX = 0;
+        const rotateY = direction * 85;
+        const approachAngle = 0;
 
         const entryTransform = [
-          `translate3d(${direction * horizontalDistance}px, ${verticalOffset}px, -650px)`,
-          `rotateX(${index % 2 === 0 ? -38 : 38}deg)`,
-          `rotateY(${direction * -62}deg)`,
-          `rotateZ(${direction * 24}deg)`,
-          'scale(0.68)',
+          `translate3d(${translateX}px, ${translateY}px, -360px)`,
+          `rotateX(${rotateX}deg)`,
+          `rotateY(${rotateY}deg)`,
+          `rotateZ(${approachAngle}deg)`,
+          'scale(0.88)',
         ].join(' ');
 
         card.style.zIndex = String(cards.length - index);
@@ -353,15 +414,22 @@ export function FeaturesSection() {
             {
               offset: 0,
               transform: entryTransform,
-              opacity: 0.15,
-              filter: 'blur(8px) drop-shadow(0 35px 45px rgba(0,0,0,0.48))',
+              opacity: 1,
+              filter: 'blur(2px) drop-shadow(0 22px 30px rgba(5,0,25,0.28))',
             },
             {
-              offset: 0.76,
+              offset: 0.62,
               transform:
-                'translate3d(0,0,90px) rotateX(7deg) rotateY(-7deg) rotateZ(2deg) scale(1.035)',
+                `translate3d(${translateX * 0.32}px, ${translateY * 0.32}px, -100px) rotateX(0deg) rotateY(${direction * 83}deg) rotateZ(0deg) scale(0.9)`,
               opacity: 1,
-              filter: 'blur(0) drop-shadow(0 24px 30px rgba(0,0,0,0.32))',
+              filter: 'blur(1px) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
+            },
+            {
+              offset: 0.84,
+              transform:
+                `translate3d(0,0,42px) rotateX(0deg) rotateY(${direction * 5}deg) rotateZ(${approachAngle * -0.12}deg) scale(1.018)`,
+              opacity: 1,
+              filter: 'blur(0) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
             },
             {
               offset: 1,
@@ -372,9 +440,9 @@ export function FeaturesSection() {
             },
           ],
           {
-            duration: 1650,
-            delay: 180 + index * 145,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            duration: 1180,
+            delay: 160 + row * 260,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'both',
           },
         );

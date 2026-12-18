@@ -1,38 +1,101 @@
-# MSG-SEED: 390b7490
+# MSG-SEED: cac50966
 [APPLY]
 
-# PATCH_ID: 418
+# PATCH_ID: 433
 
-[P418] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
-  [OK]   [1/1] applied
+[P433] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [SKIP] [1/1] already applied
+[P433] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [SKIP] [1/1] already applied
+[P433] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [FAIL] [1/1] no anchor matched (1 alternative(s))
+         first anchor:             delay: 160 + row * 260 + column * 85,
 
 ============================================================
-PATCH_ID: 418  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+AUTODUMP (failed files - content for re-anchoring)
+============================================================
 
-[ARCH] _work\applied\P0418-20261218-112626.txt
-       input.txt emptied - ready for next patch
+------------------------------------------------------------
+FILE: apps/frontend/src/components/home/FeaturesSection.tsx  (size: 45421 bytes)
+------------------------------------------------------------
+[total 797 lines; showing first 25 + last 25]
+
+--- HEAD (first 25 lines) ---
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import {
+  CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
+  LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
+  RefreshIcon, TargetIcon, BookIcon, UsersIcon,
+  BuildingIcon, FamilyIcon, ToolIcon,
+} from './FeatureIcons';
+
+
+const audiences = [
+  {
+    title: 'برای نوجوانان؛ شناخت بهتر خود و آینده',
+    subtitle: 'مخاطب اصلی نسخه فعلی · ۱۵ تا ۱۸ سال',
+    variant: 'students' as const,
+    icon: <CompassIcon className="h-8 w-8" />,
+    status: 'available',
+    statusLabel: 'نسخه فعلی',
+    description: 'از شناخت علایق و ویژگی‌های فردی شروع کن و ببین چه مسیرهای شغلی می‌توانند با تو تناسب داشته باشند.',
+    features: [
+      { icon: <CompassIcon />, title: 'ارزیابی چندبُعدی', description: 'بررسی علایق شغلی، ویژگی‌های شخصیتی، توانایی‌های شناختی و ارزش‌های کاری.' },
+      { icon: <TargetIcon />, title: 'آشنایی با نتیجه اولیه', description: 'با استفاده از اعتبار اولیه کیف پول، تیپ علاقه شغلی، سه شغل پیشنهادی و زمینه‌های اصلی قابل بهبود را تجربه کن.' },
+      { icon: <ClipboardIcon />, title: 'گزارش تحلیلی', description: 'در گزارش کامل، شناخت دقیق‌تر ابعاد ارزیابی و تحلیل فاصله تا مسیرهای پیشنهادی را دریافت کن.' },
+
+--- TAIL (last 25 lines) ---
+              <div>
+                <span className="text-xs font-bold text-purple-700">قبل از تصمیم‌گیری، با خروجی آشنا شو</span>
+                <h2 className="mt-3 text-2xl font-black leading-relaxed text-gray-900 sm:text-3xl">
+                  نمونه گزارش توکپا را ببین
+                </h2>
+                <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-600 sm:text-base">
+                  پیش از تهیه گزارش کامل، با ساختار و نوع تحلیل آن آشنا شو؛
+                  از جمع‌بندی ارزیابی و پیشنهادهای شغلی تا تحلیل زمینه‌های قابل
+                  توسعه و برنامه اقدام.
+                </p>
+              </div>
+              <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
+                <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                  <path d="M14 2v6h6M8 13h8M8 17h8" />
+                </svg>
+                <span>مشاهده نمونه گزارش</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+============================================================
+PATCH_ID: 433  |  OK: 0  |  SKIP: 2  |  FAIL: 1
+
+[ARCH] _work\applied\P0433-20261218-115805.txt
+       1 patch(es) FAILED
+       input.txt emptied anyway
+[RESUME] failed content saved -> _work\failed\P0433-20261218-115805.txt
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
-
-[CTX] ctx_delta saved -> _work/ctx_delta.txt
 
 ============================================================
 AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 19 files
+MODIFIED: 14 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/(dashboard)/dashboard/page.tsx
   apps/frontend/src/app/globals.css
-  apps/frontend/src/components/home/CTASection.tsx
   apps/frontend/src/components/home/FeaturesSection.tsx
-  apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/home/HowItWorksSection.tsx
-  apps/frontend/tsconfig.tsbuildinfo
   __pycache__/
   apps/backend/migrations/app/20261217T1524_add_wallet_foundation/
   apps/backend/migrations/snapshots/2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326/
@@ -42,4 +105,4 @@ MODIFIED: 19 files
   q
   "t \357\200\242`n===== PRISMA CLI =====\357\200\242"
 TOTAL FILES: 216
-LAST: P418  OK:1  SKIP:0  FAIL:0
+LAST: P433  OK:0  SKIP:2  FAIL:1
