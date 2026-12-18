@@ -20,7 +20,7 @@ function ChannelIcon({ name }: { name: string }) {
 }
 
 export function ContactPageContent() {
-  const { t, direction } = useLocale();
+  const { t, direction, locale } = useLocale();
   const topics = [
     ['topic1Title', 'topic1Description'],
     ['topic2Title', 'topic2Description'],
@@ -86,7 +86,7 @@ export function ContactPageContent() {
               {topics.map(([titleKey, descriptionKey], index) => (
                 <div key={titleKey} className="rounded-2xl bg-gradient-to-br from-purple-50 to-fuchsia-50/60 p-5">
                   <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-black text-purple-800 shadow-sm">
-                    {new Intl.NumberFormat(direction === 'rtl' ? 'fa' : 'en').format(index + 1)}
+                    {new Intl.NumberFormat(locale).format(index + 1)}
                   </span>
                   <h3 className="font-bold text-[#302047]">{t('contact', titleKey)}</h3>
                   <p className="mt-3 text-sm leading-7 text-slate-600">{t('contact', descriptionKey)}</p>
