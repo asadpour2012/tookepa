@@ -312,7 +312,7 @@ export function Header() {
             className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
           />
           <span className="hidden text-xs text-white/65 sm:inline">
-           شبکه هوشمند رشد و ارتباط
+            {t('navigation', 'brandTagline')}
           </span>
         </Link>
 
