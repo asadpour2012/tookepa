@@ -27,6 +27,8 @@ const navItems: { href: string; label: string; icon: NavIconName }[] = [
   { href: '/#future', label: 'چشم‌انداز', icon: 'telescope' },
   { href: '/#report-preview', label: 'معرفی گزارش', icon: 'file' },
   { href: '/#how-it-works', label: 'نحوه کار', icon: 'workflow' },
+  { href: '/#testimonials', label: 'نظرات کاربران', icon: 'users' },
+  { href: '/faq', label: 'سوالات متداول', icon: 'file' },
 ];
 
 function NavIcon({ name }: { name: NavIconName }) {

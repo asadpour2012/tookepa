@@ -8,6 +8,7 @@ const footerGroups = [
       { label: 'خدمات توکپا', href: '/#features' },
       { label: 'مخاطبان توکپا', href: '/#audiences' },
       { label: 'مسیر استفاده', href: '/#how-it-works' },
+      { label: 'نظرات کاربران', href: '/#testimonials' },
       { label: 'نمونه گزارش', href: '/sample-report' },
     ],
   },

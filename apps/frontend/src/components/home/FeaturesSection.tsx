@@ -303,7 +303,7 @@ export function FeaturesSection() {
     if (!deck) return;
 
     const cards = Array.from(
-      deck.querySelectorAll<HTMLElement>('[data-future-card]'),
+      deck?.querySelectorAll<HTMLElement>('[data-future-card]') ?? [],
     );
 
     if (!cards.length) return;
