@@ -101,64 +101,13 @@ function FeatureCardDeck({ children, className }: {
       '(prefers-reduced-motion: reduce)',
     );
 
-    let animationLayer: HTMLDivElement | null = null;
-    let activeAnimations: Animation[] = [];
     let isVisible = false;
 
-    const originalVisibility = new Map<HTMLElement, string>();
-
-    const restoreOriginalCards = () => {
-      originalVisibility.forEach((visibility, card) => {
-        card.style.visibility = visibility;
-      });
-      originalVisibility.clear();
-    };
-
-    const removeAnimationLayer = () => {
-      animationLayer?.remove();
-      animationLayer = null;
-      restoreOriginalCards();
-    };
-
     const resetDeck = () => {
-      activeAnimations.forEach((animation) => animation.cancel());
-      activeAnimations = [];
-
-      removeAnimationLayer();
       deck.classList.remove('tk-card-deck--dealt');
-
-      cards.forEach((card) => {
-        card.style.removeProperty('z-index');
-        card.style.removeProperty('will-change');
-      });
     };
 
-    const copyComputedStyles = (source: Element, target: Element) => {
-      const computed = window.getComputedStyle(source);
-      const targetStyle = (target as HTMLElement).style;
-
-      for (let index = 0; index < computed.length; index += 1) {
-        const property = computed.item(index);
-
-        targetStyle.setProperty(
-          property,
-          computed.getPropertyValue(property),
-          computed.getPropertyPriority(property),
-        );
-      }
-
-      Array.from(source.children).forEach((child, index) => {
-        const targetChild = target.children[index];
-
-        if (targetChild) {
-          copyComputedStyles(child, targetChild);
-        }
-      });
-    };
-
-    const playDealAnimation = () => {
-      resetDeck();
-
+    const prepareDeck = () => {
       if (reducedMotion.matches) {
         deck.classList.add('tk-card-deck--dealt');
         return;
@@ -168,133 +117,37 @@ function FeatureCardDeck({ children, className }: {
       const centerX = deckRect.left + deckRect.width / 2;
       const centerY = deckRect.top + deckRect.height / 2;
 
-      const layer = document.createElement('div');
-      layer.setAttribute('aria-hidden', 'true');
-
-      Object.assign(layer.style, {
-        position: 'fixed',
-        inset: '0',
-        zIndex: '999',
-        overflow: 'visible',
-        pointerEvents: 'none',
-        perspective: '1250px',
-        perspectiveOrigin: '50% 45%',
-        transformStyle: 'preserve-3d',
-      });
-
-      document.body.appendChild(layer);
-      animationLayer = layer;
-
-      const cardAnimations: Animation[] = [];
-      const cardRects = cards.map((card) => card.getBoundingClientRect());
-
       cards.forEach((card, index) => {
-        const rect = cardRects[index];
+        const rect = card.getBoundingClientRect();
         const layerIndex = index - (cards.length - 1) / 2;
-        const stackOffsetX = layerIndex * 5;
-        const stackOffsetY = Math.abs(layerIndex) * 2;
-        const stackRotation = layerIndex * 4;
 
-        const startLeft = centerX - rect.width / 2 + stackOffsetX;
-        const startTop = centerY - rect.height / 2 + stackOffsetY;
-
-        const clone = card.cloneNode(true) as HTMLElement;
-        copyComputedStyles(card, clone);
-
-        clone.removeAttribute('data-future-card');
-        clone.setAttribute('aria-hidden', 'true');
-
-        Object.assign(clone.style, {
-          position: 'absolute',
-          left: `${startLeft}px`,
-          top: `${startTop}px`,
-          width: `${rect.width}px`,
-          height: `${rect.height}px`,
-          minWidth: '0',
-          boxSizing: 'border-box',
-          margin: '0',
-          transform: 'none',
-          transformOrigin: '50% 50%',
-          transformStyle: 'preserve-3d',
-          backfaceVisibility: 'visible',
-          pointerEvents: 'none',
-          zIndex: String(cards.length - index),
-          willChange: 'left, top, transform, filter',
-        });
-
-        layer.appendChild(clone);
-
-        originalVisibility.set(card, card.style.visibility);
-        card.style.visibility = 'hidden';
-
-        const middleLeft = startLeft + (rect.left - startLeft) * 0.45;
-        const middleTop = startTop + (rect.top - startTop) * 0.45;
-
-        const animation = clone.animate(
-          [
-            {
-              offset: 0,
-              left: `${startLeft}px`,
-              top: `${startTop}px`,
-              transform: `perspective(900px) rotateZ(${stackRotation}deg) scale(0.92)`,
-              opacity: 1,
-              filter: 'blur(2px) drop-shadow(0 22px 30px rgba(5,0,25,0.28))',
-            },
-            {
-              offset: 0.58,
-              left: `${middleLeft}px`,
-              top: `${middleTop}px`,
-              transform: `perspective(900px) rotateZ(${stackRotation * 0.45}deg) scale(0.96)`,
-              opacity: 1,
-              filter: 'blur(1px) drop-shadow(0 18px 26px rgba(5,0,25,0.22))',
-            },
-            {
-              offset: 0.86,
-              left: `${rect.left}px`,
-              top: `${rect.top}px`,
-              transform: `perspective(900px) rotateZ(${stackRotation * 0.12}deg) scale(1.025)`,
-              opacity: 1,
-              filter: 'blur(0) drop-shadow(0 14px 22px rgba(5,0,25,0.14))',
-            },
-            {
-              offset: 1,
-              left: `${rect.left}px`,
-              top: `${rect.top}px`,
-              transform: 'perspective(900px) rotateZ(0deg) scale(1)',
-              opacity: 1,
-              filter: 'blur(0) drop-shadow(0 0 0 rgba(0,0,0,0))',
-            },
-          ],
-          {
-            duration: 1450,
-            delay: 120 + index * 115,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'both',
-          },
+        card.style.setProperty(
+          '--tk-stack-x',
+          `${centerX - (rect.left + rect.width / 2) + layerIndex * 3}px`,
         );
-
-        cardAnimations.push(animation);
-        activeAnimations.push(animation);
+        card.style.setProperty(
+          '--tk-stack-y',
+          `${centerY - (rect.top + rect.height / 2) + Math.abs(layerIndex) * 2}px`,
+        );
+        card.style.setProperty(
+          '--tk-stack-rotate',
+          `${layerIndex * 3}deg`,
+        );
+        card.style.zIndex = String(cards.length - index);
+        card.style.willChange = 'transform';
       });
 
-      Promise.all(
-        cardAnimations.map((animation) =>
-          animation.finished.catch(() => undefined),
-        ),
-      ).then(() => {
-        if (animationLayer !== layer || !isVisible) return;
+      // تثبیت حالت دسته قبل از شروع حرکت یکپارچه کارت‌ها
+      void deck.offsetHeight;
 
-        deck.classList.add('tk-card-deck--dealt');
-        removeAnimationLayer();
-        activeAnimations = [];
-      });
+      deck.classList.add('tk-card-deck--dealt');
     };
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !isVisible) {
           isVisible = true;
-          playDealAnimation();
+          prepareDeck();
         } else if (!entry.isIntersecting && isVisible) {
           isVisible = false;
           resetDeck();
@@ -309,6 +162,14 @@ function FeatureCardDeck({ children, className }: {
       observer.disconnect();
       isVisible = false;
       resetDeck();
+
+      cards.forEach((card) => {
+        card.style.removeProperty('--tk-stack-x');
+        card.style.removeProperty('--tk-stack-y');
+        card.style.removeProperty('--tk-stack-rotate');
+        card.style.removeProperty('z-index');
+        card.style.removeProperty('will-change');
+      });
     };
   }, []);
 

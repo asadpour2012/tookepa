@@ -353,7 +353,7 @@ body {
   }
 }
 
-/* P352: Cards gather like a deck, then spread into their grid positions */
+/* P497: Explicit simultaneous card-deal animation */
 .tk-card-deck {
   position: relative;
   isolation: isolate;
@@ -361,21 +361,16 @@ body {
 
 .tk-card-deck .tk-drop-card {
   --tk-stack-x: 0px;
-  --tk-stack-y: -30px;
+  --tk-stack-y: 0px;
   --tk-stack-rotate: 0deg;
-  --tk-deal-delay: 0ms;
-  opacity: 0.94;
-  filter: blur(1px);
+  opacity: 1;
+  filter: none;
   transform: translate3d(var(--tk-stack-x), var(--tk-stack-y), 0)
-    rotate(var(--tk-stack-rotate)) scale(0.96);
+    rotate(var(--tk-stack-rotate)) scale(0.90);
   transform-origin: center center;
   backface-visibility: hidden;
-  transition:
-    transform 1600ms cubic-bezier(0.2, 0.72, 0.18, 1) var(--tk-deal-delay),
-    opacity 900ms ease var(--tk-deal-delay),
-    filter 1100ms ease var(--tk-deal-delay),
-    box-shadow 450ms ease;
-  will-change: transform, opacity;
+  will-change: transform;
+  z-index: 1;
 }
 
 .tk-card-deck .tk-drop-card > * {
@@ -384,9 +379,9 @@ body {
 }
 
 .tk-card-deck--dealt .tk-drop-card {
-  opacity: 1;
-  filter: none;
-  transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  animation: tk-audience-card-deal 900ms cubic-bezier(0.22, 0.72, 0.18, 1) both !important;
+  animation-delay: 0ms !important;
+  animation-play-state: running !important;
 }
 
 .tk-card-deck--dealt .tk-drop-card > * {
@@ -394,13 +389,22 @@ body {
   transition: none;
 }
 
+@keyframes tk-audience-card-deal {
+  0% {
+    transform: translate3d(var(--tk-stack-x), var(--tk-stack-y), 0)
+      rotate(var(--tk-stack-rotate)) scale(0.90);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tk-card-deck .tk-drop-card,
   .tk-card-deck--dealt .tk-drop-card {
-    opacity: 1;
-    filter: none;
+    animation: none;
     transform: none;
-    transition: none;
     will-change: auto;
   }
 
