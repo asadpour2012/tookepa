@@ -153,124 +153,56 @@ function FeatureCardDeck({ children, className }: {
 
       if (reducedMotion.matches) return;
 
-      const cardRects = cards.map((card) => ({
-        card,
-        rect: card.getBoundingClientRect(),
-        visibility: card.style.visibility,
-      }));
-
-      if (cardRects.some(({ rect }) => rect.width === 0 || rect.height === 0)) {
-        return;
-      }
-
       const deckRect = deck.getBoundingClientRect();
       const centerX = deckRect.left + deckRect.width / 2;
       const centerY = deckRect.top + deckRect.height / 2;
 
-      const layer = document.createElement('div');
-      layer.setAttribute('aria-hidden', 'true');
-      Object.assign(layer.style, {
-        position: 'fixed',
-        inset: '0',
-        width: '100vw',
-        height: '100vh',
-        overflow: 'visible',
-        pointerEvents: 'none',
-        zIndex: '99999',
-        isolation: 'isolate',
-      });
-
-      animationLayer = layer;
-      document.body.appendChild(layer);
-
       const animations: Animation[] = [];
 
-      cardRects.forEach(({ card, rect, visibility }, index) => {
-        const clone = card.cloneNode(true) as HTMLElement;
+      cards.forEach((card, index) => {
+        const rect = card.getBoundingClientRect();
 
-        copyComputedStyles(card, clone);
+        if (rect.width === 0 || rect.height === 0) return;
 
+        const computedTransform = window.getComputedStyle(card).transform;
+        const finalTransform =
+          computedTransform === 'none' ? 'none' : computedTransform;
+
+        const offsetX = centerX - (rect.left + rect.width / 2);
+        const offsetY = centerY - (rect.top + rect.height / 2);
         const layerIndex = index - (cards.length - 1) / 2;
-        const stackLeft = centerX - rect.width / 2 + layerIndex * 2.5;
-        const stackTop = centerY - rect.height / 2 + Math.abs(layerIndex) * 1.5;
-        const targetX = rect.left - stackLeft;
-        const targetY = rect.top - stackTop;
 
-        Object.assign(clone.style, {
-          position: 'absolute',
-          left: `${stackLeft}px`,
-          top: `${stackTop}px`,
-          right: 'auto',
-          bottom: 'auto',
-          width: `${rect.width}px`,
-          height: `${rect.height}px`,
-          margin: '0',
-          boxSizing: 'border-box',
-          transform: 'none',
-          transformOrigin: 'center center',
-          transition: 'none',
-          animation: 'none',
-          opacity: '1',
-          filter: 'none',
-          pointerEvents: 'none',
-          backfaceVisibility: 'hidden',
-          willChange: 'transform',
-          zIndex: String(cards.length - index),
-        });
-
-        Array.from(clone.querySelectorAll<HTMLElement>('*')).forEach(
-          (child) => {
-            child.style.transition = 'none';
-            child.style.animation = 'none';
-            child.style.opacity = '1';
-          },
-        );
-
-        layer.appendChild(clone);
-
-        const animation = clone.animate(
+        const animation = card.animate(
           [
             {
-              transform: `translate3d(0, 0, 0) rotateZ(${layerIndex * 2.5}deg) scale(0.94)`,
-              offset: 0,
+              transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotateZ(${layerIndex * 2.5}deg) scale(0.94)`,
             },
             {
-              transform: `translate3d(${targetX}px, ${targetY}px, 0) rotateZ(0deg) scale(1)`,
-              offset: 1,
+              transform: finalTransform,
             },
           ],
           {
             duration: 780,
+            delay: 160 + index * 180,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-            fill: 'forwards',
+            fill: 'both',
           },
         );
 
         animations.push(animation);
-        originalVisibility.set(card, visibility);
       });
 
       activeAnimations = animations;
-
-      cards.forEach((card) => {
-        card.style.visibility = 'hidden';
-      });
 
       Promise.all(
         animations.map((animation) =>
           animation.finished.catch(() => undefined),
         ),
       ).then(() => {
-        if (animationLayer !== layer) return;
+        if (activeAnimations !== animations) return;
 
-        animationLayer?.remove();
-        animationLayer = null;
+        animations.forEach((animation) => animation.cancel());
         activeAnimations = [];
-
-        originalVisibility.forEach((visibility, card) => {
-          card.style.visibility = visibility;
-        });
-        originalVisibility.clear();
       });
     };
 
@@ -278,7 +210,7 @@ function FeatureCardDeck({ children, className }: {
       ([entry]) => {
         if (entry.isIntersecting && !isVisible) {
           isVisible = true;
-          playDealAnimation();
+          restoreCards();
         } else if (!entry.isIntersecting && isVisible) {
           isVisible = false;
           restoreCards();
@@ -316,9 +248,9 @@ function FeatureCard({ feature, index = 0 }: {
     <article
       ref={cardRef}
       style={{ '--tk-drop-delay': `${(index % 4) * 110}ms` } as React.CSSProperties}
-      className="tk-drop-card group/card flex flex-col items-center rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2.5 text-center shadow-[0_6px_20px_rgba(30,27,75,0.05)] transition duration-300 hover:border-purple-300 hover:shadow-[0_12px_28px_rgba(109,40,217,0.10)] sm:p-3 tk-drop-card-visible"
+      className="tk-drop-card flex flex-col items-center rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2.5 text-center sm:p-3 tk-drop-card-visible"
     >
-      <div className="mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700 transition-transform duration-300 group-hover/card:scale-110">
+      <div className="mb-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-100 to-fuchsia-100 text-purple-700">
         {feature.icon}
       </div>
       <h4 className="mb-1 text-sm font-bold text-slate-900">{feature.title}</h4>
@@ -330,17 +262,6 @@ function FeatureCard({ feature, index = 0 }: {
 function AudienceShowcase() {
   const { t, direction } = useLocale();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  useEffect(() => {
-    if (isPaused) return;
-
-    const interval = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % audiences.length);
-    }, 5000);
-
-    return () => window.clearInterval(interval);
-  }, [isPaused]);
 
   const orderedAudiences = [
     audiences[0],
@@ -402,8 +323,7 @@ function AudienceShowcase() {
       id="audiences"
       dir={direction}
       className="mx-auto max-w-6xl"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+
     >
       <div
         role="tablist"
@@ -419,10 +339,10 @@ function AudienceShowcase() {
             aria-selected={activeIndex === index}
             aria-controls="audience-panel"
             onClick={() => setActiveIndex(index)}
-            className={`relative flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-extrabold transition-all duration-300 sm:min-h-12 sm:w-auto sm:gap-2 sm:rounded-xl sm:px-4 sm:text-sm ${
+            className={`relative flex min-h-11 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-extrabold sm:min-h-12 sm:w-auto sm:gap-2 sm:rounded-xl sm:px-4 sm:text-sm ${
               activeIndex === index
                 ? 'bg-gradient-to-l from-purple-700 to-fuchsia-600 text-white shadow-lg shadow-purple-200'
-                : 'bg-transparent text-slate-600 hover:bg-purple-50 hover:text-purple-700'
+                : 'bg-transparent text-slate-600'
             }`}
           >
             <span className="[&>svg]:h-5 [&>svg]:w-5" aria-hidden="true">
@@ -458,7 +378,7 @@ function AudienceShowcase() {
             >
 
 
-              <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/80 bg-white/75 text-purple-700 shadow-lg shadow-purple-900/10 backdrop-blur-sm transition duration-500 group-hover:scale-105 sm:h-20 sm:w-20">
+              <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/80 bg-white/75 text-purple-700 sm:h-20 sm:w-20">
                 <span className="[&>svg]:h-12 [&>svg]:w-12 sm:[&>svg]:h-16 sm:[&>svg]:w-16">
                   {audience.icon}
                 </span>
@@ -533,20 +453,16 @@ function AudienceShowcase() {
                 onClick={() => setActiveIndex(index)}
                 aria-label={t('features', 'showSectionLabel').replace('{name}', tabLabels[index])}
                 aria-current={activeIndex === index ? 'true' : undefined}
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`h-2 rounded-full ${
                   activeIndex === index
                     ? 'w-8 bg-purple-700'
-                    : 'w-2 bg-purple-200 hover:bg-purple-400'
+                    : 'w-2 bg-purple-200'
                 }`}
               />
             ))}
           </div>
 
-          <span className="text-xs font-medium text-slate-400">
-            {isPaused
-              ? t('features', 'pauseMessage')
-              : t('features', 'autoChangeMessage')}
-          </span>
+
         </div>
       </article>
     </div>
@@ -555,41 +471,7 @@ function AudienceShowcase() {
 
 export function FeaturesSection() {
   const { t, direction } = useLocale();
-  const headerRef = useRef<HTMLElement | null>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [headerVisible, setHeaderVisible] = useState(false);
-  const [sectionVisible, setSectionVisible] = useState(false);
 
-  useEffect(() => {
-    const element = headerRef.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setHeaderVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.18, rootMargin: '0px 0px -8% 0px' },
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const element = sectionRef.current;
-    if (!element) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => setSectionVisible(entry.isIntersecting),
-      { threshold: 0 },
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
 
   useEffect(() => {
     const deck = document.querySelector<HTMLElement>('.tk-future-deck');
@@ -640,7 +522,6 @@ export function FeaturesSection() {
 
       if (reducedMotion.matches) return;
 
-
       const lightSweep = deck!.animate(
         [
           {
@@ -667,147 +548,61 @@ export function FeaturesSection() {
 
       activeAnimations.push(lightSweep);
 
-    const section = deck!.closest<HTMLElement>('.tk-future-section');
-    if (!section) return;
+      const deckRect = deck!.getBoundingClientRect();
+      const centerX = deckRect.left + deckRect.width / 2;
+      const centerY = deckRect.top + deckRect.height / 2;
 
-    const layer = document.createElement('div');
-    layer.setAttribute('aria-hidden', 'true');
-
-    // Measure the section center in viewport coordinates before creating the layer.
-    const sectionRect = section.getBoundingClientRect();
-    const originX = sectionRect.left + sectionRect.width / 2;
-    const originY = sectionRect.top + sectionRect.height / 2;
-
-    // The fixed layer and card destinations now share viewport coordinates.
-    Object.assign(layer.style, {
-      position: 'fixed',
-      inset: '0',
-      width: '100vw',
-      height: '100vh',
-      zIndex: '99999',
-      overflow: 'visible',
-      pointerEvents: 'none',
-      perspective: '1250px',
-      perspectiveOrigin: '50% 42%',
-      transformStyle: 'preserve-3d',
-    });
-
-    document.body.appendChild(layer);
-    animationLayer = layer;
-
-    const cardAnimations: Animation[] = [];
-
-      // Copy computed styles recursively so detached visual clones retain
-      // the original card appearance, including child-specific CSS rules.
-      const copyComputedStyles = (source: Element, target: Element) => {
-        const computed = window.getComputedStyle(source);
-        const targetStyle = (target as HTMLElement).style;
-
-        for (let i = 0; i < computed.length; i += 1) {
-          const property = computed.item(i);
-          targetStyle.setProperty(
-            property,
-            computed.getPropertyValue(property),
-            computed.getPropertyPriority(property),
-          );
-        }
-
-        Array.from(source.children).forEach((child, childIndex) => {
-          const targetChild = target.children[childIndex];
-          if (targetChild) {
-            copyComputedStyles(child, targetChild);
-          }
-        });
-      };
-
-      // Measure every original card before hiding any of them.
-      const cardRects = cards.map((card) => card.getBoundingClientRect());
+      const cardAnimations: Animation[] = [];
 
       cards.forEach((card, index) => {
-        const rect = cardRects[index];
+        const rect = card.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
 
-        // Every card starts from the exact same center point of the deck.
-        // Convert every card position to the section's local coordinate system.
-        const targetLeft = rect.left;
-        const targetTop = rect.top;
-
-        // All cards begin at the geometric center of the visible future section.
-        const startLeft = originX - rect.width / 2;
-        const startTop = originY - rect.height / 2;
-
-        // Slightly fan the stacked cards before they travel to their positions.
+        const offsetX = centerX - (rect.left + rect.width / 2);
+        const offsetY = centerY - (rect.top + rect.height / 2);
         const fanAngle = (index - (cards.length - 1) / 2) * 5;
+        const baseTransform = window.getComputedStyle(card).transform;
+        const finalTransform =
+          baseTransform === 'none' ? 'none' : baseTransform;
 
+        card.style.zIndex = String(cards.length - index);
+        card.style.willChange = 'transform';
 
-        const clone = card.cloneNode(true) as HTMLElement;
-
-        copyComputedStyles(card, clone);
-
-        clone.removeAttribute('data-future-card');
-        clone.setAttribute('aria-hidden', 'true');
-
-        // Override layout properties after copying the original appearance.
-        Object.assign(clone.style, {
-          position: 'absolute',
-          left: `${startLeft}px`,
-          top: `${startTop}px`,
-          width: `${rect.width}px`,
-          height: `${rect.height}px`,
-          minWidth: '0',
-          boxSizing: 'border-box',
-          margin: '0',
-          transform: 'none',
-          transformOrigin: '50% 50%',
-          transformStyle: 'preserve-3d',
-          backfaceVisibility: 'visible',
-          pointerEvents: 'none',
-          zIndex: String(cards.length - index),
-          willChange: 'left, top, transform, filter',
-        });
-
-        layer.appendChild(clone);
-
-        originalVisibility.set(card, card.style.visibility);
-        card.style.visibility = 'hidden';
-
-        const animation = clone.animate(
+        const animation = card.animate(
           [
             {
-              offset: 0,
-              left: `${startLeft}px`,
-              top: `${startTop}px`,
-              transform: `translate3d(0, 0, 0) rotateY(65deg) rotateZ(${fanAngle}deg) scale(0.76)`,
+              transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotateZ(${fanAngle}deg) scale(0.92) ${finalTransform === 'none' ? '' : finalTransform}`,
               opacity: 1,
-              filter: 'blur(2px) drop-shadow(0 22px 30px rgba(5,0,25,0.28))',
+              filter: 'blur(1px) drop-shadow(0 12px 20px rgba(5,0,25,0.22))',
+            },
+            {
+              offset: 0.18,
+              transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotateZ(${fanAngle}deg) scale(0.96) ${finalTransform === 'none' ? '' : finalTransform}`,
+              opacity: 1,
+              filter: 'blur(0.5px) drop-shadow(0 16px 24px rgba(5,0,25,0.24))',
             },
             {
               offset: 0.62,
-              left: `${startLeft}px`,
-              top: `${startTop}px`,
-              transform: `translate3d(${(targetLeft - startLeft) * 0.48}px, ${(targetTop - startTop) * 0.48}px, 0) rotateY(20deg) rotateZ(${fanAngle * 0.55}deg) scale(0.9)`,
+              transform: `translate3d(${offsetX * 0.52}px, ${offsetY * 0.52}px, 0) rotateZ(${fanAngle * 0.55}deg) scale(0.9) ${finalTransform === 'none' ? '' : finalTransform}`,
               opacity: 1,
               filter: 'blur(1px) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
             },
             {
               offset: 0.84,
-              left: `${startLeft}px`,
-              top: `${startTop}px`,
-              transform: `translate3d(${targetLeft - startLeft}px, ${targetTop - startTop}px, 0) rotateY(3deg) rotateZ(${fanAngle * 0.08}deg) scale(1.018)`,
+              transform: `translate3d(0, 0, 0) rotateZ(${fanAngle * 0.08}deg) scale(1.018) ${finalTransform === 'none' ? '' : finalTransform}`,
               opacity: 1,
               filter: 'blur(0) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
             },
             {
               offset: 1,
-              left: `${startLeft}px`,
-              top: `${startTop}px`,
-              transform: `translate3d(${targetLeft - startLeft}px, ${targetTop - startTop}px, 0) rotateY(0deg) scale(1)`,
+              transform: finalTransform,
               opacity: 1,
               filter: 'blur(0) drop-shadow(0 0 0 rgba(0,0,0,0))',
             },
           ],
           {
             duration: 1180,
-            delay: 160 + index * 125,
+            delay: 160 + index * 180,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'both',
           },
@@ -817,18 +612,24 @@ export function FeaturesSection() {
         activeAnimations.push(animation);
       });
 
-      // Reveal the original grid only after every temporary card has arrived.
       Promise.all(
         cardAnimations.map((animation) =>
           animation.finished.catch(() => undefined),
         ),
       ).then(() => {
-        if (animationLayer !== layer) return;
+        if (!cardAnimations.every((animation) => activeAnimations.includes(animation))) {
+          return;
+        }
 
-        cleanupAnimationLayer();
+        cardAnimations.forEach((animation) => animation.cancel());
         activeAnimations = activeAnimations.filter(
           (animation) => animation !== lightSweep,
         );
+
+        cards.forEach((card) => {
+          card.style.removeProperty('z-index');
+          card.style.removeProperty('will-change');
+        });
       });
     };
 
@@ -856,49 +657,16 @@ export function FeaturesSection() {
 
   return (
     <>
-      <section ref={sectionRef} id="features" dir={direction} className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
-        <div className="pointer-events-none absolute -left-40 top-40 h-96 w-96 rounded-full bg-purple-100/50 blur-3xl" />
-        <div className="pointer-events-none absolute -right-40 bottom-20 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
+      <section id="features" dir={direction} className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
 
 
 
         <div className="container relative z-10 mx-auto px-4">
-          <header ref={headerRef} className="relative isolate mx-auto mb-20 max-w-5xl overflow-hidden py-12 text-center sm:py-16">
-            {/* Ambient light */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-              <div className="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-purple-300/25 blur-[90px] sm:h-96 sm:w-96" />
-              <div className="absolute left-[12%] top-[15%] h-36 w-36 rounded-full bg-fuchsia-300/25 blur-[70px] motion-safe:animate-pulse motion-reduce:animate-none" />
-              <div className="absolute right-[10%] bottom-[10%] h-40 w-40 rounded-full bg-indigo-300/25 blur-[75px] motion-safe:animate-pulse motion-reduce:animate-none" />
+          <header className="relative mx-auto mb-20 max-w-5xl py-12 text-center sm:py-16">
 
-
-              {/* Orbit rings */}
-<div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[4px] border-purple-300/35 sm:h-80 sm:w-80" />
-<div className="absolute left-1/2 top-1/2 h-80 w-80 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-dashed border-fuchsia-300/40 motion-safe:animate-[spin_45s_linear_infinite] motion-reduce:animate-none sm:h-[27rem] sm:w-[27rem]" />
-<div className="absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-indigo-300/35 motion-safe:animate-[spin_65s_linear_infinite_reverse] motion-reduce:animate-none sm:h-[34rem] sm:w-[34rem]" />
-              {/* Three evenly distributed twinkling stars around the orbit rings */}
-              <span aria-hidden="true" className="absolute left-[calc(50%-150px)] top-[calc(50%-105px)] text-[11px] text-fuchsia-300/65 drop-shadow-[0_0_6px_rgba(232,121,249,0.5)] motion-safe:animate-[pulse_3.8s_ease-in-out_infinite] motion-reduce:animate-none">✦</span>
-              <span aria-hidden="true" className="absolute left-[calc(50%+150px)] top-[calc(50%-5px)] text-xs text-violet-300/75 drop-shadow-[0_0_7px_rgba(196,181,253,0.6)] motion-safe:animate-[pulse_4.6s_ease-in-out_infinite_800ms] motion-reduce:animate-none">✦</span>
-              <span aria-hidden="true" className="absolute left-[calc(50%-15px)] top-[calc(50%+150px)] text-[10px] text-indigo-300/60 drop-shadow-[0_0_5px_rgba(165,180,252,0.45)] motion-safe:animate-[pulse_3.4s_ease-in-out_infinite_400ms] motion-reduce:animate-none">✦</span>
-
-              {/* Floating sparks */}
-              <span className="absolute left-[18%] top-[28%] h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_18px_5px_rgba(232,121,249,0.35)] motion-safe:animate-bounce motion-reduce:animate-none" />
-              <span className="absolute right-[20%] top-[22%] h-3 w-3 rounded-full bg-violet-400 shadow-[0_0_20px_5px_rgba(167,139,250,0.4)] motion-safe:animate-pulse motion-reduce:animate-none" />
-              <span className="absolute bottom-[24%] left-[28%] h-1.5 w-1.5 rounded-full bg-indigo-400 shadow-[0_0_16px_4px_rgba(129,140,248,0.4)] motion-safe:animate-ping motion-reduce:animate-none" />
-              <span className="absolute bottom-[20%] right-[27%] text-xl text-fuchsia-300 motion-safe:animate-pulse motion-reduce:animate-none">✦</span>
-            </div>
-
-            <div
-              className={`relative mx-auto max-w-4xl transition-[opacity,filter,transform] duration-1000 ease-out motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-0 ${
-                headerVisible
-                  ? 'translate-y-0 opacity-100 blur-0 saturate-100'
-                  : 'translate-y-3 opacity-30 blur-[3px] saturate-50'
-              }`}
-            >
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/75 px-5 py-2.5 text-xs font-extrabold text-purple-700 shadow-[0_8px_30px_rgba(109,40,217,0.09)] backdrop-blur-md transition duration-500 hover:-translate-y-1 hover:shadow-[0_12px_35px_rgba(109,40,217,0.16)]">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 motion-safe:animate-ping motion-reduce:animate-none" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-purple-600" />
-                </span>
+            <div className="relative mx-auto max-w-4xl">
+              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/75 px-5 py-2.5 text-xs font-extrabold text-purple-700">
+                <span className="inline-flex h-2 w-2 rounded-full bg-purple-600" />
                 {t('features', 'badge')}
                 <span className="text-fuchsia-500">✦</span>
               </div>
@@ -924,7 +692,7 @@ export function FeaturesSection() {
                   { title: t('features', 'step4'), icon: <TargetIcon className="h-4 w-4" />, color: 'border-purple-200 bg-purple-50 text-purple-700' },
                 ].map((step, index) => (
                   <div key={step.title} className="flex items-center gap-2.5">
-                    <span className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:text-sm ${step.color}`}>
+                    <span className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold sm:text-sm ${step.color}`}>
                       <span aria-hidden="true">{step.icon}</span>
                       {step.title}
                     </span>
@@ -947,13 +715,64 @@ export function FeaturesSection() {
         id="future"
         className="tk-future-section relative isolate overflow-hidden bg-[#110b24] py-24 text-white sm:py-28"
       >
-        <div className="tk-future-light pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.30),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.25),transparent_45%),linear-gradient(120deg,#15102c_0%,#35105b_52%,#17102d_100%)]" />
-        <div aria-hidden="true" className="tk-future-orb tk-future-orb--left pointer-events-none absolute" />
-        <div aria-hidden="true" className="tk-future-orb tk-future-orb--right pointer-events-none absolute" />
-        <div aria-hidden="true" className="tk-future-orb tk-future-orb--left-small pointer-events-none absolute" />
-        <div aria-hidden="true" className="tk-future-orb tk-future-orb--right-small pointer-events-none absolute" />
-        <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-violet-600/20 blur-[110px]" />
-        <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-[110px]" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_18%_22%,rgba(109,40,217,0.34),transparent_42%),radial-gradient(ellipse_at_82%_72%,rgba(192,38,211,0.28),transparent_44%),radial-gradient(ellipse_at_52%_48%,rgba(49,46,129,0.5),transparent_65%),linear-gradient(120deg,#090817_0%,#17102f_48%,#0b1024_100%)]" />
+          <div className="absolute inset-0 opacity-40 bg-[radial-gradient(white_0.7px,transparent_0.7px)] [background-size:38px_38px]" />
+
+          <style>{`
+            @keyframes tk-galaxy-drift {
+              0%, 100% {
+                transform: translate3d(0, 0, 0) scale(0.8);
+                opacity: 0.25;
+              }
+              25% {
+                transform: translate3d(13px, -19px, 0) scale(1.15);
+                opacity: 0.9;
+              }
+              55% {
+                transform: translate3d(-11px, -34px, 0) scale(0.9);
+                opacity: 0.55;
+              }
+              80% {
+                transform: translate3d(18px, -12px, 0) scale(1.2);
+                opacity: 1;
+              }
+            }
+            .tk-galaxy-particle {
+              position: absolute;
+              display: block;
+              border-radius: 9999px;
+              animation: tk-galaxy-drift var(--particle-duration, 9s) ease-in-out var(--particle-delay, 0s) infinite;
+              will-change: transform, opacity;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .tk-galaxy-particle {
+                animation: none;
+                opacity: 0.65;
+              }
+            }
+          `}</style>
+
+          <span className="tk-galaxy-particle h-1 w-1 bg-fuchsia-300 shadow-[0_0_10px_3px_rgba(232,121,249,0.8)]" style={{ left: '8%', top: '22%', '--particle-duration': '8s', '--particle-delay': '-2s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1.5 w-1.5 bg-cyan-200 shadow-[0_0_12px_4px_rgba(103,232,249,0.8)]" style={{ left: '17%', top: '68%', '--particle-duration': '11s', '--particle-delay': '-6s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-violet-200 shadow-[0_0_11px_3px_rgba(196,181,253,0.9)]" style={{ left: '25%', top: '38%', '--particle-duration': '9s', '--particle-delay': '-4s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-amber-200 shadow-[0_0_10px_3px_rgba(253,230,138,0.8)]" style={{ left: '34%', top: '15%', '--particle-duration': '13s', '--particle-delay': '-8s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1.5 w-1.5 bg-pink-300 shadow-[0_0_13px_4px_rgba(249,168,212,0.8)]" style={{ left: '43%', top: '78%', '--particle-duration': '10s', '--particle-delay': '-3s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-sky-200 shadow-[0_0_10px_3px_rgba(125,211,252,0.9)]" style={{ left: '52%', top: '28%', '--particle-duration': '12s', '--particle-delay': '-7s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-fuchsia-200 shadow-[0_0_12px_4px_rgba(240,171,252,0.9)]" style={{ left: '61%', top: '59%', '--particle-duration': '9s', '--particle-delay': '-5s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1.5 w-1.5 bg-indigo-200 shadow-[0_0_13px_4px_rgba(165,180,252,0.9)]" style={{ left: '70%', top: '18%', '--particle-duration': '14s', '--particle-delay': '-9s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-cyan-200 shadow-[0_0_10px_3px_rgba(103,232,249,0.8)]" style={{ left: '79%', top: '81%', '--particle-duration': '10s', '--particle-delay': '-4s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-rose-200 shadow-[0_0_11px_3px_rgba(253,164,175,0.8)]" style={{ left: '91%', top: '36%', '--particle-duration': '12s', '--particle-delay': '-7s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1.5 w-1.5 bg-purple-200 shadow-[0_0_14px_4px_rgba(216,180,254,0.9)]" style={{ left: '13%', top: '89%', '--particle-duration': '15s', '--particle-delay': '-10s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-emerald-200 shadow-[0_0_10px_3px_rgba(110,231,183,0.8)]" style={{ left: '31%', top: '54%', '--particle-duration': '11s', '--particle-delay': '-5s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-yellow-100 shadow-[0_0_10px_3px_rgba(254,240,138,0.8)]" style={{ left: '48%', top: '9%', '--particle-duration': '13s', '--particle-delay': '-2s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1.5 w-1.5 bg-fuchsia-200 shadow-[0_0_14px_4px_rgba(232,121,249,0.9)]" style={{ left: '66%', top: '91%', '--particle-duration': '9s', '--particle-delay': '-6s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-blue-200 shadow-[0_0_11px_3px_rgba(147,197,253,0.9)]" style={{ left: '85%', top: '57%', '--particle-duration': '12s', '--particle-delay': '-8s' } as React.CSSProperties} />
+          <span className="tk-galaxy-particle h-1 w-1 bg-orange-200 shadow-[0_0_10px_3px_rgba(253,186,116,0.8)]" style={{ left: '96%', top: '12%', '--particle-duration': '10s', '--particle-delay': '-3s' } as React.CSSProperties} />
+        </div>
 
         <div className="container relative mx-auto px-4">
           <header className="mx-auto mb-14 max-w-3xl text-center sm:mb-16">
@@ -1028,7 +847,7 @@ export function FeaturesSection() {
                   {t('features', 'reportDescription')}
                 </p>
               </div>
-              <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white transition hover:bg-purple-800">
+              <Link href="/sample-report" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-4 text-sm font-bold text-white">
                 <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
                   <path d="M14 2v6h6M8 13h8M8 17h8" />
