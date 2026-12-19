@@ -35,6 +35,7 @@ function ProfileAvatar({ index }: { index: number }) {
 
 export function TestimonialsSection() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const { t, direction, locale } = useLocale();
 
@@ -46,13 +47,14 @@ export function TestimonialsSection() {
   const goPrevious = () => goTo(activeIndex - 1);
 
   useEffect(() => {
+    if (isHovered) return;
+
     const timer = window.setTimeout(() => {
       setActiveIndex((current) => (current + 1) % testimonials.length);
-    }, 6000);
+    }, 5000);
 
     return () => window.clearTimeout(timer);
-  }, [activeIndex]);
-
+    }, [activeIndex, isHovered]);
   return (
     <section
       id="testimonials"
@@ -84,7 +86,11 @@ export function TestimonialsSection() {
           </p>
         </header>
 
-        <div className="relative mx-auto max-w-4xl p-4 sm:p-6">
+        <div
+          className="relative mx-auto max-w-4xl p-4 sm:p-6"
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+        >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-3 start-[10%] z-10 text-purple-300 animate-bounce [animation-duration:3.2s]"
@@ -176,10 +182,9 @@ export function TestimonialsSection() {
                   key={`${testimonial}-${activeIndex}`}
                   aria-hidden="false"
                   aria-live={depth === 0 ? 'polite' : undefined}
-                  className={`${
-                    depth === 0
-                      ? 'relative col-start-1 row-start-1'
-                      : 'absolute top-0'
+                  className={`${depth === 0
+                    ? `relative col-start-1 row-start-1 ${direction === 'rtl' ? 'tk-testimonial-slide-in-rtl' : 'tk-testimonial-slide-in'}`
+                    : 'absolute top-0'
                   } w-[64%] overflow-hidden rounded-3xl border border-purple-100/80 bg-white shadow-none p-5 shadow-none transition-all duration-500 ease-out sm:p-6`}
                   style={{
                     [direction === 'rtl' ? 'right' : 'left']: `${depth * 66.6667}%`,

@@ -353,6 +353,73 @@ body {
   }
 }
 
+/* Smooth sliding transition when the active audience tab changes */
+@keyframes tk-audience-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tk-audience-slide-in {
+  animation: tk-audience-slide-in 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-audience-slide-in {
+    animation: none;
+  }
+}
+
+/* Smooth entrance animation for the active testimonial */
+@keyframes tk-testimonial-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tk-testimonial-slide-in-rtl {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tk-testimonial-slide-in,
+.tk-testimonial-slide-in-rtl {
+  animation-duration: 650ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+.tk-testimonial-slide-in {
+  animation-name: tk-testimonial-slide-in;
+}
+
+.tk-testimonial-slide-in-rtl {
+  animation-name: tk-testimonial-slide-in-rtl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-testimonial-slide-in,
+  .tk-testimonial-slide-in-rtl {
+    animation: none;
+  }
+}
+
 /* P499: Audience cards are animated as one real deck, using viewport-aligned clones */
 .tk-card-deck {
   position: relative;

@@ -236,9 +236,20 @@ function FeatureCardDeck({ children, className }: {
       });
     };
 
-    playDealAnimation();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+
+        observer.disconnect();
+        playDealAnimation();
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(deck);
 
     return () => {
+      observer.disconnect();
       isVisible = false;
       restoreCards();
     };
@@ -275,6 +286,7 @@ function FeatureCard({ feature, index = 0 }: {
 function AudienceShowcase() {
   const { t, direction } = useLocale();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
 
   const orderedAudiences = [
     audiences[0],
@@ -282,6 +294,16 @@ function AudienceShowcase() {
     audiences[1],
     audiences[3],
   ];
+
+  useEffect(() => {
+    if (isHovered) return;
+
+    const interval = window.setInterval(() => {
+      setActiveIndex((current) => (current + 1) % orderedAudiences.length);
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+    }, [isHovered]);
   const audience = orderedAudiences[activeIndex];
 
   const audienceSuffix =
@@ -336,7 +358,8 @@ function AudienceShowcase() {
       id="audiences"
       dir={direction}
       className="mx-auto max-w-6xl"
-
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       <div
         role="tablist"
@@ -383,7 +406,7 @@ function AudienceShowcase() {
 
         <div
           key={audience.variant}
-          className="relative grid grid-cols-1 items-center gap-4 lg:grid-cols-5 lg:gap-6"
+          className="tk-audience-slide-in relative grid grid-cols-1 items-center gap-4 lg:grid-cols-5 lg:gap-6"
         >
           <div className="relative lg:col-span-2">
             <div
@@ -459,7 +482,7 @@ function AudienceShowcase() {
             className="flex items-center gap-2"
             aria-label={t('features', 'slideLabel').replace('{current}', String(activeIndex + 1))}
           >
-            {audiences.map((item, index) => (
+            {orderedAudiences.map((item, index) => (
               <button
                 key={item.variant}
                 type="button"

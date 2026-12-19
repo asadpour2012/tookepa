@@ -1,15 +1,19 @@
-# MSG-SEED: 6f96256f
+# MSG-SEED: dc78ffe3
 [APPLY]
 
-# PATCH_ID: 549
+# PATCH_ID: 555
 
-[P549] [EDIT] apps/frontend/src/app/globals.css
+[P555] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [SOFT] [1/1] matched level 3
+  [OK]   [1/1] applied
+[P555] [EDIT] apps/frontend/src/components/home/TestimonialsSection.tsx
+  [SOFT] [1/1] matched level 3
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 549  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 555  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0549-20261219-223637.txt
+[ARCH] _work\applied\P0555-20261219-225046.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,13 +25,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 7 files
+MODIFIED: 8 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
   apps/frontend/src/app/globals.css
   apps/frontend/src/components/home/FeaturesSection.tsx
+  apps/frontend/src/components/home/TestimonialsSection.tsx
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 236
-LAST: P549  OK:1  SKIP:0  FAIL:0
+LAST: P555  OK:2  SKIP:0  FAIL:0
