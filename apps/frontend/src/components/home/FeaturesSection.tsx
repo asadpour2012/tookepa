@@ -640,12 +640,6 @@ export function FeaturesSection() {
 
       if (reducedMotion.matches) return;
 
-      const columnCount = Math.max(
-        1,
-        getComputedStyle(deck!).gridTemplateColumns
-          .split(/\s+/)
-          .filter(Boolean).length,
-      );
 
       const lightSweep = deck!.animate(
         [
@@ -673,26 +667,36 @@ export function FeaturesSection() {
 
       activeAnimations.push(lightSweep);
 
-      const deckRect = deck!.getBoundingClientRect();
+    const section = deck!.closest<HTMLElement>('.tk-future-section');
+    if (!section) return;
 
-      const layer = document.createElement('div');
-      layer.setAttribute('aria-hidden', 'true');
+    const deckRect = deck!.getBoundingClientRect();
+    const sectionRect = section.getBoundingClientRect();
 
-      Object.assign(layer.style, {
-        position: 'fixed',
-        inset: '0',
-        zIndex: '999',
-        overflow: 'visible',
-        pointerEvents: 'none',
-        perspective: '1250px',
-        perspectiveOrigin: '50% 42%',
-        transformStyle: 'preserve-3d',
-      });
+    const layer = document.createElement('div');
+    layer.setAttribute('aria-hidden', 'true');
 
-      document.body.appendChild(layer);
-      animationLayer = layer;
+    Object.assign(layer.style, {
+      position: 'absolute',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      zIndex: '20',
+      overflow: 'hidden',
+      pointerEvents: 'none',
+      perspective: '1250px',
+      perspectiveOrigin: '50% 42%',
+      transformStyle: 'preserve-3d',
+    });
 
-      const cardAnimations: Animation[] = [];
+    section.appendChild(layer);
+    animationLayer = layer;
+    const layerRect = layer.getBoundingClientRect();
+    const sectionCenterX = sectionRect.left + sectionRect.width / 2;
+    const sectionCenterY = sectionRect.top + sectionRect.height / 2;
+    const originX = sectionCenterX - layerRect.left;
+    const originY = sectionCenterY - layerRect.top;
+    const cardAnimations: Animation[] = [];
 
       // Copy computed styles recursively so detached visual clones retain
       // the original card appearance, including child-specific CSS rules.
@@ -721,32 +725,20 @@ export function FeaturesSection() {
       const cardRects = cards.map((card) => card.getBoundingClientRect());
 
       cards.forEach((card, index) => {
-        const row = Math.floor(index / columnCount);
-        const rowStart = row * columnCount;
-        const rowRects = cardRects.slice(
-          rowStart,
-          rowStart + columnCount,
-        );
         const rect = cardRects[index];
-        const direction = row % 2 === 0 ? 1 : -1;
 
-        const rowCenterY =
-          rowRects.reduce(
-            (sum, rowRect) => sum + rowRect.top + rowRect.height / 2,
-            0,
-          ) / rowRects.length;
+        // Every card starts from the exact same center point of the deck.
+        // Convert every card position to the section's local coordinate system.
+        const targetLeft = rect.left - layerRect.left;
+        const targetTop = rect.top - layerRect.top;
 
-        const stackCenterX =
-          direction > 0
-            ? deckRect.right - rect.width / 2
-            : deckRect.left + rect.width / 2;
+        // All cards begin at the geometric center of the visible future section.
+        const startLeft = originX - rect.width / 2;
+        const startTop = originY - rect.height / 2;
 
-        // Start and destination use the same viewport coordinate system.
-        const startLeft = stackCenterX - rect.width / 2;
-        const startTop = rowCenterY - rect.height / 2;
+        // Slightly fan the stacked cards before they travel to their positions.
+        const fanAngle = (index - (cards.length - 1) / 2) * 5;
 
-        const middleLeft = startLeft + (rect.left - startLeft) * 0.32;
-        const middleTop = startTop + (rect.top - startTop) * 0.32;
 
         const clone = card.cloneNode(true) as HTMLElement;
 
@@ -785,38 +777,38 @@ export function FeaturesSection() {
               offset: 0,
               left: `${startLeft}px`,
               top: `${startTop}px`,
-              transform: `rotateY(${direction * 85}deg) scale(0.96)`,
+              transform: `translate3d(0, 0, 0) rotateY(65deg) rotateZ(${fanAngle}deg) scale(0.76)`,
               opacity: 1,
               filter: 'blur(2px) drop-shadow(0 22px 30px rgba(5,0,25,0.28))',
             },
             {
               offset: 0.62,
-              left: `${middleLeft}px`,
-              top: `${middleTop}px`,
-              transform: `rotateY(${direction * 83}deg) scale(0.9)`,
+              left: `${startLeft}px`,
+              top: `${startTop}px`,
+              transform: `translate3d(${(targetLeft - startLeft) * 0.48}px, ${(targetTop - startTop) * 0.48}px, 0) rotateY(20deg) rotateZ(${fanAngle * 0.55}deg) scale(0.9)`,
               opacity: 1,
               filter: 'blur(1px) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
             },
             {
               offset: 0.84,
-              left: `${rect.left}px`,
-              top: `${rect.top}px`,
-              transform: `rotateY(${direction * 5}deg) scale(1.018)`,
+              left: `${startLeft}px`,
+              top: `${startTop}px`,
+              transform: `translate3d(${targetLeft - startLeft}px, ${targetTop - startTop}px, 0) rotateY(3deg) rotateZ(${fanAngle * 0.08}deg) scale(1.018)`,
               opacity: 1,
               filter: 'blur(0) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
             },
             {
               offset: 1,
-              left: `${rect.left}px`,
-              top: `${rect.top}px`,
-              transform: 'rotateY(0deg) scale(1)',
+              left: `${startLeft}px`,
+              top: `${startTop}px`,
+              transform: `translate3d(${targetLeft - startLeft}px, ${targetTop - startTop}px, 0) rotateY(0deg) scale(1)`,
               opacity: 1,
               filter: 'blur(0) drop-shadow(0 0 0 rgba(0,0,0,0))',
             },
           ],
           {
             duration: 1180,
-            delay: 160 + index * 1180,
+            delay: 160 + index * 125,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'both',
           },
@@ -954,9 +946,13 @@ export function FeaturesSection() {
 
       <section
         id="future"
-        className="relative isolate overflow-hidden bg-[#110b24] py-24 text-white sm:py-28"
+        className="tk-future-section relative isolate overflow-hidden bg-[#110b24] py-24 text-white sm:py-28"
       >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.30),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.25),transparent_45%),linear-gradient(120deg,#15102c_0%,#35105b_52%,#17102d_100%)]" />
+        <div className="tk-future-light pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.30),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.25),transparent_45%),linear-gradient(120deg,#15102c_0%,#35105b_52%,#17102d_100%)]" />
+        <div aria-hidden="true" className="tk-future-orb tk-future-orb--left pointer-events-none absolute" />
+        <div aria-hidden="true" className="tk-future-orb tk-future-orb--right pointer-events-none absolute" />
+        <div aria-hidden="true" className="tk-future-orb tk-future-orb--left-small pointer-events-none absolute" />
+        <div aria-hidden="true" className="tk-future-orb tk-future-orb--right-small pointer-events-none absolute" />
         <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-violet-600/20 blur-[110px]" />
         <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-fuchsia-500/20 blur-[110px]" />
 

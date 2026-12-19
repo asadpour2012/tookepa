@@ -388,6 +388,103 @@ body {
   }
 }
 
+/* P522: Animated ambient light and floating side orbs for the future section */
+.tk-future-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.tk-future-light {
+  z-index: -1;
+  background-size: 180% 180%;
+  animation: tk-future-light-drift 18s ease-in-out infinite alternate;
+  will-change: background-position, filter;
+}
+
+@keyframes tk-future-light-drift {
+  0% {
+    background-position: 0% 35%;
+    filter: brightness(0.9) saturate(0.95);
+  }
+  50% {
+    background-position: 55% 65%;
+    filter: brightness(1.16) saturate(1.18);
+  }
+  100% {
+    background-position: 100% 30%;
+    filter: brightness(0.98) saturate(1.08);
+  }
+}
+
+.tk-future-orb {
+  z-index: 0;
+  width: clamp(110px, 17vw, 230px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(216, 180, 254, 0.3);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.34), transparent 12%),
+    radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.2), rgba(124, 58, 237, 0.07) 48%, transparent 72%);
+  box-shadow:
+    inset 0 0 32px rgba(216, 180, 254, 0.12),
+    0 0 45px rgba(168, 85, 247, 0.16);
+  pointer-events: none;
+  animation: tk-future-orb-float 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tk-future-orb--left {
+  left: -105px;
+  top: 22%;
+}
+
+.tk-future-orb--right {
+  right: -105px;
+  bottom: 14%;
+  width: clamp(125px, 19vw, 260px);
+  animation-delay: -5s;
+  animation-duration: 15s;
+}
+
+.tk-future-orb--left-small {
+  left: 5%;
+  bottom: 12%;
+  width: clamp(38px, 5vw, 68px);
+  border-color: rgba(232, 121, 249, 0.38);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.5), rgba(192, 38, 211, 0.2) 35%, transparent 75%);
+  box-shadow: 0 0 28px rgba(217, 70, 239, 0.24);
+  animation-delay: -3s;
+  animation-duration: 9s;
+}
+
+.tk-future-orb--right-small {
+  right: 6%;
+  top: 13%;
+  width: clamp(32px, 4vw, 56px);
+  border-color: rgba(129, 140, 248, 0.42);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.5), rgba(99, 102, 241, 0.2) 38%, transparent 75%);
+  box-shadow: 0 0 26px rgba(129, 140, 248, 0.25);
+  animation-delay: -7s;
+  animation-duration: 11s;
+}
+
+@keyframes tk-future-orb-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(12px, -24px, 0) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-future-light,
+  .tk-future-orb {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
 /* P412: Premium purple glass visual system for the future vision cards */
 .tk-future-deck {
   position: relative;
@@ -884,5 +981,60 @@ body {
   .tk-footer-copyright-divider::before {
     animation: none !important;
     opacity: 0.75;
+  }
+}
+
+/* P520: Planner cards expand from one measured shared origin */
+.tk-planner-cards {
+  perspective: 1400px;
+}
+
+.tk-planner-card {
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.tk-planner-cards:not(.is-visible) .tk-planner-card {
+  opacity: 0;
+}
+
+@keyframes tk-planner-card-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(
+      var(--planner-start-x, 0px),
+      var(--planner-start-y, 0px),
+      0
+    ) rotateY(85deg) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+.tk-planner-cards.is-visible .tk-planner-card {
+  animation: tk-planner-card-enter 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tk-planner-cards.is-visible .tk-planner-card:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.tk-planner-cards.is-visible .tk-planner-card:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+.tk-planner-cards.is-visible .tk-planner-card:nth-child(4) {
+  animation-delay: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-planner-cards:not(.is-visible) .tk-planner-card,
+  .tk-planner-cards.is-visible .tk-planner-card {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
   }
 }

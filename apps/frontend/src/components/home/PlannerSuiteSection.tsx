@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 const plannerTools = [
@@ -71,6 +72,48 @@ function PlannerIcon({ name }: { name: (typeof plannerTools)[number]['icon'] }) 
 
 export function PlannerSuiteSection() {
   const { t, direction } = useLocale();
+  const cardsGridRef = useRef<HTMLDivElement | null>(null);
+  const [cardsEntered, setCardsEntered] = useState(false);
+
+  useEffect(() => {
+    const grid = cardsGridRef.current;
+
+    if (!grid) return;
+
+    if (!('IntersectionObserver' in window)) {
+      setCardsEntered(true);
+      return;
+    }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) {
+            setCardsEntered(false);
+            return;
+          }
+
+          const cards = grid.querySelectorAll<HTMLElement>('.tk-planner-card');
+          const gridRect = grid.getBoundingClientRect();
+          const originX = gridRect.left + gridRect.width / 2;
+          const originY = gridRect.top + gridRect.height / 2;
+
+          cards.forEach((card) => {
+            const rect = card.getBoundingClientRect();
+            const cardCenterX = rect.left + rect.width / 2;
+            const cardCenterY = rect.top + rect.height / 2;
+
+            card.style.setProperty('--planner-start-x', `${originX - cardCenterX}px`);
+            card.style.setProperty('--planner-start-y', `${originY - cardCenterY}px`);
+          });
+
+          setCardsEntered(true);
+        },
+        { threshold: 0.15 }
+      );
+    observer.observe(grid);
+
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section id="planners" dir={direction} className="relative overflow-hidden bg-gradient-to-b from-white via-[#f8f7ff] to-white py-20 sm:py-28">
@@ -93,13 +136,16 @@ export function PlannerSuiteSection() {
         </header>
 
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div
+            ref={cardsGridRef}
+            className={`tk-planner-cards grid grid-cols-1 gap-4 sm:grid-cols-2 ${cardsEntered ? 'is-visible' : ''}`}
+          >
             {plannerTools.map((tool) => (
-              <article key={tool.number} className="group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-6 shadow-[0_12px_35px_rgba(46,30,90,0.07)] ring-1 ring-slate-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(46,30,90,0.12)]">
+              <article key={tool.number} className="tk-planner-card group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-6 shadow-[0_12px_35px_rgba(46,30,90,0.07)] ring-1 ring-slate-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(46,30,90,0.12)]">
                 <div aria-hidden="true" className={`absolute -left-8 -top-8 h-28 w-28 rounded-full ${tool.background} opacity-70 blur-2xl transition duration-500 group-hover:scale-150`} />
-                <div className="relative">
+                <div className="relative text-center">
                   <div className="flex items-center justify-between">
-                    <span className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl ${tool.background} ${tool.text}`}>
+                    <span className={`absolute left-1/2 inline-flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-2xl ${tool.background} ${tool.text}`}>
                       <PlannerIcon name={tool.icon} />
                     </span>
                     <span className="text-xs font-black tracking-widest text-slate-300">{tool.number}</span>
@@ -107,7 +153,7 @@ export function PlannerSuiteSection() {
                   <h3 className="mt-5 text-lg font-black text-slate-900">{t('planner', `${tool.key}Title`)}</h3>
                   <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t('planner', `${tool.key}English`)}</p>
                   <p className="mt-4 text-sm leading-8 text-slate-600">{t('planner', `${tool.key}Description`)}</p>
-                  <div className={`mt-5 h-1 w-12 rounded-full bg-gradient-to-l ${tool.color} transition-all duration-300 group-hover:w-20`} />
+                  <div className={`mt-5 mx-auto h-1 w-12 rounded-full bg-gradient-to-l ${tool.color} transition-all duration-300 group-hover:w-20`} />
                 </div>
               </article>
             ))}

@@ -1,15 +1,17 @@
-# MSG-SEED: 7c5f068c
+# MSG-SEED: c00647cf
 [APPLY]
 
-# PATCH_ID: 513
+# PATCH_ID: 531
 
-[P513] [EDIT] apps/frontend/src/components/layout/Footer.tsx
-  [OK]   [1/1] applied
+[P531] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+  [OK]   [1/3] applied
+  [OK]   [2/3] applied
+  [OK]   [3/3] applied
 
 ============================================================
-PATCH_ID: 513  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 531  |  OK: 3  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0513-20261219-202535.txt
+[ARCH] _work\applied\P0531-20261219-214157.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,12 +23,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 6 files
+MODIFIED: 8 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
-  apps/frontend/src/components/layout/Footer.tsx
+  apps/frontend/src/app/globals.css
+  apps/frontend/src/components/home/FeaturesSection.tsx
+  apps/frontend/src/components/home/PlannerSuiteSection.tsx
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 236
-LAST: P513  OK:1  SKIP:0  FAIL:0
+LAST: P531  OK:3  SKIP:0  FAIL:0
