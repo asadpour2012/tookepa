@@ -44,7 +44,7 @@ export function StarDetailPanel() {
       id="star-detail-panel"
       dir={direction}
       aria-label={labels.personality}
-      className="liquid-glass-strong absolute inset-x-4 bottom-4 z-10 max-h-[min(70dvh,32rem)] overflow-y-auto rounded-2xl p-5 text-white shadow-2xl sm:inset-x-auto sm:start-6 sm:top-1/2 sm:bottom-auto sm:w-80 sm:max-h-[calc(100dvh-3rem)] sm:-translate-y-1/2 sm:p-6"
+      className="liquid-glass-strong absolute inset-x-4 bottom-4 z-10 max-h-[min(70dvh,32rem)] overflow-y-auto rounded-2xl p-5 text-white shadow-2xl sm:inset-x-auto sm:end-6 sm:top-1/2 sm:bottom-auto sm:w-80 sm:max-h-[calc(100dvh-3rem)] sm:-translate-y-1/2 sm:p-6"
     >
       <button
         type="button"

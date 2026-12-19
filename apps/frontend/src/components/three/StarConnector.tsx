@@ -37,13 +37,13 @@ export function StarConnector() {
     let targetX = 0, targetY = 0, targetZ = 0;
     if (panelEl) {
       const rect = panelEl.getBoundingClientRect();
-      // Mobile panel is anchored at the bottom; desktop panel uses the
-      // logical start edge, which changes with the active text direction.
+      // Mobile panel is anchored at the bottom; desktop panel is placed
+      // opposite the text direction and connects through its inner edge.
       const isMobileBottomPanel = rect.top > size.height * 0.55;
       const isRTL = document.documentElement.dir === 'rtl';
       const panelX = isMobileBottomPanel
         ? rect.left + rect.width / 2
-        : isRTL ? rect.left : rect.right;
+        : isRTL ? rect.right : rect.left;
       const panelY = isMobileBottomPanel
         ? rect.top
         : rect.top + rect.height / 2;

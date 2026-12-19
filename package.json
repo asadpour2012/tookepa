@@ -12,6 +12,8 @@
     "dev:frontend": "npm run dev --workspace=apps/frontend",
     "build:backend": "npm run build --workspace=apps/backend",
     "build:frontend": "npm run build --workspace=apps/frontend",
+    "check:i18n": "npm run check:i18n --workspace=apps/frontend",
+    "validate:frontend": "npm run validate --workspace=apps/frontend",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
     "db:migrate": "npm run prisma:migrate --workspace=apps/backend",

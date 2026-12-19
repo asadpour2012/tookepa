@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run check:i18n && next build",
     "start": "next start",
     "lint": "next lint",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "check:i18n": "node scripts/check-i18n.cjs",
+    "validate": "npm run check:i18n && npm run type-check && npm run build"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -1,37 +1,18 @@
-# MSG-SEED: bb5794aa
+# MSG-SEED: a1640613
 [APPLY]
 
-# PATCH_ID: 314
+# PATCH_ID: 469
 
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
-  [OK]   [1/1] applied
-[P314] [EDIT] apps/frontend/src/components/ui/StarDetailPanel.tsx
+[P469] [PYTHON] Replace illustrative testimonial labels and complete four-language names
+  | Updated 40 names, removed role labels, and added four sample notices.
+  [OK]   exit 0
+[P469] [EDIT] apps/frontend/src/components/home/TestimonialsSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 314  |  OK: 12  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 469  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0314-20261218-231335.txt
+[ARCH] _work\applied\P0469-20261219-154943.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -43,20 +24,26 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 14 files
+MODIFIED: 22 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
+  _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/lab/constellation/page.tsx
+  apps/frontend/package.json
+  apps/frontend/src/components/home/TestimonialsSection.tsx
   apps/frontend/src/components/three/StarConnector.tsx
   apps/frontend/src/components/ui/StarDetailPanel.tsx
+  apps/frontend/src/i18n/messages.ts
   apps/frontend/tsconfig.tsbuildinfo
+  package.json
+  .github/
   apps/backend/migrations/app/20261217T1524_add_wallet_foundation/
   apps/backend/migrations/snapshots/2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326/
   apps/backend/src/modules/wallet/
+  apps/frontend/I18N_DEVELOPMENT.md
+  apps/frontend/public/images/testimonials/
+  apps/frontend/scripts/
   apps/frontend/src/components/home/PlannerSuiteSection.tsx
   apps/frontend/src/lib/constellation-localization.ts
-  apps/frontend/src/lib/constellation-skill-translation-data.ts
-  apps/frontend/src/lib/constellation-translation-data.ts
-TOTAL FILES: 231
-LAST: P314  OK:12  SKIP:0  FAIL:0
+TOTAL FILES: 234
+LAST: P469  OK:2  SKIP:0  FAIL:0

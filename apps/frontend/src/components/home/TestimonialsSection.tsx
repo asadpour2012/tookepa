@@ -5,37 +5,21 @@ import { useLocale } from '@/i18n/LocaleProvider';
 
 const testimonials = Array.from({ length: 10 }, (_, index) => index + 1);
 
-const avatarPalettes = [
-  { background: '#EDE9FE', skin: '#D9A17D', hair: '#382B48', shirt: '#7652B5' },
-  { background: '#FCE7F3', skin: '#E8B995', hair: '#49352E', shirt: '#C45A91' },
-  { background: '#DBEAFE', skin: '#B97955', hair: '#292D3B', shirt: '#4778B8' },
-  { background: '#FEF3C7', skin: '#F0C7A1', hair: '#6B4936', shirt: '#C58A36' },
-  { background: '#D1FAE5', skin: '#9B6548', hair: '#30251F', shirt: '#398C71' },
-  { background: '#F3E8FF', skin: '#E3B18D', hair: '#49302A', shirt: '#9361B9' },
-  { background: '#FFE4D6', skin: '#C98B67', hair: '#302B2A', shirt: '#C66D50' },
-  { background: '#E0F2FE', skin: '#E8B995', hair: '#514039', shirt: '#3F87A8' },
-  { background: '#FCE7F3', skin: '#A96E4F', hair: '#28212B', shirt: '#A64E80' },
-  { background: '#EDE9FE', skin: '#DDAA83', hair: '#49382D', shirt: '#6651A5' },
+// Illustrative Pexels portraits; these people are not Tookepa users or quote authors.
+const profilePhotos = [
+  'https://images.pexels.com/photos/16739529/pexels-photo-16739529/free-photo-of-portrait-of-a-young-woman-wearing-a-brown-headscarf.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/16739530/pexels-photo-16739530/free-photo-of-portrait-of-woman-in-hijab.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/13108275/pexels-photo-13108275.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/31977002/pexels-photo-31977002/free-photo-of-fashionable-woman-with-scarf-in-tehran-portrait.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/34737728/pexels-photo-34737728/free-photo-of-elegant-portrait-of-a-woman-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/31977069/pexels-photo-31977069/free-photo-of-stylish-portrait-of-a-man-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/32069026/pexels-photo-32069026/free-photo-of-smiling-man-in-glasses-portrait-in-tehran-studio.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/31977334/pexels-photo-31977334/free-photo-of-elegant-portrait-of-woman-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/5887427/pexels-photo-5887427.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/11096855/pexels-photo-11096855.jpeg?auto=compress&cs=tinysrgb&w=320',
 ] as const;
 
-// Locally hosted illustrative stock portraits photographed in Iran.
-// These people are not Tookepa users or the authors of the displayed testimonials.
-const profilePhotos = [
-  '/images/testimonials/iran-woman-tabriz-01.jpg',
-  '/images/testimonials/iran-woman-tabriz-02.jpg',
-  '/images/testimonials/iran-man-tehran-01.jpg',
-  '/images/testimonials/iran-woman-tehran-01.jpg',
-  '/images/testimonials/iran-woman-tehran-02.jpg',
-  '/images/testimonials/iran-man-tehran-02.jpg',
-  '/images/testimonials/iran-man-tehran-03.jpg',
-  '/images/testimonials/iran-woman-tehran-03.jpg',
-  '/images/testimonials/iran-man-tehran-04.jpg',
-  '/images/testimonials/iran-man-tehran-05.jpg',
-];
-
 function ProfileAvatar({ index }: { index: number }) {
-  const palette = avatarPalettes[index % avatarPalettes.length];
-
   return (
     <img
       src={profilePhotos[index % profilePhotos.length]}
@@ -45,7 +29,6 @@ function ProfileAvatar({ index }: { index: number }) {
       decoding="async"
       referrerPolicy="no-referrer"
       className="h-full w-full object-cover object-center"
-      style={{ backgroundColor: palette.background }}
     />
   );
 }
@@ -102,6 +85,9 @@ export function TestimonialsSection() {
           <p className="mt-5 text-base leading-9 text-gray-600 sm:text-lg">
             {t('testimonials', 'description')}
           </p>
+          <p className="mt-3 text-xs leading-6 text-gray-500 sm:text-sm">
+            {t('testimonials', 'sampleDisclosure')}
+          </p>
         </header>
 
         <div className="mx-auto max-w-4xl">
@@ -129,7 +115,7 @@ export function TestimonialsSection() {
             </button>
 
             <div
-              className="relative h-[390px] overflow-hidden sm:h-[370px]"
+              className="relative h-[430px] overflow-hidden md:h-[390px]"
               onTouchStart={(event) => {
               touchStartX.current = event.touches[0]?.clientX ?? null;
             }}
@@ -148,11 +134,12 @@ export function TestimonialsSection() {
               touchStartX.current = null;
             }}
           >
-            {[0, 1, 2].map((depth) => {
+            {[0, 1].map((depth) => {
               const testimonialIndex =
                 (activeIndex + depth) % testimonials.length;
               const testimonial = testimonials[testimonialIndex];
               const testimonialAuthor = t('testimonials', `item${testimonial}Author`);
+
               const testimonialQuote = t('testimonials', `item${testimonial}Quote`);
 
               return (
@@ -160,38 +147,29 @@ export function TestimonialsSection() {
                   key={`${testimonial}-${activeIndex}`}
                   aria-hidden="false"
                   aria-live={depth === 0 ? 'polite' : undefined}
-                  className={`absolute top-0 h-full w-[40%] overflow-hidden rounded-2xl border p-3 transition-all duration-500 ease-out sm:rounded-3xl sm:p-5 ${
-                    depth === 0
-                      ? 'border-purple-200 bg-gradient-to-br from-white to-purple-50 shadow-[0_16px_45px_rgba(88,28,135,0.14)]'
-                      : depth === 1
-                        ? 'border-purple-100 bg-white shadow-[0_10px_30px_rgba(88,28,135,0.10)]'
-                        : 'border-fuchsia-100 bg-fuchsia-50 shadow-[0_8px_24px_rgba(88,28,135,0.08)]'
-                  }`}
+                  className="absolute top-0 h-full w-[64%] overflow-hidden rounded-3xl border border-purple-100 bg-white p-5 shadow-[0_14px_38px_rgba(54,34,90,0.09)] transition-all duration-500 ease-out sm:p-6"
                   style={{
-                    right: `${depth * 40}%`,
-                    zIndex: 3 - depth,
-                    opacity: depth === 2 ? 0.9 : 1,
+                    [direction === 'rtl' ? 'right' : 'left']: `${depth * 66.6667}%`,
+                    zIndex: 2 - depth,
                   }}
                 >
-                  <div className="flex justify-center">
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl border-2 border-white shadow-md sm:h-16 sm:w-16">
+                  <div className="flex h-full items-start gap-4">
+                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-2 ring-purple-100 sm:h-14 sm:w-14">
                       <ProfileAvatar index={testimonialIndex} />
                     </div>
-                  </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-extrabold leading-6 text-slate-900 sm:text-base">
+                        {testimonialAuthor}
+                      </p>
 
-                  <div className="mt-3 pt-3 sm:mt-5 sm:pt-4">
-                    <span
-                      aria-hidden="true"
-                      className="block text-3xl font-black leading-none text-purple-200 sm:text-4xl"
-                    >
-                      «
-                    </span>
-                    <p
-                      key={`${activeIndex}-${depth}`}
-                      className="mt-2 text-[10px] leading-6 text-gray-700 sm:text-sm sm:leading-7"
-                    >
-                      {testimonialQuote}
-                    </p>
+                      <span aria-hidden="true" className="mt-4 block text-3xl font-black leading-none text-purple-300">“</span>
+                      <p
+                        key={`${activeIndex}-${depth}`}
+                        className="mt-1 text-xs leading-7 text-slate-600 sm:text-[13px] sm:leading-7"
+                      >
+                        {testimonialQuote}
+                      </p>
+                    </div>
                   </div>
                 </article>
               );
