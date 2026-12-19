@@ -703,24 +703,27 @@ body {
 
 .tk-footer-ring {
   position: absolute;
-  width: 82px;
-  height: 82px;
-  border: 1px solid rgba(192, 132, 252, 0.13);
+  width: 140px;
+  height: 140px;
+  border: 1px solid rgba(192, 132, 252, 0.18);
   border-radius: 50%;
-  box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.035), 0 0 18px rgba(168, 85, 247, 0.045);
+  box-shadow: inset 0 0 22px rgba(168, 85, 247, 0.05), 0 0 22px rgba(168, 85, 247, 0.07);
   animation: tk-footer-ring-pulse 12s ease-in-out infinite;
 }
 
 .tk-footer-ring--one {
   top: 12%;
-  right: 8%;
+  left: -105px;
+  width: 220px;
+  height: 220px;
 }
 
 .tk-footer-ring--two {
-  bottom: 8%;
-  left: 8%;
-  width: 116px;
-  height: 116px;
+  top: 18%;
+  right: -115px;
+  left: auto;
+  width: 250px;
+  height: 250px;
   animation-delay: -6s;
 }
 
@@ -837,6 +840,48 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .tk-footer-heading::after {
+    animation: none !important;
+    opacity: 0.75;
+  }
+}
+
+/* P505: Animated luminous divider above footer copyright */
+.tk-footer-copyright-divider::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(168, 85, 247, 0.25) 20%,
+    rgba(192, 132, 252, 0.95) 45%,
+    rgba(244, 114, 182, 0.95) 55%,
+    rgba(192, 132, 252, 0.25) 80%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  background-position: 100% 50%;
+  box-shadow: 0 0 7px rgba(192, 132, 252, 0.25);
+  animation: tk-footer-copyright-shimmer 6s ease-in-out infinite;
+}
+
+@keyframes tk-footer-copyright-shimmer {
+  0%, 100% {
+    background-position: 100% 50%;
+    opacity: 0.45;
+    box-shadow: 0 0 4px rgba(192, 132, 252, 0.15);
+  }
+  50% {
+    background-position: 0% 50%;
+    opacity: 1;
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-footer-copyright-divider::before {
     animation: none !important;
     opacity: 0.75;
   }
