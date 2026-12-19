@@ -60,6 +60,15 @@ const footerGroups: Array<{
   }>;
 }> = [
   {
+    title: 'ecosystemTitle',
+    links: [
+      { label: 'future', href: '/#future', icon: 'compass' },
+      { label: 'opportunities', href: '/#future', icon: 'briefcase' },
+      { label: 'partnerships', href: '/#future', icon: 'handshake' },
+      { label: 'specialists', href: '/#future', icon: 'user' },
+    ],
+  },
+  {
     title: 'growthTitle',
     links: [
       { label: 'services', href: '/#features', icon: 'sparkles' },
@@ -67,15 +76,6 @@ const footerGroups: Array<{
       { label: 'usage', href: '/#how-it-works', icon: 'route' },
       { label: 'testimonials', href: '/#testimonials', icon: 'message' },
       { label: 'sampleReport', href: '/sample-report', icon: 'file' },
-    ],
-  },
-  {
-    title: 'ecosystemTitle',
-    links: [
-      { label: 'future', href: '/#future', icon: 'compass' },
-      { label: 'opportunities', href: '/#future', icon: 'briefcase' },
-      { label: 'partnerships', href: '/#future', icon: 'handshake' },
-      { label: 'specialists', href: '/#future', icon: 'user' },
     ],
   },
   {
