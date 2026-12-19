@@ -97,17 +97,38 @@ export function Footer() {
   return (
     <footer
       dir={direction}
-      className="relative overflow-hidden border-t border-white/10 bg-[#17102c] py-16 text-white"
+      className="tk-footer relative isolate overflow-hidden border-t border-white/10 bg-[#17102c] py-14 text-white sm:py-16"
     >
-      <div className="pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-[#39296a]/20 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-[#83205e]/20 blur-3xl" />
+      <div
+        aria-hidden="true"
+        className="tk-footer-glow tk-footer-glow--left pointer-events-none absolute -left-32 top-0 h-80 w-80 rounded-full bg-[#39296a]/30 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="tk-footer-glow tk-footer-glow--right pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-[#83205e]/30 blur-3xl"
+      />
 
-      <div className="container relative mx-auto px-4">
+      <div aria-hidden="true" className="tk-footer-decor pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <span className="tk-footer-orb tk-footer-orb--one" />
+        <span className="tk-footer-orb tk-footer-orb--two" />
+        <span className="tk-footer-orb tk-footer-orb--three" />
+        <span className="tk-footer-orb tk-footer-orb--four" />
+        <span className="tk-footer-ring tk-footer-ring--one" />
+        <span className="tk-footer-ring tk-footer-ring--two" />
+        <span className="tk-footer-star tk-footer-star--one">✦</span>
+        <span className="tk-footer-star tk-footer-star--two">✧</span>
+        <span className="tk-footer-star tk-footer-star--three">✦</span>
+        <span className="tk-footer-star tk-footer-star--four">✧</span>
+        <span className="tk-footer-star tk-footer-star--five">✦</span>
+        <span className="tk-footer-star tk-footer-star--six">✧</span>
+      </div>
+
+      <div className="container relative z-10 mx-auto px-4">
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Link
               href="/"
-              className="inline-flex items-center gap-3"
+              className="inline-flex flex-col items-start gap-2"
               aria-label={t('navigation', 'homeAriaLabel')}
             >
               <Image
@@ -118,7 +139,7 @@ export function Footer() {
                 unoptimized
                 className="h-12 w-12 shrink-0 object-contain"
               />
-              <span className="bg-gradient-to-l from-[#83205e] to-[#39296a] bg-clip-text text-3xl font-black text-transparent">
+              <span className="text-3xl font-black text-white">
                 tookepa
               </span>
             </Link>
@@ -134,7 +155,7 @@ export function Footer() {
 
           {footerGroups.map((group) => (
             <div key={group.title}>
-              <h2 className="mb-5 text-sm font-bold text-white">
+              <h2 className="tk-footer-heading mb-5 text-sm font-bold text-white">
                 {t('footer', group.title)}
               </h2>
               <ul className="space-y-3 text-sm text-white/60">

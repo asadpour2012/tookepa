@@ -583,3 +583,261 @@ body {
     animation: none !important;
   }
 }
+
+/* P500: Subtle animated ambient lighting for the site footer */
+.tk-footer::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 18% 35%, rgba(91, 61, 166, 0.24), transparent 38%),
+    radial-gradient(ellipse at 78% 62%, rgba(151, 38, 112, 0.20), transparent 40%),
+    radial-gradient(ellipse at 52% 12%, rgba(75, 48, 132, 0.13), transparent 36%);
+  background-size: 140% 140%;
+  animation: tk-footer-ambient 22s ease-in-out infinite alternate;
+}
+
+.tk-footer-glow {
+  z-index: 0;
+  opacity: 0.65;
+  will-change: transform, opacity;
+}
+
+.tk-footer-glow--left {
+  animation: tk-footer-glow-left 19s ease-in-out infinite alternate;
+}
+
+.tk-footer-glow--right {
+  animation: tk-footer-glow-right 23s ease-in-out infinite alternate;
+}
+
+.tk-footer > .container {
+  z-index: 1;
+}
+
+@keyframes tk-footer-ambient {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(2%, 2%, 0) scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes tk-footer-glow-left {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.92);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(42px, 28px, 0) scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes tk-footer-glow-right {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.08);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(-48px, -32px, 0) scale(0.9);
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-footer::before,
+  .tk-footer-glow {
+    animation: none !important;
+    will-change: auto;
+  }
+}
+
+/* P501: Quiet floating orbs, luminous rings and twinkling stars */
+.tk-footer-orb {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 1px solid rgba(216, 180, 254, 0.32);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(216, 180, 254, 0.24), rgba(168, 85, 247, 0.035) 68%, transparent 72%);
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.12);
+  animation: tk-footer-orb-breathe 8s ease-in-out infinite, tk-footer-orb-drift 18s ease-in-out infinite;
+}
+
+.tk-footer-orb--one {
+  top: 18%;
+  left: 12%;
+  width: 13px;
+  height: 13px;
+}
+
+.tk-footer-orb--two {
+  top: 28%;
+  right: 16%;
+  width: 8px;
+  height: 8px;
+  animation-delay: -2s, -5s;
+}
+
+.tk-footer-orb--three {
+  bottom: 20%;
+  left: 43%;
+  width: 17px;
+  height: 17px;
+  animation-delay: -4s, -8s;
+}
+
+.tk-footer-orb--four {
+  right: 35%;
+  bottom: 16%;
+  width: 6px;
+  height: 6px;
+  animation-delay: -1s, -11s;
+}
+
+.tk-footer-ring {
+  position: absolute;
+  width: 82px;
+  height: 82px;
+  border: 1px solid rgba(192, 132, 252, 0.13);
+  border-radius: 50%;
+  box-shadow: inset 0 0 18px rgba(168, 85, 247, 0.035), 0 0 18px rgba(168, 85, 247, 0.045);
+  animation: tk-footer-ring-pulse 12s ease-in-out infinite;
+}
+
+.tk-footer-ring--one {
+  top: 12%;
+  right: 8%;
+}
+
+.tk-footer-ring--two {
+  bottom: 8%;
+  left: 8%;
+  width: 116px;
+  height: 116px;
+  animation-delay: -6s;
+}
+
+.tk-footer-star {
+  position: absolute;
+  color: rgba(221, 190, 255, 0.48);
+  font-size: 15px;
+  line-height: 1;
+  text-shadow: 0 0 7px rgba(192, 132, 252, 0.35);
+  animation: tk-footer-star-twinkle 4.5s ease-in-out infinite, tk-footer-star-float 11s ease-in-out infinite;
+}
+
+.tk-footer-star--one { top: 22%; left: 28%; }
+.tk-footer-star--two { top: 16%; right: 29%; font-size: 19px; animation-delay: -1s, -3s; }
+.tk-footer-star--three { top: 62%; left: 7%; font-size: 12px; animation-delay: -2.5s, -5s; }
+.tk-footer-star--four { right: 12%; bottom: 25%; font-size: 18px; animation-delay: -0.8s, -7s; }
+.tk-footer-star--five { bottom: 14%; left: 61%; font-size: 11px; animation-delay: -3s, -2s; }
+.tk-footer-star--six { top: 48%; right: 45%; font-size: 13px; animation-delay: -1.7s, -6s; }
+
+@keyframes tk-footer-orb-breathe {
+  0%, 100% {
+    opacity: 0.22;
+    box-shadow: 0 0 5px rgba(168, 85, 247, 0.07);
+  }
+  50% {
+    opacity: 0.72;
+    box-shadow: 0 0 17px rgba(192, 132, 252, 0.25);
+  }
+}
+
+@keyframes tk-footer-orb-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(13px, -17px, 0); }
+}
+
+@keyframes tk-footer-ring-pulse {
+  0%, 100% {
+    opacity: 0.18;
+    transform: scale(0.92);
+    border-color: rgba(192, 132, 252, 0.09);
+  }
+  50% {
+    opacity: 0.58;
+    transform: scale(1.08);
+    border-color: rgba(216, 180, 254, 0.25);
+  }
+}
+
+@keyframes tk-footer-star-twinkle {
+  0%, 100% {
+    opacity: 0.2;
+    text-shadow: 0 0 3px rgba(192, 132, 252, 0.16);
+  }
+  50% {
+    opacity: 0.9;
+    text-shadow: 0 0 12px rgba(216, 180, 254, 0.7);
+  }
+}
+
+@keyframes tk-footer-star-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(5px, -9px, 0) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-footer-orb,
+  .tk-footer-ring,
+  .tk-footer-star {
+    animation: none !important;
+  }
+}
+
+/* P502: Animated luminous underline for footer column headings */
+.tk-footer-heading {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 12px;
+}
+
+.tk-footer-heading::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(168, 85, 247, 0.12) 0%,
+    rgba(192, 132, 252, 0.9) 35%,
+    rgba(244, 114, 182, 0.85) 50%,
+    rgba(192, 132, 252, 0.9) 65%,
+    rgba(168, 85, 247, 0.12) 100%
+  );
+  background-size: 220% 100%;
+  box-shadow: 0 0 7px rgba(192, 132, 252, 0.24);
+  transform-origin: center;
+  animation: tk-footer-heading-line 5s ease-in-out infinite;
+}
+
+@keyframes tk-footer-heading-line {
+  0%, 100% {
+    background-position: 100% 50%;
+    opacity: 0.48;
+    box-shadow: 0 0 4px rgba(192, 132, 252, 0.16);
+  }
+  50% {
+    background-position: 0% 50%;
+    opacity: 1;
+    box-shadow: 0 0 11px rgba(192, 132, 252, 0.48);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-footer-heading::after {
+    animation: none !important;
+    opacity: 0.75;
+  }
+}
