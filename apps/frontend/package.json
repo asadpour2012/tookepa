@@ -9,6 +9,7 @@
     "lint": "next lint",
     "type-check": "tsc --noEmit",
     "check:i18n": "node scripts/check-i18n.cjs",
+    "update:i18n-baseline": "node scripts/check-i18n.cjs --update-warning-baseline",
     "validate": "npm run check:i18n && npm run type-check && npm run build"
   },
   "dependencies": {

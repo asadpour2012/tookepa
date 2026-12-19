@@ -431,6 +431,21 @@ const fa = {
     ctaDescription: "همین حالا ارزیابی رایگان را شروع کن و قدم اول را برای شناخت بهتر توانمندی‌هایت بردار.",
     ctaButton: "شروع ارزیابی رایگان",
   },
+  admin: {
+    title: 'نمای کلی',
+    totalInvites: 'کل دعوت‌ها',
+    pending: 'در انتظار',
+    approved: 'تأیید شده',
+    rejected: 'رد شده',
+    name: 'نام',
+    mobile: 'موبایل',
+    role: 'نقش',
+    status: 'وضعیت',
+    empty: 'داده‌ای نیست',
+    parent: 'والد',
+    school: 'مدرسه',
+    error: 'خطا',
+  },
 } as const;
 
 const en = {
@@ -863,6 +878,21 @@ const en = {
     ctaTitle: "Ready to explore your path?",
     ctaDescription: "Start the free assessment now and take the first step toward understanding your capabilities.",
     ctaButton: "Start free assessment",
+  },
+  admin: {
+    title: 'Overview',
+    totalInvites: 'Total invitations',
+    pending: 'Pending',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    name: 'Name',
+    mobile: 'Mobile',
+    role: 'Role',
+    status: 'Status',
+    empty: 'No data available',
+    parent: 'Parent',
+    school: 'School',
+    error: 'Error',
   },
 } as const;
 
@@ -1297,6 +1327,21 @@ const ar = {
     ctaDescription: "ابدأ التقييم المجاني الآن واتخذ الخطوة الأولى لفهم قدراتك بصورة أفضل.",
     ctaButton: "ابدأ التقييم المجاني",
   },
+  admin: {
+    title: 'نظرة عامة',
+    totalInvites: 'إجمالي الدعوات',
+    pending: 'قيد الانتظار',
+    approved: 'تمت الموافقة',
+    rejected: 'مرفوضة',
+    name: 'الاسم',
+    mobile: 'رقم الهاتف',
+    role: 'الدور',
+    status: 'الحالة',
+    empty: 'لا توجد بيانات',
+    parent: 'ولي الأمر',
+    school: 'المدرسة',
+    error: 'خطأ',
+  },
 } as const;
 
 const zh = {
@@ -1729,6 +1774,21 @@ const zh = {
     ctaTitle: "准备好探索自己的方向了吗？",
     ctaDescription: "现在开始免费评估，迈出更好了解自身能力的第一步。",
     ctaButton: "开始免费评估",
+  },
+  admin: {
+    title: '概览',
+    totalInvites: '邀请总数',
+    pending: '待处理',
+    approved: '已批准',
+    rejected: '已拒绝',
+    name: '姓名',
+    mobile: '手机号',
+    role: '角色',
+    status: '状态',
+    empty: '暂无数据',
+    parent: '家长',
+    school: '学校',
+    error: '错误',
   },
 } as const;
 

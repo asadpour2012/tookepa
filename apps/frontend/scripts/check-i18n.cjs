@@ -40,12 +40,50 @@ function localeObjects(file) {
 function compare(file, referenceNode, localeNode, label) {
   const reference = properties(unwrap(referenceNode));
   const current = properties(unwrap(localeNode));
-  if (!reference || !current) { report(errors, file, label + ': expected a static dictionary object'); return; }
-  for (const [key, refValue] of reference) {
-    if (!current.has(key)) { report(errors, file, label + ': missing key "' + key + '"'); continue; }
-    if (ts.isObjectLiteralExpression(refValue)) compare(file, refValue, current.get(key), label + '.' + key);
+
+  if (!reference || !current) {
+    report(errors, file, label + ': expected a static dictionary object');
+    return;
   }
-  for (const key of current.keys()) if (!reference.has(key)) report(errors, file, label + ': extra key "' + key + '" (not in fa)');
+
+  for (const [key, refValue] of reference) {
+    const currentValue = current.get(key);
+
+    if (currentValue === undefined) {
+      report(errors, file, label + ': missing key "' + key + '"');
+      continue;
+    }
+
+    if (ts.isObjectLiteralExpression(unwrap(refValue))) {
+      compare(file, refValue, currentValue, label + '.' + key);
+      continue;
+    }
+
+    const sourceValue = unwrap(refValue);
+    const translatedValue = unwrap(currentValue);
+
+    if (
+      !sourceValue ||
+      !(ts.isStringLiteral(sourceValue) || ts.isNoSubstitutionTemplateLiteral(sourceValue)) ||
+      !sourceValue.text.trim()
+    ) {
+      report(errors, file, label + '.' + key + ': Persian source value must be a non-empty string');
+    }
+
+    if (
+      !translatedValue ||
+      !(ts.isStringLiteral(translatedValue) || ts.isNoSubstitutionTemplateLiteral(translatedValue)) ||
+      !translatedValue.text.trim()
+    ) {
+      report(errors, file, label + '.' + key + ': translation must be a non-empty string');
+    }
+  }
+
+  for (const key of current.keys()) {
+    if (!reference.has(key)) {
+      report(errors, file, label + ': extra key "' + key + '" (not in fa)');
+    }
+  }
 }
 function walk(dir, callback) {
   if (!fs.existsSync(dir)) return;
@@ -91,12 +129,15 @@ walk(sourceRoot, (file) => {
     if (ts.isJsxAttribute(node) && node.initializer && textAttrs.has(node.name.getText(source))) {
       const init = node.initializer;
       if (ts.isStringLiteralLike(init) && /[\p{L}\p{N}]/u.test(init.text) && !['true','false','ltr','rtl','button','submit','email','tel','password','search','application'].includes(init.text)) {
-        report(warnings, file, 'textual JSX attribute "' + node.name.getText(source) + '" should use a translation key');
+        report(warnings, file, 'textual JSX attribute "' + node.name.getText(source) + '" contains hardcoded text "' + init.text.slice(0, 60) + '"');
       }
     }
     if (ts.isJsxAttribute(node) && node.name.getText(source) === 'className' && node.initializer) {
       const value = node.initializer.getText(source);
-      if (/(?:text-(?:left|right)|(?:ml|mr|pl|pr|left|right)-[\w/.[\]%-]+)/.test(value)) report(warnings, file, 'physical left/right utility found; review RTL/LTR behavior');
+      const physicalUtilities = [...value.matchAll(/(?:text-(?:left|right)|(?:ml|mr|pl|pr|left|right)-[\w/.[\]%-]+)/g)].map((match) => match[0]);
+      if (physicalUtilities.length) {
+        report(warnings, file, 'physical left/right utilities found: "' + [...new Set(physicalUtilities)].join(', ') + '"');
+      }
     }
     ts.forEachChild(node, visit);
   }
@@ -128,6 +169,40 @@ for (const [section, node] of properties(fa) || []) {
   const used = references.get(section) || new Set();
   for (const key of (properties(node) || new Map()).keys()) if (!used.has(key)) report(warnings, messagesFile, 'possibly unused key: fa.' + section + '.' + key);
 }
+const warningBaselineFile = path.join(__dirname, 'i18n-warning-baseline.json');
+const updateWarningBaseline = process.argv.includes('--update-warning-baseline');
+
+if (updateWarningBaseline) {
+  if (errors.length === 0) {
+    fs.writeFileSync(
+      warningBaselineFile,
+      JSON.stringify([...new Set(warnings)].sort(), null, 2) + '\n',
+      'utf8'
+    );
+    console.log('i18n warning baseline updated: ' + new Set(warnings).size + ' existing warning signature(s)');
+  } else {
+    report(errors, warningBaselineFile, 'cannot update warning baseline while i18n errors exist');
+  }
+} else if (!fs.existsSync(warningBaselineFile)) {
+  report(errors, warningBaselineFile, 'warning baseline is missing; run npm run update:i18n-baseline once and review the generated file');
+} else {
+  try {
+    const baseline = JSON.parse(fs.readFileSync(warningBaselineFile, 'utf8'));
+    if (!Array.isArray(baseline) || baseline.some((item) => typeof item !== 'string')) {
+      throw new Error('expected a JSON array of warning signatures');
+    }
+
+    const knownWarnings = new Set(baseline);
+    const newWarnings = [...new Set(warnings)].filter((warning) => !knownWarnings.has(warning));
+
+    for (const warning of newWarnings) {
+      report(errors, warningBaselineFile, 'new localization warning: ' + warning);
+    }
+  } catch (error) {
+    report(errors, warningBaselineFile, 'invalid warning baseline: ' + error.message);
+  }
+}
+
 for (const item of errors) console.error('ERROR ' + item);
 for (const item of warnings) console.warn('WARN  ' + item);
 console.log('i18n check: ' + errors.length + ' error(s), ' + warnings.length + ' warning(s)');
