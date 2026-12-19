@@ -362,7 +362,7 @@ body {
 .tk-card-deck .tk-drop-card {
   opacity: 1;
   filter: none;
-  transform: none !important;
+  transform: none;
   animation: none !important;
   transition-property: border-color, box-shadow;
   will-change: auto;

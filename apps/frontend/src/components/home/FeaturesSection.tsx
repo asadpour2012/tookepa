@@ -164,25 +164,50 @@ function FeatureCardDeck({ children, className }: {
 
         if (rect.width === 0 || rect.height === 0) return;
 
-        const computedTransform = window.getComputedStyle(card).transform;
-        const finalTransform =
-          computedTransform === 'none' ? 'none' : computedTransform;
-
         const offsetX = centerX - (rect.left + rect.width / 2);
         const offsetY = centerY - (rect.top + rect.height / 2);
-        const layerIndex = index - (cards.length - 1) / 2;
+        const fanAngle = (index - (cards.length - 1) / 2) * 5;
+        const computedTransform = window.getComputedStyle(card).transform;
+        const finalTransform =
+          computedTransform === 'none' ? '' : computedTransform;
+
+        card.style.zIndex = String(cards.length - index);
+        card.style.willChange = 'transform';
 
         const animation = card.animate(
           [
             {
-              transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotateZ(${layerIndex * 2.5}deg) scale(0.94)`,
+              transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotateZ(${fanAngle}deg) scale(0.92) ${finalTransform}`,
+              opacity: 1,
+              filter: 'blur(1px) drop-shadow(0 12px 20px rgba(5,0,25,0.22))',
             },
             {
-              transform: finalTransform,
+              offset: 0.18,
+              transform: `translate3d(${offsetX}px, ${offsetY}px, 0) rotateZ(${fanAngle}deg) scale(0.96) ${finalTransform}`,
+              opacity: 1,
+              filter: 'blur(0.5px) drop-shadow(0 16px 24px rgba(5,0,25,0.24))',
+            },
+            {
+              offset: 0.62,
+              transform: `translate3d(${offsetX * 0.52}px, ${offsetY * 0.52}px, 0) rotateZ(${fanAngle * 0.55}deg) scale(0.9) ${finalTransform}`,
+              opacity: 1,
+              filter: 'blur(1px) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
+            },
+            {
+              offset: 0.84,
+              transform: `translate3d(0, 0, 0) rotateZ(${fanAngle * 0.08}deg) scale(1.018) ${finalTransform}`,
+              opacity: 1,
+              filter: 'blur(0) drop-shadow(0 18px 26px rgba(5,0,25,0.24))',
+            },
+            {
+              offset: 1,
+              transform: finalTransform || 'none',
+              opacity: 1,
+              filter: 'blur(0) drop-shadow(0 0 0 rgba(0,0,0,0))',
             },
           ],
           {
-            duration: 780,
+            duration: 1180,
             delay: 160 + index * 180,
             easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'both',
@@ -203,29 +228,17 @@ function FeatureCardDeck({ children, className }: {
 
         animations.forEach((animation) => animation.cancel());
         activeAnimations = [];
+
+        cards.forEach((card) => {
+          card.style.removeProperty('z-index');
+          card.style.removeProperty('will-change');
+        });
       });
     };
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !isVisible) {
-          isVisible = true;
-          restoreCards();
-        } else if (!entry.isIntersecting && isVisible) {
-          isVisible = false;
-          restoreCards();
-        }
-      },
-      {
-        threshold: 0.1,
-        rootMargin: '0px',
-      },
-    );
-
-    observer.observe(deck);
+    playDealAnimation();
 
     return () => {
-      observer.disconnect();
       isVisible = false;
       restoreCards();
     };
