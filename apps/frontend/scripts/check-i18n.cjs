@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require(require.resolve('typescript', { paths: [process.cwd(), path.resolve(__dirname, '../../..')] }));
+const root = path.resolve(__dirname, '..');
+const sourceRoot = path.join(root, 'src');
+const locales = ['fa', 'en', 'ar', 'zh'];
+const errors = [];
+const warnings = [];
+const report = (list, file, message) => list.push(path.relative(root, file).replaceAll('\\', '/') + ': ' + message);
+
+function nameOf(node) {
+  return ts.isIdentifier(node) || ts.isStringLiteral(node) || ts.isNumericLiteral(node) ? node.text : undefined;
+}
+function properties(node) {
+  if (!node || !ts.isObjectLiteralExpression(node)) return null;
+  const result = new Map();
+  for (const item of node.properties) if (ts.isPropertyAssignment(item)) {
+    const name = nameOf(item.name);
+    if (name !== undefined) result.set(name, item.initializer);
+  }
+  return result;
+}
+function unwrap(node) {
+  while (node && (ts.isAsExpression(node) || ts.isSatisfiesExpression(node) || ts.isParenthesizedExpression(node))) node = node.expression;
+  return node;
+}
+function localeObjects(file) {
+  const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  const found = new Map();
+  for (const statement of source.statements) if (ts.isVariableStatement(statement)) {
+    for (const item of statement.declarationList.declarations) {
+      if (ts.isIdentifier(item.name) && locales.includes(item.name.text)) found.set(item.name.text, unwrap(item.initializer));
+    }
+  }
+  return found;
+}
+function compare(file, referenceNode, localeNode, label) {
+  const reference = properties(unwrap(referenceNode));
+  const current = properties(unwrap(localeNode));
+  if (!reference || !current) { report(errors, file, label + ': expected a static dictionary object'); return; }
+  for (const [key, refValue] of reference) {
+    if (!current.has(key)) { report(errors, file, label + ': missing key "' + key + '"'); continue; }
+    if (ts.isObjectLiteralExpression(refValue)) compare(file, refValue, current.get(key), label + '.' + key);
+  }
+  for (const key of current.keys()) if (!reference.has(key)) report(errors, file, label + ': extra key "' + key + '" (not in fa)');
+}
+function walk(dir, callback) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) { if (!['node_modules', '.next', 'dist', 'build'].includes(entry.name)) walk(file, callback); }
+    else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.endsWith('.d.ts')) callback(file);
+  }
+}
+
+const messagesFile = path.join(sourceRoot, 'i18n/messages.ts');
+const dictionaries = localeObjects(messagesFile);
+const fa = dictionaries.get('fa');
+if (!fa) report(errors, messagesFile, 'Persian (fa) source dictionary not found');
+else for (const locale of locales.filter((value) => value !== 'fa')) {
+  const dictionary = dictionaries.get(locale);
+  if (!dictionary) report(errors, messagesFile, 'locale object "' + locale + '" not found');
+  else compare(messagesFile, fa, dictionary, locale);
+}
+
+const references = new Map();
+const dynamicSections = new Set();
+const textAttrs = new Set(['alt','placeholder','title','aria-label','aria-description','aria-valuetext']);
+walk(sourceRoot, (file) => {
+  const relative = path.relative(sourceRoot, file).replaceAll('\\', '/');
+  if (relative.startsWith('i18n/messages.') || relative.includes('translation-data')) return;
+  const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  function visit(node) {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && ['t','translate'].includes(node.expression.text)) {
+      const [sectionArg, keyArg] = node.arguments;
+      if (sectionArg && ts.isStringLiteralLike(sectionArg)) {
+        const section = sectionArg.text;
+        if (keyArg && ts.isStringLiteralLike(keyArg)) {
+          if (!references.has(section)) references.set(section, new Set());
+          references.get(section).add(keyArg.text);
+        } else if (keyArg) dynamicSections.add(section);
+      }
+    }
+    if (ts.isJsxText(node)) {
+      const value = node.text.replace(/\s+/g, ' ').trim();
+      if (value && /[\p{L}\p{N}]/u.test(value)) report(warnings, file, 'visible JSX text should use a translation key: "' + value.slice(0, 60) + '"');
+    }
+    if (ts.isJsxAttribute(node) && node.initializer && textAttrs.has(node.name.getText(source))) {
+      const init = node.initializer;
+      if (ts.isStringLiteralLike(init) && /[\p{L}\p{N}]/u.test(init.text) && !['true','false','ltr','rtl','button','submit','email','tel','password','search','application'].includes(init.text)) {
+        report(warnings, file, 'textual JSX attribute "' + node.name.getText(source) + '" should use a translation key');
+      }
+    }
+    if (ts.isJsxAttribute(node) && node.name.getText(source) === 'className' && node.initializer) {
+      const value = node.initializer.getText(source);
+      if (/(?:text-(?:left|right)|(?:ml|mr|pl|pr|left|right)-[\w/.[\]%-]+)/.test(value)) report(warnings, file, 'physical left/right utility found; review RTL/LTR behavior');
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+});
+
+walk(path.join(sourceRoot, 'lib'), (file) => {
+  if (!file.includes('translation-data')) return;
+  const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  for (const statement of source.statements) if (ts.isVariableStatement(statement)) {
+    for (const declaration of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(declaration.name) || !declaration.name.text.startsWith('CONSTELLATION_')) continue;
+      for (const [id, entry] of properties(unwrap(declaration.initializer)) || []) {
+        const translations = properties(unwrap(entry));
+        for (const locale of ['en', 'ar', 'zh']) {
+          const value = translations && translations.get(locale);
+          if (!value || !(ts.isStringLiteral(value) || ts.isNoSubstitutionTemplateLiteral(value)) || !value.text.trim()) {
+            report(errors, file, declaration.name.text + '[' + id + ']: missing non-empty "' + locale + '" translation');
+          }
+        }
+        for (const locale of translations?.keys() || []) if (!locales.includes(locale)) report(errors, file, declaration.name.text + '[' + id + ']: unsupported locale key "' + locale + '"');
+      }
+    }
+  }
+});
+
+for (const [section, node] of properties(fa) || []) {
+  if (dynamicSections.has(section)) continue;
+  const used = references.get(section) || new Set();
+  for (const key of (properties(node) || new Map()).keys()) if (!used.has(key)) report(warnings, messagesFile, 'possibly unused key: fa.' + section + '.' + key);
+}
+for (const item of errors) console.error('ERROR ' + item);
+for (const item of warnings) console.warn('WARN  ' + item);
+console.log('i18n check: ' + errors.length + ' error(s), ' + warnings.length + ' warning(s)');
+if (errors.length) process.exitCode = 1;
