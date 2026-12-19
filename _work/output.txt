@@ -1,15 +1,23 @@
-# MSG-SEED: a65a1120
+# MSG-SEED: 9b44383c
 [APPLY]
 
-# PATCH_ID: 322
+# PATCH_ID: 323
 
-[P322] [EDIT] apps/frontend/src/i18n/messages.ts
+[P323] [EDIT] apps/frontend/src/app/(auth)/invite/page.tsx
+  [OK]   [1/1] applied
+[P323] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/1] applied
+[P323] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/1] applied
+[P323] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/1] applied
+[P323] [EDIT] apps/frontend/src/i18n/messages.ts
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 322  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 323  |  OK: 5  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0322-20261219-162237.txt
+[ARCH] _work\applied\P0323-20261219-162954.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,17 +29,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 11 files
-  .idea/workspace.xml
+MODIFIED: 5 files
   PROJECT_CONTEXT.md
-  _work/output.txt
-  apps/frontend/I18N_DEVELOPMENT.md
-  apps/frontend/package.json
-  apps/frontend/scripts/check-i18n.cjs
-  apps/frontend/src/app/(admin)/admin/page.tsx
+  apps/frontend/src/app/(auth)/invite/page.tsx
   apps/frontend/src/i18n/messages.ts
-  apps/frontend/tsconfig.tsbuildinfo
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 236
-LAST: P322  OK:1  SKIP:0  FAIL:0
+LAST: P323  OK:5  SKIP:0  FAIL:0

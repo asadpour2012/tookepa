@@ -446,6 +446,19 @@ const fa = {
     school: 'مدرسه',
     error: 'خطا',
   },
+  invite: {
+    title: 'دعوت به بتای توکپا',
+    description: 'برای دریافت دسترسی زودهنگام، فرم زیر را تکمیل کنید.',
+    successTitle: 'ثبت شد ✅',
+    successDescription: 'درخواست شما ثبت شد. تیم توکپا در اولین فرصت با شما تماس می‌گیرد.',
+    errorPrefix: 'ثبت درخواست دعوت ناموفق بود',
+    role: 'نقش',
+    parent: 'والد/سرپرست',
+    school: 'مدرسه/مشاور',
+    name: 'نام',
+    phone: 'شماره موبایل',
+    submit: 'ثبت درخواست',
+  },
 } as const;
 
 const en = {
@@ -893,6 +906,19 @@ const en = {
     parent: 'Parent',
     school: 'School',
     error: 'Error',
+  },
+  invite: {
+    title: 'Tookepa beta invitation',
+    description: 'Complete the form below to request early access.',
+    successTitle: 'Submitted successfully ✅',
+    successDescription: 'Your request has been submitted. The Tookepa team will contact you as soon as possible.',
+    errorPrefix: 'Invitation request failed',
+    role: 'Role',
+    parent: 'Parent/guardian',
+    school: 'School/counselor',
+    name: 'Name',
+    phone: 'Mobile number',
+    submit: 'Submit request',
   },
 } as const;
 
@@ -1342,6 +1368,19 @@ const ar = {
     school: 'المدرسة',
     error: 'خطأ',
   },
+  invite: {
+    title: 'دعوة إلى النسخة التجريبية من توكبا',
+    description: 'أكمل النموذج أدناه لطلب الوصول المبكر.',
+    successTitle: 'تم التسجيل بنجاح ✅',
+    successDescription: 'تم تسجيل طلبك. سيتواصل معك فريق توكبا في أقرب وقت ممكن.',
+    errorPrefix: 'تعذر تسجيل طلب الدعوة',
+    role: 'الدور',
+    parent: 'الوالد/ولي الأمر',
+    school: 'المدرسة/المستشار',
+    name: 'الاسم',
+    phone: 'رقم الهاتف المحمول',
+    submit: 'إرسال الطلب',
+  },
 } as const;
 
 const zh = {
@@ -1789,6 +1828,19 @@ const zh = {
     parent: '家长',
     school: '学校',
     error: '错误',
+  },
+  invite: {
+    title: 'Tookepa 测试版邀请',
+    description: '请填写以下表单以申请提前体验。',
+    successTitle: '提交成功 ✅',
+    successDescription: '您的申请已提交。Tookepa 团队会尽快与您联系。',
+    errorPrefix: '邀请申请提交失败',
+    role: '角色',
+    parent: '家长/监护人',
+    school: '学校/顾问',
+    name: '姓名',
+    phone: '手机号码',
+    submit: '提交申请',
   },
 } as const;
 

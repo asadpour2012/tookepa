@@ -1,11 +1,13 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocale } from '@/i18n/LocaleProvider';
 
 // P134: Beta invite form (تصمیم ۱۱ — کانال‌های بتا: والدین/مدارس)
 type InviteRole = 'PARENT' | 'SCHOOL';
 
 export default function InvitePage() {
+  const { t, direction } = useLocale();
   const [role, setRole] = useState<InviteRole>('PARENT');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -27,42 +29,42 @@ export default function InvitePage() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setSubmitted(true);
     } catch (err) {
-      setError(`ثبت دعوت ناموفق: ${String(err)}`);
+      setError(`${t('invite', 'errorPrefix')}: ${String(err)}`);
     }
   }
 
   if (submitted) {
     return (
-      <main dir="rtl" className="mx-auto max-w-md p-6">
-        <h1 className="mb-4 text-xl font-bold">ثبت شد ✅</h1>
+      <main dir={direction} className="mx-auto max-w-md p-6">
+        <h1 className="mb-4 text-xl font-bold">{t('invite', 'successTitle')}</h1>
         <p className="text-sm text-gray-600">
-          درخواست شما ثبت شد. تیم tookepa در اولین فرصت با شما تماس می‌گیرد.
+          {t('invite', 'successDescription')}
         </p>
       </main>
     );
   }
 
   return (
-    <main dir="rtl" className="mx-auto max-w-md p-6">
-      <h1 className="mb-6 text-xl font-bold">دعوت به بتای tookepa</h1>
+    <main dir={direction} className="mx-auto max-w-md p-6">
+      <h1 className="mb-6 text-xl font-bold">{t('invite', 'title')}</h1>
       <p className="mb-4 text-sm text-gray-600">
-        برای دریافت دسترسی زودهنگام، فرم زیر را تکمیل کنید.
+        {t('invite', 'description')}
       </p>
       {error && <p className="mb-3 rounded bg-red-50 p-2 text-xs text-red-700">{error}</p>}
       <form onSubmit={onSubmit} className="space-y-4">
         <div>
-          <label className="mb-1 block text-sm font-medium">نقش</label>
+          <label className="mb-1 block text-sm font-medium">{t('invite', 'role')}</label>
           <select
             value={role}
             onChange={(e) => setRole(e.target.value as InviteRole)}
             className="w-full rounded border p-2"
           >
-            <option value="PARENT">والد/سرپرست</option>
-            <option value="SCHOOL">مدرسه/مشاور</option>
+            <option value="PARENT">{t('invite', 'parent')}</option>
+            <option value="SCHOOL">{t('invite', 'school')}</option>
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium">نام</label>
+          <label className="mb-1 block text-sm font-medium">{t('invite', 'name')}</label>
           <input
             required
             value={name}
@@ -71,7 +73,7 @@ export default function InvitePage() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium">شماره موبایل</label>
+          <label className="mb-1 block text-sm font-medium">{t('invite', 'phone')}</label>
           <input
             required
             type="tel"
@@ -92,7 +94,7 @@ export default function InvitePage() {
               <circle cx="10" cy="7" r="4" />
               <path d="M20 8v6m-3-3h6" />
             </svg>
-            <span>ثبت درخواست</span>
+            <span>{t('invite', 'submit')}</span>
           </span>
         </button>
       </form>
