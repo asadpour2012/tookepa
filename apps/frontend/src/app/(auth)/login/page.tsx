@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 import { saveToken, type AuthUser } from '@/lib/auth';
 import { ConstellationScene } from '@/components/three/ConstellationScene';
+import { useLocale } from '@/i18n/LocaleProvider';
 
 interface VerifyResponse {
   accessToken: string;
@@ -13,6 +14,7 @@ interface VerifyResponse {
 }
 
 export default function LoginPage() {
+  const { t, direction } = useLocale();
   const router = useRouter();
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
@@ -35,7 +37,7 @@ export default function LoginPage() {
     setError(null);
 
     if (!/^09\d{9}$/.test(phone)) {
-      setError('شماره موبایل باید با 09 شروع و ۱۱ رقم باشد');
+      setError(t('login', 'invalidPhone'));
       return;
     }
 
@@ -47,7 +49,7 @@ export default function LoginPage() {
       });
       setStep('otp');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'خطا در ارسال کد');
+      setError(err instanceof ApiError ? err.message : t('login', 'sendCodeError'));
     } finally {
       setLoading(false);
     }
@@ -58,7 +60,7 @@ export default function LoginPage() {
     setError(null);
 
     if (!/^\d{6}$/.test(code)) {
-      setError('کد باید ۶ رقم باشد');
+      setError(t('login', 'invalidCode'));
       return;
     }
 
@@ -71,7 +73,7 @@ export default function LoginPage() {
       saveToken(res.accessToken, res.user);
       router.push('/profile');
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'خطا در تأیید کد');
+      setError(err instanceof ApiError ? err.message : t('login', 'verifyCodeError'));
     } finally {
       setLoading(false);
     }
@@ -79,7 +81,7 @@ export default function LoginPage() {
 
   return (
     <main
-      dir="rtl"
+      dir={direction}
       className="relative isolate flex h-screen h-dvh min-h-0 items-center justify-center overflow-hidden bg-[#090615] px-4 py-3 sm:px-6"
     >
       {/* Static galaxy appears immediately, then gives way to the live scene. */}
@@ -126,7 +128,7 @@ export default function LoginPage() {
         <div className="mb-4 shrink-0 text-center">
           <Image
             src="/logo.png"
-            alt="توکپا"
+            alt={t('login', 'logoAlt')}
             width={300}
             height={300}
             unoptimized
@@ -134,7 +136,7 @@ export default function LoginPage() {
             className="mx-auto h-16 w-16 object-contain"
           />
           <p className="text-sm font-medium tracking-wide text-white/75">
-            شبکه هوشمند رشد و ارتباط
+            {t('login', 'tagline')}
           </p>
         </div>
 
@@ -162,12 +164,14 @@ export default function LoginPage() {
             </div>
 
             <h1 className="text-2xl font-extrabold text-white sm:text-[28px]">
-              {step === 'phone' ? 'به توکپا خوش آمدید' : 'تأیید شماره همراه'}
+              {step === 'phone'
+                ? t('login', 'welcomeTitle')
+                : t('login', 'verifyTitle')}
             </h1>
             <p className="mt-3 text-sm leading-7 text-white/65">
               {step === 'phone'
-                ? 'برای ورود به دنیای ارتباط، یادگیری و رشد، شماره موبایل خود را وارد کنید.'
-                : 'کد یک‌بارمصرف ارسال‌شده را وارد کنید تا وارد حساب خود شوید.'}
+                ? t('login', 'phoneDescription')
+                : t('login', 'codeDescription')}
             </p>
           </div>
 
@@ -184,17 +188,17 @@ export default function LoginPage() {
             <form onSubmit={handleRequestOtp} className="space-y-5">
               <label className="block">
                 <span className="mb-2 block text-sm font-medium text-white/85">
-                  شماره موبایل
+                  {t('login', 'phoneLabel')}
                 </span>
                 <input
                   type="tel"
                   inputMode="numeric"
                   autoComplete="tel"
                   dir="ltr"
-                  placeholder="09123456789"
+                  placeholder={t('login', 'phonePlaceholder')}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl border border-white/20 bg-black/20 px-4 py-4 text-left text-base text-white outline-none transition placeholder:text-white/35 focus:border-[#b66aab] focus:ring-2 focus:ring-[#83205e]/40 disabled:opacity-50"
+                  className="w-full rounded-xl border border-white/20 bg-black/20 px-4 py-4 text-start text-base text-white outline-none transition placeholder:text-white/35 focus:border-[#b66aab] focus:ring-2 focus:ring-[#83205e]/40 disabled:opacity-50"
                   maxLength={11}
                   disabled={loading}
                   required
@@ -210,23 +214,27 @@ export default function LoginPage() {
                   <svg className={`h-[18px] w-[18px] ${loading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {loading ? <path d="M21 12a9 9 0 1 1-2.64-6.36" /> : <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>}
                   </svg>
-                  <span>{loading ? 'در حال ارسال کد...' : 'دریافت کد ورود'}</span>
+                  <span>
+                    {loading
+                      ? t('login', 'sendingCode')
+                      : t('login', 'requestCode')}
+                  </span>
                 </span>
               </button>
             </form>
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-5">
               <p className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm leading-6 text-white/75">
-                کد تأیید برای شماره{' '}
+                {t('login', 'codeSentTo')}{' '}
                 <span dir="ltr" className="inline-block font-semibold text-white">
                   {phone}
                 </span>{' '}
-                ارسال شد.
+                {t('login', 'codeSentSuffix')}
               </p>
 
               <label className="block">
                 <span className="mb-2 block text-sm font-medium text-white/85">
-                  کد ۶ رقمی
+                  {t('login', 'codeLabel')}
                 </span>
                 <input
                   type="text"
@@ -254,7 +262,11 @@ export default function LoginPage() {
                   <svg className={`h-[18px] w-[18px] ${loading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     {loading ? <path d="M21 12a9 9 0 1 1-2.64-6.36" /> : <><path d="M9 12l2 2 4-4" /><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" /></>}
                   </svg>
-                  <span>{loading ? 'در حال بررسی...' : 'تأیید کد و ورود'}</span>
+                  <span>
+                    {loading
+                      ? t('login', 'verifyingCode')
+                      : t('login', 'verifyAndLogin')}
+                  </span>
                 </span>
               </button>
 
@@ -273,7 +285,7 @@ export default function LoginPage() {
                     <path d="M12 20h9" />
                     <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" />
                   </svg>
-                  <span>تغییر شماره موبایل</span>
+                  <span>{t('login', 'changePhone')}</span>
                 </span>
               </button>
             </form>
@@ -281,13 +293,13 @@ export default function LoginPage() {
 
           <div className="mt-5 border-t border-white/10 pt-3 text-center">
             <p className="text-xs leading-6 text-white/45">
-              با ورود به توکپا، مسیر تازه‌ای برای شناخت، ارتباط و پیشرفت آغاز می‌کنید.
+              {t('login', 'loginNotice')}
             </p>
           </div>
         </section>
 
         <p className="mt-3 shrink-0 text-[11px] text-white/35">
-          tookepa · مسیر رشد، ارتباط و فرصت
+          {t('login', 'footerTagline')}
         </p>
       </div>
     </main>

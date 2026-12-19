@@ -48,7 +48,7 @@ export default function HomePage() {
         }}
       />
       <Header />
-      <main>
+      <main style={{ overflowAnchor: 'none' }}>
         <HeroSection />
         <FeaturesSection />
         <PlannerSuiteSection />

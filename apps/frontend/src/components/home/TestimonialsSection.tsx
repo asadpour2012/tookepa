@@ -14,9 +14,9 @@ const profilePhotos = [
   'https://images.pexels.com/photos/34737728/pexels-photo-34737728/free-photo-of-elegant-portrait-of-a-woman-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
   'https://images.pexels.com/photos/31977069/pexels-photo-31977069/free-photo-of-stylish-portrait-of-a-man-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
   'https://images.pexels.com/photos/32069026/pexels-photo-32069026/free-photo-of-smiling-man-in-glasses-portrait-in-tehran-studio.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/31977334/pexels-photo-31977334/free-photo-of-elegant-portrait-of-woman-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/8155035/pexels-photo-8155035.jpeg?auto=compress&cs=tinysrgb&w=320',
   'https://images.pexels.com/photos/5887427/pexels-photo-5887427.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/11096855/pexels-photo-11096855.jpeg?auto=compress&cs=tinysrgb&w=320',
+  'https://images.pexels.com/photos/8155035/pexels-photo-8155035.jpeg?auto=compress&cs=tinysrgb&w=320',
 ] as const;
 
 function ProfileAvatar({ index }: { index: number }) {
@@ -59,15 +59,9 @@ export function TestimonialsSection() {
       aria-labelledby="testimonials-title"
       dir={direction}
       className="relative overflow-hidden bg-white py-24 sm:py-28"
+      style={{ overflowAnchor: 'none' }}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-32 top-10 h-80 w-80 rounded-full bg-purple-100/70 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-fuchsia-100/60 blur-3xl"
-      />
+
 
       <div className="container relative mx-auto px-4">
         <header className="mx-auto mb-12 max-w-3xl text-center">
@@ -90,7 +84,42 @@ export function TestimonialsSection() {
           </p>
         </header>
 
-        <div className="mx-auto max-w-4xl">
+        <div className="relative mx-auto max-w-4xl p-4 sm:p-6">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-3 start-[10%] z-10 text-purple-300 animate-bounce [animation-duration:3.2s]"
+          >
+            <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-4-.99L3 21l1.99-5.5A8.4 8.4 0 0 1 4 11.5 8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+              <path d="M9 10h6M9 14h3" />
+            </svg>
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[22%] end-0 z-10 text-fuchsia-300 animate-pulse [animation-duration:1.8s]"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 10h8M8 14h5" />
+              <path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.5-4A7.5 7.5 0 0 1 12 4h1.5a7.5 7.5 0 0 1 7.5 7.5Z" />
+            </svg>
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-8 start-0 z-10 text-purple-400 animate-spin [animation-duration:12s]"
+          >
+            <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M7 8h10M7 12h6" />
+              <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+            </svg>
+          </span>
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-3 end-[16%] z-10 text-fuchsia-400 animate-ping [animation-duration:3.5s]"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m12 20-1.4-1.3C5.4 13.9 2 10.8 2 7a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.8-3.4 6.9-8.6 11.7L12 20Z" />
+            </svg>
+          </span>
           <div className="relative">
             <button
               type="button"
@@ -110,12 +139,12 @@ export function TestimonialsSection() {
               className="absolute -left-11 top-1/2 z-20 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-purple-200 bg-white text-purple-700 shadow-md transition hover:bg-purple-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 sm:-left-14 sm:h-11 sm:w-11"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="m15 18-6 6 6-6" />
+                <path d="m15 18-6-6 6-6" />
               </svg>
             </button>
 
             <div
-              className="relative h-[430px] overflow-hidden md:h-[390px]"
+              className="relative grid overflow-hidden"
               onTouchStart={(event) => {
               touchStartX.current = event.touches[0]?.clientX ?? null;
             }}
@@ -147,13 +176,17 @@ export function TestimonialsSection() {
                   key={`${testimonial}-${activeIndex}`}
                   aria-hidden="false"
                   aria-live={depth === 0 ? 'polite' : undefined}
-                  className="absolute top-0 h-full w-[64%] overflow-hidden rounded-3xl border border-purple-100 bg-white p-5 shadow-[0_14px_38px_rgba(54,34,90,0.09)] transition-all duration-500 ease-out sm:p-6"
+                  className={`${
+                    depth === 0
+                      ? 'relative col-start-1 row-start-1'
+                      : 'absolute top-0'
+                  } w-[64%] overflow-hidden rounded-3xl border border-purple-100/80 bg-white shadow-none p-5 shadow-none transition-all duration-500 ease-out sm:p-6`}
                   style={{
                     [direction === 'rtl' ? 'right' : 'left']: `${depth * 66.6667}%`,
                     zIndex: 2 - depth,
                   }}
                 >
-                  <div className="flex h-full items-start gap-4">
+                  <div className="flex items-start gap-4">
                     <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl ring-2 ring-purple-100 sm:h-14 sm:w-14">
                       <ProfileAvatar index={testimonialIndex} />
                     </div>
