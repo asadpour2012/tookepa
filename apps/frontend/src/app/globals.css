@@ -353,58 +353,32 @@ body {
   }
 }
 
-/* P497: Explicit simultaneous card-deal animation */
+/* P499: Audience cards are animated as one real deck, using viewport-aligned clones */
 .tk-card-deck {
   position: relative;
   isolation: isolate;
 }
 
 .tk-card-deck .tk-drop-card {
-  --tk-stack-x: 0px;
-  --tk-stack-y: 0px;
-  --tk-stack-rotate: 0deg;
   opacity: 1;
   filter: none;
-  transform: translate3d(var(--tk-stack-x), var(--tk-stack-y), 0)
-    rotate(var(--tk-stack-rotate)) scale(0.90);
-  transform-origin: center center;
-  backface-visibility: hidden;
-  will-change: transform;
-  z-index: 1;
+  transform: none !important;
+  animation: none !important;
+  transition-property: border-color, box-shadow;
+  will-change: auto;
 }
 
 .tk-card-deck .tk-drop-card > * {
   opacity: 1;
-  transition: none;
-}
-
-.tk-card-deck--dealt .tk-drop-card {
-  animation: tk-audience-card-deal 900ms cubic-bezier(0.22, 0.72, 0.18, 1) both !important;
-  animation-delay: 0ms !important;
-  animation-play-state: running !important;
-}
-
-.tk-card-deck--dealt .tk-drop-card > * {
-  opacity: 1;
-  transition: none;
-}
-
-@keyframes tk-audience-card-deal {
-  0% {
-    transform: translate3d(var(--tk-stack-x), var(--tk-stack-y), 0)
-      rotate(var(--tk-stack-rotate)) scale(0.90);
-  }
-
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tk-card-deck .tk-drop-card,
-  .tk-card-deck--dealt .tk-drop-card {
-    animation: none;
-    transform: none;
+  .tk-card-deck .tk-drop-card {
+    opacity: 1;
+    filter: none;
+    transform: none !important;
+    animation: none !important;
+    transition: none;
     will-change: auto;
   }
 
