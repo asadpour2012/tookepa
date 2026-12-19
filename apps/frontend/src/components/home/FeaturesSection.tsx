@@ -670,32 +670,31 @@ export function FeaturesSection() {
     const section = deck!.closest<HTMLElement>('.tk-future-section');
     if (!section) return;
 
-    const deckRect = deck!.getBoundingClientRect();
-    const sectionRect = section.getBoundingClientRect();
-
     const layer = document.createElement('div');
     layer.setAttribute('aria-hidden', 'true');
 
+    // Measure the section center in viewport coordinates before creating the layer.
+    const sectionRect = section.getBoundingClientRect();
+    const originX = sectionRect.left + sectionRect.width / 2;
+    const originY = sectionRect.top + sectionRect.height / 2;
+
+    // The fixed layer and card destinations now share viewport coordinates.
     Object.assign(layer.style, {
-      position: 'absolute',
+      position: 'fixed',
       inset: '0',
-      width: '100%',
-      height: '100%',
-      zIndex: '20',
-      overflow: 'hidden',
+      width: '100vw',
+      height: '100vh',
+      zIndex: '99999',
+      overflow: 'visible',
       pointerEvents: 'none',
       perspective: '1250px',
       perspectiveOrigin: '50% 42%',
       transformStyle: 'preserve-3d',
     });
 
-    section.appendChild(layer);
+    document.body.appendChild(layer);
     animationLayer = layer;
-    const layerRect = layer.getBoundingClientRect();
-    const sectionCenterX = sectionRect.left + sectionRect.width / 2;
-    const sectionCenterY = sectionRect.top + sectionRect.height / 2;
-    const originX = sectionCenterX - layerRect.left;
-    const originY = sectionCenterY - layerRect.top;
+
     const cardAnimations: Animation[] = [];
 
       // Copy computed styles recursively so detached visual clones retain
@@ -729,8 +728,8 @@ export function FeaturesSection() {
 
         // Every card starts from the exact same center point of the deck.
         // Convert every card position to the section's local coordinate system.
-        const targetLeft = rect.left - layerRect.left;
-        const targetTop = rect.top - layerRect.top;
+        const targetLeft = rect.left;
+        const targetTop = rect.top;
 
         // All cards begin at the geometric center of the visible future section.
         const startLeft = originX - rect.width / 2;
