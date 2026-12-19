@@ -125,10 +125,10 @@ export function Footer() {
 
       <div className="container relative z-10 mx-auto px-4">
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
+          <div className="flex flex-col items-center text-center">
             <Link
               href="/"
-              className="inline-flex flex-col items-start gap-2"
+              className="inline-flex flex-col items-center gap-2 text-center"
               aria-label={t('navigation', 'homeAriaLabel')}
             >
               <Image
@@ -140,17 +140,24 @@ export function Footer() {
                 className="h-12 w-12 shrink-0 object-contain"
               />
               <span className="text-3xl font-black text-white">
-                tookepa
+                Tookepa
               </span>
             </Link>
 
-            <p className="mt-5 max-w-xs text-sm leading-8 text-white/65">
+            <p className="mx-auto mt-5 max-w-xs text-center text-sm leading-8 text-white/65">
               {t('footer', 'brandDescription')}
             </p>
 
-            <p className="mt-4 max-w-xs text-xs leading-7 text-white/45">
+            <p className="mx-auto mt-4 max-w-xs text-center text-xs leading-7 text-white/45">
               {t('footer', 'brandTagline')}
             </p>
+
+            <Link
+              href="/about"
+              className="mt-4 inline-flex items-center justify-center rounded-full border border-white/20 px-5 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:border-white/40 hover:bg-white/10"
+            >
+              {t('footer', 'more')}
+            </Link>
           </div>
 
           {footerGroups.map((group) => (
