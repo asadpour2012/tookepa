@@ -123,14 +123,15 @@ export function PlannerSuiteSection() {
       <svg
         viewBox="0 0 600 900"
         preserveAspectRatio="xMidYMid slice"
-        className="pointer-events-none absolute -left-16 top-1/2 z-0 hidden h-[115%] w-[48%] -translate-y-1/2 md:block"
+        className="pointer-events-none absolute top-1/2 z-0 hidden h-[115%] w-[48%] -translate-y-1/2 md:block"
+        style={{ left: '-4rem' }}
         aria-hidden="true"
       >
         <defs>
           <linearGradient id="tk-planner-network-lines" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#39296a" stopOpacity=".42" />
-            <stop offset="55%" stopColor="#83205e" stopOpacity=".32" />
-            <stop offset="100%" stopColor="#39296a" stopOpacity=".38" />
+            <stop offset="0%" stopColor="#39296a" stopOpacity=".12" />
+            <stop offset="55%" stopColor="#83205e" stopOpacity=".08" />
+            <stop offset="100%" stopColor="#39296a" stopOpacity=".10" />
           </linearGradient>
           <linearGradient id="tk-planner-network-nodes" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#83205e" />
@@ -138,7 +139,57 @@ export function PlannerSuiteSection() {
           </linearGradient>
         </defs>
 
-        <g fill="none" stroke="url(#tk-planner-network-lines)" strokeWidth="1.35" strokeLinecap="round">
+        {/* P579: All network layers move together to preserve node connections */}
+        <g className="tk-planner-network-motion">
+          {/* Fainter connected particles in the background depth layer */}
+          <g className="tk-planner-network-back" fill="none" stroke="url(#tk-planner-network-lines)" strokeWidth="0.9" strokeLinecap="round">
+          <path d="
+            M 42 30 L 150 20 L 220 48
+            M 88 150 L 155 112 L 205 145
+            M 125 82 L 155 112 L 180 190
+            M 205 145 L 250 180 L 292 112
+            M 180 190 L 250 180 L 270 250
+            M 270 250 L 315 300 L 365 330
+            M 330 205 L 315 300 L 430 285
+            M 105 285 L 145 345 L 205 350
+            M 145 345 L 160 430 L 245 460
+            M 205 350 L 300 390 L 365 330
+            M 365 330 L 420 380 L 470 470
+            M 365 430 L 420 380 L 520 390
+            M 160 535 L 245 560 L 330 545
+            M 65 405 L 110 485 L 160 535
+            M 245 460 L 300 500 L 330 545
+            M 330 545 L 390 575 L 430 620
+            M 230 625 L 285 690 L 365 650
+            M 105 710 L 150 755 L 190 790
+            M 285 770 L 335 820 L 350 865
+            M 365 650 L 405 735 L 475 790
+            M 430 620 L 485 655 L 520 690
+            M 475 790 L 515 825 L 555 850
+          " />
+        </g>
+        <g className="tk-planner-network-back-nodes" fill="url(#tk-planner-network-nodes)">
+          <circle cx="150" cy="20" r="3" />
+          <circle cx="155" cy="112" r="3" />
+          <circle cx="250" cy="180" r="3.2" />
+          <circle cx="315" cy="300" r="3" />
+          <circle cx="145" cy="345" r="3" />
+          <circle cx="160" cy="430" r="3.2" />
+          <circle cx="300" cy="390" r="3" />
+          <circle cx="420" cy="380" r="3" />
+          <circle cx="110" cy="485" r="3" />
+          <circle cx="245" cy="560" r="3" />
+          <circle cx="300" cy="500" r="3" />
+          <circle cx="390" cy="575" r="3" />
+          <circle cx="285" cy="690" r="3" />
+          <circle cx="150" cy="755" r="3" />
+          <circle cx="335" cy="820" r="3" />
+          <circle cx="405" cy="735" r="3" />
+          <circle cx="485" cy="655" r="3" />
+          <circle cx="515" cy="825" r="3" />
+        </g>
+
+        <g className="tk-planner-network-lines" fill="none" stroke="url(#tk-planner-network-lines)" strokeWidth="1.05" strokeLinecap="round">
           <path d="
             M 42 30 L 125 82 L 220 48 L 292 112 L 385 72 L 478 130
             M 42 30 L 88 150 L 125 82 L 180 190 L 220 48
@@ -178,7 +229,7 @@ export function PlannerSuiteSection() {
           " />
         </g>
 
-        <g fill="url(#tk-planner-network-nodes)">
+        <g className="tk-planner-network-nodes" fill="url(#tk-planner-network-nodes)">
           <circle cx="42" cy="30" r="4" />
           <circle cx="125" cy="82" r="5" />
           <circle cx="220" cy="48" r="4" />
@@ -219,6 +270,7 @@ export function PlannerSuiteSection() {
           <circle cx="350" cy="865" r="4" />
           <circle cx="555" cy="850" r="4.5" />
         </g>
+        </g>
       </svg>
 
       <div className="container relative z-10 mx-auto px-4">
@@ -237,7 +289,7 @@ export function PlannerSuiteSection() {
         </header>
 
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-
+          <div className="relative">
             <div
               ref={cardsGridRef}
               className={`tk-planner-cards relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 ${cardsEntered ? 'is-visible' : ''}`}
@@ -247,7 +299,7 @@ export function PlannerSuiteSection() {
                 <div aria-hidden="true" className={`absolute -left-8 -top-8 h-28 w-28 rounded-full ${tool.background} opacity-70 blur-2xl transition duration-500 group-hover:scale-150`} />
                 <div className="relative text-center">
                   <div className="flex items-center justify-between">
-                    <span className={`absolute left-1/2 inline-flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-2xl ${tool.background} ${tool.text}`}>
+                    <span className={`absolute start-1/2 inline-flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-2xl ${tool.background} ${tool.text}`}>
                       <PlannerIcon name={tool.icon} />
                     </span>
                     <span className="text-xs font-black tracking-widest text-slate-300">{tool.number}</span>

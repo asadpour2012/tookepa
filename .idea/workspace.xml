@@ -7,9 +7,13 @@
     <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14050929:home &amp; translate">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/home/PlannerSuiteSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/home/PlannerSuiteSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/layout/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/layout/Footer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/i18n/messages.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/i18n/messages.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -110,15 +114,7 @@
       <workItem from="1797594863946" duration="19358000" />
       <workItem from="1797651916576" duration="688000" />
       <workItem from="1797678993577" duration="21802000" />
-      <workItem from="1797747634612" duration="5637000" />
-    </task>
-    <task id="LOCAL-00017" summary="14050925:logo &amp; home &amp; login">
-      <option name="closed" value="true" />
-      <created>1797447553876</created>
-      <option name="number" value="00017" />
-      <option name="presentableId" value="LOCAL-00017" />
-      <option name="project" value="LOCAL" />
-      <updated>1797447553876</updated>
+      <workItem from="1797747634612" duration="6602000" />
     </task>
     <task id="LOCAL-00018" summary="14050925:logo &amp; home &amp; login">
       <option name="closed" value="true" />
@@ -504,7 +500,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797755077646</updated>
     </task>
-    <option name="localTasksCounter" value="66" />
+    <task id="LOCAL-00066" summary="14050929:home &amp; translate">
+      <option name="closed" value="true" />
+      <created>1797755713934</created>
+      <option name="number" value="00066" />
+      <option name="presentableId" value="LOCAL-00066" />
+      <option name="project" value="LOCAL" />
+      <updated>1797755713934</updated>
+    </task>
+    <option name="localTasksCounter" value="67" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

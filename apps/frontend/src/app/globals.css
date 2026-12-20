@@ -1033,7 +1033,7 @@ body {
 }
 
 /* P505: Animated luminous divider above footer copyright */
-.tk-footer-copyright-divider::before {
+.tk-footer-copy-separator::before {
   content: "";
   position: absolute;
   top: 0;
@@ -1077,6 +1077,48 @@ body {
 /* P520: Planner cards expand from one measured shared origin */
 .tk-planner-cards {
   perspective: 1400px;
+}
+
+/* P579: Coordinated motion for the complete connected particle network */
+.tk-planner-network-motion {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: tk-planner-network-drift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.tk-planner-network-back {
+  opacity: 0.16;
+}
+
+.tk-planner-network-back-nodes {
+  opacity: 0.13;
+}
+
+.tk-planner-network-nodes {
+  opacity: 0.48;
+}
+
+@keyframes tk-planner-network-drift {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(5px, -4px);
+  }
+  50% {
+    transform: translate(0, -8px);
+  }
+  75% {
+    transform: translate(-5px, -4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-planner-network-motion {
+    animation: none !important;
+    transform: none !important;
+  }
 }
 
 .tk-planner-card {

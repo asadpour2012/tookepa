@@ -140,7 +140,7 @@ export function Footer() {
                 className="h-12 w-12 shrink-0 object-contain"
               />
               <span className="text-3xl font-black text-white">
-                Tookepa
+                {t('footer', 'brandName')}
               </span>
             </Link>
 
@@ -184,7 +184,7 @@ export function Footer() {
           ))}
         </div>
 
-        <div className="tk-footer-copyright-divider relative mt-14 pt-8">
+        <div className="tk-footer-copy-separator relative mt-14 pt-8">
           <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-right">
             <p className="text-sm text-white/50">
               © {new Intl.NumberFormat(locale).format(new Date().getFullYear())} توکپا. {t('footer', 'copyright')}

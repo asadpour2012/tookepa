@@ -224,6 +224,7 @@ const fa = {
     sampleButton: 'آشنایی با نمونه گزارش',
   },
   footer: {
+    brandName: 'توکپا',
     brandDescription:
       'توکپا بستری هوشمند برای شناخت استعدادها، رشد فردی، توسعه آموزشی و حرفه‌ای و ایجاد ارتباط میان افراد، متخصصان و کسب‌وکارهاست.',
     brandTagline:
@@ -710,6 +711,7 @@ const en = {
     sampleButton: 'Explore a sample report',
   },
   footer: {
+    brandName: 'Tookepa',
     brandDescription:
       'Tookepa is an intelligent platform for discovering talents, supporting personal growth, advancing education and careers, and connecting people, specialists, and businesses.',
     brandTagline:
@@ -1196,6 +1198,7 @@ const ar = {
     sampleButton: 'تعرّف على نموذج التقرير',
   },
   footer: {
+    brandName: 'توكيبا',
     brandDescription:
       'توكيبا منصة ذكية لاكتشاف المواهب ودعم النمو الشخصي وتطوير التعليم والمسار المهني، وربط الأفراد والمتخصصين والشركات.',
     brandTagline:
@@ -1682,6 +1685,7 @@ const zh = {
     sampleButton: '了解报告示例',
   },
   footer: {
+    brandName: 'Tookepa',
     brandDescription:
       'Tookepa 是一个智能平台，帮助用户发现自身才能、促进个人成长、发展教育与职业能力，并连接个人、专业人士和企业。',
     brandTagline:
