@@ -129,11 +129,9 @@ body {
 }
 
 .tk-reveal-observed {
-  opacity: 0.24;
+  opacity: 1;
   transform: translateY(9px);
-  transition:
-    opacity 850ms ease,
-    transform 850ms ease;
+  transition: transform 850ms ease;
 }
 
 .tk-reveal-observed.tk-reveal-visible {
@@ -1447,9 +1445,7 @@ body {
   to { transform: rotate(360deg); }
 }
 
-@keyframes tk-orbit-rotate-reverse {
-  to { transform: rotate(-384deg) scaleX(0.82); }
-}
+
 
 @keyframes tk-orbit-breathe {
   from { transform: scale(0.94); opacity: 0.55; }
@@ -1741,20 +1737,24 @@ body {
     tk-features-ring-float-three 30s ease-in-out infinite alternate paused;
 }
 
-<<<FIND>>>
+@keyframes tk-features-halo-float {
+  from { translate: 0 -3rem; }
+  to { translate: 0 3rem; }
+}
+
 @keyframes tk-features-ring-float-one {
-  from { translate: 0 2.5rem; }
-  to { translate: 0 -2.5rem; }
+  from { translate: 0 4rem; }
+  to { translate: 0 -4rem; }
 }
 
 @keyframes tk-features-ring-float-two {
-  from { top: -8.2rem; }
-  to { top: -1.8rem; }
+  from { translate: 0 -2rem; }
+  to { translate: 0 2rem; }
 }
 
 @keyframes tk-features-ring-float-three {
-  from { translate: 0 6rem; }
-  to { translate: 0 -6rem; }
+  from { translate: 0 2.6rem; }
+  to { translate: 0 -2.6rem; }
 }
 <<<REPLACE>>>
 @keyframes tk-features-ring-float-one {

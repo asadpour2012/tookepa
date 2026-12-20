@@ -493,12 +493,18 @@ function AudienceShowcase() {
                 onClick={() => setActiveIndex(index)}
                 aria-label={t('features', 'showSectionLabel').replace('{name}', tabLabels[index])}
                 aria-current={activeIndex === index ? 'true' : undefined}
-                className={`h-2 rounded-full ${
-                  activeIndex === index
-                    ? 'w-8 bg-purple-700'
-                    : 'w-2 bg-purple-200'
+                className={`grid h-6 shrink-0 place-items-center rounded-full ${
+                  activeIndex === index ? 'w-8' : 'w-6'
                 }`}
-              />
+              >
+                <span
+                  className={`block h-2 rounded-full ${
+                    activeIndex === index
+                      ? 'w-8 bg-purple-700'
+                      : 'w-2 bg-purple-200'
+                  }`}
+                />
+              </button>
             ))}
           </div>
 

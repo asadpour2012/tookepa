@@ -231,12 +231,18 @@ export function TestimonialsSection() {
                   onClick={() => goTo(index)}
                   aria-label={t('testimonials', 'showSlide').replace('{number}', new Intl.NumberFormat(locale).format(index + 1))}
                   aria-current={activeIndex === index ? 'true' : undefined}
-                  className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
-                    activeIndex === index
-                      ? 'w-7 bg-purple-700'
-                      : 'w-2.5 bg-purple-200 hover:bg-purple-400'
+                  className={`grid h-6 shrink-0 place-items-center rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                    activeIndex === index ? 'w-7' : 'w-6'
                   }`}
-                />
+                >
+                  <span
+                    className={`block h-2.5 rounded-full ${
+                      activeIndex === index
+                        ? 'w-7 bg-purple-700'
+                        : 'w-2.5 bg-purple-200'
+                    }`}
+                  />
+                </button>
               ))}
             </div>
 
