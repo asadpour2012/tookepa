@@ -64,8 +64,20 @@ export function TestimonialsSection() {
       style={{ overflowAnchor: 'none' }}
     >
 
+      <span
+        aria-hidden="true"
+        className="tk-testimonial-quote-mark pointer-events-none absolute start-[1%] top-1/2 z-0 hidden -translate-y-1/2 select-none font-serif text-[clamp(8rem,16vw,15rem)] font-black leading-none text-purple-100/80 lg:block"
+      >
+        “
+      </span>
+      <span
+        aria-hidden="true"
+        className="tk-testimonial-quote-mark pointer-events-none absolute end-[1%] top-1/2 z-0 hidden -translate-y-1/2 select-none font-serif text-[clamp(8rem,16vw,15rem)] font-black leading-none text-purple-100/80 lg:block"
+      >
+        ”
+      </span>
 
-      <div className="container relative mx-auto px-4">
+      <div className="container relative z-10 mx-auto px-4">
         <header className="mx-auto mb-12 max-w-3xl text-center">
           <span className="inline-flex items-center rounded-full border border-purple-200 bg-purple-50 px-4 py-2 text-xs font-bold text-purple-700">
             {t('testimonials', 'badge')}

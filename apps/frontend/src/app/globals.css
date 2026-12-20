@@ -413,10 +413,33 @@ body {
   animation-name: tk-testimonial-slide-in-rtl;
 }
 
+/* P562: Gentle breathing scale for the oversized testimonial quote marks */
+@keyframes tk-testimonial-quote-breathe {
+  0%, 100% {
+    transform: translateY(-50%) scale(0.94);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.06);
+  }
+}
+
+.tk-testimonial-quote-mark {
+  font-size: clamp(9rem, 18vw, 17rem) !important;
+  transform-origin: center;
+  animation: tk-testimonial-quote-breathe 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tk-testimonial-slide-in,
-  .tk-testimonial-slide-in-rtl {
+  .tk-testimonial-slide-in-rtl,
+  .tk-testimonial-quote-mark {
     animation: none;
+  }
+
+  .tk-testimonial-quote-mark {
+    transform: translateY(-50%);
+    will-change: auto;
   }
 }
 
