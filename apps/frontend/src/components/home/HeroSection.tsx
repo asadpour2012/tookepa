@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { getImageProps } from 'next/image';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
 
 const ConstellationScene = dynamic(
@@ -13,6 +14,33 @@ const ConstellationScene = dynamic(
   { ssr: false },
 );
 import { useLocale } from '@/i18n/LocaleProvider';
+
+const mobileGalaxyImage = getImageProps({
+  src: '/images/galaxy/tookepa-galaxy-750x1334.png',
+  alt: '',
+  width: 750,
+  height: 1334,
+  sizes: '100vw',
+  quality: 72,
+}).props;
+
+const tabletGalaxyImage = getImageProps({
+  src: '/images/galaxy/tookepa-galaxy-1024x1365.png',
+  alt: '',
+  width: 1024,
+  height: 1365,
+  sizes: '100vw',
+  quality: 72,
+}).props;
+
+const desktopGalaxyImage = getImageProps({
+  src: '/images/galaxy/tookepa-galaxy-1920x1080.png',
+  alt: '',
+  width: 1920,
+  height: 1080,
+  sizes: '100vw',
+  quality: 72,
+}).props;
 
 export function HeroSection() {
   const { t, direction } = useLocale();
@@ -52,6 +80,7 @@ export function HeroSection() {
 
       if (mediaQuery.matches) {
         setShouldLoadScene(false);
+        setSceneReady(false);
       } else if (shouldLoadHeroVisual) {
         setShouldLoadScene(true);
       }
@@ -78,6 +107,8 @@ export function HeroSection() {
     };
   }, [shouldLoadHeroVisual]);
   useEffect(() => {
+    if (!shouldLoadHeroVisual) return;
+
     const phrase = heroPhrases[phraseIndex];
 
     if (reducedMotion) {
@@ -108,7 +139,7 @@ export function HeroSection() {
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [phraseIndex, charIndex, isDeleting, reducedMotion]);
+  }, [phraseIndex, charIndex, isDeleting, reducedMotion, shouldLoadHeroVisual]);
 
   return (
     <section
@@ -125,15 +156,16 @@ export function HeroSection() {
         >
           <source
             media="(max-width: 767px)"
-            srcSet="/images/galaxy/tookepa-galaxy-750x1334.png"
+            srcSet={mobileGalaxyImage.srcSet}
+            sizes={mobileGalaxyImage.sizes}
           />
           <source
             media="(min-width: 768px) and (max-width: 1199px)"
-            srcSet="/images/galaxy/tookepa-galaxy-1024x1365.png"
+            srcSet={tabletGalaxyImage.srcSet}
+            sizes={tabletGalaxyImage.sizes}
           />
           <img
-            src="/images/galaxy/tookepa-galaxy-1920x1080.png"
-            alt=""
+            {...desktopGalaxyImage}
             className="h-full w-full object-cover"
             fetchPriority="high"
             decoding="async"

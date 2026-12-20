@@ -3,7 +3,7 @@
 // P143d-fix: GlowStars — Sprite (همیشه رو به دوربین) به جای plane
 // Sprite هرگز به خط تبدیل نمی‌شود
 import { useRef, useMemo, useEffect } from 'react';
-import { useFrame, useThree } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { StarNode } from '@/lib/constellation-data';
 import { useConstellationStore } from '@/store/constellation-store';
@@ -37,7 +37,13 @@ export function GlowStars({ nodes }: GlowStarsProps) {
   const selectStar = useConstellationStore((s) => s.selectStar);
   const hoverStar = useConstellationStore((s) => s.hoverStar);
   const selectedStar = useConstellationStore((s) => s.selectedStar);
-  const { camera, raycaster, pointer } = useThree();
+  const hoveredStarRef = useRef<string | null>(null);
+
+  const updateHoveredStar = (id: string | null) => {
+    if (hoveredStarRef.current === id) return;
+    hoveredStarRef.current = id;
+    hoverStar(id);
+  };
 
   const glowTexture = useMemo(() => createGlowTexture(), []);
 
@@ -71,16 +77,6 @@ export function GlowStars({ nodes }: GlowStarsProps) {
     });
   });
 
-  // P143d-fix: Raycasting روی spriteها
-  useFrame(() => {
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(spriteRefs.current);
-    if (hits.length > 0 && hits[0].object.userData.nodeId) {
-      hoverStar(hits[0].object.userData.nodeId);
-    } else {
-      hoverStar(null);
-    }
-  });
 
   return (
     <>
@@ -89,6 +85,16 @@ export function GlowStars({ nodes }: GlowStarsProps) {
           key={node.id}
           ref={(el) => { if (el) spriteRefs.current[i] = el; }}
           userData={{ nodeId: node.id }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            updateHoveredStar(node.id);
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            if (hoveredStarRef.current === node.id) {
+              updateHoveredStar(null);
+            }
+          }}
           onClick={(e) => {
             e.stopPropagation();
             selectStar(node);
