@@ -168,23 +168,33 @@ export function HeroSection() {
       cancelIdleCallback?: (handle: number) => void;
     };
 
-    let timeoutId: number | undefined;
+    let delayId: number | undefined;
+    let fallbackTimeoutId: number | undefined;
     let idleId: number | undefined;
 
     const loadScene = () => setShouldLoadScene(true);
 
-    if (idleWindow.requestIdleCallback) {
-      idleId = idleWindow.requestIdleCallback(loadScene, { timeout: 1800 });
-    } else {
-      timeoutId = window.setTimeout(loadScene, 900);
-    }
+    const scheduleSceneLoad = () => {
+      if (idleWindow.requestIdleCallback) {
+        idleId = idleWindow.requestIdleCallback(loadScene, {
+          timeout: 1500,
+        });
+      } else {
+        fallbackTimeoutId = window.setTimeout(loadScene, 900);
+      }
+    };
+
+    delayId = window.setTimeout(scheduleSceneLoad, 6500);
 
     return () => {
+      if (delayId !== undefined) {
+        window.clearTimeout(delayId);
+      }
+      if (fallbackTimeoutId !== undefined) {
+        window.clearTimeout(fallbackTimeoutId);
+      }
       if (idleId !== undefined) {
         idleWindow.cancelIdleCallback?.(idleId);
-      }
-      if (timeoutId !== undefined) {
-        window.clearTimeout(timeoutId);
       }
     };
   }, [shouldLoadHeroVisual, reducedMotion, shouldLoadScene]);

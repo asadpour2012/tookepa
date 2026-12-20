@@ -1,25 +1,15 @@
-# MSG-SEED: 08802318
+# MSG-SEED: aeb7aa8b
 [APPLY]
 
-# PATCH_ID: 634
+# PATCH_ID: 635
 
-[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+[P635] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 634  |  OK: 6  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 635  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0634-20261220-230214.txt
+[ARCH] _work\applied\P0635-20261220-231156.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -32,8 +22,8 @@ AUTO STATUS
 PROJECT: tookepa
 LAST TAG: v0.1.10
 MODIFIED: 19 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
-  _work/input.txt
   apps/frontend/src/components/home/HeroSection.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -52,4 +42,4 @@ MODIFIED: 19 files
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 237
-LAST: P634  OK:6  SKIP:0  FAIL:0
+LAST: P635  OK:1  SKIP:0  FAIL:0
