@@ -695,6 +695,34 @@ export function FeaturesSection() {
     };
   }, []);
 
+  useEffect(() => {
+    const journey = document.querySelector<HTMLElement>('.tk-features-journey');
+    if (!journey) return;
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+
+    if (reducedMotion.matches) {
+      journey.classList.add('is-visible');
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+
+        journey.classList.add('is-visible');
+        observer.disconnect();
+      },
+      { threshold: 0.25 },
+    );
+
+    observer.observe(journey);
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
       <section id="features" dir={direction} className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
@@ -724,21 +752,64 @@ export function FeaturesSection() {
                 {t('features', 'descriptionTail')}
               </p>
 
-              <div className="mx-auto mt-10 flex max-w-2xl flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              <div className="tk-features-journey mx-auto mt-10">
+                <svg
+                  aria-hidden="true"
+                  className="tk-features-journey__svg absolute inset-0 h-full w-full"
+                  viewBox="0 0 1000 180"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  style={{ transform: direction === 'rtl' ? 'scaleX(-1)' : undefined }}
+                >
+                  <defs>
+                    <linearGradient id="tk-features-journey-gradient" x1="125" y1="90" x2="875" y2="90" gradientUnits="userSpaceOnUse">
+                      <stop stopColor="#39296a" />
+                      <stop offset="1" stopColor="#83205e" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    className="tk-features-journey__path"
+                    d="M125 90 C190 18 310 18 375 90 C440 162 560 162 625 90 C690 18 810 18 875 90"
+                    stroke="url(#tk-features-journey-gradient)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    className="tk-features-journey__runner"
+                    d="M125 90 C190 18 310 18 375 90 C440 162 560 162 625 90 C690 18 810 18 875 90"
+                    stroke="white"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                  {[
+                    [125, 90],
+                    [375, 90],
+                    [625, 90],
+                    [875, 90],
+                  ].map(([x, y], index) => (
+                    <g
+                      key={x}
+                      className="tk-features-journey__node"
+                      style={{ transitionDelay: `${index * 220}ms` }}
+                    >
+                      <circle cx={x} cy={y} r="12" fill="#83205e" opacity="0.12" />
+                      <circle cx={x} cy={y} r="5" fill="#39296a" opacity="0.2" />
+                      <circle cx={x} cy={y} r="2.8" fill="#83205e" />
+                    </g>
+                  ))}
+                </svg>
+
                 {[
                   { title: t('features', 'step1'), icon: <CompassIcon className="h-4 w-4" />, color: 'border-violet-200 bg-violet-50 text-violet-700' },
                   { title: t('features', 'step2'), icon: <MapIcon className="h-4 w-4" />, color: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-700' },
                   { title: t('features', 'step3'), icon: <TrendIcon className="h-4 w-4" />, color: 'border-indigo-200 bg-indigo-50 text-indigo-700' },
                   { title: t('features', 'step4'), icon: <TargetIcon className="h-4 w-4" />, color: 'border-purple-200 bg-purple-50 text-purple-700' },
-                ].map((step, index) => (
-                  <div key={step.title} className="flex items-center gap-2.5">
-                    <span className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-extrabold sm:text-sm ${step.color}`}>
+                ].map((step) => (
+                  <div key={step.title} className="tk-features-journey__step">
+                    <span className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-extrabold shadow-sm sm:text-sm ${step.color}`}>
                       <span aria-hidden="true">{step.icon}</span>
                       {step.title}
                     </span>
-                    {index < 3 && (
-                      <span aria-hidden="true" className="text-sm font-bold text-purple-300">←</span>
-                    )}
                   </div>
                 ))}
               </div>
