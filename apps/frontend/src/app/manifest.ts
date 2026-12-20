@@ -11,9 +11,9 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#82215d',
     orientation: 'portrait',
     icons: [
-      { src: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/icon-512x512.png', sizes: '512x512', type: 'image/png' },
-      { src: '/icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: '/icons/icon-192.svg', sizes: '192x192', type: 'image/svg+xml' },
+      { src: '/icons/icon-512.svg', sizes: '512x512', type: 'image/svg+xml' },
+      { src: '/icons/icon-512.svg', sizes: '512x512', type: 'image/svg+xml', purpose: 'maskable' },
     ],
   };
 }

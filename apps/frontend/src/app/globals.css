@@ -243,8 +243,8 @@ body {
 }
 
 @keyframes tk-orbit-float-two {
-  from { top: -15rem; }
-  to { top: -9rem; }
+  from { translate: 0 -3.2rem; }
+  to { translate: 0 3.2rem; }
 }
 
 @keyframes tk-star-glow {
