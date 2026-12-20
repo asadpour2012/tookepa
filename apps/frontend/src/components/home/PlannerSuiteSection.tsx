@@ -73,6 +73,7 @@ function PlannerIcon({ name }: { name: (typeof plannerTools)[number]['icon'] }) 
 export function PlannerSuiteSection() {
   const { t, direction } = useLocale();
   const cardsGridRef = useRef<HTMLDivElement | null>(null);
+  const networkSvgRef = useRef<SVGSVGElement | null>(null);
   const [cardsEntered, setCardsEntered] = useState(false);
 
   useEffect(() => {
@@ -115,6 +116,142 @@ export function PlannerSuiteSection() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const svg = networkSvgRef.current;
+    if (!svg) return;
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const nodes = new Map<string, {
+      x: number;
+      y: number;
+      phase: number;
+      speed: number;
+      amplitude: number;
+      currentX: number;
+      currentY: number;
+      circle?: SVGCircleElement;
+    }>();
+
+    const keyOf = (x: number, y: number) => `${x.toFixed(3)},${y.toFixed(3)}`;
+
+    const getNode = (x: number, y: number) => {
+      const key = keyOf(x, y);
+      let node = nodes.get(key);
+
+      if (!node) {
+        const index = nodes.size;
+        node = {
+          x,
+          y,
+          phase: index * 2.399963,
+          speed: 0.28 + ((index * 17) % 13) * 0.035,
+          amplitude: 2.5 + ((index * 11) % 7) * 0.65,
+          currentX: x,
+          currentY: y,
+        };
+        nodes.set(key, node);
+      }
+
+      return node;
+    };
+
+    const circles = Array.from(svg.querySelectorAll<SVGCircleElement>('circle'));
+
+    circles.forEach((circle) => {
+      const node = getNode(
+        Number(circle.getAttribute('cx')),
+        Number(circle.getAttribute('cy'))
+      );
+      node.circle = circle;
+    });
+
+    const connections: Array<{
+      line: SVGLineElement;
+      from: NonNullable<ReturnType<typeof getNode>>;
+      to: NonNullable<ReturnType<typeof getNode>>;
+    }> = [];
+
+    const paths = Array.from(svg.querySelectorAll<SVGPathElement>('path'));
+
+    paths.forEach((path) => {
+      const parent = path.parentElement;
+      if (!parent) return;
+
+      const commandPattern = /([ML])\s*(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g;
+      const segments = path.getAttribute('d') ?? '';
+      let match: RegExpExecArray | null;
+      let previous: { x: number; y: number } | null = null;
+
+      while ((match = commandPattern.exec(segments)) !== null) {
+        const point = {
+          x: Number(match[2]),
+          y: Number(match[3]),
+        };
+
+        if (match[1] === 'M') {
+          previous = point;
+          continue;
+        }
+
+        if (previous) {
+          const from = getNode(previous.x, previous.y);
+          const to = getNode(point.x, point.y);
+          const line = document.createElementNS(svgNS, 'line');
+
+          line.setAttribute('x1', String(from.x));
+          line.setAttribute('y1', String(from.y));
+          line.setAttribute('x2', String(to.x));
+          line.setAttribute('y2', String(to.y));
+          line.setAttribute('stroke', 'currentColor');
+          line.setAttribute('stroke-width', '1');
+          line.setAttribute('stroke-linecap', 'round');
+
+          parent.insertBefore(line, path);
+          connections.push({ line, from, to });
+        }
+
+        previous = point;
+      }
+
+      path.remove();
+    });
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduceMotion.matches) return;
+
+    let frameId = 0;
+    const startedAt = performance.now();
+
+    const animate = (now: number) => {
+      const elapsed = (now - startedAt) / 1000;
+
+      nodes.forEach((node) => {
+        const angle = elapsed * node.speed + node.phase;
+
+        node.currentX = node.x + Math.sin(angle) * node.amplitude;
+        node.currentY = node.y + Math.cos(angle * 0.83) * node.amplitude * 0.72;
+
+        if (node.circle) {
+          node.circle.setAttribute('cx', node.currentX.toFixed(2));
+          node.circle.setAttribute('cy', node.currentY.toFixed(2));
+        }
+      });
+
+      connections.forEach(({ line, from, to }) => {
+        line.setAttribute('x1', from.currentX.toFixed(2));
+        line.setAttribute('y1', from.currentY.toFixed(2));
+        line.setAttribute('x2', to.currentX.toFixed(2));
+        line.setAttribute('y2', to.currentY.toFixed(2));
+      });
+
+      frameId = window.requestAnimationFrame(animate);
+    };
+
+    frameId = window.requestAnimationFrame(animate);
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, []);
+
   return (
     <section id="planners" dir={direction} className="relative overflow-hidden bg-gradient-to-b from-white via-[#f8f7ff] to-white py-20 sm:py-28">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-purple-200/30 blur-3xl" />
@@ -123,6 +260,7 @@ export function PlannerSuiteSection() {
       <svg
         viewBox="0 0 600 900"
         preserveAspectRatio="xMidYMid slice"
+        ref={networkSvgRef}
         className="pointer-events-none absolute top-1/2 z-0 hidden h-[115%] w-[48%] -translate-y-1/2 md:block"
         style={{ left: '-4rem' }}
         aria-hidden="true"

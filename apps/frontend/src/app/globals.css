@@ -1079,12 +1079,10 @@ body {
   perspective: 1400px;
 }
 
-/* P579: Coordinated motion for the complete connected particle network */
+/* P580: Independent particle motion with continuously attached straight edges */
 .tk-planner-network-motion {
-  transform-box: view-box;
-  transform-origin: center;
-  animation: tk-planner-network-drift 18s ease-in-out infinite;
-  will-change: transform;
+  transform: none;
+  animation: none;
 }
 
 .tk-planner-network-back {
@@ -1099,19 +1097,14 @@ body {
   opacity: 0.48;
 }
 
-@keyframes tk-planner-network-drift {
-  0%, 100% {
-    transform: translate(0, 0);
-  }
-  25% {
-    transform: translate(5px, -4px);
-  }
-  50% {
-    transform: translate(0, -8px);
-  }
-  75% {
-    transform: translate(-5px, -4px);
-  }
+.tk-planner-network-back line {
+  stroke: rgba(57, 41, 106, 0.55);
+  stroke-width: 0.9;
+}
+
+.tk-planner-network-lines line {
+  stroke: rgba(57, 41, 106, 0.72);
+  stroke-width: 1.05;
 }
 
 @media (prefers-reduced-motion: reduce) {
