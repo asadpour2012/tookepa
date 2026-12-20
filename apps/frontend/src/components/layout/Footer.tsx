@@ -136,7 +136,9 @@ export function Footer() {
                 alt="توکپا"
                 width={300}
                 height={300}
-                unoptimized
+                sizes="48px"
+                quality={75}
+                loading="lazy"
                 className="h-12 w-12 shrink-0 object-contain"
               />
               <span className="text-3xl font-black text-white">

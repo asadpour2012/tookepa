@@ -219,7 +219,8 @@ export function PlannerSuiteSection() {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reduceMotion.matches) return;
 
-    let frameId = 0;
+    let frameId: number | null = null;
+    let isInViewport = false;
     const startedAt = performance.now();
 
     const animate = (now: number) => {
@@ -247,9 +248,56 @@ export function PlannerSuiteSection() {
       frameId = window.requestAnimationFrame(animate);
     };
 
-    frameId = window.requestAnimationFrame(animate);
+    const stopAnimation = () => {
+      if (frameId !== null) {
+        window.cancelAnimationFrame(frameId);
+        frameId = null;
+      }
+    };
 
-    return () => window.cancelAnimationFrame(frameId);
+    const startAnimation = () => {
+      if (isInViewport && !document.hidden && frameId === null) {
+        frameId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopAnimation();
+      } else {
+        startAnimation();
+      }
+    };
+
+    let visibilityObserver: IntersectionObserver | null = null;
+
+    if ('IntersectionObserver' in window) {
+      visibilityObserver = new IntersectionObserver(
+        ([entry]) => {
+          isInViewport = entry.isIntersecting;
+
+          if (isInViewport) {
+            startAnimation();
+          } else {
+            stopAnimation();
+          }
+        },
+        { rootMargin: '120px 0px' },
+      );
+
+      visibilityObserver.observe(svg);
+    } else {
+      isInViewport = true;
+      startAnimation();
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      stopAnimation();
+    };
   }, []);
 
   return (
