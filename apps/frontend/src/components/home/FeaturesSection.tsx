@@ -725,12 +725,12 @@ export function FeaturesSection() {
 
   return (
     <>
-      <section id="features" dir={direction} className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white py-24 sm:py-28">
+      <section id="features" dir={direction} className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white pt-15 pb-24 sm:pt-15 sm:pb-28">
 
 
 
         <div className="container relative z-10 mx-auto px-4">
-          <header className="relative mx-auto mb-20 max-w-5xl py-12 text-center sm:py-16">
+          <header className="relative mx-auto mb-20 max-w-5xl pb-12 text-center sm:pb-16">
 
             <div className="relative mx-auto max-w-4xl">
               <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/75 px-5 py-2.5 text-xs font-extrabold text-purple-700">
@@ -763,8 +763,8 @@ export function FeaturesSection() {
                 >
                   <defs>
                     <linearGradient id="tk-features-journey-gradient" x1="125" y1="90" x2="875" y2="90" gradientUnits="userSpaceOnUse">
-                      <stop stopColor="#39296a" />
-                      <stop offset="1" stopColor="#83205e" />
+                      <stop stopColor="#7dd3fc" />
+                      <stop offset="1" stopColor="#38bdf8" />
                     </linearGradient>
                   </defs>
                   <path
@@ -777,7 +777,7 @@ export function FeaturesSection() {
                   <path
                     className="tk-features-journey__runner"
                     d="M125 90 C190 18 310 18 375 90 C440 162 560 162 625 90 C690 18 810 18 875 90"
-                    stroke="white"
+                    stroke="#83205e"
                     strokeWidth="3"
                     strokeLinecap="round"
                   />
