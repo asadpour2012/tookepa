@@ -1,18 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { ComponentType } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { getImageProps } from 'next/image';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
-
-const ConstellationScene = dynamic(
-  () =>
-    import('@/components/three/ConstellationScene').then(
-      (module) => module.ConstellationScene,
-    ),
-  { ssr: false },
-);
 import { useLocale } from '@/i18n/LocaleProvider';
 
 const mobileGalaxyImage = getImageProps({
@@ -115,6 +107,9 @@ export function HeroSection() {
   const heroRef = useRef<HTMLElement | null>(null);
   const [shouldLoadHeroVisual, setShouldLoadHeroVisual] = useState(false);
   const [shouldLoadScene, setShouldLoadScene] = useState(false);
+  const [SceneComponent, setSceneComponent] = useState<
+    ComponentType<{ onReady?: () => void }> | null
+  >(null);
   const [sceneReady, setSceneReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
@@ -128,10 +123,6 @@ export function HeroSection() {
     const loadHeroVisuals = () => {
       setShouldLoadHeroVisual(true);
 
-      if (!mediaQuery.matches) {
-        setShouldLoadScene(true);
-      }
-
       observer?.disconnect();
       observer = null;
     };
@@ -142,8 +133,6 @@ export function HeroSection() {
       if (mediaQuery.matches) {
         setShouldLoadScene(false);
         setSceneReady(false);
-      } else if (shouldLoadHeroVisual) {
-        setShouldLoadScene(true);
       }
     };
 
@@ -200,6 +189,28 @@ export function HeroSection() {
     };
   }, [shouldLoadHeroVisual, reducedMotion, shouldLoadScene]);
 
+  useEffect(() => {
+    if (!shouldLoadScene || SceneComponent) return;
+
+    let cancelled = false;
+
+    import('@/components/three/ConstellationScene')
+      .then((module) => {
+        if (!cancelled) {
+          setSceneComponent(() => module.ConstellationScene);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setShouldLoadScene(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [shouldLoadScene, SceneComponent]);
+
   return (
     <section
       ref={heroRef}
@@ -232,14 +243,14 @@ export function HeroSection() {
         </picture>
       )}
 
-      {shouldLoadScene && (
+      {shouldLoadScene && SceneComponent && (
         <div
           className={`absolute inset-0 z-0 transition-opacity duration-1000 ease-out ${
             sceneReady ? 'opacity-80' : 'opacity-0'
           }`}
           aria-hidden="true"
         >
-          <ConstellationScene onReady={() => setSceneReady(true)} />
+          <SceneComponent onReady={() => setSceneReady(true)} />
         </div>
       )}
 

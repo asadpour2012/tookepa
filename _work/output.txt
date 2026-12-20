@@ -1,17 +1,25 @@
-# MSG-SEED: 41fc430d
+# MSG-SEED: 08802318
 [APPLY]
 
-# PATCH_ID: 632
+# PATCH_ID: 634
 
-[P632] [EDIT] apps/frontend/next.config.ts
+[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
-[P632] [EDIT] apps/frontend/next.config.ts
+[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P634] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 632  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 634  |  OK: 6  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0632-20261220-224424.txt
+[ARCH] _work\applied\P0634-20261220-230214.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -23,9 +31,10 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 18 files
+MODIFIED: 19 files
   PROJECT_CONTEXT.md
-  apps/frontend/next.config.ts
+  _work/input.txt
+  apps/frontend/src/components/home/HeroSection.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -42,5 +51,5 @@ MODIFIED: 18 files
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
-TOTAL FILES: 238
-LAST: P632  OK:2  SKIP:0  FAIL:0
+TOTAL FILES: 237
+LAST: P634  OK:6  SKIP:0  FAIL:0
