@@ -226,7 +226,7 @@ export function PlannerSuiteSection() {
       const elapsed = (now - startedAt) / 1000;
 
       nodes.forEach((node) => {
-        const angle = elapsed * node.speed + node.phase;
+        const angle = elapsed * node.speed * 1.35 + node.phase;
 
         node.currentX = node.x + Math.sin(angle) * node.amplitude;
         node.currentY = node.y + Math.cos(angle * 0.83) * node.amplitude * 0.72;

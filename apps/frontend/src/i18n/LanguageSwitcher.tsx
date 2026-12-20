@@ -84,7 +84,7 @@ export function LanguageSwitcher({
         <div
           role="menu"
           aria-label={languageLabel}
-          className="absolute end-0 top-full z-[60] mt-2 min-w-36 overflow-hidden rounded-xl border border-white/10 bg-[#24183f]/98 p-1.5 shadow-xl shadow-black/25 backdrop-blur-xl"
+          className="absolute end-0 top-full z-[60] mt-2 min-w-36 overflow-hidden rounded-xl border border-white/10 bg-[#24183f]/95 p-1.5 shadow-xl shadow-black/25 backdrop-blur-xl"
         >
           {locales.map((item) => {
             const isActive = locale === item;

@@ -1,15 +1,15 @@
-# MSG-SEED: 3b6fc3e2
+# MSG-SEED: d5d90ce2
 [APPLY]
 
-# PATCH_ID: 590
+# PATCH_ID: 592
 
-[P590] [EDIT] apps/frontend/src/components/home/PlannerSuiteSection.tsx
+[P592] [EDIT] apps/frontend/src/i18n/LanguageSwitcher.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 590  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 592  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0590-20261220-173458.txt
+[ARCH] _work\applied\P0592-20261220-173929.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,12 +21,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 21 files
-  .idea/workspace.xml
+MODIFIED: 20 files
   PROJECT_CONTEXT.md
   _work/output.txt
-  apps/frontend/src/app/globals.css
   apps/frontend/src/components/home/PlannerSuiteSection.tsx
+  apps/frontend/src/i18n/LanguageSwitcher.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -42,5 +41,6 @@ MODIFIED: 21 files
   apps/frontend/public/images/testimonials/candidate-navid.jpg
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/i18n-warning-baseline.json
+  apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 236
-LAST: P590  OK:1  SKIP:0  FAIL:0
+LAST: P592  OK:1  SKIP:0  FAIL:0
