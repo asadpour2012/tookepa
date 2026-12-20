@@ -1,17 +1,19 @@
-# MSG-SEED: 31eb2c27
+# MSG-SEED: 7cd51e57
 [APPLY]
 
-# PATCH_ID: 638
+# PATCH_ID: 639
 
-[P638] [EDIT] apps/frontend/src/app/globals.css
-  [SKIP] [1/3] already applied
-  [OK]   [2/3] applied
-  [OK]   [3/3] applied
+[P639] [EDIT] apps/frontend/src/app/layout.tsx
+  [OK]   [1/1] applied
+[P639] [EDIT] apps/frontend/src/app/page.tsx
+  [OK]   [1/1] applied
+[P639] [EDIT] apps/frontend/src/app/page.tsx
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 638  |  OK: 2  |  SKIP: 1  |  FAIL: 0
+PATCH_ID: 639  |  OK: 3  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0638-20261220-232810.txt
+[ARCH] _work\applied\P0639-20261220-233204.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -23,15 +25,10 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 24 files
-  .idea/workspace.xml
+MODIFIED: 19 files
   PROJECT_CONTEXT.md
-  _work/output.txt
-  apps/frontend/src/app/globals.css
-  apps/frontend/src/components/home/FeaturesSection.tsx
-  apps/frontend/src/components/home/TestimonialsSection.tsx
-  apps/frontend/tsconfig.tsbuildinfo
-  report.json
+  apps/frontend/src/app/layout.tsx
+  apps/frontend/src/app/page.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -44,5 +41,9 @@ MODIFIED: 24 files
   apps/frontend/public/images/testimonials/avatar-10.jpg
   apps/frontend/public/images/testimonials/candidate-kian.jpg
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
+  apps/frontend/public/images/testimonials/candidate-navid.jpg
+  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
+  apps/frontend/scripts/i18n-warning-baseline.json
+  apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 237
-LAST: P638  OK:2  SKIP:1  FAIL:0
+LAST: P639  OK:3  SKIP:0  FAIL:0

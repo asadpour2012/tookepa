@@ -11,8 +11,6 @@ import { CTASection } from '@/components/home/CTASection';
 
 export const metadata: Metadata = {
   title: 'شبکه هوشمند رشد و ارتباط',
-  description:
-    'با ارزیابی علایق، ویژگی‌های شخصیتی و توانایی‌ها، مسیرهای شغلی متناسب را بررسی کن. ارزیابی اولیه و آشنایی با گزارش تحلیلی توکپا.',
 };
 
 const structuredData = {
@@ -33,6 +31,21 @@ const structuredData = {
       url: 'https://tookepa.ir',
       inLanguage: 'fa-IR',
       publisher: {
+        '@id': 'https://tookepa.ir/#organization',
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': 'https://tookepa.ir/#webpage',
+      url: 'https://tookepa.ir',
+      name: 'توکپا | شبکه هوشمند رشد و ارتباط',
+      description:
+        'با ارزیابی علایق، ویژگی‌های شخصیتی و توانایی‌ها، مسیرهای تحصیلی و شغلی متناسب را بررسی کن. ارزیابی اولیه و گزارش تحلیلی توکپا به شناخت استعدادها و برنامه‌ریزی مسیر رشد کمک می‌کند.',
+      inLanguage: 'fa-IR',
+      isPartOf: {
+        '@id': 'https://tookepa.ir/#website',
+      },
+      about: {
         '@id': 'https://tookepa.ir/#organization',
       },
     },
