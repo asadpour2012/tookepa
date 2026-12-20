@@ -710,10 +710,11 @@ export function FeaturesSection() {
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-
-        journey.classList.add('is-visible');
-        observer.disconnect();
+        if (entry.isIntersecting) {
+          journey.classList.add('is-visible');
+        } else {
+          journey.classList.remove('is-visible');
+        }
       },
       { threshold: 0.25 },
     );
@@ -723,11 +724,56 @@ export function FeaturesSection() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const section = document.querySelector<HTMLElement>('#features');
+    if (!section) return;
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    );
+
+    if (reducedMotion.matches) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        section.classList.toggle('is-active', entry.isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <>
-      <section id="features" dir={direction} className="relative overflow-visible bg-gradient-to-b from-white via-slate-50 to-white pt-15 pb-24 sm:pt-15 sm:pb-28">
+      <section id="features" dir={direction} className="tk-features-section relative isolate overflow-visible bg-gradient-to-b from-white via-slate-50 to-white pt-16 pb-24 sm:pt-16 sm:pb-28">
 
 
+
+        <div className="tk-features-orbit" aria-hidden="true">
+          <div className="tk-features-orbit__halo" />
+          <div className="tk-features-orbit__ring tk-features-orbit__ring--one" />
+          <div className="tk-features-orbit__ring tk-features-orbit__ring--two" />
+          <div className="tk-features-orbit__ring tk-features-orbit__ring--three" />
+          <span className="tk-features-orbit__planet tk-features-orbit__planet--one" />
+          <span className="tk-features-orbit__planet tk-features-orbit__planet--two" />
+          <span className="tk-features-orbit__planet tk-features-orbit__planet--three" />
+          <span className="tk-features-orbit__planet tk-features-orbit__planet--four" />
+          <span className="tk-features-orbit__planet tk-features-orbit__planet--five" />
+          <span className="tk-features-orbit__planet tk-features-orbit__planet--six" />
+          <span className="tk-features-orbit__planet tk-features-orbit__planet--seven" />
+          <span className="tk-features-orbit__star tk-features-orbit__star--one">✦</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--two">✧</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--three">✦</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--four">✧</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--five">✧</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--six">✦</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--seven">✧</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--eight">✦</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--nine">✧</span>
+          <span className="tk-features-orbit__star tk-features-orbit__star--ten">✦</span>
+        </div>
 
         <div className="container relative z-10 mx-auto px-4">
           <header className="relative mx-auto mb-20 max-w-5xl pb-12 text-center sm:pb-16">
@@ -736,7 +782,6 @@ export function FeaturesSection() {
               <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-purple-200/80 bg-white/75 px-5 py-2.5 text-xs font-extrabold text-purple-700">
                 <span className="inline-flex h-2 w-2 rounded-full bg-purple-600" />
                 {t('features', 'badge')}
-                <span className="text-fuchsia-500">✦</span>
               </div>
 
               <h2 className="text-4xl font-black leading-[1.65] tracking-tight text-slate-900 sm:text-5xl md:text-6xl">

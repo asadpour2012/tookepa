@@ -1,15 +1,15 @@
-# MSG-SEED: ede1879c
+# MSG-SEED: 19000cbb
 [APPLY]
 
-# PATCH_ID: 603
+# PATCH_ID: 625
 
-[P603] [EDIT] apps/frontend/src/components/home/FeaturesSection.tsx
+[P625] [EDIT] apps/frontend/src/app/globals.css
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 603  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 625  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0603-20261220-190213.txt
+[ARCH] _work\applied\P0625-20261220-195451.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -43,4 +43,4 @@ MODIFIED: 21 files
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/i18n-warning-baseline.json
 TOTAL FILES: 236
-LAST: P603  OK:1  SKIP:0  FAIL:0
+LAST: P625  OK:1  SKIP:0  FAIL:0
