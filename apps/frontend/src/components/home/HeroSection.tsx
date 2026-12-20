@@ -2,8 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ConstellationScene } from '@/components/three/ConstellationScene';
+import dynamic from 'next/dynamic';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
+
+const ConstellationScene = dynamic(
+  () =>
+    import('@/components/three/ConstellationScene').then(
+      (module) => module.ConstellationScene,
+    ),
+  { ssr: false },
+);
 import { useLocale } from '@/i18n/LocaleProvider';
 
 export function HeroSection() {
