@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocale } from './LocaleProvider';
 import { locales, localeLabels, type Locale } from './config';
 
@@ -12,7 +12,7 @@ export function LanguageSwitcher({
   const { locale, setLocale, direction } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const menuId = useId();
+
 
   useEffect(() => {
     if (!isOpen) return;
@@ -61,7 +61,6 @@ export function LanguageSwitcher({
         aria-label={languageLabel}
         aria-expanded={isOpen}
         aria-haspopup="menu"
-        aria-controls={menuId}
       >
         <svg
           className="h-5 w-5"
@@ -83,7 +82,6 @@ export function LanguageSwitcher({
 
       {isOpen && (
         <div
-          id={menuId}
           role="menu"
           aria-label={languageLabel}
           className="absolute end-0 top-full z-[60] mt-2 min-w-36 overflow-hidden rounded-xl border border-white/10 bg-[#24183f]/98 p-1.5 shadow-xl shadow-black/25 backdrop-blur-xl"

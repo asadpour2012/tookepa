@@ -15,6 +15,7 @@ import {
   type Locale,
 } from './config';
 import { getMessages, type MessageDictionary } from './messages';
+import { formatDigits } from './format';
 
 type LocaleContextValue = {
   locale: Locale;
@@ -50,10 +51,12 @@ export function LocaleProvider({
   const t = useCallback(
     (section: keyof MessageDictionary, key: string) => {
       const current = (messages[section] as Record<string, string>)[key];
-      if (typeof current === 'string') return current;
+      if (typeof current === 'string') return formatDigits(current, locale);
 
       const fallback = (getMessages(defaultLocale)[section] as Record<string, string>)[key];
-      return typeof fallback === 'string' ? fallback : key;
+      return typeof fallback === 'string'
+        ? formatDigits(fallback, locale)
+        : formatDigits(key, locale);
     },
     [messages],
   );

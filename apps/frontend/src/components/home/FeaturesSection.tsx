@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { formatNumber } from '@/i18n/format';
 import {
   CompassIcon, MapIcon, BriefcaseIcon, ChartIcon,
   LightbulbIcon, ScaleIcon, ClipboardIcon, TrendIcon,
@@ -284,7 +285,7 @@ function FeatureCard({ feature, index = 0 }: {
 }
 
 function AudienceShowcase() {
-  const { t, direction } = useLocale();
+  const { t, direction, locale } = useLocale();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -480,7 +481,10 @@ function AudienceShowcase() {
         <div className="relative mt-4 flex items-center justify-between border-t border-purple-100 pt-3">
           <div
             className="flex items-center gap-2"
-            aria-label={t('features', 'slideLabel').replace('{current}', String(activeIndex + 1))}
+            aria-label={t('features', 'slideLabel').replace(
+              '{current}',
+              formatNumber(activeIndex + 1, locale),
+            )}
           >
             {orderedAudiences.map((item, index) => (
               <button
@@ -506,7 +510,7 @@ function AudienceShowcase() {
 }
 
 export function FeaturesSection() {
-  const { t, direction } = useLocale();
+  const { t, direction, locale } = useLocale();
 
 
   useEffect(() => {
@@ -851,7 +855,7 @@ export function FeaturesSection() {
                       {['✦', '◎', '↗', '◈', '◇', '◉', '⇧', '✧', '⇄', '▣'][index]}
                     </span>
                     <span className="font-mono text-xs font-bold tracking-widest text-purple-200/60">
-                      ۰{index + 1}
+                      {formatNumber(index + 1, locale)}
                     </span>
                   </div>
 
