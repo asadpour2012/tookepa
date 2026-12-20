@@ -1,0 +1,5 @@
+$file = "apps/frontend/src/components/home/PlannerSuiteSection.tsx"
+$lines = Get-Content $file
+for ($i = 108; $i -lt [Math]::Min($lines.Length, 250); $i++) {
+    "{0,4}: {1}" -f ($i + 1), $lines[$i]
+}

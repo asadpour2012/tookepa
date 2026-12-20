@@ -8,8 +8,8 @@
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/frontend/public/images/testimonials/SOURCES.md" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/public/images/testimonials/SOURCES.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/home/TestimonialsSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/home/TestimonialsSection.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/home/PlannerSuiteSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/home/PlannerSuiteSection.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -110,15 +110,7 @@
       <workItem from="1797594863946" duration="19358000" />
       <workItem from="1797651916576" duration="688000" />
       <workItem from="1797678993577" duration="21802000" />
-      <workItem from="1797747634612" duration="4885000" />
-    </task>
-    <task id="LOCAL-00016" summary="14050925:logo &amp; home &amp; login">
-      <option name="closed" value="true" />
-      <created>1797446992388</created>
-      <option name="number" value="00016" />
-      <option name="presentableId" value="LOCAL-00016" />
-      <option name="project" value="LOCAL" />
-      <updated>1797446992388</updated>
+      <workItem from="1797747634612" duration="5637000" />
     </task>
     <task id="LOCAL-00017" summary="14050925:logo &amp; home &amp; login">
       <option name="closed" value="true" />
@@ -504,7 +496,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797753257707</updated>
     </task>
-    <option name="localTasksCounter" value="65" />
+    <task id="LOCAL-00065" summary="14050929:home &amp; translate">
+      <option name="closed" value="true" />
+      <created>1797755077646</created>
+      <option name="number" value="00065" />
+      <option name="presentableId" value="LOCAL-00065" />
+      <option name="project" value="LOCAL" />
+      <updated>1797755077646</updated>
+    </task>
+    <option name="localTasksCounter" value="66" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

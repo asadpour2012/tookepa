@@ -120,7 +120,108 @@ export function PlannerSuiteSection() {
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-20 h-96 w-96 rounded-full bg-purple-200/30 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -left-40 bottom-10 h-96 w-96 rounded-full bg-fuchsia-100/40 blur-3xl" />
 
-      <div className="container relative mx-auto px-4">
+      <svg
+        viewBox="0 0 600 900"
+        preserveAspectRatio="xMidYMid slice"
+        className="pointer-events-none absolute -left-16 top-1/2 z-0 hidden h-[115%] w-[48%] -translate-y-1/2 md:block"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="tk-planner-network-lines" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#39296a" stopOpacity=".42" />
+            <stop offset="55%" stopColor="#83205e" stopOpacity=".32" />
+            <stop offset="100%" stopColor="#39296a" stopOpacity=".38" />
+          </linearGradient>
+          <linearGradient id="tk-planner-network-nodes" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#83205e" />
+            <stop offset="100%" stopColor="#39296a" />
+          </linearGradient>
+        </defs>
+
+        <g fill="none" stroke="url(#tk-planner-network-lines)" strokeWidth="1.35" strokeLinecap="round">
+          <path d="
+            M 42 30 L 125 82 L 220 48 L 292 112 L 385 72 L 478 130
+            M 42 30 L 88 150 L 125 82 L 180 190 L 220 48
+            M 125 82 L 205 145 L 292 112 L 330 205 L 385 72
+            M 220 48 L 270 15 L 385 72 L 430 20
+            M 292 112 L 205 145 L 180 190 L 270 250 L 330 205
+            M 385 72 L 478 130 L 520 230 L 430 285
+            M 330 205 L 430 285 L 520 230 L 575 330
+            M 180 190 L 105 285 L 205 350 L 270 250
+            M 270 250 L 330 205 L 365 330 L 430 285
+            M 105 285 L 65 405 L 205 350 L 245 460
+            M 205 350 L 270 250 L 365 330 L 245 460
+            M 365 330 L 430 285 L 520 390 L 575 330
+            M 430 285 L 470 470 L 520 390
+            M 245 460 L 160 535 L 65 405
+            M 245 460 L 330 545 L 365 430 L 470 470
+            M 365 330 L 365 430 L 470 470
+            M 520 390 L 470 470 L 555 555
+            M 160 535 L 230 625 L 330 545 L 365 650
+            M 65 405 L 30 570 L 160 535
+            M 160 535 L 105 710 L 230 625
+            M 230 625 L 330 545 L 430 620 L 365 650
+            M 330 545 L 365 430 L 470 470 L 430 620
+            M 470 470 L 555 555 L 520 690
+            M 365 650 L 430 620 L 520 690 L 555 555
+            M 105 710 L 190 790 L 230 625
+            M 230 625 L 285 770 L 365 650
+            M 365 650 L 430 620 L 475 790
+            M 430 620 L 520 690 L 475 790
+            M 190 790 L 285 770 L 350 865
+            M 285 770 L 365 650 L 405 820
+            M 365 650 L 475 790 L 405 820
+            M 475 790 L 555 850 L 520 690
+            M 405 820 L 475 790 L 555 850
+            M 30 570 L 105 710 L 55 825
+            M 105 710 L 190 790 L 55 825
+          " />
+        </g>
+
+        <g fill="url(#tk-planner-network-nodes)">
+          <circle cx="42" cy="30" r="4" />
+          <circle cx="125" cy="82" r="5" />
+          <circle cx="220" cy="48" r="4" />
+          <circle cx="270" cy="15" r="3.5" />
+          <circle cx="292" cy="112" r="5" />
+          <circle cx="385" cy="72" r="4.5" />
+          <circle cx="430" cy="20" r="3.5" />
+          <circle cx="478" cy="130" r="5" />
+          <circle cx="88" cy="150" r="4" />
+          <circle cx="205" cy="145" r="4.5" />
+          <circle cx="180" cy="190" r="5" />
+          <circle cx="330" cy="205" r="5" />
+          <circle cx="520" cy="230" r="4.5" />
+          <circle cx="105" cy="285" r="4" />
+          <circle cx="270" cy="250" r="4.5" />
+          <circle cx="430" cy="285" r="5" />
+          <circle cx="575" cy="330" r="4" />
+          <circle cx="205" cy="350" r="5" />
+          <circle cx="365" cy="330" r="5" />
+          <circle cx="520" cy="390" r="4.5" />
+          <circle cx="65" cy="405" r="4" />
+          <circle cx="245" cy="460" r="5" />
+          <circle cx="365" cy="430" r="4" />
+          <circle cx="470" cy="470" r="5" />
+          <circle cx="555" cy="555" r="4" />
+          <circle cx="160" cy="535" r="4.5" />
+          <circle cx="330" cy="545" r="5" />
+          <circle cx="430" cy="620" r="4.5" />
+          <circle cx="230" cy="625" r="5" />
+          <circle cx="520" cy="690" r="5" />
+          <circle cx="105" cy="710" r="4" />
+          <circle cx="365" cy="650" r="5" />
+          <circle cx="190" cy="790" r="4.5" />
+          <circle cx="285" cy="770" r="5" />
+          <circle cx="475" cy="790" r="4.5" />
+          <circle cx="405" cy="820" r="4" />
+          <circle cx="55" cy="825" r="3.5" />
+          <circle cx="350" cy="865" r="4" />
+          <circle cx="555" cy="850" r="4.5" />
+        </g>
+      </svg>
+
+      <div className="container relative z-10 mx-auto px-4">
         <header className="mx-auto mb-14 max-w-3xl text-center sm:mb-16">
           <span className="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white px-4 py-2 text-xs font-extrabold text-purple-700 shadow-sm">
             <span className="h-2 w-2 rounded-full bg-purple-500" />
@@ -136,10 +237,11 @@ export function PlannerSuiteSection() {
         </header>
 
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-          <div
-            ref={cardsGridRef}
-            className={`tk-planner-cards grid grid-cols-1 gap-4 sm:grid-cols-2 ${cardsEntered ? 'is-visible' : ''}`}
-          >
+
+            <div
+              ref={cardsGridRef}
+              className={`tk-planner-cards relative z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 ${cardsEntered ? 'is-visible' : ''}`}
+            >
             {plannerTools.map((tool) => (
               <article key={tool.number} className="tk-planner-card group relative overflow-hidden rounded-3xl border border-white bg-white/90 p-6 shadow-[0_12px_35px_rgba(46,30,90,0.07)] ring-1 ring-slate-900/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_rgba(46,30,90,0.12)]">
                 <div aria-hidden="true" className={`absolute -left-8 -top-8 h-28 w-28 rounded-full ${tool.background} opacity-70 blur-2xl transition duration-500 group-hover:scale-150`} />
@@ -157,6 +259,7 @@ export function PlannerSuiteSection() {
                 </div>
               </article>
             ))}
+            </div>
           </div>
 
           <div className="relative">
