@@ -10,8 +10,8 @@
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/frontend/next.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/next.config.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/home/HeroSection.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/home/HeroSection.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/three/ConstellationScene.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/three/ConstellationScene.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/three/GlowStars.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/three/GlowStars.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/layout/Header.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/layout/Header.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -114,15 +114,7 @@
       <workItem from="1797651916576" duration="688000" />
       <workItem from="1797678993577" duration="21802000" />
       <workItem from="1797747634612" duration="8969000" />
-      <workItem from="1797774884719" duration="13312000" />
-    </task>
-    <task id="LOCAL-00029" summary="14050926:logo &amp; home">
-      <option name="closed" value="true" />
-      <created>1797519628725</created>
-      <option name="number" value="00029" />
-      <option name="presentableId" value="LOCAL-00029" />
-      <option name="project" value="LOCAL" />
-      <updated>1797519628725</updated>
+      <workItem from="1797774884719" duration="13961000" />
     </task>
     <task id="LOCAL-00030" summary="14050926:logo &amp; home &amp; wallet">
       <option name="closed" value="true" />
@@ -508,7 +500,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797792493598</updated>
     </task>
-    <option name="localTasksCounter" value="78" />
+    <task id="LOCAL-00078" summary="14050929:performance">
+      <option name="closed" value="true" />
+      <created>1797793256581</created>
+      <option name="number" value="00078" />
+      <option name="presentableId" value="LOCAL-00078" />
+      <option name="project" value="LOCAL" />
+      <updated>1797793256581</updated>
+    </task>
+    <option name="localTasksCounter" value="79" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

@@ -1,0 +1,3018 @@
+{
+  "name": "client",
+  "assetsByChunkName": {
+    "main": [
+      "static/chunks/main-fe10dc268c1322ec.js"
+    ],
+    "main-app": [
+      "static/chunks/main-app-bc132f1741833d20.js"
+    ],
+    "app/_not-found/page": [
+      "static/chunks/app/_not-found/page-0f91b8c16832757e.js"
+    ],
+    "pages/_app": [
+      "static/chunks/pages/_app-6d98f551da18522b.js"
+    ],
+    "pages/_error": [
+      "static/chunks/pages/_error-7e93d7f388df2f5a.js"
+    ],
+    "app/layout": [
+      "static/chunks/app/layout-c0e28c715eb72164.js"
+    ],
+    "app/manifest.webmanifest/route": [
+      "static/chunks/app/manifest.webmanifest/route-4b0e6cf535978621.js"
+    ],
+    "app/robots.txt/route": [
+      "static/chunks/app/robots.txt/route-4b0e6cf535978621.js"
+    ],
+    "app/sitemap.xml/route": [
+      "static/chunks/app/sitemap.xml/route-4b0e6cf535978621.js"
+    ],
+    "app/(auth)/invite/page": [
+      "static/chunks/app/(auth)/invite/page-103070ea031f08df.js"
+    ],
+    "app/(auth)/login/page": [
+      "static/chunks/app/(auth)/login/page-c609e84e601ed08b.js"
+    ],
+    "app/contact/page": [
+      "static/chunks/app/contact/page-152034d8724679db.js"
+    ],
+    "app/about/page": [
+      "static/chunks/app/about/page-f84f12b5c6f8d4e2.js"
+    ],
+    "app/faq/page": [
+      "static/chunks/app/faq/page-05a4835041efc6f2.js"
+    ],
+    "app/lab/constellation/page": [
+      "static/chunks/app/lab/constellation/page-d3e9e44da5c22a2a.js"
+    ],
+    "app/pricing/page": [
+      "static/chunks/app/pricing/page-b0820f015fb023e1.js"
+    ],
+    "app/page": [
+      "static/chunks/app/page-e10fe5948d3f2a9c.js"
+    ],
+    "app/(admin)/layout": [
+      "static/chunks/app/(admin)/layout-cc57d34322a632dd.js"
+    ],
+    "app/(admin)/admin/page": [
+      "static/chunks/app/(admin)/admin/page-8fe00741d36336c8.js"
+    ],
+    "app/(dashboard)/layout": [
+      "static/chunks/app/(dashboard)/layout-893db8204f7d71b4.js"
+    ],
+    "app/(dashboard)/dashboard/page": [
+      "static/chunks/app/(dashboard)/dashboard/page-678a917c2edf17ae.js"
+    ],
+    "app/(dashboard)/profile/page": [
+      "static/chunks/app/(dashboard)/profile/page-8e64a97b81c276b4.js"
+    ],
+    "app/(dashboard)/report/[id]/page": [
+      "static/chunks/app/(dashboard)/report/[id]/page-fc72373bfda32782.js"
+    ],
+    "webpack": [
+      "static/chunks/webpack-ebc17e70f5a50d7e.js"
+    ],
+    "framework": [
+      "static/chunks/framework-750d8b98e12ce1d0.js"
+    ],
+    "63d2ba32": [
+      "static/chunks/63d2ba32-1dee07fcc8fee52a.js"
+    ],
+    "34054d20": [
+      "static/chunks/34054d20-bd65b1a6324d7f50.js"
+    ],
+    "9d78c252": [
+      "static/chunks/9d78c252-a45b771631bf642d.js"
+    ],
+    "b0045e08": [
+      "static/chunks/b0045e08-68f083206ac2875f.js"
+    ],
+    "d1830524": [
+      "static/chunks/d1830524-c8ee2fe97604c649.js"
+    ],
+    "87c73c54": [
+      "static/chunks/87c73c54-24122e7b92478d00.js"
+    ]
+  },
+  "assets": [
+    {
+      "type": "asset",
+      "name": "static/chunks/63d2ba32-1dee07fcc8fee52a.js",
+      "size": 393264,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "1dee07fcc8fee52a",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 393264
+      },
+      "chunkNames": [
+        "63d2ba32"
+      ],
+      "chunkIdHints": [
+        "lib"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/9d78c252-a45b771631bf642d.js",
+      "size": 368479,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "a45b771631bf642d",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 368479
+      },
+      "chunkNames": [
+        "9d78c252"
+      ],
+      "chunkIdHints": [
+        "lib"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/framework-750d8b98e12ce1d0.js",
+      "size": 219009,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "750d8b98e12ce1d0",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 219009
+      },
+      "chunkNames": [
+        "framework"
+      ],
+      "chunkIdHints": [
+        "framework"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/18-68d7739dcfa59da4.js",
+      "size": 174075,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "68d7739dcfa59da4",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 174075
+      },
+      "chunkNames": [],
+      "chunkIdHints": [
+        "vendors"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/87c73c54-24122e7b92478d00.js",
+      "size": 173019,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "24122e7b92478d00",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 173019
+      },
+      "chunkNames": [
+        "87c73c54"
+      ],
+      "chunkIdHints": [
+        "lib"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/34054d20-bd65b1a6324d7f50.js",
+      "size": 165764,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "bd65b1a6324d7f50",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 165764
+      },
+      "chunkNames": [
+        "34054d20"
+      ],
+      "chunkIdHints": [
+        "lib"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/925-08b3bea4da59a834.js",
+      "size": 144368,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "08b3bea4da59a834",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 144368
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/d1830524-c8ee2fe97604c649.js",
+      "size": 131904,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "c8ee2fe97604c649",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 131904
+      },
+      "chunkNames": [
+        "d1830524"
+      ],
+      "chunkIdHints": [
+        "lib"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/main-fe10dc268c1322ec.js",
+      "size": 122333,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "fe10dc268c1322ec",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 122333
+      },
+      "chunkNames": [
+        "main"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/css/fc1b1d7aec15dc90.css",
+      "size": 114727,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "fc1b1d7aec15dc90",
+        "size": 114727
+      },
+      "chunkNames": [],
+      "chunkIdHints": [
+        "css"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/polyfills-42372ed130431b0a.js",
+      "size": 112594,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "minimized": true,
+        "size": 112594
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/page-e10fe5948d3f2a9c.js",
+      "size": 82902,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "e10fe5948d3f2a9c",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 82902
+      },
+      "chunkNames": [
+        "app/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/b0045e08-68f083206ac2875f.js",
+      "size": 73984,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "68f083206ac2875f",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 73984
+      },
+      "chunkNames": [
+        "b0045e08"
+      ],
+      "chunkIdHints": [
+        "lib"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/media/1abbc144918f74fd-s.p.woff2",
+      "size": 46272,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 46272
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [
+        "app/layout"
+      ],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/308-34e24dedf84c1e2f.js",
+      "size": 37793,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "34e24dedf84c1e2f",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 37793
+      },
+      "chunkNames": [],
+      "chunkIdHints": [
+        "vendors"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/media/8c96cc4bd2a39381-s.p.woff2",
+      "size": 34444,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 34444
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [
+        "app/layout"
+      ],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/893-19891b86379ad2ab.js",
+      "size": 31944,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "19891b86379ad2ab",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 31944
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/102-393b6a2ef9134c1f.js",
+      "size": 31080,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "393b6a2ef9134c1f",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 31080
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/media/a069f773a181dede-s.p.woff2",
+      "size": 30036,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 30036
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [
+        "app/layout"
+      ],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/440-53f4442bc12da176.js",
+      "size": 21857,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "53f4442bc12da176",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 21857
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/media/17cf9497af825577-s.woff2",
+      "size": 21796,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 21796
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [
+        "app/layout"
+      ],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/lab/constellation/page_client-reference-manifest.js",
+      "size": 15600,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15600
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/(auth)/login/page_client-reference-manifest.js",
+      "size": 15584,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15584
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/contact/page_client-reference-manifest.js",
+      "size": 15238,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15238
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/pricing/page_client-reference-manifest.js",
+      "size": 15238,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15238
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/about/page_client-reference-manifest.js",
+      "size": 15228,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15228
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/faq/page_client-reference-manifest.js",
+      "size": 15218,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15218
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/(admin)/admin/page_client-reference-manifest.js",
+      "size": 15195,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15195
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/(auth)/invite/page_client-reference-manifest.js",
+      "size": 15195,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15195
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/(dashboard)/report/[id]/page_client-reference-manifest.js",
+      "size": 15184,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15184
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/(dashboard)/dashboard/page_client-reference-manifest.js",
+      "size": 15173,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15173
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/(dashboard)/profile/page_client-reference-manifest.js",
+      "size": 15167,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15167
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/manifest.webmanifest/route_client-reference-manifest.js",
+      "size": 15100,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15100
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/sitemap.xml/route_client-reference-manifest.js",
+      "size": 15082,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15082
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/robots.txt/route_client-reference-manifest.js",
+      "size": 15080,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15080
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/_not-found/page_client-reference-manifest.js",
+      "size": 15078,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 15078
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/app/page_client-reference-manifest.js",
+      "size": 14993,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 14993
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/536-a4cf2faf3c230b5e.js",
+      "size": 14365,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "a4cf2faf3c230b5e",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 14365
+      },
+      "chunkNames": [],
+      "chunkIdHints": [
+        "vendors"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(auth)/login/page-c609e84e601ed08b.js",
+      "size": 11885,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "c609e84e601ed08b",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 11885
+      },
+      "chunkNames": [
+        "app/(auth)/login/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/media/b84cfe76f684d3e5-s.p.woff2",
+      "size": 10392,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 10392
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [
+        "app/layout"
+      ],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/pricing/page-b0820f015fb023e1.js",
+      "size": 8915,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "b0820f015fb023e1",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 8915
+      },
+      "chunkNames": [
+        "app/pricing/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/148-f45d3a239fa9dca9.js",
+      "size": 8778,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "f45d3a239fa9dca9",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 8778
+      },
+      "chunkNames": [],
+      "chunkIdHints": [
+        "vendors"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/media/ad4684e6a6b788cf-s.woff2",
+      "size": 8516,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 8516
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [
+        "app/layout"
+      ],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "app-build-manifest.json",
+      "size": 7895,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 7895
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/contact/page-152034d8724679db.js",
+      "size": 7863,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "152034d8724679db",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 7863
+      },
+      "chunkNames": [
+        "app/contact/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/about/page-f84f12b5c6f8d4e2.js",
+      "size": 6792,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "f84f12b5c6f8d4e2",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 6792
+      },
+      "chunkNames": [
+        "app/about/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/pages/_error-7e93d7f388df2f5a.js",
+      "size": 5652,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "7e93d7f388df2f5a",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 5652
+      },
+      "chunkNames": [
+        "pages/_error"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/826.20e7545f83ce1c50.js",
+      "size": 5444,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "20e7545f83ce1c50",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 5444
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/faq/page-05a4835041efc6f2.js",
+      "size": 4875,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "05a4835041efc6f2",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 4875
+      },
+      "chunkNames": [
+        "app/faq/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(dashboard)/profile/page-8e64a97b81c276b4.js",
+      "size": 4239,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "8e64a97b81c276b4",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 4239
+      },
+      "chunkNames": [
+        "app/(dashboard)/profile/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/media/1ae138616b55138c-s.woff2",
+      "size": 4048,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 4048
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [
+        "app/layout"
+      ],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/webpack-ebc17e70f5a50d7e.js",
+      "size": 3789,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "ebc17e70f5a50d7e",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 3789
+      },
+      "chunkNames": [
+        "webpack"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/css/d50497287aedd775.css",
+      "size": 3741,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "d50497287aedd775",
+        "size": 3741
+      },
+      "chunkNames": [],
+      "chunkIdHints": [
+        "css"
+      ],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(admin)/admin/page-8fe00741d36336c8.js",
+      "size": 3479,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "8fe00741d36336c8",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 3479
+      },
+      "chunkNames": [
+        "app/(admin)/admin/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(dashboard)/dashboard/page-678a917c2edf17ae.js",
+      "size": 3015,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "678a917c2edf17ae",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 3015
+      },
+      "chunkNames": [
+        "app/(dashboard)/dashboard/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(auth)/invite/page-103070ea031f08df.js",
+      "size": 3002,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "103070ea031f08df",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 3002
+      },
+      "chunkNames": [
+        "app/(auth)/invite/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/_not-found/page-0f91b8c16832757e.js",
+      "size": 2669,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "0f91b8c16832757e",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 2669
+      },
+      "chunkNames": [
+        "app/_not-found/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/layout-c0e28c715eb72164.js",
+      "size": 2273,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "c0e28c715eb72164",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 2273
+      },
+      "chunkNames": [
+        "app/layout"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(dashboard)/report/[id]/page-fc72373bfda32782.js",
+      "size": 2046,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "fc72373bfda32782",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 2046
+      },
+      "chunkNames": [
+        "app/(dashboard)/report/[id]/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/lab/constellation/page-d3e9e44da5c22a2a.js",
+      "size": 2032,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "d3e9e44da5c22a2a",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 2032
+      },
+      "chunkNames": [
+        "app/lab/constellation/page"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(dashboard)/layout-893db8204f7d71b4.js",
+      "size": 1525,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "893db8204f7d71b4",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 1525
+      },
+      "chunkNames": [
+        "app/(dashboard)/layout"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/(admin)/layout-cc57d34322a632dd.js",
+      "size": 1432,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "cc57d34322a632dd",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 1432
+      },
+      "chunkNames": [
+        "app/(admin)/layout"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "react-loadable-manifest.json",
+      "size": 1077,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 1077
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/NclRpMvCV-p7MyCYxMGcN/_buildManifest.js",
+      "size": 1049,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "minimized": true,
+        "size": 1049
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/middleware-react-loadable-manifest.js",
+      "size": 997,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "minimized": true,
+        "size": 997
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "build-manifest.json",
+      "size": 994,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 994
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/middleware-build-manifest.js",
+      "size": 920,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "minimized": true,
+        "size": 920
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/pages/_app-6d98f551da18522b.js",
+      "size": 914,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "6d98f551da18522b",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 914
+      },
+      "chunkNames": [
+        "pages/_app"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/655.3fc65d6d0da75415.js",
+      "size": 740,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "3fc65d6d0da75415",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 740
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/main-app-bc132f1741833d20.js",
+      "size": 554,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "bc132f1741833d20",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 554
+      },
+      "chunkNames": [
+        "main-app"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/manifest.webmanifest/route-4b0e6cf535978621.js",
+      "size": 138,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "4b0e6cf535978621",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 138
+      },
+      "chunkNames": [
+        "app/manifest.webmanifest/route"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/robots.txt/route-4b0e6cf535978621.js",
+      "size": 138,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "4b0e6cf535978621",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 138
+      },
+      "chunkNames": [
+        "app/robots.txt/route"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/chunks/app/sitemap.xml/route-4b0e6cf535978621.js",
+      "size": 138,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "immutable": true,
+        "contenthash": "4b0e6cf535978621",
+        "javascriptModule": false,
+        "minimized": true,
+        "size": 138
+      },
+      "chunkNames": [
+        "app/sitemap.xml/route"
+      ],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/next-font-manifest.js",
+      "size": 106,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "minimized": true,
+        "size": 106
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "server/next-font-manifest.json",
+      "size": 77,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "size": 77
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    },
+    {
+      "type": "asset",
+      "name": "static/NclRpMvCV-p7MyCYxMGcN/_ssgManifest.js",
+      "size": 77,
+      "emitted": true,
+      "comparedForEmit": false,
+      "cached": false,
+      "info": {
+        "minimized": true,
+        "size": 77
+      },
+      "chunkNames": [],
+      "chunkIdHints": [],
+      "auxiliaryChunkNames": [],
+      "auxiliaryChunkIdHints": []
+    }
+  ],
+  "chunks": [
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 2857,
+      "sizes": {
+        "javascript": 2857
+      },
+      "names": [
+        "app/(admin)/layout"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(admin)/layout-cc57d34322a632dd.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "cb6552560a0f93fb",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 2857,
+          "sizes": {
+            "javascript": 2857
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: defaultVendors)",
+      "size": 597849,
+      "sizes": {
+        "javascript": 597849
+      },
+      "names": [],
+      "idHints": [
+        "vendors"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/18-68d7739dcfa59da4.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "bfe0ab3365baf2cc",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 144,
+          "size": 597849,
+          "sizes": {
+            "javascript": 597849
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": true,
+      "recorded": false,
+      "size": 9558,
+      "sizes": {
+        "runtime": 9558
+      },
+      "names": [
+        "webpack"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/webpack-ebc17e70f5a50d7e.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "fa3f29e6353e5f84",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 16,
+          "size": 9558,
+          "sizes": {
+            "runtime": 9558
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 30355,
+      "sizes": {
+        "javascript": 30355
+      },
+      "names": [
+        "app/(auth)/login/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(auth)/login/page-c609e84e601ed08b.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "d19cac1cd866a203",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 8,
+          "size": 30355,
+          "sizes": {
+            "javascript": 30355
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "reused as split chunk (cache group: default)",
+      "size": 73192,
+      "sizes": {
+        "javascript": 73192
+      },
+      "names": [],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/102-393b6a2ef9134c1f.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "9c095a84ffd45949",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 73192,
+          "sizes": {
+            "javascript": 73192
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: defaultVendors)",
+      "size": 35511,
+      "sizes": {
+        "javascript": 35511
+      },
+      "names": [],
+      "idHints": [
+        "vendors"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/148-f45d3a239fa9dca9.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "525f515bcb5a0ec6",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 8,
+          "size": 35511,
+          "sizes": {
+            "javascript": 35511
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 5058,
+      "sizes": {
+        "javascript": 5058
+      },
+      "names": [
+        "app/layout"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/layout-c0e28c715eb72164.js"
+      ],
+      "auxiliaryFiles": [
+        "static/media/17cf9497af825577-s.woff2",
+        "static/media/1abbc144918f74fd-s.p.woff2",
+        "static/media/1ae138616b55138c-s.woff2",
+        "static/media/8c96cc4bd2a39381-s.p.woff2",
+        "static/media/a069f773a181dede-s.p.woff2",
+        "static/media/ad4684e6a6b788cf-s.woff2",
+        "static/media/b84cfe76f684d3e5-s.p.woff2"
+      ],
+      "hash": "38413be6d42bee2a",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 5,
+          "size": 5058,
+          "sizes": {
+            "javascript": 5058
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 15673,
+      "sizes": {
+        "javascript": 15673
+      },
+      "names": [
+        "app/about/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/about/page-f84f12b5c6f8d4e2.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "ccc72fd22b061995",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 15673,
+          "sizes": {
+            "javascript": 15673
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 3738,
+      "sizes": {
+        "javascript": 3738
+      },
+      "names": [
+        "app/(dashboard)/report/[id]/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(dashboard)/report/[id]/page-fc72373bfda32782.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "35cf1c021c0244d7",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 3,
+          "size": 3738,
+          "sizes": {
+            "javascript": 3738
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: lib) (name: 9d78c252)",
+      "size": 658900,
+      "sizes": {
+        "javascript": 658900
+      },
+      "names": [
+        "9d78c252"
+      ],
+      "idHints": [
+        "lib"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/9d78c252-a45b771631bf642d.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "1cdbfc49513ab8d2",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 658900,
+          "sizes": {
+            "javascript": 658900
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 9462,
+      "sizes": {
+        "javascript": 9462
+      },
+      "names": [
+        "app/(dashboard)/profile/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(dashboard)/profile/page-8e64a97b81c276b4.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "6528b735ffa29c30",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 5,
+          "size": 9462,
+          "sizes": {
+            "javascript": 9462
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 4309,
+      "sizes": {
+        "css/mini-extract": 4309
+      },
+      "names": [],
+      "idHints": [
+        "css"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/css/d50497287aedd775.css"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "f8c58f74666da778",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 4309,
+          "sizes": {
+            "css/mini-extract": 4309
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 2936,
+      "sizes": {
+        "javascript": 2936
+      },
+      "names": [
+        "app/(dashboard)/layout"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(dashboard)/layout-893db8204f7d71b4.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "a39cc9cef5c05a2d",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 2936,
+          "sizes": {
+            "javascript": 2936
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: defaultVendors)",
+      "size": 251274,
+      "sizes": {
+        "javascript": 251274
+      },
+      "names": [],
+      "idHints": [
+        "vendors"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/308-34e24dedf84c1e2f.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "91a705b1e661c876",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 13,
+          "size": 251274,
+          "sizes": {
+            "javascript": 251274
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 7213,
+      "sizes": {
+        "javascript": 7213
+      },
+      "names": [
+        "app/(dashboard)/dashboard/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(dashboard)/dashboard/page-678a917c2edf17ae.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "8877913c3a6e2613",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 7213,
+          "sizes": {
+            "javascript": 7213
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: framework) (name: framework)",
+      "size": 665013,
+      "sizes": {
+        "javascript": 665013
+      },
+      "names": [
+        "framework"
+      ],
+      "idHints": [
+        "framework"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/framework-750d8b98e12ce1d0.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "2c6c2a62c52947a4",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 10,
+          "size": 665013,
+          "sizes": {
+            "javascript": 665013
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 1233,
+      "sizes": {
+        "javascript": 1233
+      },
+      "names": [
+        "main-app"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/main-app-bc132f1741833d20.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "dd721a79c13cd01a",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 1233,
+          "sizes": {
+            "javascript": 1233
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 4406,
+      "sizes": {
+        "javascript": 4406
+      },
+      "names": [
+        "app/lab/constellation/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/lab/constellation/page-d3e9e44da5c22a2a.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "5c99743418ae6743",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 4406,
+          "sizes": {
+            "javascript": 4406
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: lib) (name: 63d2ba32)",
+      "size": 1598546,
+      "sizes": {
+        "javascript": 1598546
+      },
+      "names": [
+        "63d2ba32"
+      ],
+      "idHints": [
+        "lib"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/63d2ba32-1dee07fcc8fee52a.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "075ad3ca68940462",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 1598546,
+          "sizes": {
+            "javascript": 1598546
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: default)",
+      "size": 51996,
+      "sizes": {
+        "javascript": 51996
+      },
+      "names": [],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/440-53f4442bc12da176.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "1a8ba0ee4b361f7e",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 3,
+          "size": 51996,
+          "sizes": {
+            "javascript": 51996
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: lib) (name: 34054d20)",
+      "size": 859994,
+      "sizes": {
+        "javascript": 859994
+      },
+      "names": [
+        "34054d20"
+      ],
+      "idHints": [
+        "lib"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/34054d20-bd65b1a6324d7f50.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "3b7e9b564e2afcd6",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 859994,
+          "sizes": {
+            "javascript": 859994
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 1,
+      "sizes": {
+        "javascript": 1
+      },
+      "names": [
+        "app/sitemap.xml/route"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/sitemap.xml/route-4b0e6cf535978621.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "ca3829aa0e4177d4",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 1,
+          "sizes": {
+            "javascript": 1
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 5746,
+      "sizes": {
+        "javascript": 5746
+      },
+      "names": [
+        "app/_not-found/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/_not-found/page-0f91b8c16832757e.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "c7a2fce6ba3e7b91",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 4,
+          "size": 5746,
+          "sizes": {
+            "javascript": 5746
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 12243,
+      "sizes": {
+        "javascript": 12243
+      },
+      "names": [
+        "app/faq/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/faq/page-05a4835041efc6f2.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "78010ed2ec412215",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 12243,
+          "sizes": {
+            "javascript": 12243
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: defaultVendors)",
+      "size": 60846,
+      "sizes": {
+        "javascript": 60846
+      },
+      "names": [],
+      "idHints": [
+        "vendors"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/536-a4cf2faf3c230b5e.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "ba810a12ba62f313",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 13,
+          "size": 60846,
+          "sizes": {
+            "javascript": 60846
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: lib) (name: 87c73c54)",
+      "size": 530233,
+      "sizes": {
+        "javascript": 530233
+      },
+      "names": [
+        "87c73c54"
+      ],
+      "idHints": [
+        "lib"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/87c73c54-24122e7b92478d00.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "34167b1e1ea0dc7f",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 530233,
+          "sizes": {
+            "javascript": 530233
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 209222,
+      "sizes": {
+        "javascript": 209222
+      },
+      "names": [
+        "app/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/page-e10fe5948d3f2a9c.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "bb35b0df9b5ee8d2",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 14,
+          "size": 209222,
+          "sizes": {
+            "javascript": 209222
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 1840,
+      "sizes": {
+        "javascript": 1840
+      },
+      "names": [
+        "pages/_app"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/pages/_app-6d98f551da18522b.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "8d27415b2af5e925",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 1840,
+          "sizes": {
+            "javascript": 1840
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": false,
+      "entry": false,
+      "recorded": false,
+      "size": 1569,
+      "sizes": {
+        "javascript": 1569
+      },
+      "names": [],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/655.3fc65d6d0da75415.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "efbc54b977c8c620",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 1569,
+          "sizes": {
+            "javascript": 1569
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: lib) (name: d1830524)",
+      "size": 299085,
+      "sizes": {
+        "javascript": 299085
+      },
+      "names": [
+        "d1830524"
+      ],
+      "idHints": [
+        "lib"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/d1830524-c8ee2fe97604c649.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "4a463a340f457c5b",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 299085,
+          "sizes": {
+            "javascript": 299085
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 1,
+      "sizes": {
+        "javascript": 1
+      },
+      "names": [
+        "app/manifest.webmanifest/route"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/manifest.webmanifest/route-4b0e6cf535978621.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "c8bf0978f8f9db86",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 1,
+          "sizes": {
+            "javascript": 1
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 17006,
+      "sizes": {
+        "javascript": 17006
+      },
+      "names": [
+        "pages/_error"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/pages/_error-7e93d7f388df2f5a.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "35d6ac5c667d29e5",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 6,
+          "size": 17006,
+          "sizes": {
+            "javascript": 17006
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: lib) (name: b0045e08)",
+      "size": 634678,
+      "sizes": {
+        "javascript": 634678
+      },
+      "names": [
+        "b0045e08"
+      ],
+      "idHints": [
+        "lib"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/b0045e08-68f083206ac2875f.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "42d9bfe6cfb2ee01",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 634678,
+          "sizes": {
+            "javascript": 634678
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 1,
+      "sizes": {
+        "javascript": 1
+      },
+      "names": [
+        "app/robots.txt/route"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/robots.txt/route-4b0e6cf535978621.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "93e88252e4f0f55c",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 1,
+          "sizes": {
+            "javascript": 1
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 356439,
+      "sizes": {
+        "javascript": 356439
+      },
+      "names": [
+        "main"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/main-fe10dc268c1322ec.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "1f03904536efbeae",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 97,
+          "size": 356439,
+          "sizes": {
+            "javascript": 356439
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": false,
+      "entry": false,
+      "recorded": false,
+      "size": 16729,
+      "sizes": {
+        "javascript": 16729
+      },
+      "names": [],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/826.20e7545f83ce1c50.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "0921a491ce378a87",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 5,
+          "size": 16729,
+          "sizes": {
+            "javascript": 16729
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 8702,
+      "sizes": {
+        "javascript": 8702
+      },
+      "names": [
+        "app/(admin)/admin/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(admin)/admin/page-8fe00741d36336c8.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "af8ea365de0515cd",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 8702,
+          "sizes": {
+            "javascript": 8702
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: default)",
+      "size": 53985,
+      "sizes": {
+        "javascript": 53985
+      },
+      "names": [],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/893-19891b86379ad2ab.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "ffb3b61546527c1e",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 3,
+          "size": 53985,
+          "sizes": {
+            "javascript": 53985
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 22729,
+      "sizes": {
+        "javascript": 22729
+      },
+      "names": [
+        "app/pricing/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/pricing/page-b0820f015fb023e1.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "adb700dc99b44827",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 22729,
+          "sizes": {
+            "javascript": 22729
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "reason": "split chunk (cache group: default)",
+      "size": 164892,
+      "sizes": {
+        "javascript": 164892
+      },
+      "names": [],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/925-08b3bea4da59a834.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "d0bd3e2751969b5e",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 3,
+          "size": 164892,
+          "sizes": {
+            "javascript": 164892
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 149239,
+      "sizes": {
+        "css/mini-extract": 149239
+      },
+      "names": [],
+      "idHints": [
+        "css"
+      ],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/css/fc1b1d7aec15dc90.css"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "f2741df4f46f2caa",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 1,
+          "size": 149239,
+          "sizes": {
+            "css/mini-extract": 149239
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 7598,
+      "sizes": {
+        "javascript": 7598
+      },
+      "names": [
+        "app/(auth)/invite/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/(auth)/invite/page-103070ea031f08df.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "d803c0e5d41e6fbb",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 7598,
+          "sizes": {
+            "javascript": 7598
+          }
+        }
+      ]
+    },
+    {
+      "rendered": false,
+      "initial": true,
+      "entry": false,
+      "recorded": false,
+      "size": 17776,
+      "sizes": {
+        "javascript": 17776
+      },
+      "names": [
+        "app/contact/page"
+      ],
+      "idHints": [],
+      "runtime": [
+        "webpack"
+      ],
+      "files": [
+        "static/chunks/app/contact/page-152034d8724679db.js"
+      ],
+      "auxiliaryFiles": [],
+      "hash": "d05bfd8c5f545345",
+      "childrenByOrder": {},
+      "modules": [
+        {
+          "type": "cached modules",
+          "cached": true,
+          "filteredChildren": 2,
+          "size": 17776,
+          "sizes": {
+            "javascript": 17776
+          }
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "type": "cached modules",
+      "cached": true,
+      "filteredChildren": 942,
+      "size": 15797780,
+      "sizes": {
+        "javascript": 15634674,
+        "css/mini-extract": 153548,
+        "runtime": 9558
+      }
+    }
+  ]
+}

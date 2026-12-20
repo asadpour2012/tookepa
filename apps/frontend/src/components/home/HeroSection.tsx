@@ -42,6 +42,70 @@ const desktopGalaxyImage = getImageProps({
   quality: 72,
 }).props;
 
+function HeroTypewriter({
+  phrases,
+  enabled,
+  reducedMotion,
+  direction,
+}: {
+  phrases: string[];
+  enabled: boolean;
+  reducedMotion: boolean;
+  direction: 'rtl' | 'ltr';
+}) {
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [charIndex, setCharIndex] = useState(0);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+
+    const phrase = phrases[phraseIndex];
+
+    if (reducedMotion) {
+      setCharIndex(phrase.length);
+      setIsDeleting(false);
+      return;
+    }
+
+    let delay = 85;
+
+    if (!isDeleting && charIndex === phrase.length) {
+      delay = 1700;
+    } else if (isDeleting) {
+      delay = charIndex === 0 ? 350 : 38;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!isDeleting && charIndex < phrase.length) {
+        setCharIndex((current) => current + 1);
+      } else if (!isDeleting && charIndex === phrase.length) {
+        setIsDeleting(true);
+      } else if (isDeleting && charIndex > 0) {
+        setCharIndex((current) => current - 1);
+      } else {
+        setPhraseIndex((current) => (current + 1) % phrases.length);
+        setIsDeleting(false);
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [phraseIndex, charIndex, isDeleting, reducedMotion, enabled, phrases]);
+
+  return (
+    <span
+      className="block min-h-[1.5em] bg-gradient-to-l from-[#b9a9df] via-[#f2efff] to-[#9b8bc8] bg-clip-text text-transparent [filter:drop-shadow(0_0_2px_rgba(226,218,255,0.42))_drop-shadow(0_0_9px_rgba(91,72,151,0.58))_drop-shadow(0_0_20px_rgba(57,41,106,0.38))]"
+      dir={direction}
+    >
+      <span>{phrases[phraseIndex].slice(0, charIndex)}</span>
+      <span
+        className="ms-1 inline-block h-[0.9em] translate-y-1 border-s-2 border-[#e8e1ff] shadow-[0_0_4px_1px_rgba(226,218,255,0.55),0_0_12px_3px_rgba(91,72,151,0.65)] align-baseline"
+        aria-hidden="true"
+      />
+    </span>
+  );
+}
+
 export function HeroSection() {
   const { t, direction } = useLocale();
   const heroPhrases = Array.from({ length: 10 }, (_, index) =>
@@ -52,9 +116,6 @@ export function HeroSection() {
   const [shouldLoadHeroVisual, setShouldLoadHeroVisual] = useState(false);
   const [shouldLoadScene, setShouldLoadScene] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [charIndex, setCharIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -106,40 +167,38 @@ export function HeroSection() {
       mediaQuery.removeEventListener('change', updateMotionPreference);
     };
   }, [shouldLoadHeroVisual]);
+
   useEffect(() => {
-    if (!shouldLoadHeroVisual) return;
+    if (!shouldLoadHeroVisual || reducedMotion || shouldLoadScene) return;
 
-    const phrase = heroPhrases[phraseIndex];
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (
+        callback: () => void,
+        options?: { timeout: number },
+      ) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
 
-    if (reducedMotion) {
-      setCharIndex(phrase.length);
-      setIsDeleting(false);
-      return;
+    let timeoutId: number | undefined;
+    let idleId: number | undefined;
+
+    const loadScene = () => setShouldLoadScene(true);
+
+    if (idleWindow.requestIdleCallback) {
+      idleId = idleWindow.requestIdleCallback(loadScene, { timeout: 1800 });
+    } else {
+      timeoutId = window.setTimeout(loadScene, 900);
     }
 
-    let delay = 85;
-
-    if (!isDeleting && charIndex === phrase.length) {
-      delay = 1700;
-    } else if (isDeleting) {
-      delay = charIndex === 0 ? 350 : 38;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (!isDeleting && charIndex < phrase.length) {
-        setCharIndex((current) => current + 1);
-      } else if (!isDeleting && charIndex === phrase.length) {
-        setIsDeleting(true);
-      } else if (isDeleting && charIndex > 0) {
-        setCharIndex((current) => current - 1);
-      } else {
-        setPhraseIndex((current) => (current + 1) % heroPhrases.length);
-        setIsDeleting(false);
+    return () => {
+      if (idleId !== undefined) {
+        idleWindow.cancelIdleCallback?.(idleId);
       }
-    }, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [phraseIndex, charIndex, isDeleting, reducedMotion, shouldLoadHeroVisual]);
+      if (timeoutId !== undefined) {
+        window.clearTimeout(timeoutId);
+      }
+    };
+  }, [shouldLoadHeroVisual, reducedMotion, shouldLoadScene]);
 
   return (
     <section
@@ -199,16 +258,12 @@ export function HeroSection() {
 
               <h1 className="text-2xl font-black leading-[1.3] tracking-tight sm:text-3xl md:text-4xl">
                   <span className="block text-white [text-shadow:0_0_2px_rgba(255,255,255,0.9),0_0_9px_rgba(255,255,255,0.42),0_0_22px_rgba(57,41,106,0.95),0_0_42px_rgba(131,32,94,0.42)]">{t('hero', 'title')}</span>
-                  <span
-                      className="block min-h-[1.5em] bg-gradient-to-l from-[#b9a9df] via-[#f2efff] to-[#9b8bc8] bg-clip-text text-transparent [filter:drop-shadow(0_0_2px_rgba(226,218,255,0.42))_drop-shadow(0_0_9px_rgba(91,72,151,0.58))_drop-shadow(0_0_20px_rgba(57,41,106,0.38))]"
-                      dir={direction}
-                  >
-              <span>{heroPhrases[phraseIndex].slice(0, charIndex)}</span>
-              <span
-                  className="ms-1 inline-block h-[0.9em] translate-y-1 border-s-2 border-[#e8e1ff] shadow-[0_0_4px_1px_rgba(226,218,255,0.55),0_0_12px_3px_rgba(91,72,151,0.65)] align-baseline"
-                  aria-hidden="true"
-              />
-            </span>
+                  <HeroTypewriter
+                    phrases={heroPhrases}
+                    enabled={shouldLoadHeroVisual}
+                    reducedMotion={reducedMotion}
+                    direction={direction}
+                  />
               </h1>
 
           {/*<p className="mt-5 max-w-xl text-base leading-8 text-purple-50 [text-shadow:0_0_2px_rgba(255,255,255,0.45),0_0_12px_rgba(57,41,106,0.85),0_0_24px_rgba(57,41,106,0.38)] sm:text-lg">*/}

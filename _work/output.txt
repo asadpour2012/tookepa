@@ -1,41 +1,17 @@
-# MSG-SEED: 02d73e7b
+# MSG-SEED: b13a3cbe
 [APPLY]
 
-# PATCH_ID: 630
+# PATCH_ID: 631
 
-[P630] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
+[P631] [EDIT] apps/frontend/next.config.ts
   [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/three/GlowStars.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/three/GlowStars.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/three/GlowStars.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/three/GlowStars.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P630] [EDIT] apps/frontend/next.config.ts
+[P631] [EDIT] apps/frontend/next.config.ts
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 630  |  OK: 14  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 631  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0630-20261220-222438.txt
+[ARCH] _work\applied\P0631-20261220-223730.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -47,12 +23,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 21 files
+MODIFIED: 23 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
+  _work/output.txt
   apps/frontend/next.config.ts
   apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/three/ConstellationScene.tsx
-  apps/frontend/src/components/three/GlowStars.tsx
+  apps/frontend/src/components/layout/Header.tsx
+  apps/frontend/tsconfig.tsbuildinfo
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -66,7 +44,5 @@ MODIFIED: 21 files
   apps/frontend/public/images/testimonials/candidate-kian.jpg
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
   apps/frontend/public/images/testimonials/candidate-navid.jpg
-  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
-  apps/frontend/scripts/i18n-warning-baseline.json
 TOTAL FILES: 237
-LAST: P630  OK:14  SKIP:0  FAIL:0
+LAST: P631  OK:2  SKIP:0  FAIL:0

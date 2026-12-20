@@ -307,7 +307,8 @@ export function Header() {
             alt=""
             width={300}
             height={300}
-            unoptimized
+            sizes="44px"
+            quality={75}
             priority
             className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11"
           />
