@@ -262,7 +262,10 @@ export function PlannerSuiteSection() {
         preserveAspectRatio="xMidYMid slice"
         ref={networkSvgRef}
         className="pointer-events-none absolute top-1/2 z-0 hidden h-[115%] w-[48%] -translate-y-1/2 md:block"
-        style={{ left: '-4rem' }}
+        style={{
+          left: direction === 'rtl' ? '-4rem' : undefined,
+          right: direction === 'ltr' ? '-4rem' : undefined,
+        }}
         aria-hidden="true"
       >
         <defs>

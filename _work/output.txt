@@ -1,15 +1,15 @@
-# MSG-SEED: bb903f0d
+# MSG-SEED: 3b6fc3e2
 [APPLY]
 
-# PATCH_ID: 588
+# PATCH_ID: 590
 
-[P588] [EDIT] apps/frontend/src/app/page.tsx
+[P590] [EDIT] apps/frontend/src/components/home/PlannerSuiteSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 588  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 590  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0588-20261220-172728.txt
+[ARCH] _work\applied\P0590-20261220-173458.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,12 +21,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 22 files
+MODIFIED: 21 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
   apps/frontend/src/app/globals.css
-  apps/frontend/src/app/page.tsx
   apps/frontend/src/components/home/PlannerSuiteSection.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -42,5 +41,6 @@ MODIFIED: 22 files
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
   apps/frontend/public/images/testimonials/candidate-navid.jpg
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
+  apps/frontend/scripts/i18n-warning-baseline.json
 TOTAL FILES: 236
-LAST: P588  OK:1  SKIP:0  FAIL:0
+LAST: P590  OK:1  SKIP:0  FAIL:0

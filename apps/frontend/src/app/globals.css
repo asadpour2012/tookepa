@@ -1103,7 +1103,7 @@ body {
 }
 
 .tk-planner-network-lines line {
-  stroke: rgba(57, 41, 106, 0.72);
+  stroke: rgba(57, 41, 106, 0.18);
   stroke-width: 1.05;
 }
 
