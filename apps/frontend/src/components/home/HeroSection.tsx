@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
@@ -20,7 +20,9 @@ export function HeroSection() {
     t('hero', `phrase${index + 1}`),
   );
 
-  const [mounted, setMounted] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const [shouldLoadHeroVisual, setShouldLoadHeroVisual] = useState(false);
+  const [shouldLoadScene, setShouldLoadScene] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(0);
@@ -28,19 +30,53 @@ export function HeroSection() {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    
+    const hero = heroRef.current;
+    if (!hero) return;
+
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateMotionPreference = () => setReducedMotion(mediaQuery.matches);
+    let observer: IntersectionObserver | null = null;
+
+    const loadHeroVisuals = () => {
+      setShouldLoadHeroVisual(true);
+
+      if (!mediaQuery.matches) {
+        setShouldLoadScene(true);
+      }
+
+      observer?.disconnect();
+      observer = null;
+    };
+
+    const updateMotionPreference = () => {
+      setReducedMotion(mediaQuery.matches);
+
+      if (mediaQuery.matches) {
+        setShouldLoadScene(false);
+      } else if (shouldLoadHeroVisual) {
+        setShouldLoadScene(true);
+      }
+    };
 
     updateMotionPreference();
+
+    if (!shouldLoadHeroVisual) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) loadHeroVisuals();
+        },
+        { rootMargin: '120px 0px', threshold: 0.01 },
+      );
+
+      observer.observe(hero);
+    }
+
     mediaQuery.addEventListener('change', updateMotionPreference);
 
     return () => {
+      observer?.disconnect();
       mediaQuery.removeEventListener('change', updateMotionPreference);
     };
-  }, []);
-
+  }, [shouldLoadHeroVisual]);
   useEffect(() => {
     const phrase = heroPhrases[phraseIndex];
 
@@ -75,32 +111,37 @@ export function HeroSection() {
   }, [phraseIndex, charIndex, isDeleting, reducedMotion]);
 
   return (
-    <section dir={direction} className="relative isolate flex h-[100svh] min-h-[640px] w-full items-center overflow-hidden bg-[#160d2d] pt-20 text-white">
+    <section
+      ref={heroRef}
+      dir={direction}
+      className="relative isolate flex h-[100svh] min-h-[640px] w-full items-center overflow-hidden bg-[#160d2d] pt-20 text-white"
+    >
+      {shouldLoadHeroVisual && (
+        <picture
+          className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
+            sceneReady ? 'opacity-0' : 'opacity-100'
+          }`}
+          aria-hidden="true"
+        >
+          <source
+            media="(max-width: 767px)"
+            srcSet="/images/galaxy/tookepa-galaxy-750x1334.png"
+          />
+          <source
+            media="(min-width: 768px) and (max-width: 1199px)"
+            srcSet="/images/galaxy/tookepa-galaxy-1024x1365.png"
+          />
+          <img
+            src="/images/galaxy/tookepa-galaxy-1920x1080.png"
+            alt=""
+            className="h-full w-full object-cover"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
+      )}
 
-      <picture
-        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
-          sceneReady ? 'opacity-0' : 'opacity-100'
-        }`}
-        aria-hidden="true"
-      >
-        <source
-          media="(max-width: 767px)"
-          srcSet="/images/galaxy/tookepa-galaxy-750x1334.png"
-        />
-        <source
-          media="(min-width: 768px) and (max-width: 1199px)"
-          srcSet="/images/galaxy/tookepa-galaxy-1024x1365.png"
-        />
-        <img
-          src="/images/galaxy/tookepa-galaxy-1920x1080.png"
-          alt=""
-          className="h-full w-full object-cover"
-          fetchPriority="high"
-          decoding="async"
-        />
-      </picture>
-
-      {mounted && (
+      {shouldLoadScene && (
         <div
           className={`absolute inset-0 z-0 transition-opacity duration-1000 ease-out ${
             sceneReady ? 'opacity-80' : 'opacity-0'

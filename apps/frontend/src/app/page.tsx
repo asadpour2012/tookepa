@@ -7,7 +7,7 @@ import { PlannerSuiteSection } from '@/components/home/PlannerSuiteSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { TestimonialsSection } from '@/components/home/TestimonialsSection';
 import { CTASection } from '@/components/home/CTASection';
-import { ScrollExperience } from '@/components/shared/ScrollExperience';
+
 
 export const metadata: Metadata = {
   title: 'شبکه هوشمند رشد و ارتباط',
@@ -49,16 +49,14 @@ export default function HomePage() {
         }}
       />
       <Header />
-      <ScrollExperience>
-        <main style={{ overflowAnchor: 'none' }}>
-          <HeroSection />
-          <FeaturesSection />
-          <PlannerSuiteSection />
-          <HowItWorksSection />
-          <TestimonialsSection />
-          <CTASection />
-        </main>
-      </ScrollExperience>
+      <main style={{ overflowAnchor: 'none' }}>
+        <HeroSection />
+        <FeaturesSection />
+        <PlannerSuiteSection />
+        <HowItWorksSection />
+        <TestimonialsSection />
+        <CTASection />
+      </main>
       <Footer />
     </div>
   );

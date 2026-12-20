@@ -130,18 +130,14 @@ body {
 
 .tk-reveal-observed {
   opacity: 0.24;
-  filter: blur(3px) saturate(0.55);
   transform: translateY(9px);
   transition:
     opacity 850ms ease,
-    filter 850ms ease,
     transform 850ms ease;
-  will-change: opacity, filter, transform;
 }
 
 .tk-reveal-observed.tk-reveal-visible {
   opacity: 1;
-  filter: blur(0) saturate(1);
   transform: translateY(0);
 }
 
@@ -730,7 +726,6 @@ body {
 .tk-journey-star {
   transform-box: fill-box;
   transform-origin: center;
-  filter: drop-shadow(0 0 5px currentColor);
   animation: tk-journey-star-float 5s ease-in-out infinite,
     tk-journey-star-glow 3s ease-in-out infinite;
 }
@@ -759,14 +754,8 @@ body {
 }
 
 @keyframes tk-journey-star-glow {
-  0%, 100% {
-    opacity: 0.48;
-    filter: drop-shadow(0 0 3px currentColor);
-  }
-  50% {
-    opacity: 1;
-    filter: drop-shadow(0 0 13px currentColor);
-  }
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -938,14 +927,8 @@ body {
 .tk-footer-star--six { top: 48%; right: 45%; font-size: 13px; animation-delay: -1.7s, -6s; }
 
 @keyframes tk-footer-orb-breathe {
-  0%, 100% {
-    opacity: 0.22;
-    box-shadow: 0 0 5px rgba(168, 85, 247, 0.07);
-  }
-  50% {
-    opacity: 0.72;
-    box-shadow: 0 0 17px rgba(192, 132, 252, 0.25);
-  }
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0.72; }
 }
 
 @keyframes tk-footer-orb-drift {
@@ -957,24 +940,16 @@ body {
   0%, 100% {
     opacity: 0.18;
     transform: scale(0.92);
-    border-color: rgba(192, 132, 252, 0.09);
   }
   50% {
     opacity: 0.58;
     transform: scale(1.08);
-    border-color: rgba(216, 180, 254, 0.25);
   }
 }
 
 @keyframes tk-footer-star-twinkle {
-  0%, 100% {
-    opacity: 0.2;
-    text-shadow: 0 0 3px rgba(192, 132, 252, 0.16);
-  }
-  50% {
-    opacity: 0.9;
-    text-shadow: 0 0 12px rgba(216, 180, 254, 0.7);
-  }
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.9; }
 }
 
 @keyframes tk-footer-star-float {

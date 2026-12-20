@@ -1,15 +1,38 @@
-# MSG-SEED: 98bb4f9b
+# MSG-SEED: 4540c161
 [APPLY]
 
-# PATCH_ID: 628
+# PATCH_ID: 629
 
-[P628] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+[P629] [EDIT] apps/frontend/src/app/page.tsx
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/app/page.tsx
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [SOFT] [1/1] matched level 2
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/app/globals.css
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/app/globals.css
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/app/globals.css
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/app/globals.css
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/app/globals.css
+  [OK]   [1/1] applied
+[P629] [EDIT] apps/frontend/src/app/globals.css
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 628  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 629  |  OK: 12  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0628-20261220-211118.txt
+[ARCH] _work\applied\P0629-20261220-221105.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,9 +44,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 19 files
+MODIFIED: 21 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
+  apps/frontend/src/app/globals.css
+  apps/frontend/src/app/page.tsx
   apps/frontend/src/components/home/HeroSection.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -40,6 +65,5 @@ MODIFIED: 19 files
   apps/frontend/public/images/testimonials/candidate-navid.jpg
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/i18n-warning-baseline.json
-  apps/frontend/src/i18n/localized-content.ts
-TOTAL FILES: 236
-LAST: P628  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 237
+LAST: P629  OK:12  SKIP:0  FAIL:0
