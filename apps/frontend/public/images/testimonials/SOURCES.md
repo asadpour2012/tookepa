@@ -3,6 +3,15 @@
 These are illustrative stock portraits, not Tookepa customers or testimonial authors.
 Images are sourced from Pexels pages marked as free to use. Check the current Pexels license before redistribution or production use.
 
+## Current replacement images
+
+- avatar-02.jpg - ERFAN MOGHADM - https://www.pexels.com/photo/beautiful-fashionable-woman-with-hijab-11207640/
+- avatar-06.jpg - Afshin Aliabadi - https://www.pexels.com/photo/portrait-of-a-man-in-a-blue-shirt-6771204/
+- avatar-07.jpg - mehrab zahedbeigi - https://www.pexels.com/photo/sajjad-17162081/
+- avatar-10.jpg - amin naderloei - https://www.pexels.com/photo/portrait-of-a-young-woman-in-tehran-fashion-31977173/
+
+## Previous portrait source records
+
 - iran-woman-tabriz-01.jpg - Sed "Creatives" Sardar - https://www.pexels.com/photo/portrait-of-a-young-woman-wearing-a-brown-headscarf-16739529/
 - iran-woman-tabriz-02.jpg - Sed "Creatives" Sardar - https://www.pexels.com/photo/portrait-of-woman-in-hijab-16739530/
 - iran-man-tehran-01.jpg - Amir Saeid Dehghan - https://www.pexels.com/photo/portrait-of-a-man-s-face-13108275/

@@ -7,16 +7,16 @@ const testimonials = Array.from({ length: 10 }, (_, index) => index + 1);
 
 // Illustrative Pexels portraits; these people are not Tookepa users or quote authors.
 const profilePhotos = [
-  'https://images.pexels.com/photos/16739529/pexels-photo-16739529/free-photo-of-portrait-of-a-young-woman-wearing-a-brown-headscarf.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/16739530/pexels-photo-16739530/free-photo-of-portrait-of-woman-in-hijab.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/13108275/pexels-photo-13108275.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/31977002/pexels-photo-31977002/free-photo-of-fashionable-woman-with-scarf-in-tehran-portrait.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/34737728/pexels-photo-34737728/free-photo-of-elegant-portrait-of-a-woman-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/31977069/pexels-photo-31977069/free-photo-of-stylish-portrait-of-a-man-in-tehran.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/32069026/pexels-photo-32069026/free-photo-of-smiling-man-in-glasses-portrait-in-tehran-studio.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/8155035/pexels-photo-8155035.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/5887427/pexels-photo-5887427.jpeg?auto=compress&cs=tinysrgb&w=320',
-  'https://images.pexels.com/photos/8155035/pexels-photo-8155035.jpeg?auto=compress&cs=tinysrgb&w=320',
+  '/images/testimonials/avatar-01.jpg',
+  '/images/testimonials/avatar-02.jpg',
+  '/images/testimonials/avatar-03.jpg',
+  '/images/testimonials/avatar-04.jpg',
+  '/images/testimonials/avatar-05.jpg',
+  '/images/testimonials/avatar-06.jpg',
+  '/images/testimonials/avatar-07.jpg',
+  '/images/testimonials/avatar-08.jpg',
+  '/images/testimonials/avatar-09.jpg',
+  '/images/testimonials/avatar-10.jpg',
 ] as const;
 
 function ProfileAvatar({ index }: { index: number }) {
@@ -121,15 +121,7 @@ export function TestimonialsSection() {
               <path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2 1.5-4A7.5 7.5 0 0 1 12 4h1.5a7.5 7.5 0 0 1 7.5 7.5Z" />
             </svg>
           </span>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-8 start-0 z-10 text-purple-400 animate-spin [animation-duration:12s]"
-          >
-            <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M7 8h10M7 12h6" />
-              <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
-            </svg>
-          </span>
+
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-3 end-[16%] z-10 text-fuchsia-400 animate-ping [animation-duration:3.5s]"

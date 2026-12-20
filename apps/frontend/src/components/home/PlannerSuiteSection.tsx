@@ -152,7 +152,7 @@ export function PlannerSuiteSection() {
                   </div>
                   <h3 className="mt-5 text-lg font-black text-slate-900">{t('planner', `${tool.key}Title`)}</h3>
                   <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t('planner', `${tool.key}English`)}</p>
-                  <p className="mt-4 text-sm leading-8 text-slate-600">{t('planner', `${tool.key}Description`)}</p>
+                  <p className="mt-4 h-16 overflow-hidden text-sm leading-8 text-slate-600 line-clamp-2">{t('planner', `${tool.key}Description`)}</p>
                   <div className={`mt-5 mx-auto h-1 w-12 rounded-full bg-gradient-to-l ${tool.color} transition-all duration-300 group-hover:w-20`} />
                 </div>
               </article>

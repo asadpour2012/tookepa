@@ -1,15 +1,15 @@
-# MSG-SEED: 050dc449
+# MSG-SEED: a68db132
 [APPLY]
 
-# PATCH_ID: 563
+# PATCH_ID: 568
 
-[P563] [EDIT] apps/frontend/src/app/globals.css
+[P568] [EDIT] apps/frontend/src/components/home/PlannerSuiteSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 563  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 568  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0563-20261220-112334.txt
+[ARCH] _work\applied\P0568-20261220-115224.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,13 +21,26 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 7 files
+MODIFIED: 22 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
-  apps/frontend/src/app/globals.css
+  apps/frontend/public/images/testimonials/SOURCES.md
+  apps/frontend/src/components/home/PlannerSuiteSection.tsx
   apps/frontend/src/components/home/TestimonialsSection.tsx
-  apps/frontend/scripts/i18n-warning-baseline.json
-  apps/frontend/src/i18n/localized-content.ts
+  apps/frontend/public/images/testimonials/avatar-01.jpg
+  apps/frontend/public/images/testimonials/avatar-02.jpg
+  apps/frontend/public/images/testimonials/avatar-03.jpg
+  apps/frontend/public/images/testimonials/avatar-04.jpg
+  apps/frontend/public/images/testimonials/avatar-05.jpg
+  apps/frontend/public/images/testimonials/avatar-06.jpg
+  apps/frontend/public/images/testimonials/avatar-07.jpg
+  apps/frontend/public/images/testimonials/avatar-08.jpg
+  apps/frontend/public/images/testimonials/avatar-09.jpg
+  apps/frontend/public/images/testimonials/avatar-10.jpg
+  apps/frontend/public/images/testimonials/candidate-kian.jpg
+  apps/frontend/public/images/testimonials/candidate-maryam.jpg
+  apps/frontend/public/images/testimonials/candidate-navid.jpg
+  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
 TOTAL FILES: 236
-LAST: P563  OK:1  SKIP:0  FAIL:0
+LAST: P568  OK:1  SKIP:0  FAIL:0
