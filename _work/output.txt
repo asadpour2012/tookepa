@@ -1,17 +1,17 @@
-# MSG-SEED: b13a3cbe
+# MSG-SEED: 41fc430d
 [APPLY]
 
-# PATCH_ID: 631
+# PATCH_ID: 632
 
-[P631] [EDIT] apps/frontend/next.config.ts
+[P632] [EDIT] apps/frontend/next.config.ts
   [OK]   [1/1] applied
-[P631] [EDIT] apps/frontend/next.config.ts
+[P632] [EDIT] apps/frontend/next.config.ts
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 631  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 632  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0631-20261220-223730.txt
+[ARCH] _work\applied\P0632-20261220-224424.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -23,14 +23,9 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 23 files
-  .idea/workspace.xml
+MODIFIED: 18 files
   PROJECT_CONTEXT.md
-  _work/output.txt
   apps/frontend/next.config.ts
-  apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/layout/Header.tsx
-  apps/frontend/tsconfig.tsbuildinfo
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -44,5 +39,8 @@ MODIFIED: 23 files
   apps/frontend/public/images/testimonials/candidate-kian.jpg
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
   apps/frontend/public/images/testimonials/candidate-navid.jpg
-TOTAL FILES: 237
-LAST: P631  OK:2  SKIP:0  FAIL:0
+  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
+  apps/frontend/scripts/i18n-warning-baseline.json
+  apps/frontend/src/i18n/localized-content.ts
+TOTAL FILES: 238
+LAST: P632  OK:2  SKIP:0  FAIL:0

@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { NextConfig } from 'next';
 
 type BundleStats = {
-  toJson: (options: Record<string, boolean>) => unknown;
+  toJson: (options: Record<string, boolean | number>) => unknown;
 };
 
 type BundleCompiler = {
@@ -46,6 +46,11 @@ const nextConfig: NextConfig = {
                   chunkModules: true,
                   modules: true,
                   reasons: true,
+                  modulesSpace: 100000,
+                  chunkModulesSpace: 100000,
+                  nestedModules: true,
+                  orphanModules: true,
+                  runtimeModules: true,
                 }),
                 null,
                 2,
