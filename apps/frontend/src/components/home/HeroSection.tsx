@@ -150,7 +150,7 @@ export function HeroSection() {
     import('@/components/three/HeroGalaxyScene')
       .then((module) => {
         if (!cancelled) {
-          setSceneComponent(() => module.ConstellationScene);
+          setSceneComponent(() => module.HeroGalaxyScene);
         }
       })
       .catch(() => {
@@ -207,13 +207,13 @@ export function HeroSection() {
               </h1>
 
           {/*<p className="mt-5 max-w-xl text-base leading-8 text-purple-50 [text-shadow:0_0_2px_rgba(255,255,255,0.45),0_0_12px_rgba(57,41,106,0.85),0_0_24px_rgba(57,41,106,0.38)] sm:text-lg">*/}
-          {/*  توکپا نقطه شروعی برای شناخت استعدادها، علایق و توانمندی‌هاست؛*/}
-          {/*  تا انتخاب‌های تحصیلی و شغلی را با شناخت بهتر از خودت انجام بدهی*/}
-          {/*  و برای قدم‌های بعدی مسیر روشن‌تری داشته باشی.*/}
+          {/*  طھظˆع©ظ¾ط§ ظ†ظ‚ط·ظ‡ ط´ط±ظˆط¹غŒ ط¨ط±ط§غŒ ط´ظ†ط§ط®طھ ط§ط³طھط¹ط¯ط§ط¯ظ‡ط§طŒ ط¹ظ„ط§غŒظ‚ ظˆ طھظˆط§ظ†ظ…ظ†ط¯غŒâ€Œظ‡ط§ط³طھط›*/}
+          {/*  طھط§ ط§ظ†طھط®ط§ط¨â€Œظ‡ط§غŒ طھط­طµغŒظ„غŒ ظˆ ط´ط؛ظ„غŒ ط±ط§ ط¨ط§ ط´ظ†ط§ط®طھ ط¨ظ‡طھط± ط§ط² ط®ظˆط¯طھ ط§ظ†ط¬ط§ظ… ط¨ط¯ظ‡غŒ*/}
+          {/*  ظˆ ط¨ط±ط§غŒ ظ‚ط¯ظ…â€Œظ‡ط§غŒ ط¨ط¹ط¯غŒ ظ…ط³غŒط± ط±ظˆط´ظ†â€Œطھط±غŒ ط¯ط§ط´طھظ‡ ط¨ط§ط´غŒ.*/}
           {/*</p>*/}
 
           {/*<p className="mt-3 max-w-xl text-sm leading-7 text-purple-200 [text-shadow:0_0_8px_rgba(57,41,106,0.8),0_0_16px_rgba(131,32,94,0.25)]">*/}
-          {/*    شاید هنوز خیلی از توانایی‌ها و فرصت‌هایی که می‌توانند مسیر زندگی‌ات را تغییر دهند، کشف نکرده باشی؛ توکپا اینجاست تا دریچه‌های تازه‌ای پیش رویت باز کند...*/}
+          {/*    ط´ط§غŒط¯ ظ‡ظ†ظˆط² ط®غŒظ„غŒ ط§ط² طھظˆط§ظ†ط§غŒغŒâ€Œظ‡ط§ ظˆ ظپط±طµطھâ€Œظ‡ط§غŒغŒ ع©ظ‡ ظ…غŒâ€Œطھظˆط§ظ†ظ†ط¯ ظ…ط³غŒط± ط²ظ†ط¯ع¯غŒâ€Œط§طھ ط±ط§ طھط؛غŒغŒط± ط¯ظ‡ظ†ط¯طŒ ع©ط´ظپ ظ†ع©ط±ط¯ظ‡ ط¨ط§ط´غŒط› طھظˆع©ظ¾ط§ ط§غŒظ†ط¬ط§ط³طھ طھط§ ط¯ط±غŒع†ظ‡â€Œظ‡ط§غŒ طھط§ط²ظ‡â€Œط§غŒ ظ¾غŒط´ ط±ظˆغŒطھ ط¨ط§ط² ع©ظ†ط¯...*/}
           {/*</p>*/}
 
           {/*<div className="pointer-events-auto mt-6 flex flex-wrap items-center gap-4">*/}
@@ -221,20 +221,20 @@ export function HeroSection() {
           {/*    href="/register"*/}
           {/*    className="rounded-full bg-gradient-to-l from-[#83205e] to-[#39296a] px-8 py-4 text-sm font-bold text-white shadow-xl shadow-[#39296a]/50 transition hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(131,32,94,0.4)] sm:text-base"*/}
           {/*  >*/}
-          {/*    شروع ارزیابی رایگان*/}
+          {/*    ط´ط±ظˆط¹ ط§ط±ط²غŒط§ط¨غŒ ط±ط§غŒع¯ط§ظ†*/}
           {/*  </Link>*/}
           {/*  <Link*/}
           {/*    href="/sample-report"*/}
           {/*    className="rounded-full border border-[#83205e]/40 bg-[#39296a]/35 px-7 py-4 text-sm font-semibold text-white shadow-[0_0_24px_rgba(57,41,106,0.28)] backdrop-blur-md transition hover:border-[#83205e]/70 hover:bg-[#39296a]/60 sm:text-base"*/}
           {/*  >*/}
-          {/*    مشاهده نمونه گزارش*/}
+          {/*    ظ…ط´ط§ظ‡ط¯ظ‡ ظ†ظ…ظˆظ†ظ‡ ع¯ط²ط§ط±ط´*/}
           {/*  </Link>*/}
           {/*</div>*/}
 
           {/*<div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-xs text-purple-100 [text-shadow:0_0_9px_rgba(57,41,106,0.85),0_0_18px_rgba(131,32,94,0.28)] sm:text-sm">*/}
-          {/*  <span>ارزیابی حدود ۱۵ دقیقه</span>*/}
-          {/*  <span>گزارش قابل فهم</span>*/}
-          {/*  <span>مناسب نوجوان و والدین</span>*/}
+          {/*  <span>ط§ط±ط²غŒط§ط¨غŒ ط­ط¯ظˆط¯ غ±غµ ط¯ظ‚غŒظ‚ظ‡</span>*/}
+          {/*  <span>ع¯ط²ط§ط±ط´ ظ‚ط§ط¨ظ„ ظپظ‡ظ…</span>*/}
+          {/*  <span>ظ…ظ†ط§ط³ط¨ ظ†ظˆط¬ظˆط§ظ† ظˆ ظˆط§ظ„ط¯غŒظ†</span>*/}
           {/*</div>*/}
           </div>
         </div>
