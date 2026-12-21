@@ -1,17 +1,15 @@
-# MSG-SEED: 317040cb
+# MSG-SEED: 6d24fb78
 [APPLY]
 
-# PATCH_ID: 517
+# PATCH_ID: 518
 
-[P517] [EDIT] apps/frontend/src/app/page.tsx
-  [OK]   [1/1] applied
-[P517] [EDIT] apps/frontend/src/app/sitemap.ts
+[P518] [EDIT] apps/frontend/next.config.ts
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 517  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 518  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0517-20261221-211140.txt
+[ARCH] _work\applied\P0518-20261221-212614.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -23,12 +21,10 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 23 files
+MODIFIED: 21 files
   PROJECT_CONTEXT.md
   _work/.patch_id
-  _work/input.txt
-  apps/frontend/src/app/page.tsx
-  apps/frontend/src/app/sitemap.ts
+  apps/frontend/next.config.ts
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -44,5 +40,7 @@ MODIFIED: 23 files
   apps/frontend/public/images/testimonials/candidate-navid.jpg
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/analyze-home-bundle.cjs
+  apps/frontend/scripts/i18n-warning-baseline.json
+  apps/frontend/src/components/home/StaticGalaxyFallback.tsx
 TOTAL FILES: 243
-LAST: P517  OK:2  SKIP:0  FAIL:0
+LAST: P518  OK:1  SKIP:0  FAIL:0
