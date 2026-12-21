@@ -214,48 +214,57 @@ export function HeroSection() {
               <stop offset="0.6" stopColor="#5c2460" />
               <stop offset="1" stopColor="#392969" />
             </radialGradient>
-            <radialGradient id="hero-fallback-core">
-              <stop offset="0" stopColor="#FFFFFF" />
-              <stop offset="0.12" stopColor="#FFF4B0" />
-              <stop offset="0.3" stopColor="#FFD700" stopOpacity="0.95" />
-              <stop offset="0.55" stopColor="#FFA500" stopOpacity="0.45" />
-              <stop offset="1" stopColor="#FF6B00" stopOpacity="0" />
+            {/* Same radial alpha profile as createRadialTexture() in HeroGalaxyScene. */}
+            <radialGradient id="hero-fallback-sprite">
+              <stop offset="0" stopColor="#FFD700" stopOpacity="1" />
+              <stop offset="0.15" stopColor="#FFD700" stopOpacity="0.9" />
+              <stop offset="0.4" stopColor="#FFD700" stopOpacity="0.4" />
+              <stop offset="0.7" stopColor="#FFD700" stopOpacity="0.1" />
+              <stop offset="1" stopColor="#FFD700" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="hero-fallback-halo">
-              <stop offset="0" stopColor="#FFD700" stopOpacity="0.18" />
-              <stop offset="0.4" stopColor="#FFA500" stopOpacity="0.09" />
-              <stop offset="1" stopColor="#FF6B00" stopOpacity="0" />
-            </radialGradient>
-            <filter id="hero-fallback-glow" x="-200%" y="-200%" width="400%" height="400%">
-              <feGaussianBlur stdDeviation="12" />
-            </filter>
           </defs>
 
           <rect width="1440" height="900" fill="url(#hero-fallback-background)" />
-          <ellipse
-            cx="720"
-            cy="450"
-            rx="470"
-            ry="290"
-            fill="url(#hero-fallback-halo)"
-          />
-
-          <g fill="none" strokeWidth="1.2">
-            <ellipse cx="720" cy="531" rx="433" ry="196" stroke="#FF6B00" strokeOpacity="0.08" />
-            <ellipse cx="720" cy="476" rx="244" ry="104" stroke="#FFA500" strokeOpacity="0.10" />
-            <ellipse cx="720" cy="454" rx="99" ry="41" stroke="#FFD700" strokeOpacity="0.15" />
+          {/* Perspective projection of the real XZ-plane RingGeometry orbits. */}
+          <g
+            fill="none"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          >
+            <path
+              d="M1114.2 450 L1128.9 466.5 L1140.7 484.3 L1149 503.4 L1153.1 523.6 L1152.4 544.8 L1146.2 566.9 L1133.8 589.4 L1114.8 612 L1088.5 634.3 L1054.7 655.6 L1013.4 675.2 L964.9 692.6 L910 707.1 L849.8 717.9 L785.9 724.6 L720 726.9 L654.1 724.6 L590.2 717.9 L530 707.1 L475.1 692.6 L426.6 675.2 L385.3 655.6 L351.5 634.3 L325.2 612 L306.2 589.4 L293.8 566.9 L287.6 544.8 L286.9 523.6 L291 503.4 L299.3 484.3 L311.1 466.5 L325.8 450 L343.1 434.8 L362.4 420.8 L383.4 408.1 L405.8 396.6 L429.4 386.2 L453.8 377 L478.9 368.8 L504.6 361.6 L530.8 355.4 L557.3 350.1 L584.1 345.6 L611 342 L638.2 339.3 L665.4 337.3 L692.7 336.1 L720 335.8 L747.3 336.1 L774.6 337.3 L801.8 339.3 L829 342 L855.9 345.6 L882.7 350.1 L909.2 355.4 L935.4 361.6 L961.1 368.8 L986.2 377 L1010.6 386.2 L1034.2 396.6 L1056.6 408.1 L1077.6 420.8 L1096.9 434.8 Z"
+              stroke="#FF6B00"
+              strokeOpacity="0.08"
+            />
+            <path
+              d="M956.5 450 L961.3 459.8 L963.8 469.9 L964 480.4 L961.6 491.1 L956.4 501.8 L948.3 512.6 L937.2 523.1 L923 533.3 L905.9 542.9 L885.8 551.8 L862.9 559.7 L837.6 566.5 L810.2 572 L781.1 576 L750.8 578.5 L720 579.3 L689.2 578.5 L658.9 576 L629.8 572 L602.4 566.5 L577.1 559.7 L554.2 551.8 L534.1 542.9 L517 533.3 L502.8 523.1 L491.7 512.6 L483.6 501.8 L478.4 491.1 L476 480.4 L476.2 469.9 L478.7 459.8 L483.5 450 L490.3 440.7 L498.8 431.9 L509 423.7 L520.6 416.1 L533.4 409.1 L547.3 402.6 L562.2 396.8 L577.9 391.7 L594.2 387.1 L611.2 383.2 L628.6 379.8 L646.5 377.1 L664.6 375 L682.9 373.5 L701.4 372.6 L720 372.3 L738.6 372.6 L757.1 373.5 L775.4 375 L793.5 377.1 L811.4 379.8 L828.8 383.2 L845.8 387.1 L862.1 391.7 L877.8 396.8 L892.7 402.6 L906.6 409.1 L919.4 416.1 L931 423.7 L941.2 431.9 L949.7 440.7 Z"
+              stroke="#FFA500"
+              strokeOpacity="0.10"
+            />
+            <path
+              d="M818.5 450 L819.1 454 L818.6 458.1 L817.2 462.1 L814.8 466.1 L811.4 470 L807 473.8 L801.5 477.5 L795.2 480.9 L788 484 L779.9 486.8 L771.1 489.3 L761.7 491.3 L751.8 493 L741.4 494.2 L730.8 494.9 L720 495.1 L709.2 494.9 L698.6 494.2 L688.2 493 L678.3 491.3 L668.9 489.3 L660.1 486.8 L652 484 L644.8 480.9 L638.5 477.5 L633 473.8 L628.6 470 L625.2 466.1 L622.8 462.1 L621.4 458.1 L620.9 454 L621.5 450 L622.9 446.1 L625.3 442.3 L628.5 438.6 L632.4 435.1 L637.2 431.8 L642.5 428.8 L648.5 425.9 L655.1 423.4 L662.1 421.1 L669.6 419.1 L677.5 417.3 L685.6 415.9 L694 414.8 L702.6 414 L711.2 413.5 L720 413.4 L728.8 413.5 L737.4 414 L746 414.8 L754.4 415.9 L762.5 417.3 L770.4 419.1 L777.9 421.1 L784.9 423.4 L791.5 425.9 L797.5 428.8 L802.8 431.8 L807.6 435.1 L811.5 438.6 L814.7 442.3 L817.1 446.1 Z"
+              stroke="#FFD700"
+              strokeOpacity="0.15"
+            />
           </g>
 
-          <circle
-            cx="720"
-            cy="450"
-            r="100"
-            fill="url(#hero-fallback-core)"
-            filter="url(#hero-fallback-glow)"
-          />
-          <circle cx="720" cy="450" r="25" fill="#FFD700" fillOpacity="0.22" />
-          <circle cx="720" cy="450" r="12" fill="#FFD700" fillOpacity="0.55" />
-          <circle cx="720" cy="450" r="5" fill="#FFF8D6" />
+          {/* The real scene uses two additive gold sprites: size 8 / opacity 0.6 and size 3 / opacity 1. */}
+          <g style={{ mixBlendMode: 'screen' }}>
+            <circle
+              cx="720"
+              cy="450"
+              r="79"
+              fill="url(#hero-fallback-sprite)"
+              opacity="0.6"
+            />
+            <circle
+              cx="720"
+              cy="450"
+              r="29.5"
+              fill="url(#hero-fallback-sprite)"
+              opacity="1"
+            />
+          </g>
 
           <g fill="#FFFFFF">
             <circle cx="180" cy="120" r="1.5" opacity="0.55" />

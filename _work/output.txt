@@ -1,19 +1,17 @@
-# MSG-SEED: ccbd4c93
+# MSG-SEED: 7f836ae3
 [APPLY]
 
-# PATCH_ID: 510
+# PATCH_ID: 511
 
-[P510] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+[P511] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
-[P510] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P510] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+[P511] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 510  |  OK: 3  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 511  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0510-20261221-200616.txt
+[ARCH] _work\applied\P0511-20261221-201011.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -25,7 +23,8 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 21 files
+MODIFIED: 22 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   apps/frontend/src/components/home/HeroSection.tsx
@@ -45,6 +44,5 @@ MODIFIED: 21 files
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/analyze-home-bundle.cjs
   apps/frontend/scripts/i18n-warning-baseline.json
-  apps/frontend/src/components/home/StaticGalaxyFallback.tsx
 TOTAL FILES: 243
-LAST: P510  OK:3  SKIP:0  FAIL:0
+LAST: P511  OK:2  SKIP:0  FAIL:0
