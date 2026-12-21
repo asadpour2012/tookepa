@@ -76,24 +76,80 @@ export function ScrollExperience({ children }: ScrollExperienceProps) {
           .forEach(observeElement);
       };
 
-      // Run the initial scan during browser idle time.
-      observeWithin(root);
+      const pendingElements: HTMLElement[] = [];
+      let pendingIndex = 0;
 
-      // Process only newly inserted elements instead of rescanning the page.
+      const enqueueWithin = (container: Element) => {
+        if (
+          container instanceof HTMLElement &&
+          container.matches(REVEAL_SELECTOR)
+        ) {
+          pendingElements.push(container);
+        }
+
+        container
+          .querySelectorAll<HTMLElement>(REVEAL_SELECTOR)
+          .forEach((element) => pendingElements.push(element));
+      };
+
+      const processPendingElements = () => {
+        scanFrameId = undefined;
+
+        const batchEnd = Math.min(
+          pendingIndex + 32,
+          pendingElements.length,
+        );
+
+        while (pendingIndex < batchEnd) {
+          const element = pendingElements[pendingIndex];
+
+          if (element) {
+            observeElement(element);
+          }
+
+          pendingIndex += 1;
+        }
+
+        if (pendingIndex >= pendingElements.length) {
+          pendingElements.length = 0;
+          pendingIndex = 0;
+          return;
+        }
+
+        scanFrameId = window.requestAnimationFrame(
+          processPendingElements,
+        );
+      };
+
+      const scheduleScan = () => {
+        if (scanFrameId !== undefined) return;
+
+        scanFrameId = window.requestAnimationFrame(
+          processPendingElements,
+        );
+      };
+
+      // Observe new content before starting the initial scan.
       mutationObserver = new MutationObserver((mutations) => {
         mutations.forEach((mutation) => {
           mutation.addedNodes.forEach((node) => {
             if (node instanceof Element) {
-              observeWithin(node);
+              enqueueWithin(node);
             }
           });
         });
+
+        scheduleScan();
       });
 
       mutationObserver.observe(root, {
         childList: true,
         subtree: true,
       });
+
+      // Spread the initial DOM scan across animation frames.
+      enqueueWithin(root);
+      scheduleScan();
     };
 
     if (idleWindow.requestIdleCallback) {

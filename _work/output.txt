@@ -1,127 +1,29 @@
-# MSG-SEED: 52b117cc
+# MSG-SEED: 7b252b01
 [APPLY]
 
 # PATCH_ID: 646
 
 [P646] [EDIT] apps/frontend/src/components/shared/ScrollExperience.tsx
-  [OK]   [1/3] applied
-  [FAIL] [2/3] no anchor matched (1 alternative(s))
-         first anchor:       const observeWithin = (container: Element) => {
-         nearest: 100% match, line 66
-         ------------------------------------------------------------
-         |       const observeWithin = (container: Element) => {
-         |         if (
-         |           container instanceof HTMLElement &&
-         |           container.matches(REVEAL_SELECTOR)
-         |         ) {
-         |           observeElement(container);
-         |         }
-         | 
-         |         container
-         |           .querySelectorAll<HTMLElement>(REVEAL_SELECTOR)
-         |           .forEach(observeElement);
-         |       };
-         | 
-         |       // Run the initial scan during browser idle time.
-         |       observeWithin(root);
-         | 
-         |       // Process only newly inserted elements instead of rescanning the page.
-         |       mutationObserver = new MutationObserver((mutations) => {
-         |         mutations.forEach((mutation) => {
-         |           mutation.addedNodes.forEach((node) => {
-         |             if (node instanceof Element) {
-         |               observeWithin(node);
-         |             }
-         |           });
-         |         });
-         |       });
-         | 
-         |       mutationObserver.observe(root, {
-         |         childList: true,
-         |         subtree: true,
-         |       });
-         ------------------------------------------------------------
-  [OK]   [3/3] applied
+  [OK]   [1/1] applied
 
 ============================================================
-AUTODUMP (failed files - content for re-anchoring)
-============================================================
+PATCH_ID: 646  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-------------------------------------------------------------
-FILE: apps/frontend/src/components/shared/ScrollExperience.tsx  (size: 4106 bytes)
-------------------------------------------------------------
-[total 146 lines; showing first 25 + last 25]
-
---- HEAD (first 25 lines) ---
-'use client';
-
-import { useEffect, useRef, type ReactNode } from 'react';
-
-type ScrollExperienceProps = {
-  children: ReactNode;
-};
-
-const REVEAL_SELECTOR = 'h1, h2, h3, h4, p, li, blockquote';
-
-export function ScrollExperience({ children }: ScrollExperienceProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    let idleId: number | undefined;
-    let fallbackTimeoutId: number | undefined;
-    let mutationObserver: MutationObserver | null = null;
-    let revealObserver: IntersectionObserver | null = null;
-    let scanFrameId: number | undefined;
-
-    const idleWindow = window as Window & {
-      requestIdleCallback?: (
-        callback: () => void,
-        options?: { timeout: number },
-
---- TAIL (last 25 lines) ---
-        window.cancelAnimationFrame(scanFrameId);
-      }
-    };
-  }, []);
-
-  return (
-    <div ref={rootRef} className="tk-scroll-experience">
-      <div className="tk-ambient" aria-hidden="true">
-        <div className="tk-orbit tk-orbit-one" />
-        <div className="tk-orbit tk-orbit-two" />
-        <div className="tk-orbit tk-orbit-three" />
-        <div className="tk-orbit tk-orbit-four" />
-        <span className="tk-star tk-star-one" />
-        <span className="tk-star tk-star-two" />
-        <span className="tk-star tk-star-three" />
-        <span className="tk-star tk-star-four" />
-        <span className="tk-star tk-star-five" />
-        <span className="tk-star tk-star-six" />
-        <span className="tk-star tk-star-seven" />
-        <span className="tk-star tk-star-eight" />
-      </div>
-      {children}
-    </div>
-  );
-}
-
-============================================================
-PATCH_ID: 646  |  OK: 2  |  SKIP: 0  |  FAIL: 1
-
-[ARCH] _work\applied\P0646-20261221-103802.txt
-       1 patch(es) FAILED
-       input.txt emptied anyway
-[RESUME] failed content saved -> _work\failed\P0646-20261221-103802.txt
+[ARCH] _work\applied\P0646-20261221-104148.txt
+       input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
+
+[CTX] ctx_delta saved -> _work/ctx_delta.txt
 
 ============================================================
 AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 17 files
+MODIFIED: 19 files
+  .idea/workspace.xml
+  PROJECT_CONTEXT.md
   apps/frontend/src/components/shared/ScrollExperience.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -140,4 +42,4 @@ MODIFIED: 17 files
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 237
-LAST: P646  OK:2  SKIP:0  FAIL:1
+LAST: P646  OK:1  SKIP:0  FAIL:0
