@@ -27,24 +27,46 @@ export function ScrollExperience({ children }: ScrollExperienceProps) {
       },
     );
 
-    const observeText = () => {
-      root.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach((element) => {
-        if (
-          element.dataset.scrollReveal === 'off' ||
-          element.closest('header:has(nav), nav, footer, button, [aria-hidden="true"], .sr-only, [data-scroll-reveal="off"]') ||
-          element.classList.contains('tk-reveal-observed')
-        ) {
-          return;
-        }
+    const observeElement = (element: HTMLElement) => {
+      if (
+        element.dataset.scrollReveal === 'off' ||
+        element.closest('header:has(nav), nav, footer, button, [aria-hidden="true"], .sr-only, [data-scroll-reveal="off"]') ||
+        element.classList.contains('tk-reveal-observed')
+      ) {
+        return;
+      }
 
-        element.classList.add('tk-reveal-observed');
-        revealObserver.observe(element);
-      });
+      element.classList.add('tk-reveal-observed');
+      revealObserver.observe(element);
     };
 
-    observeText();
+    const observeWithin = (container: Element) => {
+      if (
+        container instanceof HTMLElement &&
+        container.matches(REVEAL_SELECTOR)
+      ) {
+        observeElement(container);
+      }
 
-    const mutationObserver = new MutationObserver(observeText);
+      container.querySelectorAll<HTMLElement>(REVEAL_SELECTOR).forEach(
+        observeElement,
+      );
+    };
+
+    // Scan the existing page once.
+    observeWithin(root);
+
+    // Process only newly inserted elements instead of rescanning the whole page.
+    const mutationObserver = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+          if (node instanceof Element) {
+            observeWithin(node);
+          }
+        });
+      });
+    });
+
     mutationObserver.observe(root, {
       childList: true,
       subtree: true,

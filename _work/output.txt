@@ -1,15 +1,15 @@
-# MSG-SEED: 55fc0c92
+# MSG-SEED: b2f28f95
 [APPLY]
 
-# PATCH_ID: 642
+# PATCH_ID: 643
 
-[P642] [EDIT] apps/frontend/next.config.ts
+[P643] [EDIT] apps/frontend/src/components/shared/ScrollExperience.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 642  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 643  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0642-20261220-235109.txt
+[ARCH] _work\applied\P0643-20261221-095229.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,11 +21,10 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 20 files
+MODIFIED: 19 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
-  _work/output.txt
-  apps/frontend/next.config.ts
-  apps/frontend/src/components/home/PlannerSuiteSection.tsx
+  apps/frontend/src/components/shared/ScrollExperience.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -43,4 +42,4 @@ MODIFIED: 20 files
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 237
-LAST: P642  OK:1  SKIP:0  FAIL:0
+LAST: P643  OK:1  SKIP:0  FAIL:0
