@@ -147,7 +147,7 @@ export function HeroSection() {
 
     let cancelled = false;
 
-    import('@/components/three/ConstellationScene')
+    import('@/components/three/HeroGalaxyScene')
       .then((module) => {
         if (!cancelled) {
           setSceneComponent(() => module.ConstellationScene);
