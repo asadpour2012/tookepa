@@ -1,49 +1,6 @@
-# MSG-SEED: 6da3e9a9
+# MSG-SEED: 0761bc70
 [APPLY]
 
-# PATCH_ID: 515
+# PATCH_ID: 516
 
-[P515] [PYTHON] remove obsolete HeroSection fallback code
-  | Removed obsolete fallback helpers, disabled SVG, unused imports, JSX comments, and constant-true wrapper.
-  | Removed JSX comment blocks: 27
-  | HeroSection.tsx: 35258 -> 9301 characters (25957 removed)
-  [OK]   exit 0
-
-============================================================
-PATCH_ID: 515  |  OK: 1  |  SKIP: 0  |  FAIL: 0
-
-[ARCH] _work\applied\P0515-20261221-202851.txt
-       input.txt emptied - ready for next patch
-
-[GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
-
-[CTX] ctx_delta saved -> _work/ctx_delta.txt
-
-============================================================
-AUTO STATUS
-============================================================
-PROJECT: tookepa
-LAST TAG: v0.1.10
-MODIFIED: 23 files
-  .idea/workspace.xml
-  PROJECT_CONTEXT.md
-  _work/.patch_id
-  apps/frontend/src/components/home/HeroSection.tsx
-  report.json
-  apps/frontend/public/images/testimonials/avatar-01.jpg
-  apps/frontend/public/images/testimonials/avatar-02.jpg
-  apps/frontend/public/images/testimonials/avatar-03.jpg
-  apps/frontend/public/images/testimonials/avatar-04.jpg
-  apps/frontend/public/images/testimonials/avatar-05.jpg
-  apps/frontend/public/images/testimonials/avatar-06.jpg
-  apps/frontend/public/images/testimonials/avatar-07.jpg
-  apps/frontend/public/images/testimonials/avatar-08.jpg
-  apps/frontend/public/images/testimonials/avatar-09.jpg
-  apps/frontend/public/images/testimonials/avatar-10.jpg
-  apps/frontend/public/images/testimonials/candidate-kian.jpg
-  apps/frontend/public/images/testimonials/candidate-maryam.jpg
-  apps/frontend/public/images/testimonials/candidate-navid.jpg
-  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
-  apps/frontend/scripts/analyze-home-bundle.cjs
-TOTAL FILES: 243
-LAST: P515  OK:1  SKIP:0  FAIL:0
+[FAIL] no valid patches
