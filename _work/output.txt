@@ -1,21 +1,18 @@
-# MSG-SEED: b911355a
+# MSG-SEED: 6da3e9a9
 [APPLY]
 
-# PATCH_ID: 514
+# PATCH_ID: 515
 
-[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
+[P515] [PYTHON] remove obsolete HeroSection fallback code
+  | Removed obsolete fallback helpers, disabled SVG, unused imports, JSX comments, and constant-true wrapper.
+  | Removed JSX comment blocks: 27
+  | HeroSection.tsx: 35258 -> 9301 characters (25957 removed)
+  [OK]   exit 0
 
 ============================================================
-PATCH_ID: 514  |  OK: 4  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 515  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0514-20261221-202239.txt
+[ARCH] _work\applied\P0515-20261221-202851.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -27,11 +24,12 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 22 files
+MODIFIED: 23 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   apps/frontend/src/components/home/HeroSection.tsx
+  report.json
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -47,6 +45,5 @@ MODIFIED: 22 files
   apps/frontend/public/images/testimonials/candidate-navid.jpg
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/analyze-home-bundle.cjs
-  apps/frontend/scripts/i18n-warning-baseline.json
 TOTAL FILES: 243
-LAST: P514  OK:4  SKIP:0  FAIL:0
+LAST: P515  OK:1  SKIP:0  FAIL:0
