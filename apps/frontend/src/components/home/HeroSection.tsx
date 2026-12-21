@@ -174,14 +174,14 @@ export function HeroSection() {
     <section
       ref={heroRef}
       dir={direction}
-      className="relative isolate flex h-[100svh] min-h-[640px] w-full items-center overflow-hidden bg-[#160d2d] pt-20 text-white"
+      className="relative isolate flex min-h-[100svh] w-full items-center overflow-hidden bg-[radial-gradient(circle_farthest-corner_at_100%_100%,#82215d_0%,#5c2460_60%,#392969_100%)] pt-20 text-white"
     >
 
 
       {shouldLoadScene && SceneComponent && (
         <div
-          className={`absolute inset-0 z-0 transition-opacity duration-1000 ease-out ${
-            sceneReady ? 'opacity-80' : 'opacity-0'
+          className={`absolute inset-0 z-0 touch-pan-y transition-opacity duration-1000 ease-out ${
+            sceneReady ? 'opacity-100' : 'opacity-0'
           }`}
           aria-hidden="true"
         >
@@ -190,7 +190,7 @@ export function HeroSection() {
       )}
 
 
-      <div className="pointer-events-none container relative z-20 mx-auto grid h-full w-full grid-cols-1 items-center gap-8 px-5 py-6 lg:grid-cols-2 lg:gap-10 lg:py-8">
+      <div className="pointer-events-none container relative z-20 mx-auto grid min-h-[calc(100svh-5rem)] w-full grid-cols-1 items-center gap-8 px-5 py-6 lg:grid-cols-2 lg:gap-10 lg:py-8">
         <div className="relative isolate max-w-2xl text-start">
           <div className="pointer-events-none absolute -inset-x-16 -inset-y-12 z-0 bg-[radial-gradient(ellipse_at_55%_38%,rgba(57,41,106,0.48)_0%,rgba(131,32,94,0.22)_38%,transparent_74%)] blur-3xl" aria-hidden="true" />
           <div className="relative z-10">

@@ -29,8 +29,13 @@ function SceneContent() {
       <GlowStars nodes={CONSTELLATION_NODES} />
       <StarConnector />
       <OrbitControls
+        enableRotate
+        enableZoom
+        enablePan={false}
         enableDamping
         dampingFactor={0.08}
+        rotateSpeed={0.8}
+        zoomSpeed={1}
         minDistance={10}
         maxDistance={80}
         autoRotate={!selectedStar}
@@ -104,7 +109,7 @@ export function ConstellationScene({ onReady }: { onReady?: () => void }) {
         alpha: false,
       }}
       dpr={[1, 1.25]}
-      className="!absolute inset-0"
+      className="!absolute inset-0 touch-pan-y"
     >
       <GradientBackground />
       <SceneContent />
