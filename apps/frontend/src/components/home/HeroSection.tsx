@@ -195,6 +195,143 @@ export function HeroSection() {
     >
 
 
+      <div
+        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
+          sceneReady ? 'opacity-0' : 'opacity-100'
+        }`}
+        aria-hidden="true"
+      >
+        <svg
+          className="h-full w-full"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <radialGradient id="hero-fallback-background" gradientUnits="userSpaceOnUse" cx="1440" cy="900" r="1800">
+              <stop offset="0" stopColor="#82215d" />
+              <stop offset="0.6" stopColor="#5c2460" />
+              <stop offset="1" stopColor="#392969" />
+            </radialGradient>
+            <radialGradient id="hero-fallback-core">
+              <stop offset="0" stopColor="#FFFFFF" />
+              <stop offset="0.12" stopColor="#FFF4B0" />
+              <stop offset="0.3" stopColor="#FFD700" stopOpacity="0.95" />
+              <stop offset="0.55" stopColor="#FFA500" stopOpacity="0.45" />
+              <stop offset="1" stopColor="#FF6B00" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="hero-fallback-halo">
+              <stop offset="0" stopColor="#FFD700" stopOpacity="0.18" />
+              <stop offset="0.4" stopColor="#FFA500" stopOpacity="0.09" />
+              <stop offset="1" stopColor="#FF6B00" stopOpacity="0" />
+            </radialGradient>
+            <filter id="hero-fallback-glow" x="-200%" y="-200%" width="400%" height="400%">
+              <feGaussianBlur stdDeviation="12" />
+            </filter>
+          </defs>
+
+          <rect width="1440" height="900" fill="url(#hero-fallback-background)" />
+          <ellipse
+            cx="720"
+            cy="450"
+            rx="470"
+            ry="290"
+            fill="url(#hero-fallback-halo)"
+          />
+
+          <g fill="none" strokeWidth="1.5">
+            <ellipse cx="720" cy="450" rx="82" ry="34" stroke="#FFD700" strokeOpacity="0.32" />
+            <ellipse cx="720" cy="450" rx="196" ry="81" stroke="#FFA500" strokeOpacity="0.24" />
+            <ellipse cx="720" cy="450" rx="326" ry="134" stroke="#FF6B00" strokeOpacity="0.2" />
+          </g>
+
+          <circle
+            cx="720"
+            cy="450"
+            r="100"
+            fill="url(#hero-fallback-core)"
+            filter="url(#hero-fallback-glow)"
+          />
+          <circle cx="720" cy="450" r="25" fill="#FFD700" fillOpacity="0.22" />
+          <circle cx="720" cy="450" r="12" fill="#FFD700" fillOpacity="0.55" />
+          <circle cx="720" cy="450" r="5" fill="#FFF8D6" />
+
+          <g fill="#FFFFFF">
+            <circle cx="180" cy="120" r="1.5" opacity="0.55" />
+            <circle cx="320" cy="730" r="1.4" opacity="0.5" />
+            <circle cx="470" cy="190" r="1.8" opacity="0.7" />
+            <circle cx="560" cy="780" r="1.3" opacity="0.6" />
+            <circle cx="900" cy="120" r="1.5" opacity="0.6" />
+            <circle cx="1080" cy="760" r="1.7" opacity="0.6" />
+            <circle cx="1260" cy="170" r="1.4" opacity="0.65" />
+            <circle cx="1370" cy="680" r="1.5" opacity="0.5" />
+            <circle cx="250" cy="450" r="1.3" opacity="0.55" />
+            <circle cx="1190" cy="440" r="1.4" opacity="0.6" />
+            <circle cx="820" cy="820" r="1.3" opacity="0.55" />
+            <circle cx="650" cy="80" r="1.2" opacity="0.5" />
+            <circle cx="1030" cy="250" r="1.2" opacity="0.55" />
+            <circle cx="390" cy="340" r="1.3" opacity="0.5" />
+          </g>
+
+          <g fill="#FFFFFF" opacity="0.7">
+            <circle cx="430" cy="450" r="2.2" />
+            <circle cx="490" cy="390" r="1.8" />
+            <circle cx="530" cy="510" r="1.6" />
+            <circle cx="570" cy="350" r="2" />
+            <circle cx="610" cy="550" r="1.7" />
+            <circle cx="650" cy="300" r="1.5" />
+            <circle cx="790" cy="310" r="1.7" />
+            <circle cx="840" cy="530" r="1.9" />
+            <circle cx="900" cy="380" r="1.6" />
+            <circle cx="960" cy="490" r="1.8" />
+            <circle cx="1010" cy="350" r="1.5" />
+            <circle cx="1070" cy="550" r="1.7" />
+            <circle cx="1120" cy="400" r="1.6" />
+            <circle cx="1160" cy="500" r="1.4" />
+          </g>
+
+          <g>
+            <circle cx="650" cy="450" r="3.2" fill="#FF5C5C" />
+            <circle cx="675" cy="380" r="2.8" fill="#55C7FF" />
+            <circle cx="690" cy="520" r="2.5" fill="#C58BFF" />
+            <circle cx="720" cy="368" r="3.1" fill="#FFB84D" />
+            <circle cx="750" cy="530" r="2.7" fill="#70E1B5" />
+            <circle cx="785" cy="430" r="3.2" fill="#FF7BC8" />
+            <circle cx="790" cy="465" r="2.4" fill="#70A5FF" />
+            <circle cx="590" cy="420" r="2.5" fill="#B69CFF" />
+            <circle cx="610" cy="500" r="2.8" fill="#FFB84D" />
+            <circle cx="630" cy="350" r="2.4" fill="#65D6D0" />
+            <circle cx="810" cy="350" r="2.6" fill="#FF7BC8" />
+            <circle cx="830" cy="500" r="2.8" fill="#A8E66B" />
+            <circle cx="550" cy="450" r="2.4" fill="#70A5FF" />
+            <circle cx="570" cy="560" r="2.6" fill="#FF8A65" />
+            <circle cx="880" cy="420" r="2.5" fill="#B69CFF" />
+            <circle cx="900" cy="550" r="2.8" fill="#65D6D0" />
+            <circle cx="490" cy="510" r="2.4" fill="#FF7BC8" />
+            <circle cx="520" cy="320" r="2.5" fill="#A8E66B" />
+            <circle cx="950" cy="330" r="2.6" fill="#FFB84D" />
+            <circle cx="970" cy="590" r="2.4" fill="#70A5FF" />
+            <circle cx="430" cy="390" r="2.5" fill="#65D6D0" />
+            <circle cx="1010" cy="470" r="2.8" fill="#FF8A65" />
+            <circle cx="680" cy="600" r="2.5" fill="#B69CFF" />
+            <circle cx="760" cy="290" r="2.6" fill="#FF7BC8" />
+            <circle cx="850" cy="610" r="2.4" fill="#A8E66B" />
+            <circle cx="1080" cy="450" r="2.5" fill="#65D6D0" />
+            <circle cx="1120" cy="340" r="2.6" fill="#FFB84D" />
+            <circle cx="1150" cy="560" r="2.5" fill="#70A5FF" />
+            <circle cx="360" cy="450" r="2.4" fill="#FF7BC8" />
+            <circle cx="390" cy="600" r="2.6" fill="#B69CFF" />
+            <circle cx="1040" cy="260" r="2.4" fill="#A8E66B" />
+            <circle cx="1000" cy="650" r="2.5" fill="#FF8A65" />
+            <circle cx="740" cy="170" r="2.4" fill="#65D6D0" />
+            <circle cx="830" cy="200" r="2.5" fill="#FFB84D" />
+            <circle cx="600" cy="680" r="2.4" fill="#70A5FF" />
+            <circle cx="930" cy="700" r="2.5" fill="#FF7BC8" />
+          </g>
+        </svg>
+      </div>
+
       {shouldLoadScene && SceneComponent && (
         <div
           className={`absolute inset-0 z-0 touch-pan-y transition-opacity duration-1000 ease-out ${
