@@ -139,8 +139,14 @@ export function HeroSection() {
   }, [shouldLoadHeroVisual, reducedMotion]);
 
   useEffect(() => {
-    setShouldLoadScene(true);
-  }, []);
+    if (!shouldLoadHeroVisual || reducedMotion) return;
+
+    const timer = window.setTimeout(() => {
+      setShouldLoadScene(true);
+    }, 5000);
+
+    return () => window.clearTimeout(timer);
+  }, [shouldLoadHeroVisual, reducedMotion]);
 
   useEffect(() => {
     if (!shouldLoadScene || SceneComponent) return;
