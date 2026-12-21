@@ -1,17 +1,15 @@
-# MSG-SEED: 2ad260ee
+# MSG-SEED: 9d67f536
 [APPLY]
 
-# PATCH_ID: 486
+# PATCH_ID: 494
 
-[P486] [NEW]  apps/frontend/src/components/three/HeroGalaxyScene.tsx
-  [OK]   updated (14595 chars)
-[P486] [EDIT] PROJECT_CONTEXT.md
+[P494] [EDIT] apps/frontend/scripts/analyze-home-bundle.cjs
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 486  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 494  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0486-20261221-165455.txt
+[ARCH] _work\applied\P0494-20261221-181352.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -23,10 +21,16 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 21 files
+MODIFIED: 28 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
+  _work/output.txt
+  apps/frontend/next.config.ts
+  apps/frontend/package.json
+  apps/frontend/src/i18n/messages.ts
+  apps/frontend/tsconfig.tsbuildinfo
+  tookepa-home-bundle-report.md
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -38,11 +42,5 @@ MODIFIED: 21 files
   apps/frontend/public/images/testimonials/avatar-09.jpg
   apps/frontend/public/images/testimonials/avatar-10.jpg
   apps/frontend/public/images/testimonials/candidate-kian.jpg
-  apps/frontend/public/images/testimonials/candidate-maryam.jpg
-  apps/frontend/public/images/testimonials/candidate-navid.jpg
-  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
-  apps/frontend/scripts/i18n-warning-baseline.json
-  apps/frontend/src/components/home/StaticGalaxyFallback.tsx
-  apps/frontend/src/components/three/HeroGalaxyScene.tsx
-TOTAL FILES: 239
-LAST: P486  OK:2  SKIP:0  FAIL:0
+TOTAL FILES: 241
+LAST: P494  OK:1  SKIP:0  FAIL:0

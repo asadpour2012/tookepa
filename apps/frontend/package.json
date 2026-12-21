@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run check:i18n && next build",
+    "analyze:home": "node scripts/analyze-home-bundle.cjs --build",
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",

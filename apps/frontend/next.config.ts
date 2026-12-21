@@ -48,8 +48,10 @@ const nextConfig: NextConfig = {
                 stats.toJson({
                   all: false,
                   assets: true,
+                  entrypoints: true,
                   chunks: true,
                   chunkModules: true,
+                  cachedModules: true,
                   modules: true,
                   reasons: true,
                   modulesSpace: 100000,
