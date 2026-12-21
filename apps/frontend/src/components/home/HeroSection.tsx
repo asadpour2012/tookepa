@@ -88,8 +88,6 @@ export function HeroSection() {
   >(null);
   const [sceneReady, setSceneReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const [isHeroVisible, setIsHeroVisible] = useState(false);
-  const hasNavigatedToNextSectionRef = useRef(false);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -130,42 +128,18 @@ export function HeroSection() {
     };
   }, [shouldLoadHeroVisual]);
 
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (!hero) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) {
-          hasNavigatedToNextSectionRef.current = false;
-          setIsHeroVisible(false);
-          return;
-        }
-
-        setIsHeroVisible(
-          !hasNavigatedToNextSectionRef.current &&
-            entry.intersectionRatio >= 0.15,
-        );
-      },
-      { threshold: [0, 0.15] },
-    );
-
-    observer.observe(hero);
-
-    return () => observer.disconnect();
-  }, []);
 
   const handleScrollToNextSection = () => {
     const nextSection = heroRef.current?.nextElementSibling;
 
     if (!(nextSection instanceof HTMLElement)) return;
 
-    hasNavigatedToNextSectionRef.current = true;
-    setIsHeroVisible(false);
+    const targetTop =
+      nextSection.getBoundingClientRect().top + window.scrollY;
 
-    nextSection.scrollIntoView({
+    window.scrollTo({
+      top: targetTop,
       behavior: reducedMotion ? 'auto' : 'smooth',
-      block: 'start',
     });
   };
 
@@ -293,7 +267,7 @@ export function HeroSection() {
 
 
 
-      {isHeroVisible && (
+      {true && (
         <button
           type="button"
           onClick={handleScrollToNextSection}

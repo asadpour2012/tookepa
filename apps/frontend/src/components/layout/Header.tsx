@@ -27,7 +27,6 @@ type NavIconName =
 
 const navItems: { href: string; label: string; icon: NavIconName }[] = [
   { href: '/', label: 'خانه', icon: 'compass' },
-  { href: '/#features', label: 'چرا توکپا؟', icon: 'compass' },
   // { href: '/#audiences', label: 'مخاطبان', icon: 'users' },
   // { href: '/#growth-journey', label: 'مسیر رشد فردی', icon: 'target' },
   // { href: '/#future', label: 'چشم‌انداز', icon: 'telescope' },
@@ -42,7 +41,6 @@ const navItems: { href: string; label: string; icon: NavIconName }[] = [
 
 const navTranslationKeys: Record<string, string> = {
   '/': 'home',
-  '/#features': 'features',
   '/#testimonials': 'testimonials',
   '/pricing': 'pricing',
   '/about': 'about',

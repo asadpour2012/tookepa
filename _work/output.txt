@@ -1,15 +1,16 @@
-# MSG-SEED: b2ddf441
+# MSG-SEED: 50037755
 [APPLY]
 
-# PATCH_ID: 503
+# PATCH_ID: 507
 
-[P503] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
+[P507] [EDIT] apps/frontend/src/components/layout/Header.tsx
+  [OK]   [1/2] applied
+  [OK]   [2/2] applied
 
 ============================================================
-PATCH_ID: 503  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 507  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0503-20261221-192958.txt
+[ARCH] _work\applied\P0507-20261221-194010.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -27,7 +28,7 @@ MODIFIED: 25 files
   _work/.patch_id
   _work/output.txt
   apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/three/HeroGalaxyScene.tsx
+  apps/frontend/src/components/layout/Header.tsx
   apps/frontend/tsconfig.tsbuildinfo
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -43,4 +44,4 @@ MODIFIED: 25 files
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
   apps/frontend/public/images/testimonials/candidate-navid.jpg
 TOTAL FILES: 243
-LAST: P503  OK:1  SKIP:0  FAIL:0
+LAST: P507  OK:2  SKIP:0  FAIL:0
