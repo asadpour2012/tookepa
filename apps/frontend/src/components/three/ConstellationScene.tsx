@@ -1,7 +1,7 @@
 'use client';
 
 // P143d-fix2: ConstellationScene — GradientBackground (CanvasTexture) + TwinklingParticles + GlowStars
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -49,7 +49,39 @@ function SceneContent() {
 }
 
 export function ConstellationScene({ onReady }: { onReady?: () => void }) {
-  const [animate, setAnimate] = useState(false);
+  const [pageLoaded, setPageLoaded] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const markPageLoaded = () => setPageLoaded(true);
+
+    if (document.readyState === 'complete') {
+      markPageLoaded();
+    } else {
+      window.addEventListener('load', markPageLoaded, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener('load', markPageLoaded);
+    };
+  }, []);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateMotionPreference = () => {
+      setReducedMotion(mediaQuery.matches);
+    };
+
+    updateMotionPreference();
+    mediaQuery.addEventListener('change', updateMotionPreference);
+
+    return () => {
+      mediaQuery.removeEventListener('change', updateMotionPreference);
+    };
+  }, []);
+
+  const animate = pageLoaded && sceneReady && !reducedMotion;
 
   return (
     <Canvas
@@ -57,7 +89,7 @@ export function ConstellationScene({ onReady }: { onReady?: () => void }) {
       onCreated={() => {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            setAnimate(true);
+            setSceneReady(true);
             onReady?.();
           });
         });

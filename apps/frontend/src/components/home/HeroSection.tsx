@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import Link from 'next/link';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
-import { StaticGalaxyFallback } from '@/components/home/StaticGalaxyFallback';
+
 import { useLocale } from '@/i18n/LocaleProvider';
 
 function HeroTypewriter({
@@ -105,11 +105,6 @@ export function HeroSection() {
 
     const updateMotionPreference = () => {
       setReducedMotion(mediaQuery.matches);
-
-      if (mediaQuery.matches) {
-        setShouldLoadScene(false);
-        setSceneReady(false);
-      }
     };
 
     updateMotionPreference();
@@ -144,7 +139,7 @@ export function HeroSection() {
   }, [shouldLoadHeroVisual, reducedMotion]);
 
   useEffect(() => {
-    if (!shouldLoadHeroVisual || reducedMotion || shouldLoadScene) return;
+    if (!shouldLoadHeroVisual || shouldLoadScene) return;
 
     const idleWindow = window as Window & {
       requestIdleCallback?: (
@@ -175,7 +170,7 @@ export function HeroSection() {
         idleWindow.cancelIdleCallback?.(idleId);
       }
     };
-  }, [shouldLoadHeroVisual, reducedMotion, shouldLoadScene]);
+  }, [shouldLoadHeroVisual, shouldLoadScene]);
 
   useEffect(() => {
     if (!shouldLoadScene || SceneComponent) return;
@@ -205,14 +200,7 @@ export function HeroSection() {
       dir={direction}
       className="relative isolate flex h-[100svh] min-h-[640px] w-full items-center overflow-hidden bg-[#160d2d] pt-20 text-white"
     >
-      <div
-        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
-          sceneReady ? 'opacity-0' : 'opacity-100'
-        }`}
-        aria-hidden="true"
-      >
-        <StaticGalaxyFallback />
-      </div>
+
 
       {shouldLoadScene && SceneComponent && (
         <div
