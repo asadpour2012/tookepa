@@ -1,26 +1,16 @@
-# MSG-SEED: d78d0822
+# MSG-SEED: 36388184
 [APPLY]
 
-# PATCH_ID: 478
+# PATCH_ID: 479
 
-[P478] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P478] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P478] [NEW]  apps/frontend/src/components/home/StaticGalaxyFallback.tsx
-  [OK]   created (3712 chars)
-[P478] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
-  [OK]   [1/1] applied
-[P478] [EDIT] apps/frontend/src/components/three/ConstellationScene.tsx
+[P479] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 478  |  OK: 5  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 479  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0478-20261221-110007.txt
+[ARCH] _work\applied\P0479-20261221-110336.txt
        input.txt emptied - ready for next patch
-
-[GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
 
 [CTX] ctx_delta saved -> _work/ctx_delta.txt
 
@@ -29,12 +19,10 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 22 files
-  .idea/workspace.xml
+MODIFIED: 20 files
   PROJECT_CONTEXT.md
   _work/.patch_id
   apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/three/ConstellationScene.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -50,5 +38,7 @@ MODIFIED: 22 files
   apps/frontend/public/images/testimonials/candidate-navid.jpg
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/i18n-warning-baseline.json
+  apps/frontend/src/components/home/StaticGalaxyFallback.tsx
+  apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 238
-LAST: P478  OK:5  SKIP:0  FAIL:0
+LAST: P479  OK:1  SKIP:0  FAIL:0

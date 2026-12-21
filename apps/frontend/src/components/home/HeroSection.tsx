@@ -154,28 +154,20 @@ export function HeroSection() {
       cancelIdleCallback?: (handle: number) => void;
     };
 
-    let delayId: number | undefined;
     let fallbackTimeoutId: number | undefined;
     let idleId: number | undefined;
 
     const loadScene = () => setShouldLoadScene(true);
 
-    const scheduleSceneLoad = () => {
-      if (idleWindow.requestIdleCallback) {
-        idleId = idleWindow.requestIdleCallback(loadScene, {
-          timeout: 1500,
-        });
-      } else {
-        fallbackTimeoutId = window.setTimeout(loadScene, 900);
-      }
-    };
-
-    delayId = window.setTimeout(scheduleSceneLoad, 6500);
+    if (idleWindow.requestIdleCallback) {
+      idleId = idleWindow.requestIdleCallback(loadScene, {
+        timeout: 900,
+      });
+    } else {
+      fallbackTimeoutId = window.setTimeout(loadScene, 120);
+    }
 
     return () => {
-      if (delayId !== undefined) {
-        window.clearTimeout(delayId);
-      }
       if (fallbackTimeoutId !== undefined) {
         window.clearTimeout(fallbackTimeoutId);
       }
