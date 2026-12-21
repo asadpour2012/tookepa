@@ -1,15 +1,21 @@
-# MSG-SEED: 77c8699c
+# MSG-SEED: b911355a
 [APPLY]
 
-# PATCH_ID: 513
+# PATCH_ID: 514
 
-[P513] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
+  [OK]   [1/1] applied
+[P514] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 513  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 514  |  OK: 4  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0513-20261221-201704.txt
+[ARCH] _work\applied\P0514-20261221-202239.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,11 +27,10 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 23 files
+MODIFIED: 22 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  _work/output.txt
   apps/frontend/src/components/home/HeroSection.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -42,5 +47,6 @@ MODIFIED: 23 files
   apps/frontend/public/images/testimonials/candidate-navid.jpg
   apps/frontend/public/images/testimonials/candidate-yasaman.jpg
   apps/frontend/scripts/analyze-home-bundle.cjs
+  apps/frontend/scripts/i18n-warning-baseline.json
 TOTAL FILES: 243
-LAST: P513  OK:1  SKIP:0  FAIL:0
+LAST: P514  OK:4  SKIP:0  FAIL:0

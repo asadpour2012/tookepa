@@ -306,6 +306,7 @@ export function HeroSection() {
 
     const loadHeroVisuals = () => {
       setShouldLoadHeroVisual(true);
+      setShouldLoadScene(true);
 
       observer?.disconnect();
       observer = null;
@@ -363,15 +364,6 @@ export function HeroSection() {
     return () => window.clearTimeout(timer);
   }, [shouldLoadHeroVisual, reducedMotion]);
 
-  useEffect(() => {
-    if (!shouldLoadHeroVisual || reducedMotion) return;
-
-    const timer = window.setTimeout(() => {
-      setShouldLoadScene(true);
-    }, 5000);
-
-    return () => window.clearTimeout(timer);
-  }, [shouldLoadHeroVisual, reducedMotion]);
 
   useEffect(() => {
     if (!shouldLoadScene || SceneComponent) return;
@@ -403,6 +395,7 @@ export function HeroSection() {
     >
 
 
+      {false && (
       <div
         className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
           sceneReady ? 'opacity-0' : 'opacity-100'
@@ -778,6 +771,7 @@ export function HeroSection() {
           </g>
         </svg>
       </div>
+      )}
 
       {shouldLoadScene && SceneComponent && (
         <div
