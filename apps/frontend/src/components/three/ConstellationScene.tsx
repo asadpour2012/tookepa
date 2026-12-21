@@ -1,6 +1,7 @@
 'use client';
 
 // P143d-fix2: ConstellationScene — GradientBackground (CanvasTexture) + TwinklingParticles + GlowStars
+import { useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
@@ -48,11 +49,17 @@ function SceneContent() {
 }
 
 export function ConstellationScene({ onReady }: { onReady?: () => void }) {
+  const [animate, setAnimate] = useState(false);
+
   return (
     <Canvas
+      frameloop={animate ? 'always' : 'demand'}
       onCreated={() => {
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => onReady?.());
+          requestAnimationFrame(() => {
+            setAnimate(true);
+            onReady?.();
+          });
         });
       }}
       camera={{ position: [0, 18, 40], fov: 55, near: 0.1, far: 200 }}

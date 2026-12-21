@@ -3,36 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import Link from 'next/link';
-import { getImageProps } from 'next/image';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
+import { StaticGalaxyFallback } from '@/components/home/StaticGalaxyFallback';
 import { useLocale } from '@/i18n/LocaleProvider';
-
-const mobileGalaxyImage = getImageProps({
-  src: '/images/galaxy/tookepa-galaxy-750x1334.png',
-  alt: '',
-  width: 750,
-  height: 1334,
-  sizes: '100vw',
-  quality: 72,
-}).props;
-
-const tabletGalaxyImage = getImageProps({
-  src: '/images/galaxy/tookepa-galaxy-1024x1365.png',
-  alt: '',
-  width: 1024,
-  height: 1365,
-  sizes: '100vw',
-  quality: 72,
-}).props;
-
-const desktopGalaxyImage = getImageProps({
-  src: '/images/galaxy/tookepa-galaxy-1920x1080.png',
-  alt: '',
-  width: 1920,
-  height: 1080,
-  sizes: '100vw',
-  quality: 72,
-}).props;
 
 function HeroTypewriter({
   phrases,
@@ -240,31 +213,14 @@ export function HeroSection() {
       dir={direction}
       className="relative isolate flex h-[100svh] min-h-[640px] w-full items-center overflow-hidden bg-[#160d2d] pt-20 text-white"
     >
-      {shouldLoadHeroVisual && (
-        <picture
-          className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
-            sceneReady ? 'opacity-0' : 'opacity-100'
-          }`}
-          aria-hidden="true"
-        >
-          <source
-            media="(max-width: 767px)"
-            srcSet={mobileGalaxyImage.srcSet}
-            sizes={mobileGalaxyImage.sizes}
-          />
-          <source
-            media="(min-width: 768px) and (max-width: 1199px)"
-            srcSet={tabletGalaxyImage.srcSet}
-            sizes={tabletGalaxyImage.sizes}
-          />
-          <img
-            {...desktopGalaxyImage}
-            className="h-full w-full object-cover"
-            fetchPriority="high"
-            decoding="async"
-          />
-        </picture>
-      )}
+      <div
+        className={`pointer-events-none absolute inset-0 z-0 overflow-hidden transition-opacity duration-1000 ease-out ${
+          sceneReady ? 'opacity-0' : 'opacity-100'
+        }`}
+        aria-hidden="true"
+      >
+        <StaticGalaxyFallback />
+      </div>
 
       {shouldLoadScene && SceneComponent && (
         <div

@@ -5,6 +5,7 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14050929:performance">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -110,15 +111,7 @@
       <workItem from="1797678993577" duration="21802000" />
       <workItem from="1797747634612" duration="8969000" />
       <workItem from="1797774884719" duration="18303000" />
-      <workItem from="1797833357517" duration="2647000" />
-    </task>
-    <task id="LOCAL-00044" summary="14050927:home">
-      <option name="closed" value="true" />
-      <created>1797614212153</created>
-      <option name="number" value="00044" />
-      <option name="presentableId" value="LOCAL-00044" />
-      <option name="project" value="LOCAL" />
-      <updated>1797614212153</updated>
+      <workItem from="1797833357517" duration="3812000" />
     </task>
     <task id="LOCAL-00045" summary="14050927:home">
       <option name="closed" value="true" />
@@ -504,7 +497,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797836971691</updated>
     </task>
-    <option name="localTasksCounter" value="93" />
+    <task id="LOCAL-00093" summary="14050929:performance">
+      <option name="closed" value="true" />
+      <created>1797837197617</created>
+      <option name="number" value="00093" />
+      <option name="presentableId" value="LOCAL-00093" />
+      <option name="project" value="LOCAL" />
+      <updated>1797837197617</updated>
+    </task>
+    <option name="localTasksCounter" value="94" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
