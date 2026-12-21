@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   CONSTELLATION_NODES,
   type StarNode,
@@ -120,6 +121,29 @@ export function HeroGalaxyScene({
     container.appendChild(renderer.domElement);
 
     const canvas = renderer.domElement;
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableRotate = true;
+    controls.enableZoom = true;
+    controls.enablePan = false;
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.rotateSpeed = 0.8;
+    controls.zoomSpeed = 1;
+    controls.minDistance = 18;
+    controls.maxDistance = 75;
+    controls.autoRotate = !reducedMotion;
+    controls.autoRotateSpeed = 0.3;
+    controls.update();
+
+    const renderOnControlChange = () => {
+      if (animationFrameId === null) {
+        renderer.render(scene, camera);
+      }
+    };
+
+    controls.addEventListener('change', renderOnControlChange);
+
     const starTexture = createRadialTexture(128);
     const materials: THREE.Material[] = [];
     const geometries: THREE.BufferGeometry[] = [];
@@ -414,6 +438,7 @@ export function HeroGalaxyScene({
       }
 
       particles.rotation.y = elapsed * 0.006;
+      controls.update();
       updateConnector(selectedStar);
       renderer.render(scene, camera);
 
@@ -441,6 +466,7 @@ export function HeroGalaxyScene({
 
     const handleMotionChange = (event: MediaQueryListEvent) => {
       reducedMotion = event.matches;
+      controls.autoRotate = !reducedMotion;
 
       if (reducedMotion && animationFrameId !== null) {
         window.cancelAnimationFrame(animationFrameId);
@@ -481,6 +507,8 @@ export function HeroGalaxyScene({
       window.removeEventListener('load', handleWindowLoad);
       window.removeEventListener('resize', resize);
       motionQuery.removeEventListener('change', handleMotionChange);
+      controls.removeEventListener('change', renderOnControlChange);
+      controls.dispose();
 
       canvas.removeEventListener('pointermove', handlePointerMove);
       canvas.removeEventListener('pointerleave', handlePointerLeave);

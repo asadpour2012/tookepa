@@ -88,6 +88,8 @@ export function HeroSection() {
   >(null);
   const [sceneReady, setSceneReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isHeroVisible, setIsHeroVisible] = useState(false);
+  const hasNavigatedToNextSectionRef = useRef(false);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -127,6 +129,47 @@ export function HeroSection() {
       mediaQuery.removeEventListener('change', updateMotionPreference);
     };
   }, [shouldLoadHeroVisual]);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          hasNavigatedToNextSectionRef.current = false;
+          setIsHeroVisible(false);
+          return;
+        }
+
+        setIsHeroVisible(
+          !hasNavigatedToNextSectionRef.current &&
+            entry.intersectionRatio >= 0.15,
+        );
+      },
+      { threshold: [0, 0.15] },
+    );
+
+    observer.observe(hero);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const handleScrollToNextSection = () => {
+    const nextSection = heroRef.current?.nextElementSibling;
+
+    if (!(nextSection instanceof HTMLElement)) return;
+
+    hasNavigatedToNextSectionRef.current = true;
+    setIsHeroVisible(false);
+
+    nextSection.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  };
+
+
 
   useEffect(() => {
     if (!shouldLoadHeroVisual || reducedMotion) return;
@@ -247,6 +290,33 @@ export function HeroSection() {
 
         <div className="hidden min-h-[400px] lg:block" aria-hidden="true" />
       </div>
+
+
+
+      {isHeroVisible && (
+        <button
+          type="button"
+          onClick={handleScrollToNextSection}
+          aria-label={t('common', 'continue')}
+          className="pointer-events-auto absolute bottom-6 left-1/2 z-30 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-white/35 bg-[#39296a]/65 text-white shadow-[0_0_18px_rgba(131,32,94,0.45)] backdrop-blur-md transition hover:-translate-y-1 hover:border-white/70 hover:bg-[#39296a]/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#39296a] motion-safe:animate-bounce motion-reduce:animate-none"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14" />
+            <path d="m19 12-7 7-7-7" />
+          </svg>
+        </button>
+      )}
 
       <div className="absolute bottom-0 left-0 right-0 z-10 h-px bg-gradient-to-l from-transparent via-[#83205e]/50 to-transparent" />
       <StarDetailPanel />
