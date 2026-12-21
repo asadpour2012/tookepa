@@ -89,7 +89,9 @@ function HeroTypewriter({
       className="block min-h-[1.5em] bg-gradient-to-l from-[#b9a9df] via-[#f2efff] to-[#9b8bc8] bg-clip-text text-transparent [filter:drop-shadow(0_0_2px_rgba(226,218,255,0.42))_drop-shadow(0_0_9px_rgba(91,72,151,0.58))_drop-shadow(0_0_20px_rgba(57,41,106,0.38))]"
       dir={direction}
     >
-      <span>{phrases[phraseIndex].slice(0, charIndex)}</span>
+      <span>
+        {enabled ? phrases[phraseIndex].slice(0, charIndex) : phrases[0]}
+      </span>
       <span
         className="ms-1 inline-block h-[0.9em] translate-y-1 border-s-2 border-[#e8e1ff] shadow-[0_0_4px_1px_rgba(226,218,255,0.55),0_0_12px_3px_rgba(91,72,151,0.65)] align-baseline"
         aria-hidden="true"
@@ -106,6 +108,7 @@ export function HeroSection() {
 
   const heroRef = useRef<HTMLElement | null>(null);
   const [shouldLoadHeroVisual, setShouldLoadHeroVisual] = useState(false);
+  const [shouldAnimateTypewriter, setShouldAnimateTypewriter] = useState(false);
   const [shouldLoadScene, setShouldLoadScene] = useState(false);
   const [SceneComponent, setSceneComponent] = useState<
     ComponentType<{ onReady?: () => void }> | null
@@ -156,6 +159,16 @@ export function HeroSection() {
       mediaQuery.removeEventListener('change', updateMotionPreference);
     };
   }, [shouldLoadHeroVisual]);
+
+  useEffect(() => {
+    if (!shouldLoadHeroVisual || reducedMotion) return;
+
+    const timer = window.setTimeout(() => {
+      setShouldAnimateTypewriter(true);
+    }, 5000);
+
+    return () => window.clearTimeout(timer);
+  }, [shouldLoadHeroVisual, reducedMotion]);
 
   useEffect(() => {
     if (!shouldLoadHeroVisual || reducedMotion || shouldLoadScene) return;
@@ -281,7 +294,7 @@ export function HeroSection() {
                   <span className="block text-white [text-shadow:0_0_2px_rgba(255,255,255,0.9),0_0_9px_rgba(255,255,255,0.42),0_0_22px_rgba(57,41,106,0.95),0_0_42px_rgba(131,32,94,0.42)]">{t('hero', 'title')}</span>
                   <HeroTypewriter
                     phrases={heroPhrases}
-                    enabled={shouldLoadHeroVisual}
+                    enabled={shouldAnimateTypewriter || reducedMotion}
                     reducedMotion={reducedMotion}
                     direction={direction}
                   />
