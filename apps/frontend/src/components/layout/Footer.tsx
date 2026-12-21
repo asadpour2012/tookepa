@@ -190,6 +190,16 @@ export function Footer() {
           <div className="flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:text-right">
             <p className="text-sm text-white/50">
               © {new Intl.NumberFormat(locale).format(new Date().getFullYear())} توکپا. {t('footer', 'copyright')}
+              <span className="mx-2 text-white/25">|</span>
+              {t('about', 'companyNote')}{' '}
+              <a
+                href="https://afacoo.ir"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-white/65 underline decoration-white/25 underline-offset-4 transition hover:text-white"
+              >
+                Afacoo
+              </a>
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-5 text-sm text-white/55">

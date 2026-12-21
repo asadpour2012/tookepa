@@ -4,7 +4,17 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14050929:performance" />
+    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14050929:performance">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/_work/.patch_id" beforeDir="false" afterPath="$PROJECT_DIR$/_work/.patch_id" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/about/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/about/page.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/layout/Footer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/layout/Footer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/public/AboutPageContent.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/public/AboutPageContent.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/i18n/messages.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/i18n/messages.ts" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -108,23 +118,7 @@
       <workItem from="1797678993577" duration="21802000" />
       <workItem from="1797747634612" duration="8969000" />
       <workItem from="1797774884719" duration="18303000" />
-      <workItem from="1797833357517" duration="24127000" />
-    </task>
-    <task id="LOCAL-00066" summary="14050929:home &amp; translate">
-      <option name="closed" value="true" />
-      <created>1797755713934</created>
-      <option name="number" value="00066" />
-      <option name="presentableId" value="LOCAL-00066" />
-      <option name="project" value="LOCAL" />
-      <updated>1797755713934</updated>
-    </task>
-    <task id="LOCAL-00067" summary="14050929:home &amp; translate">
-      <option name="closed" value="true" />
-      <created>1797756962947</created>
-      <option name="number" value="00067" />
-      <option name="presentableId" value="LOCAL-00067" />
-      <option name="project" value="LOCAL" />
-      <updated>1797756962947</updated>
+      <workItem from="1797833357517" duration="26425000" />
     </task>
     <task id="LOCAL-00068" summary="14050929:home &amp; translate">
       <option name="closed" value="true" />
@@ -502,7 +496,23 @@
       <option name="project" value="LOCAL" />
       <updated>1797875117411</updated>
     </task>
-    <option name="localTasksCounter" value="115" />
+    <task id="LOCAL-00115" summary="14050929:performance">
+      <option name="closed" value="true" />
+      <created>1797875639851</created>
+      <option name="number" value="00115" />
+      <option name="presentableId" value="LOCAL-00115" />
+      <option name="project" value="LOCAL" />
+      <updated>1797875639852</updated>
+    </task>
+    <task id="LOCAL-00116" summary="14050929:performance">
+      <option name="closed" value="true" />
+      <created>1797875904159</created>
+      <option name="number" value="00116" />
+      <option name="presentableId" value="LOCAL-00116" />
+      <option name="project" value="LOCAL" />
+      <updated>1797875904159</updated>
+    </task>
+    <option name="localTasksCounter" value="117" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

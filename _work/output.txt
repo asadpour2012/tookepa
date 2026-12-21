@@ -1,15 +1,19 @@
-# MSG-SEED: 6d24fb78
+# MSG-SEED: 0141f058
 [APPLY]
 
-# PATCH_ID: 518
+# PATCH_ID: 535
 
-[P518] [EDIT] apps/frontend/next.config.ts
+[P535] [EDIT] apps/frontend/src/components/public/AboutPageContent.tsx
+  [OK]   [1/1] applied
+[P535] [EDIT] apps/frontend/src/components/public/AboutPageContent.tsx
+  [OK]   [1/1] applied
+[P535] [EDIT] apps/frontend/src/app/globals.css
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 518  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 535  |  OK: 3  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0518-20261221-212614.txt
+[ARCH] _work\applied\P0535-20261221-220559.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,10 +25,16 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 21 files
+MODIFIED: 27 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  apps/frontend/next.config.ts
+  _work/output.txt
+  apps/frontend/src/app/about/page.tsx
+  apps/frontend/src/app/globals.css
+  apps/frontend/src/components/layout/Footer.tsx
+  apps/frontend/src/components/public/AboutPageContent.tsx
+  apps/frontend/src/i18n/messages.ts
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -36,11 +46,5 @@ MODIFIED: 21 files
   apps/frontend/public/images/testimonials/avatar-09.jpg
   apps/frontend/public/images/testimonials/avatar-10.jpg
   apps/frontend/public/images/testimonials/candidate-kian.jpg
-  apps/frontend/public/images/testimonials/candidate-maryam.jpg
-  apps/frontend/public/images/testimonials/candidate-navid.jpg
-  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
-  apps/frontend/scripts/analyze-home-bundle.cjs
-  apps/frontend/scripts/i18n-warning-baseline.json
-  apps/frontend/src/components/home/StaticGalaxyFallback.tsx
 TOTAL FILES: 243
-LAST: P518  OK:1  SKIP:0  FAIL:0
+LAST: P535  OK:3  SKIP:0  FAIL:0

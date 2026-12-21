@@ -291,6 +291,7 @@ const fa = {
     visionTitle: "از ارزیابی و شناخت فردی تا یک اکوسیستم هوشمند رشد",
     visionDescription: "نقطه شروع تجربه فعلی توکپا، ارزیابی و شناخت بهتر علایق، ویژگی‌های فردی و مسیرهای شغلی متناسب است. در چشم‌انداز بلندمدت، توسعه ابزارهای برنامه‌ریزی و رشد فردی و ایجاد شبکه ارتباط و همکاری نیز دنبال می‌شود. همه این قابلیت‌ها به معنای فعال بودن آن‌ها در نسخه فعلی نیستند.",
     faqCta: "پاسخ پرسش‌های متداول",
+    companyNote: "توکپا محصولی از شرکت آفاکو است.",
   },
   contact: {
     metaTitle: "تماس با ما | توکپا",
@@ -778,6 +779,7 @@ const en = {
     visionTitle: "From personal assessment to an intelligent growth ecosystem",
     visionDescription: "The current Tookepa experience starts with assessment and a better understanding of interests, personal traits, and suitable career paths. Its long-term vision also includes planning and personal-growth tools and a network for connection and collaboration. These future capabilities are not necessarily active in the current version.",
     faqCta: "Frequently asked questions",
+    companyNote: "Tookepa is a product of Afacoo.",
   },
   contact: {
     metaTitle: "Contact us | Tookepa",
@@ -1265,6 +1267,7 @@ const ar = {
     visionTitle: "من التقييم الشخصي إلى منظومة ذكية للنمو",
     visionDescription: "تبدأ تجربة توكبا الحالية بالتقييم وفهم الاهتمامات والسمات الشخصية والمسارات المهنية المناسبة بصورة أفضل. وتشمل رؤيتها طويلة الأمد تطوير أدوات التخطيط والنمو الشخصي وبناء شبكة للتواصل والتعاون. ولا يعني ذكر هذه الإمكانات المستقبلية أنها متاحة كلها في الإصدار الحالي.",
     faqCta: "الأسئلة الشائعة",
+    companyNote: "توكبا منتج من شركة أفاكو.",
   },
   contact: {
     metaTitle: "اتصل بنا | توكبا",
@@ -1752,6 +1755,7 @@ const zh = {
     visionTitle: "从个人评估迈向智能成长生态",
     visionDescription: "Tookepa 当前的体验从评估开始，帮助用户更好地了解兴趣、个人特点和适合的职业方向。长期愿景还包括规划与个人成长工具，以及促进联系和合作的网络。介绍这些未来能力并不意味着它们已在当前版本中全部启用。",
     faqCta: "常见问题",
+    companyNote: "Tookepa 是 Afacoo 公司的产品。",
   },
   contact: {
     metaTitle: "联系我们 | Tookepa",
