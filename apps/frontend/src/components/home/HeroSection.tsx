@@ -4,8 +4,216 @@ import { useEffect, useRef, useState } from 'react';
 import type { ComponentType } from 'react';
 import Link from 'next/link';
 import { StarDetailPanel } from '@/components/ui/StarDetailPanel';
+import { CONSTELLATION_NODES } from '@/lib/constellation-data';
 
 import { useLocale } from '@/i18n/LocaleProvider';
+
+const HERO_GALAXY_WIDTH = 1440;
+const HERO_GALAXY_HEIGHT = 900;
+const HERO_CAMERA_DISTANCE = Math.hypot(18, 40);
+const HERO_CAMERA_TANGENT = Math.tan((55 * Math.PI) / 360);
+const HERO_CAMERA_FOCAL = HERO_GALAXY_HEIGHT / 2 / HERO_CAMERA_TANGENT;
+const HERO_CAMERA_UP_Y = 40 / HERO_CAMERA_DISTANCE;
+const HERO_CAMERA_UP_Z = -18 / HERO_CAMERA_DISTANCE;
+
+function projectHeroGalaxyPoint(x: number, y: number, z: number) {
+  const depth =
+    HERO_CAMERA_DISTANCE -
+    (18 / HERO_CAMERA_DISTANCE) * y -
+    (40 / HERO_CAMERA_DISTANCE) * z;
+  const cameraY = HERO_CAMERA_UP_Y * y + HERO_CAMERA_UP_Z * z;
+  const pixelsPerWorldUnit = HERO_CAMERA_FOCAL / depth;
+
+  return {
+    x:
+      HERO_GALAXY_WIDTH / 2 +
+      (x * pixelsPerWorldUnit) / (HERO_GALAXY_WIDTH / HERO_GALAXY_HEIGHT),
+    y: HERO_GALAXY_HEIGHT / 2 - cameraY * pixelsPerWorldUnit,
+    pixelsPerWorldUnit,
+  };
+}
+
+function createHeroGalaxyParticles(count: number) {
+  let seed = 0x6d2b79f5;
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+
+  return Array.from({ length: count }, () => {
+    const radius = 15 + random() * 30;
+    const theta = random() * Math.PI * 2;
+    const phi = Math.acos(2 * random() - 1);
+
+    return {
+      x: radius * Math.sin(phi) * Math.cos(theta),
+      y: radius * Math.sin(phi) * Math.sin(theta),
+      z: radius * Math.cos(phi),
+    };
+  });
+}
+
+const HERO_GALAXY_PARTICLES = createHeroGalaxyParticles(800);
+
+const HERO_GALAXY_ORBITS = [
+  { radius: 5, color: '#FFD700', opacity: 0.15 },
+  { radius: 12, color: '#FFA500', opacity: 0.1 },
+  { radius: 20, color: '#FF6B00', opacity: 0.08 },
+];
+
+function createHeroOrbitPath(radius: number) {
+  const segments = 128;
+  const outer: string[] = [];
+  const inner: string[] = [];
+
+  for (let index = 0; index < segments; index += 1) {
+    const angle = (index / segments) * Math.PI * 2;
+    const outerPoint = projectHeroGalaxyPoint(
+      Math.cos(angle) * (radius + 0.05),
+      0,
+      Math.sin(angle) * (radius + 0.05),
+    );
+    const innerPoint = projectHeroGalaxyPoint(
+      Math.cos(angle) * (radius - 0.05),
+      0,
+      Math.sin(angle) * (radius - 0.05),
+    );
+
+    outer.push(`${index === 0 ? 'M' : 'L'}${outerPoint.x.toFixed(2)} ${outerPoint.y.toFixed(2)}`);
+    inner.unshift(`L${innerPoint.x.toFixed(2)} ${innerPoint.y.toFixed(2)}`);
+  }
+
+  return `${outer.join(' ')} ${inner.join(' ')} Z`;
+}
+
+function StaticHeroGalaxyFallback() {
+  const projectedSun = projectHeroGalaxyPoint(0, 0, 0);
+
+  return (
+    <svg
+      className="absolute inset-0 h-full w-full"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient
+          id="hero-fallback-sprite-alpha"
+          cx="50%"
+          cy="50%"
+          r="50%"
+        >
+          <stop offset="0" stopColor="white" stopOpacity="1" />
+          <stop offset="0.15" stopColor="white" stopOpacity="0.9" />
+          <stop offset="0.4" stopColor="white" stopOpacity="0.4" />
+          <stop offset="0.7" stopColor="white" stopOpacity="0.1" />
+          <stop offset="1" stopColor="white" stopOpacity="0" />
+        </radialGradient>
+        <mask
+          id="hero-fallback-sprite-mask"
+          maskUnits="objectBoundingBox"
+          maskContentUnits="objectBoundingBox"
+        >
+          <rect
+            width="1"
+            height="1"
+            fill="url(#hero-fallback-sprite-alpha)"
+          />
+        </mask>
+      </defs>
+
+      {/* The same projected RingGeometry bands used by HeroGalaxyScene. */}
+      <g>
+        {HERO_GALAXY_ORBITS.map((orbit) => (
+          <path
+            key={orbit.radius}
+            d={createHeroOrbitPath(orbit.radius)}
+            fill={orbit.color}
+            fillOpacity={orbit.opacity}
+          />
+        ))}
+      </g>
+
+      {/* Two radial sprites matching the real sun's 8 / 3 world-unit scales. */}
+      <g style={{ mixBlendMode: 'screen' }}>
+        <circle
+          cx={projectedSun.x}
+          cy={projectedSun.y}
+          r={projectedSun.pixelsPerWorldUnit * 8 / 2}
+          fill="#FFD700"
+          opacity="0.6"
+          mask="url(#hero-fallback-sprite-mask)"
+        />
+        <circle
+          cx={projectedSun.x}
+          cy={projectedSun.y}
+          r={projectedSun.pixelsPerWorldUnit * 3 / 2}
+          fill="#FFD700"
+          mask="url(#hero-fallback-sprite-mask)"
+        />
+      </g>
+
+      {/* Job stars use the exact source nodes, colors, sizes and initial positions. */}
+      <g style={{ mixBlendMode: 'screen' }}>
+        {CONSTELLATION_NODES.map((node, index) => {
+          const angle = node.orbitAngle;
+          const projected = projectHeroGalaxyPoint(
+            Math.cos(angle) * node.orbitRadius,
+            0,
+            Math.sin(angle) * node.orbitRadius,
+          );
+          const initialPulse = 1 + Math.sin(index * 0.3) * 0.2;
+
+          return (
+            <circle
+              key={node.id}
+              cx={projected.x}
+              cy={projected.y}
+              r={
+                (node.size *
+                  3 *
+                  initialPulse *
+                  projected.pixelsPerWorldUnit) /
+                2
+              }
+              fill={node.color}
+              mask="url(#hero-fallback-sprite-mask)"
+            />
+          );
+        })}
+      </g>
+
+      {/* The same deterministic particle positions are used by HeroGalaxyScene. */}
+      <g>
+        {HERO_GALAXY_PARTICLES.map((particle, index) => {
+          const projected = projectHeroGalaxyPoint(
+            particle.x,
+            particle.y,
+            particle.z,
+          );
+
+          return (
+            <circle
+              key={index}
+              cx={projected.x}
+              cy={projected.y}
+              r={Math.max(
+                0.35,
+                (0.15 * projected.pixelsPerWorldUnit) / 2,
+              )}
+              fill="#FFFFFF"
+              opacity="0.75"
+              mask="url(#hero-fallback-sprite-mask)"
+            />
+          );
+        })}
+      </g>
+    </svg>
+  );
+}
+
 
 function HeroTypewriter({
   phrases,
