@@ -11,6 +11,8 @@ import { CTASection } from '@/components/home/CTASection';
 
 export const metadata: Metadata = {
   title: 'شبکه هوشمند رشد و ارتباط',
+  description:
+    'با ارزیابی علایق، ویژگی‌های شخصیتی و توانایی‌ها، مسیرهای تحصیلی و شغلی متناسب را بررسی کن. ارزیابی اولیه و گزارش تحلیلی توکپا به شناخت استعدادها و برنامه‌ریزی مسیر رشد کمک می‌کند.',
 };
 
 const structuredData = {

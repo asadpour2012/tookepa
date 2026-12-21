@@ -1,6 +1,48 @@
-# MSG-SEED: 0761bc70
+# MSG-SEED: 317040cb
 [APPLY]
 
-# PATCH_ID: 516
+# PATCH_ID: 517
 
-[FAIL] no valid patches
+[P517] [EDIT] apps/frontend/src/app/page.tsx
+  [OK]   [1/1] applied
+[P517] [EDIT] apps/frontend/src/app/sitemap.ts
+  [OK]   [1/1] applied
+
+============================================================
+PATCH_ID: 517  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+
+[ARCH] _work\applied\P0517-20261221-211140.txt
+       input.txt emptied - ready for next patch
+
+[GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
+
+[CTX] ctx_delta saved -> _work/ctx_delta.txt
+
+============================================================
+AUTO STATUS
+============================================================
+PROJECT: tookepa
+LAST TAG: v0.1.10
+MODIFIED: 23 files
+  PROJECT_CONTEXT.md
+  _work/.patch_id
+  _work/input.txt
+  apps/frontend/src/app/page.tsx
+  apps/frontend/src/app/sitemap.ts
+  apps/frontend/public/images/testimonials/avatar-01.jpg
+  apps/frontend/public/images/testimonials/avatar-02.jpg
+  apps/frontend/public/images/testimonials/avatar-03.jpg
+  apps/frontend/public/images/testimonials/avatar-04.jpg
+  apps/frontend/public/images/testimonials/avatar-05.jpg
+  apps/frontend/public/images/testimonials/avatar-06.jpg
+  apps/frontend/public/images/testimonials/avatar-07.jpg
+  apps/frontend/public/images/testimonials/avatar-08.jpg
+  apps/frontend/public/images/testimonials/avatar-09.jpg
+  apps/frontend/public/images/testimonials/avatar-10.jpg
+  apps/frontend/public/images/testimonials/candidate-kian.jpg
+  apps/frontend/public/images/testimonials/candidate-maryam.jpg
+  apps/frontend/public/images/testimonials/candidate-navid.jpg
+  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
+  apps/frontend/scripts/analyze-home-bundle.cjs
+TOTAL FILES: 243
+LAST: P517  OK:2  SKIP:0  FAIL:0
