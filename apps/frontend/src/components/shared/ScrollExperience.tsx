@@ -17,6 +17,7 @@ export function ScrollExperience({ children }: ScrollExperienceProps) {
     let fallbackTimeoutId: number | undefined;
     let mutationObserver: MutationObserver | null = null;
     let revealObserver: IntersectionObserver | null = null;
+    let scanFrameId: number | undefined;
 
     const idleWindow = window as Window & {
       requestIdleCallback?: (
@@ -116,6 +117,10 @@ export function ScrollExperience({ children }: ScrollExperienceProps) {
 
       mutationObserver?.disconnect();
       revealObserver?.disconnect();
+
+      if (scanFrameId !== undefined) {
+        window.cancelAnimationFrame(scanFrameId);
+      }
     };
   }, []);
 
