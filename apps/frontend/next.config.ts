@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   // Keep metadata inside <head> for Lighthouse and HTML-limited crawlers.
   // Preserve Next.js default HTML-limited bot coverage.
   htmlLimitedBots:
-    /Chrome-Lighthouse|[\w-]+-Google|Google-[\w-]+|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
+    /Android|Chrome-Lighthouse|[\w-]+-Google|Google-[\w-]+|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i,
 
   images: {
     formats: ['image/avif', 'image/webp'],

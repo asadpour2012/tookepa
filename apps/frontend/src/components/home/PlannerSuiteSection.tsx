@@ -120,6 +120,14 @@ export function PlannerSuiteSection() {
     const svg = networkSvgRef.current;
     if (!svg) return;
 
+    // The network SVG is hidden below the md breakpoint.
+    // Avoid creating dozens of SVG nodes on mobile.
+    if (!window.matchMedia('(min-width: 768px)').matches) return;
+
+    // Do not prepare decorative network nodes when motion is disabled.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduceMotion.matches) return;
+
     const svgNS = 'http://www.w3.org/2000/svg';
     const nodes = new Map<string, {
       x: number;
@@ -215,9 +223,6 @@ export function PlannerSuiteSection() {
 
       path.remove();
     });
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduceMotion.matches) return;
 
     let frameId: number | null = null;
     let isInViewport = false;
