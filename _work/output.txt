@@ -1,18 +1,15 @@
-# MSG-SEED: 79648afb
+# MSG-SEED: 65cb7ea5
 [APPLY]
 
-# PATCH_ID: 644
+# PATCH_ID: 645
 
-[P644] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/4] applied
-  [OK]   [2/4] applied
-  [OK]   [3/4] applied
-  [OK]   [4/4] applied
+[P645] [EDIT] apps/frontend/src/components/shared/ScrollExperience.tsx
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 644  |  OK: 4  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 645  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0644-20261221-095658.txt
+[ARCH] _work\applied\P0645-20261221-103459.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -24,9 +21,10 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 18 files
+MODIFIED: 19 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
-  apps/frontend/src/components/home/HeroSection.tsx
+  apps/frontend/src/components/shared/ScrollExperience.tsx
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
   apps/frontend/public/images/testimonials/avatar-03.jpg
@@ -44,4 +42,4 @@ MODIFIED: 18 files
   apps/frontend/scripts/i18n-warning-baseline.json
   apps/frontend/src/i18n/localized-content.ts
 TOTAL FILES: 237
-LAST: P644  OK:4  SKIP:0  FAIL:0
+LAST: P645  OK:1  SKIP:0  FAIL:0
