@@ -1,19 +1,17 @@
-# MSG-SEED: 0141f058
+# MSG-SEED: e46d9cfb
 [APPLY]
 
-# PATCH_ID: 535
+# PATCH_ID: 537
 
-[P535] [EDIT] apps/frontend/src/components/public/AboutPageContent.tsx
+[P537] [EDIT] apps/frontend/src/i18n/messages.ts
   [OK]   [1/1] applied
-[P535] [EDIT] apps/frontend/src/components/public/AboutPageContent.tsx
-  [OK]   [1/1] applied
-[P535] [EDIT] apps/frontend/src/app/globals.css
+[P537] [EDIT] apps/frontend/src/i18n/messages.ts
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 535  |  OK: 3  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 537  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0535-20261221-220559.txt
+[ARCH] _work\applied\P0537-20261221-222139.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -25,15 +23,12 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 27 files
+MODIFIED: 24 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/about/page.tsx
-  apps/frontend/src/app/globals.css
-  apps/frontend/src/components/layout/Footer.tsx
-  apps/frontend/src/components/public/AboutPageContent.tsx
+  apps/frontend/src/components/public/ContactPageContent.tsx
   apps/frontend/src/i18n/messages.ts
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -46,5 +41,8 @@ MODIFIED: 27 files
   apps/frontend/public/images/testimonials/avatar-09.jpg
   apps/frontend/public/images/testimonials/avatar-10.jpg
   apps/frontend/public/images/testimonials/candidate-kian.jpg
+  apps/frontend/public/images/testimonials/candidate-maryam.jpg
+  apps/frontend/public/images/testimonials/candidate-navid.jpg
+  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
 TOTAL FILES: 243
-LAST: P535  OK:3  SKIP:0  FAIL:0
+LAST: P537  OK:2  SKIP:0  FAIL:0

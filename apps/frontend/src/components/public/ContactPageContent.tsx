@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 const channels = [
@@ -21,6 +22,30 @@ function ChannelIcon({ name }: { name: string }) {
 
 export function ContactPageContent() {
   const { t, direction, locale } = useLocale();
+  const [galaxyParticles, setGalaxyParticles] = useState<
+    Array<{
+      left: number;
+      top: number;
+      size: number;
+      duration: number;
+      delay: number;
+      opacity: number;
+    }>
+  >([]);
+
+  useEffect(() => {
+    setGalaxyParticles(
+      Array.from({ length: 90 }, () => ({
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        size: Math.random() > 0.82 ? 2 : 1,
+        duration: 7 + Math.random() * 13,
+        delay: -Math.random() * 15,
+        opacity: 0.3 + Math.random() * 0.55,
+      })),
+    );
+  }, []);
+
   const topics = [
     ['topic1Title', 'topic1Description'],
     ['topic2Title', 'topic2Description'],
@@ -28,38 +53,63 @@ export function ContactPageContent() {
   ] as const;
 
   return (
-    <main dir={direction} className="min-h-screen overflow-hidden bg-gradient-to-b from-[#faf8ff] via-white to-[#f8f6fc]">
-      <section className="relative isolate overflow-hidden px-4 pb-16 pt-28 sm:pb-20 sm:pt-36">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-10 -z-10 h-80 w-80 rounded-full bg-purple-200/40 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-36 -z-10 h-80 w-80 rounded-full bg-fuchsia-200/30 blur-3xl" />
-        <div className="container mx-auto max-w-5xl">
-          <div className="mx-auto max-w-3xl text-center">
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#83205e] to-[#39296a] text-white shadow-xl shadow-purple-900/15">
-              <ChannelIcon name="telegram" />
-            </div>
-            <span className="mb-4 inline-flex rounded-full border border-purple-200 bg-white/80 px-4 py-2 text-sm font-semibold text-purple-800 shadow-sm">{t('contact', 'heroBadge')}</span>
-            <h1 className="text-3xl font-black leading-tight text-[#24143d] sm:text-5xl sm:leading-tight">
+    <main dir={direction} className="m-0 overflow-hidden bg-white p-0">
+      <section className="relative isolate m-0 box-border flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#17102c] px-4 py-24 text-white sm:py-28">
+        <div className="tk-about-hero-light pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.32),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.24),transparent_45%)]" />
+        <div className="tk-about-hero-orb tk-about-hero-orb--left pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-violet-600/20 blur-[100px]" />
+        <div className="tk-about-hero-orb tk-about-hero-orb--right pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-[100px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          {galaxyParticles.map((particle, index) => (
+            <span
+              key={index}
+              className="tk-about-galaxy-particle"
+              style={{
+                left: `${particle.left}%`,
+                top: `${particle.top}%`,
+                width: `${particle.size}px`,
+                height: `${particle.size}px`,
+                opacity: particle.opacity,
+                animationDuration: `${particle.duration}s`,
+                animationDelay: `${particle.delay}s`,
+              }}
+            />
+          ))}
+        </div>
+        <div className="container relative z-10 mx-auto max-w-5xl px-4">
+          <div className="mx-auto max-w-4xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-purple-200/20 bg-white/[0.08] px-5 py-2 text-xs font-bold text-purple-100 backdrop-blur-xl">
+              <span aria-hidden="true" className="text-fuchsia-300">✦</span>
+              {t('contact', 'heroBadge')}
+            </span>
+            <h1 className="mt-8 text-4xl font-black leading-[1.6] sm:text-5xl lg:text-6xl">
               {t('contact', 'heroTitleLead')}
-              <span className="block bg-gradient-to-l from-[#83205e] to-[#51409a] bg-clip-text text-transparent">{t('contact', 'heroTitleHighlight')}</span>
+              <span className="mt-3 block bg-gradient-to-l from-fuchsia-300 via-purple-200 to-indigo-300 bg-clip-text p-2 text-transparent">
+                {t('contact', 'heroTitleHighlight')}
+              </span>
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg sm:leading-9">{t('contact', 'heroDescription')}</p>
-            <a href="https://t.me/tookepa" target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex min-h-12 items-center justify-center gap-3 rounded-xl bg-gradient-to-l from-[#83205e] to-[#51409a] px-7 py-3 text-sm font-bold text-white shadow-lg shadow-purple-900/20 transition hover:-translate-y-0.5 hover:shadow-xl">
-              <span>{t('contact', 'telegramCta')}</span>
-              <ChannelIcon name="telegram" />
-            </a>
+            <p className="mx-auto mt-7 max-w-3xl text-base leading-9 text-purple-100/80 sm:text-lg sm:leading-10">
+              {t('contact', 'heroDescription')}
+            </p>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <a href="https://t.me/tookepa" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-l from-fuchsia-600 to-purple-700 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:brightness-110">
+                <ChannelIcon name="telegram" />
+                {t('contact', 'telegramCta')}
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="px-4 pb-20">
+      <section className="bg-white px-4 py-20 sm:py-24">
         <div className="container mx-auto max-w-6xl">
-          <div className="mb-10 text-center">
-            <h2 className="text-2xl font-black text-[#24143d] sm:text-3xl">{t('contact', 'channelsTitle')}</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-500 sm:text-base">{t('contact', 'channelsDescription')}</p>
-          </div>
+          <header className="mx-auto mb-12 max-w-3xl text-center">
+            <span className="text-xs font-extrabold text-purple-700">{t('contact', 'heroBadge')}</span>
+            <h2 className="mt-4 text-3xl font-black leading-relaxed text-slate-900 sm:text-4xl">{t('contact', 'channelsTitle')}</h2>
+            <p className="mt-4 text-sm leading-8 text-slate-600 sm:text-base">{t('contact', 'channelsDescription')}</p>
+          </header>
           <div className="grid gap-5 md:grid-cols-3">
             {channels.map((channel) => (
-              <article key={channel.title} className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-purple-200 hover:shadow-xl hover:shadow-purple-900/5">
+              <article key={channel.title} className="group rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-purple-200 hover:shadow-lg sm:p-7">
                 <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${channel.color} text-white shadow-lg`}>
                   <ChannelIcon name={channel.icon} />
                 </div>
@@ -75,13 +125,14 @@ export function ContactPageContent() {
         </div>
       </section>
 
-      <section className="px-4 pb-20">
+      <section className="bg-slate-50 px-4 py-20 sm:py-24">
         <div className="container mx-auto max-w-5xl">
-          <div className="rounded-3xl border border-purple-100 bg-white/80 p-6 shadow-sm sm:p-10">
-            <div className="mb-8 text-center">
-              <h2 className="text-2xl font-black text-[#24143d]">{t('contact', 'topicsTitle')}</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-500">{t('contact', 'topicsDescription')}</p>
-            </div>
+          <div className="rounded-[2rem] border border-slate-200 bg-white p-6 sm:p-10">
+            <header className="mx-auto mb-10 max-w-3xl text-center">
+              <span className="text-xs font-extrabold text-purple-700">{t('contact', 'heroBadge')}</span>
+              <h2 className="mt-4 text-3xl font-black leading-relaxed text-slate-900">{t('contact', 'topicsTitle')}</h2>
+              <p className="mt-4 text-sm leading-8 text-slate-600 sm:text-base">{t('contact', 'topicsDescription')}</p>
+            </header>
             <div className="grid gap-4 md:grid-cols-3">
               {topics.map(([titleKey, descriptionKey], index) => (
                 <div key={titleKey} className="rounded-2xl bg-gradient-to-br from-purple-50 to-fuchsia-50/60 p-5">
@@ -106,13 +157,20 @@ export function ContactPageContent() {
         </div>
       </section>
 
-      <section className="px-4 pb-20">
-        <div className="container mx-auto max-w-3xl text-center">
-          <h2 className="text-xl font-black text-[#24143d] sm:text-2xl">{t('contact', 'finalTitle')}</h2>
-          <p className="mt-3 text-sm leading-7 text-slate-500">{t('contact', 'finalDescription')}</p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/about" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-purple-200 bg-white px-6 py-3 text-sm font-bold text-purple-800 transition hover:bg-purple-50">{t('contact', 'aboutCta')}</Link>
-            <Link href="/pricing" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-purple-800 px-6 py-3 text-sm font-bold text-white transition hover:bg-purple-900">{t('contact', 'pricingCta')}</Link>
+      <section className="px-4 py-20 sm:py-24">
+        <div className="container mx-auto max-w-5xl">
+          <div className="rounded-[2rem] border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-7 text-center sm:p-12">
+            <span className="text-xs font-extrabold text-purple-700">{t('contact', 'heroBadge')}</span>
+            <h2 className="mt-4 text-2xl font-black leading-relaxed text-slate-900 sm:text-3xl">{t('contact', 'finalTitle')}</h2>
+            <p className="mx-auto mt-5 max-w-3xl text-sm leading-9 text-slate-600 sm:text-base">{t('contact', 'finalDescription')}</p>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/about" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-purple-200 bg-white px-7 py-3.5 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
+                {t('contact', 'aboutCta')}
+              </Link>
+              <Link href="/pricing" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-purple-800">
+                {t('contact', 'pricingCta')}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
