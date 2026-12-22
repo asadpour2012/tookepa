@@ -53,8 +53,8 @@ export function ContactPageContent() {
   ] as const;
 
   return (
-    <main dir={direction} className="m-0 overflow-hidden bg-white p-0">
-      <section className="relative isolate m-0 box-border flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#17102c] px-4 py-24 text-white sm:py-28">
+    <main dir={direction} className="m-0 p-0">
+      <section className="relative isolate m-0 box-border flex h-[100svh] min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#17102c] px-4 text-white">
         <div className="tk-about-hero-light pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.32),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.24),transparent_45%)]" />
         <div className="tk-about-hero-orb tk-about-hero-orb--left pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-violet-600/20 blur-[100px]" />
         <div className="tk-about-hero-orb tk-about-hero-orb--right pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-[100px]" />
@@ -75,7 +75,7 @@ export function ContactPageContent() {
             />
           ))}
         </div>
-        <div className="container relative z-10 mx-auto max-w-5xl px-4">
+        <div className="container relative z-10 mx-auto px-4">
           <div className="mx-auto max-w-4xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-purple-200/20 bg-white/[0.08] px-5 py-2 text-xs font-bold text-purple-100 backdrop-blur-xl">
               <span aria-hidden="true" className="text-fuchsia-300">✦</span>
@@ -109,15 +109,17 @@ export function ContactPageContent() {
           </header>
           <div className="grid gap-5 md:grid-cols-3">
             {channels.map((channel) => (
-              <article key={channel.title} className="group rounded-2xl border border-slate-200 bg-white p-6 transition duration-300 hover:-translate-y-1 hover:border-purple-200 hover:shadow-lg sm:p-7">
+              <article key={channel.title} className="group flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center transition duration-300 hover:-translate-y-1 hover:border-purple-200 hover:shadow-lg sm:p-7">
                 <div className={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${channel.color} text-white shadow-lg`}>
                   <ChannelIcon name={channel.icon} />
                 </div>
                 <h3 className="text-lg font-extrabold text-[#24143d]">{t('contact', channel.title)}</h3>
                 <p className="mt-3 min-h-14 text-sm leading-7 text-slate-500">{t('contact', channel.description)}</p>
-                <a href={channel.href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-purple-800 transition-colors hover:text-fuchsia-700">
+                <a href={channel.href} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center justify-center gap-2 text-sm font-bold text-purple-800 transition-colors hover:text-fuchsia-700">
                   {t('contact', channel.label)}
-                  <span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span>
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={direction === 'rtl' ? 'M19 12H5m0 0 7 7m-7-7 7-7' : 'M5 12h14m0 0-7-7m7 7-7 7'} />
+                  </svg>
                 </a>
               </article>
             ))}
@@ -135,7 +137,7 @@ export function ContactPageContent() {
             </header>
             <div className="grid gap-4 md:grid-cols-3">
               {topics.map(([titleKey, descriptionKey], index) => (
-                <div key={titleKey} className="rounded-2xl bg-gradient-to-br from-purple-50 to-fuchsia-50/60 p-5">
+                <div key={titleKey} className="flex flex-col items-center rounded-2xl bg-gradient-to-br from-purple-50 to-fuchsia-50/60 p-5 text-center">
                   <span className="mb-4 flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-black text-purple-800 shadow-sm">
                     {new Intl.NumberFormat(locale).format(index + 1)}
                   </span>
@@ -144,12 +146,13 @@ export function ContactPageContent() {
                 </div>
               ))}
             </div>
-            <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-2xl border border-purple-100 bg-white p-5 sm:flex-row">
-              <div>
+            <div className="mt-8 flex flex-col items-center justify-center gap-5 rounded-2xl border border-purple-100 bg-white p-5 text-center">
+              <div className="text-center">
                 <h3 className="font-bold text-[#302047]">{t('contact', 'readyTitle')}</h3>
                 <p className="mt-2 text-sm leading-7 text-slate-500">{t('contact', 'readyDescription')}</p>
               </div>
-              <a href="https://t.me/tookepa" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#39296a] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#83205e]">
+              <a href="https://t.me/tookepa" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#39296a] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#83205e]">
+                <ChannelIcon name="telegram" />
                 {t('contact', 'readyCta')}
               </a>
             </div>
@@ -165,9 +168,17 @@ export function ContactPageContent() {
             <p className="mx-auto mt-5 max-w-3xl text-sm leading-9 text-slate-600 sm:text-base">{t('contact', 'finalDescription')}</p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link href="/about" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-purple-200 bg-white px-7 py-3.5 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5m0-8h.01" />
+                </svg>
                 {t('contact', 'aboutCta')}
               </Link>
               <Link href="/pricing" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-purple-800">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[18px] w-[18px]" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3.4 13.4a2 2 0 0 1 0-2.8l7.2-7.2A2 2 0 0 1 12 2.8h7.2a2 2 0 0 1 2 2V12a2 2 0 0 1-.6 1.4Z" />
+                  <circle cx="16.5" cy="7.5" r="1.2" />
+                </svg>
                 {t('contact', 'pricingCta')}
               </Link>
             </div>

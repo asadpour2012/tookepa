@@ -10,10 +10,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ContactPage() {
   return (
-    <>
+    <div className="min-h-screen bg-white">
       <Header />
       <ContactPageContent />
       <Footer />
-    </>
+    </div>
   );
 }
