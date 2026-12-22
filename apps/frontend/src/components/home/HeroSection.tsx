@@ -178,8 +178,11 @@ export function HeroSection() {
     <section
       ref={heroRef}
       dir={direction}
-      className="relative isolate flex min-h-[100svh] w-full items-center overflow-hidden bg-[radial-gradient(circle_farthest-corner_at_100%_100%,#82215d_0%,#5c2460_60%,#392969_100%)] pt-20 text-white"
+      className="relative isolate flex min-h-[100svh] w-full items-center overflow-hidden bg-[#17102c] pt-20 text-white"
     >
+      <div className="tk-about-hero-light pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.32),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.24),transparent_45%)]" />
+      <div className="tk-about-hero-orb tk-about-hero-orb--left pointer-events-none absolute -left-32 top-10 z-0 h-80 w-80 rounded-full bg-violet-600/20 blur-[100px]" />
+      <div className="tk-about-hero-orb tk-about-hero-orb--right pointer-events-none absolute -right-32 bottom-0 z-0 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-[100px]" />
 
       {shouldLoadScene && SceneComponent && (
         <div

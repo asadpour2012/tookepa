@@ -1,25 +1,17 @@
-# MSG-SEED: e0bac144
+# MSG-SEED: 0ff0ec0a
 [APPLY]
 
-# PATCH_ID: 556
+# PATCH_ID: 557
 
-[P556] [EDIT] apps/frontend/src/components/public/PricingPageContent.tsx
+[P557] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
   [OK]   [1/1] applied
-[P556] [EDIT] apps/frontend/src/components/public/PricingPageContent.tsx
-  [OK]   [1/1] applied
-[P556] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/1] applied
-[P556] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/1] applied
-[P556] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/1] applied
-[P556] [EDIT] apps/frontend/src/i18n/messages.ts
+[P557] [EDIT] apps/frontend/src/components/three/HeroGalaxyScene.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 556  |  OK: 6  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 557  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0556-20261222-113418.txt
+[ARCH] _work\applied\P0557-20261222-113912.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -31,13 +23,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 25 files
-  .idea/workspace.xml
+MODIFIED: 23 files
   PROJECT_CONTEXT.md
   _work/.patch_id
-  _work/output.txt
-  apps/frontend/src/components/public/PricingPageContent.tsx
-  apps/frontend/src/i18n/messages.ts
+  apps/frontend/src/components/home/HeroSection.tsx
+  apps/frontend/src/components/three/HeroGalaxyScene.tsx
   apps/frontend/public/images/bale-logo.webp
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -52,5 +42,7 @@ MODIFIED: 25 files
   apps/frontend/public/images/testimonials/candidate-kian.jpg
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
   apps/frontend/public/images/testimonials/candidate-navid.jpg
+  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
+  apps/frontend/scripts/analyze-home-bundle.cjs
 TOTAL FILES: 243
-LAST: P556  OK:6  SKIP:0  FAIL:0
+LAST: P557  OK:2  SKIP:0  FAIL:0

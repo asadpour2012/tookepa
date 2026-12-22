@@ -53,20 +53,33 @@ function createBackgroundTexture(): THREE.CanvasTexture {
     throw new Error('Unable to create the galaxy background.');
   }
 
-  const gradient = context.createRadialGradient(
-    size,
-    size,
+  context.fillStyle = '#17102c';
+  context.fillRect(0, 0, size, size);
+
+  const leftGlow = context.createRadialGradient(
+    size * 0.15,
+    size * 0.2,
     0,
-    size,
-    size,
-    size * 1.4,
+    size * 0.15,
+    size * 0.2,
+    size * 0.72,
   );
+  leftGlow.addColorStop(0, 'rgba(124,58,237,0.32)');
+  leftGlow.addColorStop(1, 'rgba(124,58,237,0)');
+  context.fillStyle = leftGlow;
+  context.fillRect(0, 0, size, size);
 
-  gradient.addColorStop(0, '#82215d');
-  gradient.addColorStop(0.6, '#5c2460');
-  gradient.addColorStop(1, '#392969');
-
-  context.fillStyle = gradient;
+  const rightGlow = context.createRadialGradient(
+    size * 0.85,
+    size * 0.75,
+    0,
+    size * 0.85,
+    size * 0.75,
+    size * 0.72,
+  );
+  rightGlow.addColorStop(0, 'rgba(192,38,211,0.24)');
+  rightGlow.addColorStop(1, 'rgba(192,38,211,0)');
+  context.fillStyle = rightGlow;
   context.fillRect(0, 0, size, size);
 
   const texture = new THREE.CanvasTexture(canvas);
