@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { logout } from '@/lib/auth';
+import { apiFetch, ApiError } from '@/lib/api';
+import { isAuthenticated, logout } from '@/lib/auth';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 import { useLocale } from '@/i18n/LocaleProvider';
 
@@ -245,8 +246,53 @@ export default function DashboardLayout({
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const [authStatus, setAuthStatus] = useState<'checking' | 'authorized' | 'error'>('checking');
 
   useEffect(() => {
+    let active = true;
+
+    async function verifySession() {
+      if (!isAuthenticated()) {
+        logout();
+        router.replace('/login');
+        return;
+      }
+
+      try {
+        await apiFetch<{ user: { id: string; phone: string; role: string } }>('/auth/me');
+
+        if (active) {
+          setAuthStatus('authorized');
+        }
+      } catch (error) {
+        if (!active) return;
+
+        if (error instanceof ApiError && error.status === 401) {
+          logout();
+          router.replace('/login');
+          return;
+        }
+
+        setAuthStatus('error');
+      }
+    }
+
+    void verifySession();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
+  useEffect(() => {
+    if (
+      pathname.startsWith('/dashboard') ||
+      pathname.startsWith('/profile') ||
+      pathname.startsWith('/report')
+    ) {
+      sessionStorage.setItem('tookepa_last_dashboard_path', pathname);
+    }
+
     if (pathname === '/profile' || pathname.startsWith('/profile/')) {
       setActiveTab('profile');
     } else if (pathname.startsWith('/report')) {
@@ -256,15 +302,56 @@ export default function DashboardLayout({
 
   const label = (value: string) => isPersian ? value : EN_TEXT[value] ?? value;
 
+  if (authStatus !== 'authorized') {
+    return (
+      <div
+        dir={direction}
+        className="flex min-h-screen items-center justify-center bg-[#f5f6f8] px-4 text-[#252b38]"
+      >
+        <div className="w-full max-w-sm rounded-xl border border-[#d4d8e0] bg-white p-6 text-center shadow-sm">
+          {authStatus === 'checking' ? (
+            <>
+              <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[#d4d8e0] border-t-[#0862d9]" />
+              <p className="text-sm font-medium">
+                {isPersian ? 'در حال بررسی اعتبار ورود...' : 'Verifying your session...'}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-sm font-semibold">
+                {isPersian
+                  ? 'بررسی اعتبار ورود انجام نشد.'
+                  : 'Unable to verify your session.'}
+              </p>
+              <p className="mt-2 text-xs leading-6 text-[#687386]">
+                {isPersian
+                  ? 'لطفاً اتصال اینترنت و سرویس را بررسی و دوباره تلاش کنید.'
+                  : 'Check your connection and service, then try again.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="mt-5 rounded-lg bg-[#0862d9] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0754ba]"
+              >
+                {isPersian ? 'تلاش دوباره' : 'Try again'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div dir={direction} className="min-h-screen bg-[#f5f6f8] text-[#252b38]">
       <header className="sticky top-0 z-40 shadow-sm">
         <div
-          dir="ltr"
+          dir={direction === 'ltr' ? 'rtl' : 'ltr'}
           className="flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6"
         >
           <Link
             href="/dashboard"
+            dir="ltr"
             className="flex shrink-0 items-center gap-2 text-sm font-bold"
           >
             <img
@@ -275,7 +362,10 @@ export default function DashboardLayout({
             <span>Tookepa</span>
           </Link>
 
-          <div className="flex flex-row-reverse shrink-0 items-center gap-0">
+          <div
+            dir={direction}
+            className="flex flex-row shrink-0 items-center gap-0"
+          >
             <Link
               href="/profile"
               dir={direction}
@@ -429,6 +519,7 @@ export default function DashboardLayout({
         </div>
 
         <nav
+          dir={direction}
           aria-label={label('بخش‌های اصلی داشبورد')}
           className="flex items-stretch gap-0 overflow-x-auto bg-[#0862d9] px-2 text-white sm:px-4"
         >
@@ -450,7 +541,10 @@ export default function DashboardLayout({
           ))}
         </nav>
 
-        <div className="flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#eef0f4] px-2 py-2 sm:px-4">
+        <div
+          dir={direction}
+          className="flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#eef0f4] px-2 py-2 sm:px-4"
+        >
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}

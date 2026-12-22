@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
-import { saveToken, type AuthUser } from '@/lib/auth';
+import { isAuthenticated, logout, saveToken, type AuthUser } from '@/lib/auth';
 import { ConstellationScene } from '@/components/three/ConstellationScene';
 import { useLocale } from '@/i18n/LocaleProvider';
 
@@ -25,6 +25,9 @@ export default function LoginPage() {
   const [mounted, setMounted] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [loginAccess, setLoginAccess] = useState<
+    'checking' | 'allowed' | 'redirecting' | 'error'
+  >('checking');
 
   useEffect(() => {
     setMounted(true);
@@ -32,6 +35,55 @@ export default function LoginPage() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     );
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function redirectAuthenticatedUser() {
+      if (!isAuthenticated()) {
+        setLoginAccess('allowed');
+        return;
+      }
+
+      try {
+        await apiFetch<{ user: AuthUser }>('/auth/me');
+
+        if (!active) return;
+
+        const lastDashboardPath = sessionStorage.getItem(
+          'tookepa_last_dashboard_path',
+        );
+
+        const destination =
+          lastDashboardPath &&
+          (lastDashboardPath.startsWith('/dashboard') ||
+            lastDashboardPath.startsWith('/profile') ||
+            lastDashboardPath.startsWith('/report')) &&
+          !lastDashboardPath.startsWith('//')
+            ? lastDashboardPath
+            : '/dashboard';
+
+        setLoginAccess('redirecting');
+        router.replace(destination);
+      } catch (err) {
+        if (!active) return;
+
+        if (err instanceof ApiError && err.status === 401) {
+          logout();
+          setLoginAccess('allowed');
+          return;
+        }
+
+        setLoginAccess('error');
+      }
+    }
+
+    void redirectAuthenticatedUser();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   async function handleRequestOtp(e: React.FormEvent) {
     e.preventDefault();
@@ -78,6 +130,48 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (loginAccess !== 'allowed') {
+    return (
+      <main
+        dir={direction}
+        className="flex min-h-screen items-center justify-center bg-[#090615] px-4 text-white"
+      >
+        <div className="text-center">
+          {loginAccess === 'error' ? (
+            <>
+              <p className="text-sm font-medium">
+                {direction === 'rtl'
+                  ? 'بررسی وضعیت ورود امکان‌پذیر نیست.'
+                  : 'Unable to verify your session.'}
+              </p>
+              <p className="mt-2 text-xs text-white/60">
+                {direction === 'rtl'
+                  ? 'لطفاً اتصال و سرویس را بررسی و دوباره تلاش کنید.'
+                  : 'Check your connection and try again.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="mt-5 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                {direction === 'rtl' ? 'تلاش دوباره' : 'Try again'}
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+              <p className="text-sm text-white/70">
+                {direction === 'rtl'
+                  ? 'در حال بررسی وضعیت ورود...'
+                  : 'Checking your session...'}
+              </p>
+            </>
+          )}
+        </div>
+      </main>
+    );
   }
 
   return (
