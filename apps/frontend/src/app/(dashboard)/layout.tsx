@@ -21,6 +21,7 @@ interface RibbonCommand {
   description: string;
   href?: string;
   disabled?: boolean;
+  icon?: 'user';
 }
 
 interface RibbonGroup {
@@ -42,7 +43,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     {
       title: 'اطلاعات شخصی',
       commands: [
-        { label: 'مشخصات فردی', description: 'مشاهده و ویرایش پروفایل', href: '/profile' },
+        { label: 'مشخصات فردی', description: 'مشاهده و ویرایش پروفایل', href: '/profile', icon: 'user' },
         { label: 'اطلاعات حساب', description: 'مشاهده اطلاعات حساب', href: '/profile' },
       ],
     },
@@ -558,8 +559,15 @@ export default function DashboardLayout({
 
                   const content = (
                     <>
-                      <span className="mb-1 text-[23px] leading-6">
-                        {['▣', '◉', '▤', '↗', '◈', '◎'][index % 6]}
+                      <span className="mb-1 flex h-6 items-center justify-center text-[23px] leading-6">
+                        {command.icon === 'user' ? (
+                          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="8" r="3.5" />
+                            <path d="M5 20a7 7 0 0 1 14 0" />
+                          </svg>
+                        ) : (
+                          ['▣', '◉', '▤', '↗', '◈', '◎'][index % 6]
+                        )}
                       </span>
                       <span className="text-[10px] font-semibold leading-4 sm:text-[11px]">
                         {label(command.label)}
@@ -598,19 +606,7 @@ export default function DashboardLayout({
       </header>
 
       <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-[1500px] px-4 py-5 sm:px-7 sm:py-7">
-        <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#e0e3e9] pb-3">
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.16em] text-[#8a91a0]">
-              {t('dashboard', 'workspaceTitle')}
-            </p>
-            <p className="mt-1 text-sm font-bold text-[#39296a]">
-              {label(RIBBON_TABS.find((tab) => tab.id === activeTab)?.label ?? '')}
-            </p>
-          </div>
-          <span className="text-xs text-[#777f8d]">
-            {label(pathname === '/profile' ? 'پروفایل کاربری' : 'داشبورد')}
-          </span>
-        </div>
+
         {children}
       </main>
     </div>

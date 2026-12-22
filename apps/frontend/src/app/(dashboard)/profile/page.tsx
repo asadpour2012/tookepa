@@ -46,68 +46,68 @@ export default function ProfilePage() {
     router.replace('/login');
   }
 
-  if (loading && !user) {
-    return (
-      <main dir={direction} className="flex min-h-screen items-center justify-center">
-        <p className="text-gray-500">{t('common', 'loading')}</p>
-      </main>
-    );
-  }
-
   return (
-    <main dir={direction} className="min-h-screen p-6">
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h1 className="text-2xl font-bold">{t('dashboard', 'profilePage')}</h1>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="text-sm text-red-600 hover:text-red-700"
-          >
-            <span className="inline-flex items-center gap-2">
-              <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                <path d="M16 17l5-5-5-5" />
-                <path d="M21 12H9" />
-              </svg>
-              <span>{t('common', 'logout')}</span>
-            </span>
-          </button>
+    <section
+      dir={direction}
+      className="min-h-[360px] rounded-xl border border-[#d8dce4] bg-white p-5 shadow-sm sm:p-7"
+    >
+      <div className="mb-7 flex items-center gap-3 border-b border-[#e5e7eb] pb-5">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#edeef3] text-[#0862d9]">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 20a7 7 0 0 1 14 0" />
+          </svg>
         </div>
-
-        {error && (
-          <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-            {t('dashboard', 'profileLoadError')}
-          </div>
-        )}
-
-        {user && (
-          <div className="card mb-4">
-            <div className="flex items-center gap-4">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-primary text-2xl font-bold text-white">
-                {user.phone.slice(-2)}
-              </div>
-              <div>
-                <p className="text-lg font-bold" dir="ltr">
-                  {user.phone}
-                </p>
-                <p className="text-xs text-gray-400">
-                  {t('dashboard', 'roleLabel')}: {user.role}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div className="card">
-          <h2 className="mb-4 font-bold">{t('dashboard', 'comingSoon')}</h2>
-          <ul className="space-y-2 text-sm text-gray-600">
-            <li>• {t('dashboard', 'plannedAssessment')}</li>
-            <li>• {t('dashboard', 'plannedGrowth')}</li>
-            <li>• {t('dashboard', 'plannedAssistant')}</li>
-          </ul>
+        <div>
+          <h1 className="text-lg font-bold text-[#252b38]">
+            {t('dashboard', 'profilePage')}
+          </h1>
+          <p className="mt-1 text-xs text-[#777f8d]">
+            {t('dashboard', 'profileDetailsTitle')}
+          </p>
         </div>
       </div>
-    </main>
+
+      {error && (
+        <div role="alert" className="mb-5 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-700">
+          {t('dashboard', 'profileLoadError')}
+        </div>
+      )}
+
+      {loading && !user ? (
+        <div className="flex min-h-40 items-center justify-center">
+          <p className="text-sm text-[#777f8d]">{t('common', 'loading')}</p>
+        </div>
+      ) : user ? (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-lg border border-[#e5e7eb] bg-[#fafbfc] p-4">
+            <p className="mb-2 text-xs font-medium text-[#777f8d]">
+              {t('dashboard', 'phoneLabel')}
+            </p>
+            <p dir="ltr" className="text-sm font-semibold text-[#252b38]">
+              {user.phone}
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-[#e5e7eb] bg-[#fafbfc] p-4">
+            <p className="mb-2 text-xs font-medium text-[#777f8d]">
+              {t('dashboard', 'roleLabel')}
+            </p>
+            <p className="text-sm font-semibold text-[#252b38]">
+              {user.role}
+            </p>
+          </div>
+
+          <div className="rounded-lg border border-[#e5e7eb] bg-[#fafbfc] p-4 sm:col-span-2">
+            <p className="mb-2 text-xs font-medium text-[#777f8d]">
+              {t('dashboard', 'userIdLabel')}
+            </p>
+            <p dir="ltr" className="break-all text-sm font-medium text-[#252b38]">
+              {user.id}
+            </p>
+          </div>
+        </div>
+      ) : null}
+    </section>
   );
 }

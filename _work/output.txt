@@ -1,19 +1,15 @@
-# MSG-SEED: ba85400e
+# MSG-SEED: 24f0ce36
 [APPLY]
 
-# PATCH_ID: 604
+# PATCH_ID: 606
 
-[P604] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
-  [OK]   [1/1] applied
-[P604] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
-  [OK]   [1/1] applied
-[P604] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
+[P606] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 604  |  OK: 3  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 606  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0604-20261222-194943.txt
+[ARCH] _work\applied\P0606-20261222-195628.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -25,17 +21,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 11 files
+MODIFIED: 8 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/(dashboard)/dashboard/page.tsx
   apps/frontend/src/app/(dashboard)/layout.tsx
   apps/frontend/src/app/(dashboard)/profile/page.tsx
-  apps/frontend/src/app/(dashboard)/report/[id]/page.tsx
   apps/frontend/src/i18n/messages.ts
-  apps/frontend/tsconfig.tsbuildinfo
   apps/frontend/scripts/i18n-warning-baseline.json
 TOTAL FILES: 240
-LAST: P604  OK:3  SKIP:0  FAIL:0
+LAST: P606  OK:1  SKIP:0  FAIL:0
