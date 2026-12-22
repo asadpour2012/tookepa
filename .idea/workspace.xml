@@ -4,13 +4,8 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14051001:pricing">
+    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14051001:login">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/_work/.patch_id" beforeDir="false" afterPath="$PROJECT_DIR$/_work/.patch_id" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/(auth)/login/page.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/(auth)/login/page.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -117,14 +112,6 @@
       <workItem from="1797774884719" duration="18303000" />
       <workItem from="1797833357517" duration="29333000" />
       <workItem from="1797918987363" duration="5620000" />
-    </task>
-    <task id="LOCAL-00075" summary="14050929:performance">
-      <option name="closed" value="true" />
-      <created>1797788647693</created>
-      <option name="number" value="00075" />
-      <option name="presentableId" value="LOCAL-00075" />
-      <option name="project" value="LOCAL" />
-      <updated>1797788647693</updated>
     </task>
     <task id="LOCAL-00076" summary="14050929:performance">
       <option name="closed" value="true" />
@@ -510,7 +497,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797926034390</updated>
     </task>
-    <option name="localTasksCounter" value="124" />
+    <task id="LOCAL-00124" summary="14051001:login">
+      <option name="closed" value="true" />
+      <created>1797928820881</created>
+      <option name="number" value="00124" />
+      <option name="presentableId" value="LOCAL-00124" />
+      <option name="project" value="LOCAL" />
+      <updated>1797928820882</updated>
+    </task>
+    <option name="localTasksCounter" value="125" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -542,6 +537,7 @@
     <MESSAGE value="14051001:ContactUs" />
     <MESSAGE value="14051001:Faq" />
     <MESSAGE value="14051001:pricing" />
-    <option name="LAST_COMMIT_MESSAGE" value="14051001:pricing" />
+    <MESSAGE value="14051001:login" />
+    <option name="LAST_COMMIT_MESSAGE" value="14051001:login" />
   </component>
 </project>

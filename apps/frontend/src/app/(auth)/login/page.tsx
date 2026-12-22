@@ -258,24 +258,39 @@ export default function LoginPage() {
               </p>
 
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-white/85">
+                <span className="mb-3 block text-sm font-medium text-white/85">
                   {t('login', 'codeLabel')}
                 </span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  dir="ltr"
-                  placeholder="ــــــ"
-                  value={code}
-                  onChange={(e) =>
-                    setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                  }
-                  className="w-full rounded-xl border border-white/20 bg-black/20 px-4 py-4 text-center text-2xl font-bold tracking-[0.55em] text-white outline-none transition placeholder:text-white/35 focus:border-[#b66aab] focus:ring-2 focus:ring-[#83205e]/40 disabled:opacity-50"
-                  maxLength={6}
-                  disabled={loading}
-                  required
-                />
+                <div className="relative flex items-center justify-center gap-2" dir="ltr">
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <span
+                      key={index}
+                      aria-hidden="true"
+                      className={`flex h-12 min-w-0 flex-1 max-w-12 items-center justify-center rounded-xl border bg-black/25 text-2xl font-bold text-white transition sm:h-14 ${
+                        code[index]
+                          ? 'border-[#b66aab]/80 bg-white/10'
+                          : 'border-white/25'
+                      }`}
+                    >
+                      {code[index] || ''}
+                    </span>
+                  ))}
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    aria-label={t('login', 'codeLabel')}
+                    dir="ltr"
+                    value={code}
+                    onChange={(e) =>
+                      setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
+                    className="absolute inset-0 h-full w-full cursor-text opacity-0"
+                    maxLength={6}
+                    disabled={loading}
+                    required
+                  />
+                </div>
               </label>
 
               <button
