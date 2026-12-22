@@ -1,16 +1,23 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useLocale } from '@/i18n/LocaleProvider';
+import { formatNumber } from '@/i18n/format';
 
-// P141: User dashboard — Nexus structure + MotionSites glass (KPI grid + SVG chart)
 const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
 type Dimension = (typeof DIMENSIONS)[number];
 
-const DIM_LABELS: Record<Dimension, string> = {
-  R: 'واقع‌گرا', I: 'جستجوگر', A: 'هنری', S: 'اجتماعی', E: 'متهور', C: 'منظم',
+const DIMENSION_KEYS: Record<Dimension, string> = {
+  R: 'dimensionR',
+  I: 'dimensionI',
+  A: 'dimensionA',
+  S: 'dimensionS',
+  E: 'dimensionE',
+  C: 'dimensionC',
 };
 
 export default function DashboardPage() {
+  const { locale, direction, t } = useLocale();
   const [scores, setScores] = useState<Record<Dimension, number> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,45 +28,60 @@ export default function DashboardPage() {
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data: { scores?: Array<{ dimension: string; value: number }> }) => {
         const map: Record<Dimension, number> = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
-        for (const s of data.scores ?? []) {
-          if ((DIMENSIONS as readonly string[]).includes(s.dimension)) {
-            map[s.dimension as Dimension] = s.value;
+        for (const score of data.scores ?? []) {
+          if ((DIMENSIONS as readonly string[]).includes(score.dimension)) {
+            map[score.dimension as Dimension] = score.value;
           }
         }
         setScores(map);
       })
-      .catch((e) => setError(`خطا: ${String(e)}`));
+      .catch((reason) => setError(String(reason)));
   }, []);
 
-  const topDim = scores ? DIMENSIONS.reduce((a, b) => (scores[a] > scores[b] ? a : b)) : null;
+  const topDim = scores
+    ? DIMENSIONS.reduce((a, b) => (scores[a] > scores[b] ? a : b))
+    : null;
+
+  const totalScore = scores
+    ? Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / DIMENSIONS.length)
+    : null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
-      <h1 className="text-3xl font-light">داشبورد</h1>
+    <div dir={direction} className="mx-auto max-w-4xl space-y-6">
+      <h1 className="text-3xl font-light">{t('dashboard', 'dashboardPage')}</h1>
 
-      {error && <div className="liquid-glass rounded-xl p-4 text-sm text-red-400">{error}</div>}
+      {error && (
+        <div role="alert" className="liquid-glass rounded-xl p-4 text-sm text-red-400">
+          {t('dashboard', 'assessmentLoadError')}: {error}
+        </div>
+      )}
 
-      {/* P141: KPI grid (Nexus) */}
       <div className="grid gap-4 md:grid-cols-3">
         <div className="liquid-glass rounded-2xl p-6">
-          <p className="text-xs text-white/40">آخرین ارزیابی</p>
-          <p className="mt-2 text-2xl font-light">{scores ? 'تکمیل شده' : '—'}</p>
-        </div>
-        <div className="liquid-glass rounded-2xl p-6">
-          <p className="text-xs text-white/40">بُعد برتر</p>
-          <p className="mt-2 text-2xl font-light">{topDim ? DIM_LABELS[topDim] : '—'}</p>
-        </div>
-        <div className="liquid-glass rounded-2xl p-6">
-          <p className="text-xs text-white/40">نمره کل</p>
+          <p className="text-xs text-white/40">{t('dashboard', 'lastAssessment')}</p>
           <p className="mt-2 text-2xl font-light">
-            {scores ? Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / 6) : '—'}
+            {scores ? t('dashboard', 'completed') : '—'}
+          </p>
+        </div>
+
+        <div className="liquid-glass rounded-2xl p-6">
+          <p className="text-xs text-white/40">{t('dashboard', 'topDimension')}</p>
+          <p className="mt-2 text-2xl font-light">
+            {topDim ? t('dashboard', DIMENSION_KEYS[topDim]) : '—'}
+          </p>
+        </div>
+
+        <div className="liquid-glass rounded-2xl p-6">
+          <p className="text-xs text-white/40">{t('dashboard', 'totalScore')}</p>
+          <p className="mt-2 text-2xl font-light" dir="ltr">
+            {totalScore === null ? '—' : formatNumber(totalScore, locale)}
           </p>
         </div>
       </div>
 
-      {/* P141: SVG radar-style bars (Nexus zero-dep) */}
       <div className="liquid-glass rounded-2xl p-8">
-        <h2 className="mb-6 text-lg font-light">نمای ۶ بُعدی</h2>
+        <h2 className="mb-6 text-lg font-light">{t('dashboard', 'sixDimensions')}</h2>
+
         {scores ? (
           <div className="flex h-48 items-end gap-3">
             {DIMENSIONS.map((dim) => (
@@ -67,13 +89,16 @@ export default function DashboardPage() {
                 <div
                   className="w-full rounded-t-md bg-white/20 transition-all"
                   style={{ height: `${Math.max(4, scores[dim])}%` }}
+                  title={`${t('dashboard', DIMENSION_KEYS[dim])}: ${formatNumber(scores[dim], locale)}`}
                 />
-                <span className="text-[10px] text-white/40">{dim}</span>
+                <span className="text-[10px] text-white/60">{dim}</span>
               </div>
             ))}
           </div>
         ) : (
-          <p className="text-white/40">در حال بارگذاری…</p>
+          <p className="text-white/40">
+            {error ? t('dashboard', 'assessmentLoadError') : t('dashboard', 'loadingAssessment')}
+          </p>
         )}
       </div>
 
@@ -85,7 +110,7 @@ export default function DashboardPage() {
           <path d="M3 3v18h18" />
           <path d="m19 9-5 5-4-4-5 5" />
         </svg>
-        <span>مشاهده گزارش کامل</span>
+        <span>{t('dashboard', 'viewFullReport')}</span>
       </a>
     </div>
   );

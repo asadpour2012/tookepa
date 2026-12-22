@@ -241,8 +241,7 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { locale, direction } = useLocale();
-  const isPersian = locale === 'fa';
+  const { locale, direction, t } = useLocale();
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
@@ -300,7 +299,12 @@ export default function DashboardLayout({
     }
   }, [pathname]);
 
-  const label = (value: string) => isPersian ? value : EN_TEXT[value] ?? value;
+  const label = (value: string) => {
+    const translated = t('dashboard', value);
+    return translated === value && locale === 'en'
+      ? EN_TEXT[value] ?? translated
+      : translated;
+  };
 
   if (authStatus !== 'authorized') {
     return (
@@ -313,27 +317,23 @@ export default function DashboardLayout({
             <>
               <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[#d4d8e0] border-t-[#0862d9]" />
               <p className="text-sm font-medium">
-                {isPersian ? 'در حال بررسی اعتبار ورود...' : 'Verifying your session...'}
+                {t('dashboard', 'authChecking')}
               </p>
             </>
           ) : (
             <>
               <p className="text-sm font-semibold">
-                {isPersian
-                  ? 'بررسی اعتبار ورود انجام نشد.'
-                  : 'Unable to verify your session.'}
+                {t('dashboard', 'authFailed')}
               </p>
               <p className="mt-2 text-xs leading-6 text-[#687386]">
-                {isPersian
-                  ? 'لطفاً اتصال اینترنت و سرویس را بررسی و دوباره تلاش کنید.'
-                  : 'Check your connection and service, then try again.'}
+                {t('dashboard', 'authRetryHelp')}
               </p>
               <button
                 type="button"
                 onClick={() => window.location.reload()}
                 className="mt-5 rounded-lg bg-[#0862d9] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0754ba]"
               >
-                {isPersian ? 'تلاش دوباره' : 'Try again'}
+                {t('dashboard', 'retry')}
               </button>
             </>
           )}
@@ -343,7 +343,7 @@ export default function DashboardLayout({
   }
 
   return (
-    <div dir={direction} className="min-h-screen bg-[#f5f6f8] text-[#252b38]">
+    <div dir={direction} className="min-h-screen bg-[#e0e3e8] text-[#252b38]">
       <header className="sticky top-0 z-40 shadow-sm">
         <div
           dir={direction === 'ltr' ? 'rtl' : 'ltr'}
@@ -384,8 +384,8 @@ export default function DashboardLayout({
             <div className="relative flex shrink-0 items-center">
               <button
                 type="button"
-                aria-label={isPersian ? 'اعلان‌ها' : 'Notifications'}
-                title={isPersian ? 'اعلان‌ها' : 'Notifications'}
+                aria-label={t('dashboard', 'notifications')}
+                title={t('dashboard', 'notifications')}
                 aria-expanded={isNotificationsOpen}
                 aria-haspopup="true"
                 onClick={() => setIsNotificationsOpen((open) => !open)}
@@ -415,7 +415,7 @@ export default function DashboardLayout({
                         <path d="M10 21h4" />
                       </svg>
                       <span className="text-xs font-bold">
-                        {isPersian ? 'اعلان‌ها' : 'Notifications'}
+                        {t('dashboard', 'notifications')}
                       </span>
                     </div>
 
@@ -428,12 +428,10 @@ export default function DashboardLayout({
                         </svg>
                       </div>
                       <p dir={direction} className="w-full text-center text-xs font-semibold">
-                        {isPersian ? 'پیامی برای نمایش وجود ندارد' : 'No messages to display'}
+                        {t('dashboard', 'noNotifications')}
                       </p>
                       <p dir={direction} className="mt-1 w-full text-center text-[11px] text-[#737d8d]">
-                        {isPersian
-                          ? 'پیام‌های دریافتی شما در این قسمت نمایش داده می‌شوند.'
-                          : 'Your received messages will appear here.'}
+                        {t('dashboard', 'notificationsHelp')}
                       </p>
                     </div>
                   </div>
@@ -443,8 +441,8 @@ export default function DashboardLayout({
 
             <button
               type="button"
-              aria-label={isPersian ? 'خروج از حساب کاربری' : 'Log out'}
-              title={isPersian ? 'خروج از حساب کاربری' : 'Log out'}
+              aria-label={t('dashboard', 'logout')}
+              title={t('dashboard', 'logout')}
               onClick={() => setIsLogoutConfirmOpen(true)}
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#ff4545] transition hover:bg-white/10"
             >
@@ -479,16 +477,14 @@ export default function DashboardLayout({
                     id="logout-dialog-title"
                     className="text-center text-sm font-bold"
                   >
-                    {isPersian ? 'تأیید خروج از حساب کاربری' : 'Confirm logout'}
+                    {t('dashboard', 'logoutConfirmTitle')}
                   </h2>
 
                   <p
                     id="logout-dialog-description"
                     className="mt-3 text-center text-xs leading-6 text-[#687386]"
                   >
-                    {isPersian
-                      ? 'آیا از خروج حساب کاربری خود مطمئن هستید؟'
-                      : 'Are you sure you want to log out of your account?'}
+                    {t('dashboard', 'logoutConfirmMessage')}
                   </p>
 
                   <div className="mt-6 flex items-center justify-center gap-3">
@@ -501,7 +497,7 @@ export default function DashboardLayout({
                       }}
                       className="min-w-24 rounded-lg bg-[#0862d9] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0754ba]"
                     >
-                      {isPersian ? 'بله، خارج شو' : 'Yes, log out'}
+                      {t('dashboard', 'logoutYes')}
                     </button>
 
                     <button
@@ -509,7 +505,7 @@ export default function DashboardLayout({
                       onClick={() => setIsLogoutConfirmOpen(false)}
                       className="min-w-24 rounded-lg border border-[#d4d8e0] bg-white px-4 py-2.5 text-xs font-semibold text-[#303846] transition hover:bg-[#f3f5f8]"
                     >
-                      {isPersian ? 'خیر' : 'No'}
+                      {t('dashboard', 'logoutNo')}
                     </button>
                   </div>
                 </section>
@@ -520,8 +516,8 @@ export default function DashboardLayout({
 
         <nav
           dir={direction}
-          aria-label={label('بخش‌های اصلی داشبورد')}
-          className="flex items-stretch gap-0 overflow-x-auto bg-[#0862d9] px-2 text-white sm:px-4"
+          aria-label={t('dashboard', 'workspaceSections')}
+          className="flex items-stretch gap-0 overflow-x-auto bg-[#0862d9] px-2 pt-2 text-white sm:px-4"
         >
           {RIBBON_TABS.map((tab) => (
             <button
@@ -531,7 +527,7 @@ export default function DashboardLayout({
               aria-pressed={activeTab === tab.id}
               className={`relative flex min-h-[30px] shrink-0 items-center gap-2 border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
                 activeTab === tab.id
-                  ? 'rounded-t-md bg-[#eef0f4] text-[#202633]'
+                  ? 'rounded-t-md bg-[#edeef3] text-[#202633]'
                   : 'text-white/95 hover:bg-white/10'
               }`}
             >
@@ -543,7 +539,7 @@ export default function DashboardLayout({
 
         <div
           dir={direction}
-          className="flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#eef0f4] px-2 py-2 sm:px-4"
+          className="flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] px-2 py-2 sm:px-4"
         >
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
@@ -557,7 +553,7 @@ export default function DashboardLayout({
                   const className = `flex min-w-0 flex-col items-center justify-center rounded-md px-2 py-1.5 text-center transition ${
                     command.disabled
                       ? 'cursor-not-allowed text-[#9298a3]'
-                      : 'text-[#303846] hover:bg-white hover:shadow-sm'
+                      : 'text-[#303846] hover:text-[#0862d9]'
                   }`;
 
                   const content = (
@@ -605,7 +601,7 @@ export default function DashboardLayout({
         <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#e0e3e9] pb-3">
           <div>
             <p className="text-[10px] font-bold tracking-[0.16em] text-[#8a91a0]">
-              TOOKEPA WORKSPACE
+              {t('dashboard', 'workspaceTitle')}
             </p>
             <p className="mt-1 text-sm font-bold text-[#39296a]">
               {label(RIBBON_TABS.find((tab) => tab.id === activeTab)?.label ?? '')}

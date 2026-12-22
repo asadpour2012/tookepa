@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 import { isAuthenticated, getUser, logout, type AuthUser } from '@/lib/auth';
+import { useLocale } from '@/i18n/LocaleProvider';
 
 interface MeResponse {
   user: AuthUser;
@@ -11,15 +12,17 @@ interface MeResponse {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { direction, t } = useLocale();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated()) {
       router.replace('/login');
       return;
     }
+
     setUser(getUser());
 
     apiFetch<MeResponse>('/auth/me')
@@ -32,7 +35,7 @@ export default function ProfilePage() {
           logout();
           router.replace('/login');
         } else {
-          setError('خطا در دریافت اطلاعات کاربر');
+          setError(true);
           setLoading(false);
         }
       });
@@ -45,18 +48,19 @@ export default function ProfilePage() {
 
   if (loading && !user) {
     return (
-      <main className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">در حال بارگذاری...</p>
+      <main dir={direction} className="flex min-h-screen items-center justify-center">
+        <p className="text-gray-500">{t('common', 'loading')}</p>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen p-6">
-      <div className="max-w-2xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">پروفایل کاربری</h1>
+    <main dir={direction} className="min-h-screen p-6">
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h1 className="text-2xl font-bold">{t('dashboard', 'profilePage')}</h1>
           <button
+            type="button"
             onClick={handleLogout}
             className="text-sm text-red-600 hover:text-red-700"
           >
@@ -66,39 +70,41 @@ export default function ProfilePage() {
                 <path d="M16 17l5-5-5-5" />
                 <path d="M21 12H9" />
               </svg>
-              <span>خروج</span>
+              <span>{t('common', 'logout')}</span>
             </span>
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm">
-            {error}
+          <div role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+            {t('dashboard', 'profileLoadError')}
           </div>
         )}
 
         {user && (
           <div className="card mb-4">
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-brand-primary text-white flex items-center justify-center text-2xl font-bold">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-primary text-2xl font-bold text-white">
                 {user.phone.slice(-2)}
               </div>
               <div>
-                <p className="font-bold text-lg" dir="ltr">
+                <p className="text-lg font-bold" dir="ltr">
                   {user.phone}
                 </p>
-                <p className="text-xs text-gray-400">نقش: {user.role}</p>
+                <p className="text-xs text-gray-400">
+                  {t('dashboard', 'roleLabel')}: {user.role}
+                </p>
               </div>
             </div>
           </div>
         )}
 
         <div className="card">
-          <h2 className="font-bold mb-4">به‌زودی</h2>
+          <h2 className="mb-4 font-bold">{t('dashboard', 'comingSoon')}</h2>
           <ul className="space-y-2 text-sm text-gray-600">
-            <li>• ارزیابی استعداد (فاز ۱ — P77)</li>
-            <li>• برنامه‌ریزی رشد فردی (فاز ۲ — تصمیم ۴۱)</li>
-            <li>• دستیار هوش مصنوعی (فاز ۲ — تصمیم ۴۲)</li>
+            <li>• {t('dashboard', 'plannedAssessment')}</li>
+            <li>• {t('dashboard', 'plannedGrowth')}</li>
+            <li>• {t('dashboard', 'plannedAssistant')}</li>
           </ul>
         </div>
       </div>
