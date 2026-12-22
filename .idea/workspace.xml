@@ -6,8 +6,6 @@
   <component name="ChangeListManager">
     <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14051001:RoadMap">
       <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md" beforeDir="false" afterPath="$PROJECT_DIR$/TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/TOOKEPA_PROFILE_DATA_CONTRACT.md" beforeDir="false" afterPath="$PROJECT_DIR$/TOOKEPA_PROFILE_DATA_CONTRACT.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/.patch_id" beforeDir="false" afterPath="$PROJECT_DIR$/_work/.patch_id" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
     </list>
@@ -116,15 +114,7 @@
       <workItem from="1797774884719" duration="18303000" />
       <workItem from="1797833357517" duration="29333000" />
       <workItem from="1797918987363" duration="5620000" />
-      <workItem from="1797947661286" duration="11550000" />
-    </task>
-    <task id="LOCAL-00087" summary="14050929:performance">
-      <option name="closed" value="true" />
-      <created>1797797851710</created>
-      <option name="number" value="00087" />
-      <option name="presentableId" value="LOCAL-00087" />
-      <option name="project" value="LOCAL" />
-      <updated>1797797851710</updated>
+      <workItem from="1797947661286" duration="12013000" />
     </task>
     <task id="LOCAL-00088" summary="14050929:performance">
       <option name="closed" value="true" />
@@ -510,7 +500,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797962365924</updated>
     </task>
-    <option name="localTasksCounter" value="136" />
+    <task id="LOCAL-00136" summary="14051001:RoadMap">
+      <option name="closed" value="true" />
+      <created>1797962768139</created>
+      <option name="number" value="00136" />
+      <option name="presentableId" value="LOCAL-00136" />
+      <option name="project" value="LOCAL" />
+      <updated>1797962768139</updated>
+    </task>
+    <option name="localTasksCounter" value="137" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
