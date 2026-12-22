@@ -255,29 +255,61 @@ export default function DashboardLayout({
   return (
     <div dir={direction} className="min-h-screen bg-[#f5f6f8] text-[#252b38]">
       <header className="sticky top-0 z-40 shadow-sm">
-        <div className="flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
-            <LanguageSwitcher />
-            <Link
-              href="/dashboard"
-              className="hidden items-center gap-2 border-s border-white/20 ps-3 text-sm font-bold sm:flex"
-            >
-              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-sm font-black text-[#0862d9]">T</span>
-              <span>tookepa</span>
-            </Link>
-          </div>
-
+        <div
+          dir="ltr"
+          className="flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6"
+        >
           <Link
-            href="/profile"
-            title={label('حساب کاربری')}
-            className="flex shrink-0 items-center gap-2 rounded-full transition hover:bg-white/10"
+            href="/dashboard"
+            className="flex shrink-0 items-center gap-2 text-sm font-bold"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-[#83205e] text-sm font-bold">T</span>
-            <span className="hidden text-start text-xs sm:block">
-              <span className="block font-bold">{label('حساب کاربری')}</span>
-              <span className="mt-0.5 block text-[10px] text-white/70">Tookepa</span>
-            </span>
+            <img
+              src="/logo.png"
+              alt="Tookepa"
+              className="h-9 w-9 rounded-md object-contain"
+            />
+            <span>Tookepa</span>
           </Link>
+
+          <div className="flex flex-row-reverse shrink-0 items-center gap-3 sm:gap-4">
+            <Link
+              href="/profile"
+              title={label('حساب کاربری')}
+              className="flex shrink-0 items-center gap-2 rounded-full transition hover:bg-white/10"
+            >
+              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-[#83205e] text-sm font-bold">T</span>
+              <span className="hidden text-start text-xs sm:block">
+                <span className="block font-bold">{label('حساب کاربری')}</span>
+                <span className="mt-0.5 block text-[10px] text-white/70">Tookepa</span>
+              </span>
+            </Link>
+
+            <LanguageSwitcher />
+
+            <span
+              role="img"
+              aria-label="Notifications"
+              title="Notifications"
+              className="flex h-9 w-9 items-center justify-center text-white"
+            >
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                <path d="M10 21h4" />
+              </svg>
+            </span>
+
+            <span
+              role="img"
+              aria-label="Power"
+              title="Power"
+              className="flex h-9 w-9 items-center justify-center text-[#ff4545]"
+            >
+              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 2v10" />
+                <path d="M5.6 5.6a9 9 0 1 0 12.8 0" />
+              </svg>
+            </span>
+          </div>
         </div>
 
         <nav
@@ -292,7 +324,7 @@ export default function DashboardLayout({
               aria-pressed={activeTab === tab.id}
               className={`relative flex min-h-[30px] shrink-0 items-center gap-2 border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
                 activeTab === tab.id
-                  ? 'rounded-t-md border-x-[#dce3ef] bg-[#f5f6f8] text-[#202633]'
+                  ? 'rounded-t-md bg-[#eef0f4] text-[#202633]'
                   : 'text-white/95 hover:bg-white/10'
               }`}
             >

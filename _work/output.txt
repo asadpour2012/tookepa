@@ -1,15 +1,15 @@
-# MSG-SEED: edf10dbc
+# MSG-SEED: 2eba472c
 [APPLY]
 
-# PATCH_ID: 569
+# PATCH_ID: 575
 
-[P569] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
+[P575] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 569  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 575  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0569-20261222-135609.txt
+[ARCH] _work\applied\P0575-20261222-174509.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -28,4 +28,4 @@ MODIFIED: 5 files
   _work/output.txt
   apps/frontend/src/app/(dashboard)/layout.tsx
 TOTAL FILES: 239
-LAST: P569  OK:1  SKIP:0  FAIL:0
+LAST: P575  OK:1  SKIP:0  FAIL:0
