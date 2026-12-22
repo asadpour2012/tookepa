@@ -1,15 +1,17 @@
-# MSG-SEED: 73479380
+# MSG-SEED: 8cde2c62
 [APPLY]
 
-# PATCH_ID: 617
+# PATCH_ID: 618
 
-[P617] [NEW]  TOOKEPA_DATABASE_STATE.md
-  [OK]   created (26551 chars)
+[P618] [EDIT] TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
+  [OK]   [1/1] applied
+[P618] [EDIT] TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 617  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 618  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0617-20261222-215834.txt
+[ARCH] _work\applied\P0618-20261222-220458.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,10 +23,9 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 4 files
-  .idea/workspace.xml
+MODIFIED: 3 files
   PROJECT_CONTEXT.md
+  TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
   _work/.patch_id
-  TOOKEPA_DATABASE_STATE.md
 TOTAL FILES: 247
-LAST: P617  OK:1  SKIP:0  FAIL:0
+LAST: P618  OK:2  SKIP:0  FAIL:0
