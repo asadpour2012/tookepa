@@ -5,17 +5,26 @@ import { useEffect, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 const channels = [
-  { title: 'telegramTitle', description: 'telegramDescription', label: 'telegramLabel', href: 'https://t.me/tookepa', icon: 'telegram', color: 'from-sky-500 to-blue-600' },
-  { title: 'instagramTitle', description: 'instagramDescription', label: 'instagramLabel', href: 'https://instagram.com/tookepa', icon: 'instagram', color: 'from-fuchsia-500 to-purple-600' },
-  { title: 'linkedinTitle', description: 'linkedinDescription', label: 'linkedinLabel', href: 'https://linkedin.com/company/tookepa', icon: 'linkedin', color: 'from-blue-600 to-indigo-700' },
+  { title: 'telegramTitle', description: 'telegramDescription', label: 'telegramLabel', href: 'https://t.me/tookepa_com', icon: 'telegram', color: 'from-sky-500 to-blue-600' },
+  { title: 'baleTitle', description: 'baleDescription', label: 'baleLabel', href: 'https://ble.ir/tookepa_com', icon: 'bale', color: 'from-emerald-500 to-teal-600' },
+  { title: 'instagramTitle', description: 'instagramDescription', label: 'instagramLabel', href: 'https://instagram.com/tookepa_com', icon: 'instagram', color: 'from-fuchsia-500 to-purple-600' },
 ] as const;
 
 function ChannelIcon({ name }: { name: string }) {
+  if (name === 'bale') {
+    return (
+      <img
+        src="/images/bale-logo.webp"
+        alt="Bale"
+        className="h-6 w-6 rounded-full object-cover"
+      />
+    );
+  }
+
   return (
     <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {name === 'telegram' && <path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />}
       {name === 'instagram' && <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></>}
-      {name === 'linkedin' && <><path d="M4 9H2v13h4V9H4ZM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /><path d="M10 9h4v2a4 4 0 0 1 7 3v8h-4v-7a2 2 0 0 0-4 0v7h-4V9Z" /></>}
     </svg>
   );
 }
@@ -91,7 +100,7 @@ export function ContactPageContent() {
               {t('contact', 'heroDescription')}
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <a href="https://t.me/tookepa" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-l from-fuchsia-600 to-purple-700 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:brightness-110">
+              <a href="https://t.me/tookepa_com" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-l from-fuchsia-600 to-purple-700 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:brightness-110">
                 <ChannelIcon name="telegram" />
                 {t('contact', 'telegramCta')}
               </a>
@@ -151,7 +160,7 @@ export function ContactPageContent() {
                 <h3 className="font-bold text-[#302047]">{t('contact', 'readyTitle')}</h3>
                 <p className="mt-2 text-sm leading-7 text-slate-500">{t('contact', 'readyDescription')}</p>
               </div>
-              <a href="https://t.me/tookepa" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#39296a] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#83205e]">
+              <a href="https://t.me/tookepa_com" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#39296a] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#83205e]">
                 <ChannelIcon name="telegram" />
                 {t('contact', 'readyCta')}
               </a>
