@@ -1,15 +1,15 @@
-# MSG-SEED: 8e4e384d
+# MSG-SEED: 6d719748
 [APPLY]
 
-# PATCH_ID: 607
+# PATCH_ID: 612
 
-[P607] [EDIT] apps/frontend/src/app/(dashboard)/profile/page.tsx
-  [OK]   [1/1] applied
+[P612] [NEW]  TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md
+  [OK]   created (11121 chars)
 
 ============================================================
-PATCH_ID: 607  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 612  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0607-20261222-195914.txt
+[ARCH] _work\applied\P0612-20261222-212456.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,10 +21,15 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 4 files
+MODIFIED: 9 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  apps/frontend/src/app/(dashboard)/profile/page.tsx
+  _work/output.txt
+  TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md
+  TOOKEPA_PROFILE_DATA_AUDIT.md
+  TOOKEPA_PROFILE_DATA_CONTRACT.md
+  TOOKEPA_PROFILE_UX.md
   apps/frontend/scripts/i18n-warning-baseline.json
-TOTAL FILES: 240
-LAST: P607  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 244
+LAST: P612  OK:1  SKIP:0  FAIL:0
