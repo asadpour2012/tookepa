@@ -30,9 +30,20 @@ export function PricingPageContent() {
     );
   }, []);
 
-  const plannedPriceRange = `${new Intl.NumberFormat(locale).format(199)}–${new Intl.NumberFormat(locale).format(349)}`;
-  const freeFeatures = ['freeFeature1', 'freeFeature2', 'freeFeature3'] as const;
-  const paidFeatures = ['paidFeature1', 'paidFeature2', 'paidFeature3'] as const;
+  const subscriptionPlans = [
+    { label: 'plan1Label', price: 'plan1Price' },
+    { label: 'plan3Label', price: 'plan3Price' },
+    { label: 'plan6Label', price: 'plan6Price' },
+    { label: 'plan9Label', price: 'plan9Price' },
+    { label: 'plan12Label', price: 'plan12Price' },
+  ] as const;
+  const subscriptionServices = [
+    'subscriptionService1',
+    'subscriptionService2',
+    'subscriptionService3',
+    'subscriptionService4',
+    'subscriptionService5',
+  ] as const;
   const futureServices = [
     ['future1Title', 'future1Description'],
     ['future2Title', 'future2Description'],
@@ -101,44 +112,46 @@ export function PricingPageContent() {
             <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{t('pricing', 'servicesTitle')}</h2>
             <p className="mt-4 leading-8 text-slate-600">{t('pricing', 'servicesDescription')}</p>
           </div>
-          <div className="mx-auto grid max-w-4xl gap-7 md:grid-cols-2">
-            <article className="flex flex-col rounded-3xl border border-emerald-200 bg-white p-7 shadow-sm sm:p-8">
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-700">{t('pricing', 'freeBadge')}</span>
-                <span className="text-sm text-slate-500">{t('pricing', 'freeMeta')}</span>
-              </div>
-              <h3 className="mt-7 text-2xl font-extrabold text-slate-900">{t('pricing', 'freeTitle')}</h3>
-              <p className="mt-3 min-h-14 leading-7 text-slate-600">{t('pricing', 'freeDescription')}</p>
-              <div className="my-7 border-y border-slate-100 py-6">
-                <div className="text-3xl font-extrabold text-emerald-700">{t('pricing', 'freePrice')}</div>
-                <p className="mt-2 text-sm text-slate-500">{t('pricing', 'freePriceDescription')}</p>
-              </div>
-              <ul className="flex-1 space-y-4 text-sm leading-7 text-slate-700">
-                {freeFeatures.map((key) => <li key={key} className="flex gap-3"><span className="font-bold text-emerald-600">✓</span>{t('pricing', key)}</li>)}
-              </ul>
-              <Link href="/login" className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl border border-emerald-600 px-5 py-3 font-bold text-emerald-700 transition hover:bg-emerald-50">{t('pricing', 'freeCta')}</Link>
-            </article>
-
-            <article className="relative flex flex-col overflow-hidden rounded-3xl border border-purple-200 bg-white p-7 shadow-lg shadow-purple-900/5 sm:p-8">
-              <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#82215d] to-[#482064]" />
-              <div className="flex items-center justify-between gap-3">
-                <span className="rounded-full bg-purple-50 px-3 py-1.5 text-sm font-bold text-purple-700">{t('pricing', 'paidBadge')}</span>
-                <span className="text-sm text-slate-500">{t('pricing', 'paidMeta')}</span>
-              </div>
-              <h3 className="mt-7 text-2xl font-extrabold text-slate-900">{t('pricing', 'paidTitle')}</h3>
-              <p className="mt-3 min-h-14 leading-7 text-slate-600">{t('pricing', 'paidDescription')}</p>
-              <div className="my-7 border-y border-slate-100 py-6">
-                <div className="text-3xl font-extrabold text-[#482064]">{plannedPriceRange}</div>
-                <p className="mt-2 text-sm text-slate-500">{t('pricing', 'paidPriceUnit')}</p>
-                <p className="mt-2 text-xs leading-6 text-slate-500">{t('pricing', 'paidPriceNote')}</p>
-              </div>
-              <ul className="flex-1 space-y-4 text-sm leading-7 text-slate-700">
-                {paidFeatures.map((key) => <li key={key} className="flex gap-3"><span className="font-bold text-purple-600">✓</span>{t('pricing', key)}</li>)}
-              </ul>
-              <Link href="/login" className="mt-8 inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-l from-[#482064] to-[#82215d] px-5 py-3 font-bold text-white transition hover:brightness-110">{t('pricing', 'paidCta')}</Link>
-            </article>
+          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] border-collapse text-center">
+                <thead>
+                  <tr className="bg-[#39296a] text-white">
+                    <th scope="col" className="min-w-52 px-5 py-5 text-start text-sm font-extrabold">{t('pricing', 'tableServiceHeader')}</th>
+                    {subscriptionPlans.map((plan) => (
+                      <th key={plan.label} scope="col" className="min-w-28 px-3 py-5 text-sm font-extrabold">
+                        {t('pricing', plan.label)}
+                      </th>
+                    ))}
+                  </tr>
+                  <tr className="border-b border-slate-200 bg-purple-50">
+                    <th scope="row" className="px-5 py-5 text-start text-sm font-bold text-slate-700">{t('pricing', 'tablePriceHeader')}</th>
+                    {subscriptionPlans.map((plan) => (
+                      <th key={plan.price} scope="col" className="px-3 py-5 text-sm font-extrabold text-[#482064]">
+                        {t('pricing', plan.price)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {subscriptionServices.map((serviceKey) => (
+                    <tr key={serviceKey} className="border-b border-slate-100 last:border-b-0 even:bg-slate-50/70">
+                      <th scope="row" className="px-5 py-5 text-start text-sm font-semibold leading-7 text-slate-700">
+                        {t('pricing', serviceKey)}
+                      </th>
+                      {subscriptionPlans.map((plan) => (
+                        <td key={`${serviceKey}-${plan.label}`} className="px-3 py-5">
+                          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-50 text-lg font-black text-emerald-700" aria-label={t('pricing', 'includedLabel')}>✓</span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <p className="mx-auto mt-8 max-w-3xl text-center text-sm leading-7 text-slate-500">{t('pricing', 'priceNotice')}</p>
+          <p className="mx-auto mt-5 max-w-3xl text-center text-sm leading-7 text-slate-500">{t('pricing', 'subscriptionPriceNote')}</p>
+          <p className="mx-auto mt-3 max-w-3xl text-center text-sm leading-7 text-slate-500">{t('pricing', 'priceNotice')}</p>
         </div>
       </section>
 
@@ -167,18 +180,14 @@ export function PricingPageContent() {
             <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{t('pricing', 'faqTitle')}</h2>
             <p className="mt-4 text-slate-600">{t('pricing', 'faqDescription')}</p>
           </div>
-          <div className="mt-9 space-y-7">
-            {pricingFaqs.map(([questionKey, answerKey], questionIndex) => (
-              <details key={questionKey} className="group overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 text-center transition duration-300 hover:border-purple-200 sm:p-8" open={questionIndex === 0}>
-                <summary className="flex cursor-pointer list-none flex-col items-center justify-center gap-3 text-center text-sm font-bold leading-8 text-gray-800 transition-colors hover:text-purple-700 [&::-webkit-details-marker]:hidden">
+          <div className="mt-9 space-y-4">
+            {pricingFaqs.map(([questionKey, answerKey]) => (
+              <details key={questionKey} className="group rounded-2xl border border-slate-200 bg-white p-5 open:border-purple-200 open:shadow-sm sm:p-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-slate-800">
                   <span>{t('pricing', questionKey)}</span>
-                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-50 text-purple-700 transition-transform duration-300 group-open:rotate-180">
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
-                  </span>
+                  <span aria-hidden="true" className="text-xl text-purple-600 transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <div className="mx-auto max-w-3xl pt-3 text-center text-sm leading-9 text-slate-600">
-                  <p>{t('pricing', answerKey)}</p>
-                </div>
+                <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-8 text-slate-600">{t('pricing', answerKey)}</p>
               </details>
             ))}
           </div>

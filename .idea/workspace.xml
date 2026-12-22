@@ -4,8 +4,14 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14051001:Faq">
+    <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14051001:pricing">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/_work/.patch_id" beforeDir="false" afterPath="$PROJECT_DIR$/_work/.patch_id" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/components/public/PricingPageContent.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/components/public/PricingPageContent.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/i18n/messages.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/i18n/messages.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -111,15 +117,7 @@
       <workItem from="1797747634612" duration="8969000" />
       <workItem from="1797774884719" duration="18303000" />
       <workItem from="1797833357517" duration="29333000" />
-      <workItem from="1797918987363" duration="4837000" />
-    </task>
-    <task id="LOCAL-00074" summary="14050929:performance">
-      <option name="closed" value="true" />
-      <created>1797788386373</created>
-      <option name="number" value="00074" />
-      <option name="presentableId" value="LOCAL-00074" />
-      <option name="project" value="LOCAL" />
-      <updated>1797788386373</updated>
+      <workItem from="1797918987363" duration="5620000" />
     </task>
     <task id="LOCAL-00075" summary="14050929:performance">
       <option name="closed" value="true" />
@@ -505,7 +503,15 @@
       <option name="project" value="LOCAL" />
       <updated>1797925724144</updated>
     </task>
-    <option name="localTasksCounter" value="123" />
+    <task id="LOCAL-00123" summary="14051001:pricing">
+      <option name="closed" value="true" />
+      <created>1797926034389</created>
+      <option name="number" value="00123" />
+      <option name="presentableId" value="LOCAL-00123" />
+      <option name="project" value="LOCAL" />
+      <updated>1797926034390</updated>
+    </task>
+    <option name="localTasksCounter" value="124" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -536,6 +542,7 @@
     <MESSAGE value="14050930:ContactUs" />
     <MESSAGE value="14051001:ContactUs" />
     <MESSAGE value="14051001:Faq" />
-    <option name="LAST_COMMIT_MESSAGE" value="14051001:Faq" />
+    <MESSAGE value="14051001:pricing" />
+    <option name="LAST_COMMIT_MESSAGE" value="14051001:pricing" />
   </component>
 </project>
