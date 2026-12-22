@@ -1,18 +1,15 @@
-# MSG-SEED: 1f2adaf0
+# MSG-SEED: 40881228
 [APPLY]
 
-# PATCH_ID: 550
+# PATCH_ID: 552
 
-[P550] [EDIT] apps/frontend/src/i18n/messages.ts
-  [OK]   [1/4] applied
-  [OK]   [2/4] applied
-  [OK]   [3/4] applied
-  [OK]   [4/4] applied
+[P552] [EDIT] apps/frontend/src/components/public/PricingPageContent.tsx
+  [SKIP] [1/1] already applied
 
 ============================================================
-PATCH_ID: 550  |  OK: 4  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 552  |  OK: 0  |  SKIP: 1  |  FAIL: 0
 
-[ARCH] _work\applied\P0550-20261222-111809.txt
+[ARCH] _work\applied\P0552-20261222-112134.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -29,8 +26,8 @@ MODIFIED: 26 files
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/faq/page.tsx
-  apps/frontend/src/components/public/FAQPageContent.tsx
+  apps/frontend/src/app/pricing/page.tsx
+  apps/frontend/src/components/public/PricingPageContent.tsx
   apps/frontend/src/i18n/messages.ts
   apps/frontend/public/images/bale-logo.webp
   apps/frontend/public/images/testimonials/avatar-01.jpg
@@ -46,4 +43,4 @@ MODIFIED: 26 files
   apps/frontend/public/images/testimonials/candidate-kian.jpg
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
 TOTAL FILES: 243
-LAST: P550  OK:4  SKIP:0  FAIL:0
+LAST: P552  OK:0  SKIP:1  FAIL:0

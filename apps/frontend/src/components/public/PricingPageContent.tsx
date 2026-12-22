@@ -1,10 +1,34 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 export function PricingPageContent() {
   const { t, direction, locale } = useLocale();
+  const [galaxyParticles, setGalaxyParticles] = useState<
+    Array<{
+      left: number;
+      top: number;
+      size: number;
+      duration: number;
+      delay: number;
+      opacity: number;
+    }>
+  >([]);
+
+  useEffect(() => {
+    setGalaxyParticles(
+      Array.from({ length: 90 }, () => ({
+        left: Math.random() * 100,
+        top: Math.random() * 100,
+        size: Math.random() > 0.82 ? 2 : 1,
+        duration: 7 + Math.random() * 13,
+        delay: -Math.random() * 15,
+        opacity: 0.3 + Math.random() * 0.55,
+      })),
+    );
+  }, []);
 
   const plannedPriceRange = `${new Intl.NumberFormat(locale).format(199)}–${new Intl.NumberFormat(locale).format(349)}`;
   const freeFeatures = ['freeFeature1', 'freeFeature2', 'freeFeature3'] as const;
@@ -22,25 +46,56 @@ export function PricingPageContent() {
   ] as const;
 
   return (
-    <main dir={direction} className="min-h-screen bg-slate-50 text-slate-800">
-      <section className="relative overflow-hidden bg-gradient-to-bl from-[#24183f] via-[#482064] to-[#82215d] px-4 pb-20 pt-32 text-white sm:px-6 sm:pb-24 sm:pt-40">
-        <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white/5 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-pink-400/10 blur-3xl" />
-        <div className="relative mx-auto max-w-5xl text-center">
-          <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-purple-100">{t('pricing', 'heroBadge')}</span>
-          <h1 className="mt-7 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">
-            {t('pricing', 'heroTitleLead')}
-            <span className="mt-2 block text-pink-200">{t('pricing', 'heroTitleHighlight')}</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-purple-100 sm:text-lg">{t('pricing', 'heroDescription')}</p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/login" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-7 py-3 font-bold text-[#482064] transition hover:bg-purple-50">{t('pricing', 'startCta')}</Link>
-            <Link href="/faq" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/30 px-7 py-3 font-semibold text-white transition hover:bg-white/10">{t('pricing', 'faqCta')}</Link>
+    <main dir={direction} className="m-0 bg-white p-0">
+      <section className="relative isolate m-0 box-border flex h-[100svh] min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#17102c] px-4 text-white">
+        <div className="tk-about-hero-light pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_15%_20%,rgba(124,58,237,0.32),transparent_45%),radial-gradient(ellipse_at_85%_75%,rgba(192,38,211,0.24),transparent_45%)]" />
+        <div className="tk-about-hero-orb tk-about-hero-orb--left pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-violet-600/20 blur-[100px]" />
+        <div className="tk-about-hero-orb tk-about-hero-orb--right pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-fuchsia-500/20 blur-[100px]" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          {galaxyParticles.map((particle, index) => (
+            <span
+              key={index}
+              className="tk-about-galaxy-particle"
+              style={{
+                left: `${particle.left}%`,
+                top: `${particle.top}%`,
+                width: `${particle.size}px`,
+                height: `${particle.size}px`,
+                opacity: particle.opacity,
+                animationDuration: `${particle.duration}s`,
+                animationDelay: `${particle.delay}s`,
+              }}
+            />
+          ))}
+        </div>
+        <div className="container relative z-10 mx-auto px-4">
+          <div className="mx-auto max-w-4xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-purple-200/20 bg-white/[0.08] px-5 py-2 text-xs font-bold text-purple-100 backdrop-blur-xl">
+              <span aria-hidden="true" className="text-fuchsia-300">✦</span>
+              {t('pricing', 'heroBadge')}
+            </span>
+            <h1 className="mt-8 text-4xl font-black leading-[1.6] sm:text-5xl lg:text-6xl">
+              {t('pricing', 'heroTitleLead')}
+              <span className="mt-3 block bg-gradient-to-l from-fuchsia-300 via-purple-200 to-indigo-300 bg-clip-text p-2 text-transparent">
+                {t('pricing', 'heroTitleHighlight')}
+              </span>
+            </h1>
+            <p className="mx-auto mt-7 max-w-3xl text-base leading-9 text-purple-100/80 sm:text-lg sm:leading-10">
+              {t('pricing', 'heroDescription')}
+            </p>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/login" className="inline-flex min-h-12 items-center justify-center rounded-full bg-gradient-to-l from-fuchsia-600 to-purple-700 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-950/30 transition hover:-translate-y-0.5 hover:brightness-110">
+                {t('pricing', 'startCta')}
+              </Link>
+              <Link href="/faq" className="inline-flex min-h-12 items-center justify-center rounded-full border border-purple-200/30 bg-white/[0.08] px-7 py-3.5 text-sm font-bold text-white backdrop-blur-xl transition hover:bg-white/[0.16]">
+                {t('pricing', 'faqCta')}
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="px-4 py-16 sm:px-6 sm:py-20">
+      <section className="bg-white px-4 py-20 sm:px-6 sm:py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mx-auto mb-12 max-w-2xl text-center">
             <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{t('pricing', 'servicesTitle')}</h2>
@@ -106,27 +161,32 @@ export function PricingPageContent() {
         </div>
       </section>
 
-      <section className="px-4 py-16 sm:px-6 sm:py-20">
+      <section className="px-4 pt-16 pb-28 sm:px-6 sm:pt-20 sm:pb-32">
         <div className="mx-auto max-w-4xl">
           <div className="text-center">
             <h2 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">{t('pricing', 'faqTitle')}</h2>
             <p className="mt-4 text-slate-600">{t('pricing', 'faqDescription')}</p>
           </div>
-          <div className="mt-9 space-y-4">
-            {pricingFaqs.map(([questionKey, answerKey]) => (
-              <details key={questionKey} className="group rounded-2xl border border-slate-200 bg-white p-5 open:border-purple-200 open:shadow-sm sm:p-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-slate-800">
+          <div className="mt-9 space-y-7">
+            {pricingFaqs.map(([questionKey, answerKey], questionIndex) => (
+              <details key={questionKey} className="group overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 text-center transition duration-300 hover:border-purple-200 sm:p-8" open={questionIndex === 0}>
+                <summary className="flex cursor-pointer list-none flex-col items-center justify-center gap-3 text-center text-sm font-bold leading-8 text-gray-800 transition-colors hover:text-purple-700 [&::-webkit-details-marker]:hidden">
                   <span>{t('pricing', questionKey)}</span>
-                  <span aria-hidden="true" className="text-xl text-purple-600 transition-transform group-open:rotate-45">+</span>
+                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-50 text-purple-700 transition-transform duration-300 group-open:rotate-180">
+                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                  </span>
                 </summary>
-                <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-8 text-slate-600">{t('pricing', answerKey)}</p>
+                <div className="mx-auto max-w-3xl pt-3 text-center text-sm leading-9 text-slate-600">
+                  <p>{t('pricing', answerKey)}</p>
+                </div>
               </details>
             ))}
           </div>
-          <div className="mt-12 rounded-3xl bg-gradient-to-bl from-[#24183f] to-[#82215d] px-6 py-10 text-center text-white sm:px-10">
-            <h2 className="text-2xl font-extrabold">{t('pricing', 'ctaTitle')}</h2>
-            <p className="mx-auto mt-4 max-w-xl leading-8 text-purple-100">{t('pricing', 'ctaDescription')}</p>
-            <Link href="/login" className="mt-7 inline-flex min-h-12 items-center justify-center rounded-xl bg-white px-7 py-3 font-bold text-[#482064] transition hover:bg-purple-50">{t('pricing', 'ctaButton')}</Link>
+          <div className="mt-12 rounded-[2rem] border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-7 text-center sm:p-12">
+            <span className="text-xs font-extrabold text-purple-700">{t('pricing', 'heroBadge')}</span>
+            <h2 className="mt-4 text-2xl font-black leading-relaxed text-slate-900 sm:text-3xl">{t('pricing', 'ctaTitle')}</h2>
+            <p className="mx-auto mt-5 max-w-3xl text-sm leading-9 text-slate-600 sm:text-base">{t('pricing', 'ctaDescription')}</p>
+            <Link href="/login" className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-purple-800">{t('pricing', 'ctaButton')}</Link>
           </div>
         </div>
       </section>

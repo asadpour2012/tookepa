@@ -416,7 +416,7 @@ const fa = {
     homeCta: "بازگشت به صفحه اصلی",
   },
   pricing: {
-    metaTitle: "تعرفه‌ها و قیمت خدمات | توکپا",
+    metaTitle: "تعرفه‌ها و قیمت خدمات",
     metaDescription: "آشنایی با تعرفه خدمات توکپا؛ ارزیابی رایگان علایق و توانمندی‌ها و دریافت گزارش تحلیلی مسیر شغلی.",
     ogTitle: "تعرفه‌ها و قیمت خدمات | توکپا",
     ogDescription: "ارزیابی اولیه رایگان است. جزئیات مبلغ گزارش کامل پیش از پرداخت نمایش داده می‌شود.",
@@ -944,7 +944,7 @@ const en = {
     homeCta: "Back to home",
   },
   pricing: {
-    metaTitle: "Pricing and service fees | Tookepa",
+    metaTitle: "Pricing and service fees",
     metaDescription: "Explore Tookepa pricing: a free initial assessment of interests and capabilities, with an optional in-depth career report.",
     ogTitle: "Pricing and service fees | Tookepa",
     ogDescription: "The initial assessment is free. The final price of a full report is shown before payment.",
@@ -1472,7 +1472,7 @@ const ar = {
     homeCta: "العودة إلى الصفحة الرئيسية",
   },
   pricing: {
-    metaTitle: "الأسعار وتكاليف الخدمات | توكبا",
+    metaTitle: "الأسعار وتكاليف الخدمات",
     metaDescription: "تعرّف على أسعار توكبا: تقييم أولي مجاني للاهتمامات والقدرات، مع تقرير تحليلي اختياري ومفصل.",
     ogTitle: "الأسعار وتكاليف الخدمات | توكبا",
     ogDescription: "التقييم الأولي مجاني، ويُعرض السعر النهائي للتقرير الكامل قبل الدفع.",
@@ -2000,7 +2000,7 @@ const zh = {
     homeCta: "返回首页",
   },
   pricing: {
-    metaTitle: "价格与服务费用 | Tookepa",
+    metaTitle: "价格与服务费用",
     metaDescription: "了解 Tookepa 价格：兴趣与能力初步评估免费，并可选择购买深入的职业分析报告。",
     ogTitle: "价格与服务费用 | Tookepa",
     ogDescription: "初步评估免费，完整报告的最终价格将在付款前显示。",
