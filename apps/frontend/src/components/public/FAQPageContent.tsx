@@ -51,6 +51,26 @@ export function FAQPageContent() {
       description: 'group4Description',
       questions: [['q10', 'a10'], ['q11', 'a11'], ['q12', 'a12']],
     },
+    {
+      title: 'group5Title',
+      description: 'group5Description',
+      questions: [['q13', 'a13'], ['q14', 'a14'], ['q15', 'a15'], ['q16', 'a16']],
+    },
+    {
+      title: 'group6Title',
+      description: 'group6Description',
+      questions: [['q17', 'a17'], ['q18', 'a18'], ['q19', 'a19'], ['q20', 'a20']],
+    },
+    {
+      title: 'group7Title',
+      description: 'group7Description',
+      questions: [['q21', 'a21'], ['q22', 'a22'], ['q23', 'a23'], ['q24', 'a24']],
+    },
+    {
+      title: 'group8Title',
+      description: 'group8Description',
+      questions: [['q25', 'a25'], ['q26', 'a26'], ['q27', 'a27'], ['q28', 'a28']],
+    },
   ] as const;
 
   const structuredData = {
@@ -121,55 +141,48 @@ export function FAQPageContent() {
         </div>
       </section>
 
-      <section className="bg-white px-4 py-20 sm:py-24">
-        <div className="container mx-auto max-w-6xl">
-          <div className="mx-auto max-w-4xl space-y-7">
-            {groups.map((group, groupIndex) => (
-              <section key={group.title} aria-labelledby={`faq-group-${groupIndex}`} className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 text-center transition duration-300 hover:border-purple-200 sm:p-8">
-                <header className="mx-auto mb-6 max-w-3xl text-center">
-                  <span className="text-xs font-extrabold text-purple-700">{t('faq', 'heroBadge')}</span>
-                  <h2 id={`faq-group-${groupIndex}`} className="mt-3 text-xl font-black leading-relaxed text-slate-900 sm:text-2xl">{t('faq', group.title)}</h2>
-                  <p className="mt-3 text-sm leading-8 text-slate-600">{t('faq', group.description)}</p>
-                </header>
-                <div className="divide-y divide-purple-100 text-center">
-                  {group.questions.map(([questionKey, answerKey], questionIndex) => (
-                    <details key={questionKey} className="group py-4 first:pt-0 last:pb-0" open={groupIndex === 0 && questionIndex === 0}>
-                      <summary className="flex cursor-pointer list-none flex-col items-center justify-center gap-3 text-center text-sm font-bold leading-8 text-gray-800 transition-colors hover:text-purple-700 [&::-webkit-details-marker]:hidden">
-                        <span>{t('faq', questionKey)}</span>
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-50 text-purple-700 transition-transform duration-300 group-open:rotate-180">
-                          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                        </span>
-                      </summary>
-                      <div className="mx-auto max-w-3xl pt-3 text-center text-sm leading-9 text-slate-600"><p>{t('faq', answerKey)}</p></div>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
+      <section className="container mx-auto -mt-8 px-4">
+          <div className="mx-auto max-w-4xl space-y-7 pt-14 pb-14">          {groups.map((group, groupIndex) => (
+            <section key={group.title} aria-labelledby={`faq-group-${groupIndex}`} className="overflow-hidden rounded-3xl border border-purple-100 bg-white p-5 shadow-[0_12px_40px_rgba(88,28,135,0.06)] sm:p-8">
+              <div className="mb-6">
+                <h2 id={`faq-group-${groupIndex}`} className="text-lg font-black text-gray-900 sm:text-xl">{t('faq', group.title)}</h2>
+                <p className="mt-2 text-sm leading-7 text-gray-500">{t('faq', group.description)}</p>
+              </div>
+              <div className="divide-y divide-purple-100">
+                {group.questions.map(([questionKey, answerKey], questionIndex) => (
+                  <details key={questionKey} className="group py-4 first:pt-0 last:pb-0" open={groupIndex === 0 && questionIndex === 0}>
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold leading-8 text-gray-800 transition-colors hover:text-purple-700 [&::-webkit-details-marker]:hidden">
+                      <span>{t('faq', questionKey)}</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-50 text-purple-700 transition-transform duration-300 group-open:rotate-180">
+                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                      </span>
+                    </summary>
+                    <div className="pt-3 pe-1 text-sm leading-9 text-gray-600"><p>{t('faq', answerKey)}</p></div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
       </section>
 
-      <section className="bg-slate-50 px-4 py-20 sm:py-24">
-        <div className="container mx-auto max-w-5xl">
-          <div className="rounded-[2rem] border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-7 text-center sm:p-12">
-            <span className="text-xs font-extrabold text-purple-700">{t('faq', 'heroBadge')}</span>
-            <h2 className="mt-4 text-2xl font-black leading-relaxed text-slate-900 sm:text-3xl">{t('faq', 'bottomTitle')}</h2>
-            <p className="mx-auto mt-5 max-w-3xl text-sm leading-9 text-slate-600 sm:text-base">{t('faq', 'bottomDescription')}</p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/contact" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-purple-800">
-                <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z" />
-                </svg>
-                {t('faq', 'contactCta')}
-              </Link>
-              <Link href="/" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-purple-200 bg-white px-7 py-3.5 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
-                <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z" />
-                </svg>
-                {t('faq', 'homeCta')}
-              </Link>
-            </div>
+      <section className="container mx-auto px-4 pt-16 pb-28">
+        <div className="mx-auto max-w-4xl overflow-hidden rounded-3xl border border-purple-100 bg-gradient-to-l from-purple-50 via-white to-fuchsia-50 p-7 text-center sm:p-10">
+          <h2 className="text-xl font-black text-gray-900 sm:text-2xl">{t('faq', 'bottomTitle')}</h2>
+          <p className="mt-3 text-sm leading-8 text-gray-600">{t('faq', 'bottomDescription')}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/contact" className="inline-flex items-center justify-center gap-2 rounded-full bg-purple-700 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-purple-800">
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3h.5a8.5 8.5 0 0 1 8 8v.5Z" />
+              </svg>
+              {t('faq', 'contactCta')}
+            </Link>
+            <Link href="/" className="inline-flex items-center justify-center gap-2 rounded-full border border-purple-200 bg-white px-7 py-3.5 text-sm font-bold text-purple-800 transition hover:bg-purple-50">
+              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z" />
+              </svg>
+              {t('faq', 'homeCta')}
+            </Link>
           </div>
         </div>
       </section>

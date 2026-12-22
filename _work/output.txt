@@ -1,23 +1,18 @@
-# MSG-SEED: e96d2ad9
+# MSG-SEED: 1f2adaf0
 [APPLY]
 
-# PATCH_ID: 542
+# PATCH_ID: 550
 
-[P542] [EDIT] apps/frontend/src/components/public/FAQPageContent.tsx
-  [OK]   [1/1] applied
-[P542] [EDIT] apps/frontend/src/components/public/FAQPageContent.tsx
-  [OK]   [1/1] applied
-[P542] [EDIT] apps/frontend/src/components/public/FAQPageContent.tsx
-  [OK]   [1/1] applied
-[P542] [EDIT] apps/frontend/src/components/public/FAQPageContent.tsx
-  [OK]   [1/1] applied
-[P542] [EDIT] apps/frontend/src/components/public/FAQPageContent.tsx
-  [OK]   [1/1] applied
+[P550] [EDIT] apps/frontend/src/i18n/messages.ts
+  [OK]   [1/4] applied
+  [OK]   [2/4] applied
+  [OK]   [3/4] applied
+  [OK]   [4/4] applied
 
 ============================================================
-PATCH_ID: 542  |  OK: 5  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 550  |  OK: 4  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0542-20261222-110155.txt
+[ARCH] _work\applied\P0550-20261222-111809.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -29,10 +24,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 22 files
+MODIFIED: 26 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
+  _work/output.txt
+  apps/frontend/src/app/faq/page.tsx
   apps/frontend/src/components/public/FAQPageContent.tsx
+  apps/frontend/src/i18n/messages.ts
   apps/frontend/public/images/bale-logo.webp
   apps/frontend/public/images/testimonials/avatar-01.jpg
   apps/frontend/public/images/testimonials/avatar-02.jpg
@@ -46,9 +45,5 @@ MODIFIED: 22 files
   apps/frontend/public/images/testimonials/avatar-10.jpg
   apps/frontend/public/images/testimonials/candidate-kian.jpg
   apps/frontend/public/images/testimonials/candidate-maryam.jpg
-  apps/frontend/public/images/testimonials/candidate-navid.jpg
-  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
-  apps/frontend/scripts/analyze-home-bundle.cjs
-  apps/frontend/scripts/i18n-warning-baseline.json
 TOTAL FILES: 243
-LAST: P542  OK:5  SKIP:0  FAIL:0
+LAST: P550  OK:4  SKIP:0  FAIL:0
