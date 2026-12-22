@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
+import { useLocale } from '@/i18n/LocaleProvider';
 
 type RibbonTab =
   | 'profile'
@@ -146,126 +148,229 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
 };
 
+const EN_TEXT: Record<string, string> = {
+  'پروفایل': 'Profile',
+  'آزمون‌ها': 'Assessments',
+  'گزارش‌ها': 'Reports',
+  'برنامه رشد': 'Growth Plan',
+  'کیف پول': 'Wallet',
+  'ارتباطات': 'Connections',
+  'اطلاعات شخصی': 'Personal Information',
+  'امنیت و حریم خصوصی': 'Security & Privacy',
+  'تنظیمات': 'Settings',
+  'ارزیابی‌های شناختی': 'Cognitive Assessments',
+  'شناخت شخصیت و علاقه': 'Personality & Interests',
+  'توانمندی‌ها': 'Skills & Abilities',
+  'گزارش‌های ارزیابی': 'Assessment Reports',
+  'تحلیل و خروجی': 'Analysis & Export',
+  'برنامه‌ریزی': 'Planning',
+  'پیگیری پیشرفت': 'Progress Tracking',
+  'اعتبار حساب': 'Account Balance',
+  'سوابق مالی': 'Transaction History',
+  'خانواده': 'Family',
+  'شبکه ارتباطی': 'My Network',
+  'مشخصات فردی': 'Personal Details',
+  'اطلاعات حساب': 'Account Information',
+  'تغییر رمز ورود': 'Change Sign-in Method',
+  'حریم خصوصی': 'Privacy',
+  'تنظیمات حساب': 'Account Settings',
+  'اعلان‌ها': 'Notifications',
+  'هوش شناختی IQ': 'Cognitive Ability (IQ)',
+  'هوش هیجانی EQ': 'Emotional Intelligence (EQ)',
+  'شخصیت‌شناسی': 'Personality Profile',
+  'علایق شغلی RIASEC': 'Career Interests (RIASEC)',
+  'توانایی‌ها و مهارت‌ها': 'Skills & Abilities',
+  'ارزش‌های کاری': 'Work Values',
+  'گزارش‌های من': 'My Reports',
+  'گزارش جامع': 'Comprehensive Report',
+  'مقایسه نتایج': 'Compare Results',
+  'دریافت PDF': 'Export PDF',
+  'نقشه راه ۹۰ روزه': '90-Day Roadmap',
+  'برنامه روزانه': 'Daily Plan',
+  'عادت‌ها': 'Habits',
+  'روند پیشرفت': 'Progress Overview',
+  'موجودی کیف پول': 'Wallet Balance',
+  'افزایش اعتبار': 'Add Funds',
+  'تراکنش‌ها': 'Transactions',
+  'پرداخت‌ها': 'Payments',
+  'فرزندان من': 'My Children',
+  'دسترسی والدین': 'Parent Access',
+  'مشاوران': 'Specialists',
+  'ارتباطات من': 'My Connections',
+  'فضای کاری هوشمند رشد و ارتباط': 'Intelligent Growth & Connection Workspace',
+  'حساب کاربری': 'My Account',
+  'بخش‌های اصلی داشبورد': 'Main Workspace Sections',
+  'پروفایل کاربری': 'My Profile',
+  'داشبورد': 'Dashboard',
+  'مشاهده و ویرایش پروفایل': 'View and edit your profile',
+  'مشاهده اطلاعات حساب': 'View account information',
+  'مدیریت روش ورود': 'Manage your sign-in method',
+  'مدیریت اطلاعات و دسترسی‌ها': 'Manage information and access',
+  'ترجیحات حساب کاربری': 'Account preferences',
+  'مدیریت اعلان‌ها': 'Manage notifications',
+  'ارزیابی توانایی‌های شناختی': 'Assess cognitive abilities',
+  'شناخت و مدیریت هیجان‌ها': 'Understand and manage emotions',
+  'شناخت ویژگی‌های شخصیتی': 'Explore personality traits',
+  'شناخت علایق و محیط کاری مناسب': 'Explore career interests and work environments',
+  'ارزیابی توانمندی‌های فردی': 'Assess personal capabilities',
+  'شناخت اولویت‌های شغلی': 'Identify work priorities',
+  'فهرست گزارش‌های دریافت‌شده': 'Browse your available reports',
+  'تحلیل یکپارچه نتایج': 'Explore your integrated results',
+  'بررسی تغییرات ارزیابی‌ها': 'Compare assessment results',
+  'خروجی قابل چاپ گزارش': 'Export a printable report',
+  'مسیر پیشنهادی رشد فردی': 'Your suggested personal growth path',
+  'برنامه اقدام روزانه': 'Plan your daily actions',
+  'ساخت و پیگیری عادت‌ها': 'Build and track habits',
+  'بررسی میزان تحقق اهداف': 'Review progress toward your goals',
+  'مشاهده اعتبار حساب': 'View your account balance',
+  'شارژ کیف پول': 'Add funds to your wallet',
+  'تاریخچه و جزئیات تراکنش‌ها': 'Review transaction history',
+  'سوابق خرید خدمات': 'View service payments',
+  'مدیریت پروفایل فرزندان': 'Manage child profiles',
+  'مدیریت دسترسی‌های خانوادگی': 'Manage family access',
+  'ارتباط با متخصصان': 'Connect with specialists',
+  'مدیریت ارتباطات': 'Manage your connections',
+};
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const { locale, direction } = useLocale();
+  const isPersian = locale === 'fa';
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
 
-  return (
-    <div
-      dir="rtl"
-      className="min-h-screen bg-[#f4f3f8] text-[#241d38]"
-    >
-      <header className="sticky top-0 z-40 border-b border-[#dcd8e7] bg-white/95 shadow-sm backdrop-blur-xl">
-        <div className="flex min-h-14 items-center justify-between gap-4 border-b border-[#e9e6ef] px-4 sm:px-7">
-          <Link
-            href="/dashboard"
-            className="flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight text-[#39296a]"
-          >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#39296a] text-sm text-white">
-              T
-            </span>
-            <span>tookepa</span>
-          </Link>
+  useEffect(() => {
+    if (pathname === '/profile' || pathname.startsWith('/profile/')) {
+      setActiveTab('profile');
+    } else if (pathname.startsWith('/report')) {
+      setActiveTab('reports');
+    }
+  }, [pathname]);
 
-          <div className="hidden text-xs text-[#817b90] sm:block">
-            فضای کاری هوشمند رشد و ارتباط
+  const label = (value: string) => isPersian ? value : EN_TEXT[value] ?? value;
+
+  return (
+    <div dir={direction} className="min-h-screen bg-[#f5f6f8] text-[#252b38]">
+      <header className="sticky top-0 z-40 shadow-sm">
+        <div className="flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <LanguageSwitcher />
+            <Link
+              href="/dashboard"
+              className="hidden items-center gap-2 border-s border-white/20 ps-3 text-sm font-bold sm:flex"
+            >
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-sm font-black text-[#0862d9]">T</span>
+              <span>tookepa</span>
+            </Link>
           </div>
 
           <Link
             href="/profile"
-            className="flex shrink-0 items-center gap-2 rounded-lg border border-[#e8e4ef] px-3 py-2 text-xs font-semibold text-[#51466d] transition hover:border-[#83205e]/40 hover:bg-[#83205e]/5"
+            title={label('حساب کاربری')}
+            className="flex shrink-0 items-center gap-2 rounded-full transition hover:bg-white/10"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#39296a] text-white">
-              ◉
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-[#83205e] text-sm font-bold">T</span>
+            <span className="hidden text-start text-xs sm:block">
+              <span className="block font-bold">{label('حساب کاربری')}</span>
+              <span className="mt-0.5 block text-[10px] text-white/70">Tookepa</span>
             </span>
-            حساب کاربری
           </Link>
         </div>
 
         <nav
-          aria-label="بخش‌های اصلی داشبورد"
-          className="flex items-center gap-1 overflow-x-auto border-b border-[#dcd8e7] px-3 pt-2 sm:px-6"
+          aria-label={label('بخش‌های اصلی داشبورد')}
+          className="flex items-stretch gap-0 overflow-x-auto bg-[#0862d9] px-2 text-white sm:px-4"
         >
           {RIBBON_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              aria-current={activeTab === tab.id ? 'page' : undefined}
-              className={`flex shrink-0 items-center gap-2 rounded-t-lg border border-b-0 px-4 py-2.5 text-sm font-bold transition ${
+              aria-pressed={activeTab === tab.id}
+              className={`relative flex min-h-[30px] shrink-0 items-center gap-2 border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
                 activeTab === tab.id
-                  ? 'border-[#dcd8e7] bg-[#f4f3f8] text-[#39296a]'
-                  : 'border-transparent text-[#777184] hover:bg-[#f7f5fa] hover:text-[#39296a]'
+                  ? 'rounded-t-md border-x-[#dce3ef] bg-[#f5f6f8] text-[#202633]'
+                  : 'text-white/95 hover:bg-white/10'
               }`}
             >
-              <span className="text-base">{tab.icon}</span>
-              {tab.label}
+
+              {label(tab.label)}
             </button>
           ))}
         </nav>
 
-        <div className="flex min-h-[118px] gap-2 overflow-x-auto bg-[#f4f3f8] px-3 py-2 sm:px-6">
+        <div className="flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#eef0f4] px-2 py-2 sm:px-4">
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}
-              className="flex min-w-[190px] flex-col border-l border-[#ded9e8] px-3 last:border-l-0"
+              className={`flex min-w-[190px] shrink-0 flex-col px-2 ${
+                direction === 'rtl' ? 'border-l' : 'border-r'
+              } border-[#d4d8e0] last:border-0 sm:min-w-[210px]`}
             >
-              <div className="grid flex-1 grid-cols-2 gap-2">
-                {group.commands.map((command) => {
-                  const className = `flex min-w-0 flex-col items-center justify-center rounded-lg border px-2 py-2 text-center transition ${
+              <div className="grid flex-1 grid-cols-2 gap-1.5">
+                {group.commands.map((command, index) => {
+                  const className = `flex min-w-0 flex-col items-center justify-center rounded-md px-2 py-1.5 text-center transition ${
                     command.disabled
-                      ? 'cursor-not-allowed border-transparent text-[#aaa5b3] opacity-70'
-                      : 'border-[#e4e0eb] bg-white text-[#51466d] hover:border-[#83205e]/40 hover:bg-[#83205e]/5'
+                      ? 'cursor-not-allowed text-[#9298a3]'
+                      : 'text-[#303846] hover:bg-white hover:shadow-sm'
                   }`;
+
+                  const content = (
+                    <>
+                      <span className="mb-1 text-[23px] leading-6">
+                        {['▣', '◉', '▤', '↗', '◈', '◎'][index % 6]}
+                      </span>
+                      <span className="text-[10px] font-semibold leading-4 sm:text-[11px]">
+                        {label(command.label)}
+                      </span>
+                    </>
+                  );
 
                   return command.href ? (
                     <Link
                       key={command.label}
                       href={command.href}
-                      title={command.description}
+                      title={label(command.description)}
                       className={className}
                     >
-                      <span className="mb-1 text-lg">◇</span>
-                      <span className="text-[11px] font-bold">{command.label}</span>
+                      {content}
                     </Link>
                   ) : (
                     <button
                       key={command.label}
                       type="button"
                       disabled={command.disabled}
-                      title={command.description}
+                      title={label(command.description)}
                       className={className}
                     >
-                      <span className="mb-1 text-lg">◇</span>
-                      <span className="text-[11px] font-bold">{command.label}</span>
+                      {content}
                     </button>
                   );
                 })}
               </div>
-              <div className="pt-1 text-center text-[10px] font-semibold text-[#928b9f]">
-                {group.title}
+              <div className="pt-1 text-center text-[10px] font-medium text-[#777f8d]">
+                {label(group.title)}
               </div>
             </section>
           ))}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 sm:py-8">
-        <div className="mb-5 flex items-center justify-between gap-3">
+      <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-[1500px] px-4 py-5 sm:px-7 sm:py-7">
+        <div className="mb-5 flex items-center justify-between gap-3 border-b border-[#e0e3e9] pb-3">
           <div>
-            <p className="text-[11px] font-semibold text-[#928b9f]">
+            <p className="text-[10px] font-bold tracking-[0.16em] text-[#8a91a0]">
               TOOKEPA WORKSPACE
             </p>
             <p className="mt-1 text-sm font-bold text-[#39296a]">
-              {RIBBON_TABS.find((tab) => tab.id === activeTab)?.label}
+              {label(RIBBON_TABS.find((tab) => tab.id === activeTab)?.label ?? '')}
             </p>
           </div>
-          <span className="text-[11px] text-[#928b9f]">
-            {pathname === '/profile' ? 'پروفایل کاربری' : 'داشبورد'}
+          <span className="text-xs text-[#777f8d]">
+            {label(pathname === '/profile' ? 'پروفایل کاربری' : 'داشبورد')}
           </span>
         </div>
         {children}

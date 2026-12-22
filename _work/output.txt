@@ -1,17 +1,15 @@
-# MSG-SEED: d5d048dc
+# MSG-SEED: edf10dbc
 [APPLY]
 
-# PATCH_ID: 566
+# PATCH_ID: 569
 
-[P566] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
-  [OK]   [1/1] applied
-[P566] [EDIT] apps/frontend/src/app/(auth)/login/page.tsx
+[P569] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 566  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 569  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0566-20261222-134301.txt
+[ARCH] _work\applied\P0569-20261222-135609.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -27,7 +25,7 @@ MODIFIED: 5 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  apps/frontend/src/app/(auth)/login/page.tsx
+  _work/output.txt
   apps/frontend/src/app/(dashboard)/layout.tsx
 TOTAL FILES: 239
-LAST: P566  OK:2  SKIP:0  FAIL:0
+LAST: P569  OK:1  SKIP:0  FAIL:0
