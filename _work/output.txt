@@ -1,17 +1,15 @@
-# MSG-SEED: 0ff0ec0a
+# MSG-SEED: 48b94222
 [APPLY]
 
-# PATCH_ID: 557
+# PATCH_ID: 564
 
-[P557] [EDIT] apps/frontend/src/components/home/HeroSection.tsx
-  [OK]   [1/1] applied
-[P557] [EDIT] apps/frontend/src/components/three/HeroGalaxyScene.tsx
+[P564] [EDIT] apps/frontend/src/app/(auth)/login/page.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 557  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 564  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0557-20261222-113912.txt
+[ARCH] _work\applied\P0564-20261222-120753.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -23,26 +21,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 23 files
+MODIFIED: 5 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
-  apps/frontend/src/components/home/HeroSection.tsx
-  apps/frontend/src/components/three/HeroGalaxyScene.tsx
-  apps/frontend/public/images/bale-logo.webp
-  apps/frontend/public/images/testimonials/avatar-01.jpg
-  apps/frontend/public/images/testimonials/avatar-02.jpg
-  apps/frontend/public/images/testimonials/avatar-03.jpg
-  apps/frontend/public/images/testimonials/avatar-04.jpg
-  apps/frontend/public/images/testimonials/avatar-05.jpg
-  apps/frontend/public/images/testimonials/avatar-06.jpg
-  apps/frontend/public/images/testimonials/avatar-07.jpg
-  apps/frontend/public/images/testimonials/avatar-08.jpg
-  apps/frontend/public/images/testimonials/avatar-09.jpg
-  apps/frontend/public/images/testimonials/avatar-10.jpg
-  apps/frontend/public/images/testimonials/candidate-kian.jpg
-  apps/frontend/public/images/testimonials/candidate-maryam.jpg
-  apps/frontend/public/images/testimonials/candidate-navid.jpg
-  apps/frontend/public/images/testimonials/candidate-yasaman.jpg
-  apps/frontend/scripts/analyze-home-bundle.cjs
-TOTAL FILES: 243
-LAST: P557  OK:2  SKIP:0  FAIL:0
+  _work/output.txt
+  apps/frontend/src/app/(auth)/login/page.tsx
+TOTAL FILES: 239
+LAST: P564  OK:1  SKIP:0  FAIL:0

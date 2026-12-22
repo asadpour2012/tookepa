@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
@@ -126,21 +127,44 @@ export default function LoginPage() {
 
       <div className="relative z-10 flex max-h-full w-full max-w-md flex-col items-center justify-center">
         <div className="mb-4 shrink-0 text-center">
-          <Image
-            src="/logo.png"
-            alt={t('login', 'logoAlt')}
-            width={300}
-            height={300}
-            unoptimized
-            priority
-            className="mx-auto h-16 w-16 object-contain"
-          />
-          <p className="text-sm font-medium tracking-wide text-white/75">
-            {t('login', 'tagline')}
-          </p>
+          <Link href="/" className="inline-block transition-opacity hover:opacity-80">
+            <Image
+              src="/logo.png"
+              alt={t('login', 'logoAlt')}
+              width={300}
+              height={300}
+              unoptimized
+              priority
+              className="mx-auto h-16 w-16 object-contain"
+            />
+            <p className="text-sm font-medium tracking-wide text-white/75">
+              {t('login', 'tagline')}
+            </p>
+          </Link>
         </div>
 
-        <section className="w-full shrink-0 overflow-hidden rounded-[26px] border border-white/25 bg-[linear-gradient(145deg,rgba(57,41,106,0.025),rgba(20,12,39,0.045)_55%,rgba(131,32,94,0.025))] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.10),0_0_30px_rgba(57,41,106,0.05)] backdrop-blur-[5px] sm:p-7">
+        <div className="w-full">
+          <Link
+            href="/"
+            aria-label="Home"
+            title="بازگشت به صفحه اصلی"
+            className="mr-auto flex w-fit items-center justify-center p-1 text-white/75 transition hover:text-white"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              className="h-5 w-5"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M19 12H5" />
+              <path d="m12 19-7-7 7-7" />
+            </svg>
+          </Link>
+          <section className="w-full shrink-0 overflow-hidden rounded-[26px] border border-white/25 bg-[linear-gradient(145deg,rgba(57,41,106,0.025),rgba(20,12,39,0.045)_55%,rgba(131,32,94,0.025))] p-5 shadow-[0_16px_50px_rgba(0,0,0,0.10),0_0_30px_rgba(57,41,106,0.05)] backdrop-blur-[5px] sm:p-7">
           <div className="mb-5 text-center">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/5 shadow-[0_0_24px_rgba(131,32,94,0.18)]">
               <svg
@@ -149,13 +173,17 @@ export default function LoginPage() {
                 className="h-7 w-7 text-white"
                 aria-hidden="true"
               >
-                <path
-                  d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"
+                <rect
+                  x="5"
+                  y="10"
+                  width="14"
+                  height="11"
+                  rx="2"
                   stroke="currentColor"
                   strokeWidth="1.6"
                 />
                 <path
-                  d="M19 10.2V7.5A2.5 2.5 0 0 0 16.5 5h-9A2.5 2.5 0 0 0 5 7.5v9A2.5 2.5 0 0 0 7.5 19h9a2.5 2.5 0 0 0 2.5-2.5v-2.7"
+                  d="M8 10V7a4 4 0 1 1 8 0v3"
                   stroke="currentColor"
                   strokeWidth="1.6"
                   strokeLinecap="round"
@@ -187,9 +215,6 @@ export default function LoginPage() {
           {step === 'phone' ? (
             <form onSubmit={handleRequestOtp} className="space-y-5">
               <label className="block">
-                <span className="mb-2 block text-sm font-medium text-white/85">
-                  {t('login', 'phoneLabel')}
-                </span>
                 <input
                   type="tel"
                   inputMode="numeric"
@@ -212,7 +237,7 @@ export default function LoginPage() {
               >
                 <span className="relative z-10 inline-flex items-center justify-center gap-2">
                   <svg className={`h-[18px] w-[18px] ${loading ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    {loading ? <path d="M21 12a9 9 0 1 1-2.64-6.36" /> : <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>}
+                    {loading ? <path d="M21 12a9 9 0 1 1-2.64-6.36" /> : <path d="M21 15a4 4 0 0 1-4 4H7l-4 2V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z" />}
                   </svg>
                   <span>
                     {loading
@@ -296,7 +321,8 @@ export default function LoginPage() {
               {t('login', 'loginNotice')}
             </p>
           </div>
-        </section>
+          </section>
+        </div>
 
         <p className="mt-3 shrink-0 text-[11px] text-white/35">
           {t('login', 'footerTagline')}
