@@ -72,7 +72,7 @@ export default function LoginPage() {
         body: JSON.stringify({ phone, code }),
       });
       saveToken(res.accessToken, res.user);
-      router.push('/profile');
+      router.push('/dashboard');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('login', 'verifyCodeError'));
     } finally {

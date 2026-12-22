@@ -1,15 +1,17 @@
-# MSG-SEED: 1f8cbf0f
+# MSG-SEED: d5d048dc
 [APPLY]
 
-# PATCH_ID: 565
+# PATCH_ID: 566
 
-[P565] [EDIT] apps/frontend/src/app/(auth)/login/page.tsx
+[P566] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
+  [OK]   [1/1] applied
+[P566] [EDIT] apps/frontend/src/app/(auth)/login/page.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 565  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 566  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0565-20261222-125850.txt
+[ARCH] _work\applied\P0566-20261222-134301.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,10 +23,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 4 files
+MODIFIED: 5 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   apps/frontend/src/app/(auth)/login/page.tsx
+  apps/frontend/src/app/(dashboard)/layout.tsx
 TOTAL FILES: 239
-LAST: P565  OK:1  SKIP:0  FAIL:0
+LAST: P566  OK:2  SKIP:0  FAIL:0
