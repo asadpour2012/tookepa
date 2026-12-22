@@ -1,7 +1,8 @@
 # Tookepa — Universal Personal Insight Profile Data Contract
 
-**Status:** Proposed domain contract — pending review
+**Status:** Proposed domain contract — detailed review pending
 **Date:** 2026-12-22
+**Architecture decisions:** D1–D10 approved by the founder on 2026-12-22
 **Scope:** Universal identity, personal insight, provenance, consent, authorization, and API contract
 **Audience:** All current and future Tookepa audiences
 
@@ -10,7 +11,7 @@
 - `TOOKEPA_PROFILE_UX.md`
 - `TOOKEPA_PROFILE_DATA_AUDIT.md`
 
-> This document defines the universal logical contract for understanding individuals across different life stages, roles, and contexts. It does not prescribe Prisma models, database columns, migrations, or production API implementation.
+> This document defines the universal logical contract for understanding individuals across different life stages, roles, and contexts. Architecture decisions D1–D10 have been approved. The detailed data contract remains subject to review. This document does not prescribe Prisma models, database columns, migrations, or production API implementation.
 
 ---
 

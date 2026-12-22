@@ -1,15 +1,15 @@
-# MSG-SEED: 6d719748
+# MSG-SEED: 498ca27d
 [APPLY]
 
-# PATCH_ID: 612
+# PATCH_ID: 615
 
-[P612] [NEW]  TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md
-  [OK]   created (11121 chars)
+[P615] [NEW]  TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
+  [OK]   created (19037 chars)
 
 ============================================================
-PATCH_ID: 612  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 615  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0612-20261222-212456.txt
+[ARCH] _work\applied\P0615-20261222-213459.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,15 +21,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 9 files
+MODIFIED: 8 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
+  TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md
+  TOOKEPA_PROFILE_DATA_CONTRACT.md
   _work/.patch_id
   _work/output.txt
-  TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md
-  TOOKEPA_PROFILE_DATA_AUDIT.md
-  TOOKEPA_PROFILE_DATA_CONTRACT.md
-  TOOKEPA_PROFILE_UX.md
+  TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
   apps/frontend/scripts/i18n-warning-baseline.json
-TOTAL FILES: 244
-LAST: P612  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 245
+LAST: P615  OK:1  SKIP:0  FAIL:0
