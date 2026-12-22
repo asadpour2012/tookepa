@@ -241,6 +241,7 @@ export default function DashboardLayout({
   const { locale, direction } = useLocale();
   const isPersian = locale === 'fa';
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
   useEffect(() => {
     if (pathname === '/profile' || pathname.startsWith('/profile/')) {
@@ -271,40 +272,89 @@ export default function DashboardLayout({
             <span>Tookepa</span>
           </Link>
 
-          <div className="flex flex-row-reverse shrink-0 items-center gap-3 sm:gap-4">
+          <div className="flex flex-row-reverse shrink-0 items-center gap-0">
             <Link
               href="/profile"
+              dir={direction}
               title={label('حساب کاربری')}
-              className="flex shrink-0 items-center gap-2 rounded-full transition hover:bg-white/10"
+              className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-2 text-right"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-[#83205e] text-sm font-bold">T</span>
-              <span className="hidden text-start text-xs sm:block">
-                <span className="block font-bold">{label('حساب کاربری')}</span>
-                <span className="mt-0.5 block text-[10px] text-white/70">Tookepa</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-[#83205e] text-sm font-bold">T</span>
+              <span className="hidden text-right text-xs sm:block">
+                <span className="block text-right font-bold">{label('حساب کاربری')}</span>
+                <span className="mt-0.5 block text-right text-[10px] text-white/70">Tookepa</span>
               </span>
             </Link>
 
             <LanguageSwitcher />
 
-            <span
-              role="img"
-              aria-label="Notifications"
-              title="Notifications"
-              className="flex h-9 w-9 items-center justify-center text-white"
-            >
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
-                <path d="M10 21h4" />
-              </svg>
-            </span>
+            <div className="relative flex shrink-0 items-center">
+              <button
+                type="button"
+                aria-label={isPersian ? 'اعلان‌ها' : 'Notifications'}
+                title={isPersian ? 'اعلان‌ها' : 'Notifications'}
+                aria-expanded={isNotificationsOpen}
+                aria-haspopup="true"
+                onClick={() => setIsNotificationsOpen((open) => !open)}
+                className="flex h-7 w-7 items-center justify-center rounded-full text-white transition hover:bg-white/10"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                  <path d="M10 21h4" />
+                </svg>
+              </button>
+
+              {isNotificationsOpen && (
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="absolute end-3 top-[calc(100%+4px)] z-[61] h-2 w-2 rotate-45 border-l border-t border-[#d4d8e0] bg-[#eef0f4]"
+                  />
+                  <div
+                    dir={direction}
+                    role="status"
+                    aria-live="polite"
+                    className={`absolute ${direction === 'rtl' ? 'right-0' : 'left-0'} top-full z-[60] mt-2 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-md border border-[#d4d8e0] bg-[#eef0f4] p-4 text-[#202633] shadow-md sm:w-80`}
+                  >
+                    <div className="flex items-center gap-2 border-b border-[#d4d8e0] pb-3">
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#0862d9]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                        <path d="M10 21h4" />
+                      </svg>
+                      <span className="text-xs font-bold">
+                        {isPersian ? 'اعلان‌ها' : 'Notifications'}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col items-center px-2 py-6 text-center">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#8791a2]">
+                        <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5z" />
+                          <path d="M8 9h8M8 13h5" />
+                          <path d="m15.5 17 1.5 1.5 3-3" />
+                        </svg>
+                      </div>
+                      <p dir={direction} className="w-full text-center text-xs font-semibold">
+                        {isPersian ? 'پیامی برای نمایش وجود ندارد' : 'No messages to display'}
+                      </p>
+                      <p dir={direction} className="mt-1 w-full text-center text-[11px] text-[#737d8d]">
+                        {isPersian
+                          ? 'پیام‌های دریافتی شما در این قسمت نمایش داده می‌شوند.'
+                          : 'Your received messages will appear here.'}
+                      </p>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
 
             <span
               role="img"
               aria-label="Power"
               title="Power"
-              className="flex h-9 w-9 items-center justify-center text-[#ff4545]"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#ff4545] transition hover:bg-white/10"
             >
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2v10" />
                 <path d="M5.6 5.6a9 9 0 1 0 12.8 0" />
               </svg>

@@ -57,13 +57,13 @@ export function LanguageSwitcher({
       <button
         type="button"
         onClick={() => setIsOpen((open) => !open)}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+        className="inline-flex h-7 w-7 items-center justify-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
         aria-label={languageLabel}
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
         <svg
-          className="h-5 w-5"
+          className="h-4 w-4"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -81,10 +81,15 @@ export function LanguageSwitcher({
       </button>
 
       {isOpen && (
-        <div
+        <>
+          <span
+            aria-hidden="true"
+            className="absolute end-3 top-[calc(100%+4px)] z-[61] h-2 w-2 rotate-45 border-l border-t border-[#d4d8e0] bg-[#eef0f4]"
+          />
+          <div
           role="menu"
           aria-label={languageLabel}
-          className="absolute end-0 top-full z-[60] mt-2 min-w-36 overflow-hidden rounded-xl border border-white/10 bg-[#24183f]/95 p-1.5 shadow-xl shadow-black/25 backdrop-blur-xl"
+          className="absolute end-0 top-full z-[60] mt-2 min-w-36 overflow-hidden rounded-md border border-[#d4d8e0] bg-[#eef0f4] p-1.5 text-[#202633] shadow-md"
         >
           {locales.map((item) => {
             const isActive = locale === item;
@@ -99,16 +104,16 @@ export function LanguageSwitcher({
                   setLocale(item as Locale);
                   setIsOpen(false);
                 }}
-                className={`flex w-full items-center justify-between gap-4 rounded-lg px-3 py-2.5 text-sm transition ${
+                className={`flex w-full items-center justify-between gap-4 rounded px-3 py-2.5 text-xs transition ${
                   isActive
-                    ? 'text-white'
-                    : 'text-white/70 hover:bg-white/5 hover:text-white'
+                    ? 'bg-white font-semibold text-[#202633]'
+                    : 'text-[#303846] hover:bg-white hover:text-[#202633]'
                 }`}
               >
                 <span>{localeLabels[item]}</span>
                 {isActive && (
                   <svg
-                    className="h-4 w-4 shrink-0 text-white"
+                    className="h-4 w-4 shrink-0 text-[#0862d9]"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -123,7 +128,8 @@ export function LanguageSwitcher({
               </button>
             );
           })}
-        </div>
+          </div>
+        </>
       )}
     </div>
   );
