@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { logout } from '@/lib/auth';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 import { useLocale } from '@/i18n/LocaleProvider';
 
@@ -238,10 +239,12 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const { locale, direction } = useLocale();
   const isPersian = locale === 'fa';
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (pathname === '/profile' || pathname.startsWith('/profile/')) {
@@ -348,17 +351,80 @@ export default function DashboardLayout({
               )}
             </div>
 
-            <span
-              role="img"
-              aria-label="Power"
-              title="Power"
+            <button
+              type="button"
+              aria-label={isPersian ? 'خروج از حساب کاربری' : 'Log out'}
+              title={isPersian ? 'خروج از حساب کاربری' : 'Log out'}
+              onClick={() => setIsLogoutConfirmOpen(true)}
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#ff4545] transition hover:bg-white/10"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2v10" />
                 <path d="M5.6 5.6a9 9 0 1 0 12.8 0" />
               </svg>
-            </span>
+            </button>
+
+            {isLogoutConfirmOpen && (
+              <div
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+                dir={direction}
+              >
+                <section
+                  role="alertdialog"
+                  aria-modal="true"
+                  aria-labelledby="logout-dialog-title"
+                  aria-describedby="logout-dialog-description"
+                  className="w-full max-w-sm rounded-xl border border-[#d4d8e0] bg-white p-5 text-[#252b38] shadow-2xl"
+                >
+                  <div className="mb-4 flex justify-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[#e04444]">
+                      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 2v10" />
+                        <path d="M5.6 5.6a9 9 0 1 0 12.8 0" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <h2
+                    id="logout-dialog-title"
+                    className="text-center text-sm font-bold"
+                  >
+                    {isPersian ? 'تأیید خروج از حساب کاربری' : 'Confirm logout'}
+                  </h2>
+
+                  <p
+                    id="logout-dialog-description"
+                    className="mt-3 text-center text-xs leading-6 text-[#687386]"
+                  >
+                    {isPersian
+                      ? 'آیا از خروج حساب کاربری خود مطمئن هستید؟'
+                      : 'Are you sure you want to log out of your account?'}
+                  </p>
+
+                  <div className="mt-6 flex items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsLogoutConfirmOpen(false);
+                        logout();
+                        router.replace('/login');
+                      }}
+                      className="min-w-24 rounded-lg bg-[#0862d9] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0754ba]"
+                    >
+                      {isPersian ? 'بله، خارج شو' : 'Yes, log out'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsLogoutConfirmOpen(false)}
+                      className="min-w-24 rounded-lg border border-[#d4d8e0] bg-white px-4 py-2.5 text-xs font-semibold text-[#303846] transition hover:bg-[#f3f5f8]"
+                    >
+                      {isPersian ? 'خیر' : 'No'}
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,15 +1,17 @@
-# MSG-SEED: 021d5e6d
+# MSG-SEED: 86c9eee9
 [APPLY]
 
-# PATCH_ID: 592
+# PATCH_ID: 593
 
-[P592] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
-  [OK]   [1/1] applied
+[P593] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
+  [OK]   [1/3] applied
+  [OK]   [2/3] applied
+  [OK]   [3/3] applied
 
 ============================================================
-PATCH_ID: 592  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 593  |  OK: 3  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0592-20261222-183027.txt
+[ARCH] _work\applied\P0593-20261222-183457.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,12 +23,9 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 6 files
-  .idea/workspace.xml
+MODIFIED: 3 files
   PROJECT_CONTEXT.md
   _work/.patch_id
-  _work/output.txt
   apps/frontend/src/app/(dashboard)/layout.tsx
-  apps/frontend/src/i18n/LanguageSwitcher.tsx
 TOTAL FILES: 239
-LAST: P592  OK:1  SKIP:0  FAIL:0
+LAST: P593  OK:3  SKIP:0  FAIL:0
