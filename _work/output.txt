@@ -1,23 +1,17 @@
-# MSG-SEED: 1669fc5f
+# MSG-SEED: b4f2b588
 [APPLY]
 
-# PATCH_ID: 672
+# PATCH_ID: 676
 
-[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
+[P676] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts
   [OK]   [1/1] applied
-[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
-  [OK]   [1/1] applied
-[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
-  [OK]   [1/1] applied
-[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-dialogue-manager.ts
-  [OK]   [1/1] applied
-[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts
+[P676] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 672  |  OK: 5  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 676  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0672-20261223-202820.txt
+[ARCH] _work\applied\P0676-20261223-205529.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -29,13 +23,18 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 7 files
+MODIFIED: 12 files
+  .idea/workspace.xml
   PROJECT_CONTEXT.md
-  apps/backend/src/modules/discovery/domain/discovery-dialogue-manager.ts
+  _work/output.txt
+  apps/backend/src/modules/discovery/discovery.module.ts
+  apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
   apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts
-  apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
-  apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
+  apps/backend/src/modules/discovery/domain/discovery.types.ts
+  apps/backend/tsconfig.build.tsbuildinfo
+  apps/backend/src/modules/discovery/domain/discovery-profile-mapper.spec.ts
+  apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
   apps/frontend/src/components/shared/FloatingAssistant.tsx
   tookepa.zip
-TOTAL FILES: 265
-LAST: P672  OK:5  SKIP:0  FAIL:0
+TOTAL FILES: 267
+LAST: P676  OK:2  SKIP:0  FAIL:0

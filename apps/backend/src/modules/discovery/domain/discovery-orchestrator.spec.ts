@@ -17,7 +17,7 @@ function setup() {
     dialogue,
     context,
   );
-  return { orchestrator, repository };
+  return { orchestrator, repository, context, dialogue };
 }
 
 function start(
@@ -141,6 +141,80 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       validity: 'CURRENT',
     });
     expect(result.state.stage).toBe('S3');
+  });
+
+  it('does not infer profile self-reporting from equal Account and Subject identifiers', () => {
+    const { orchestrator } = setup();
+    start(orchestrator);
+
+    orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'continue-1',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'CONTINUE' },
+    });
+
+    orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'intent-1',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'ANSWER', value: 'شناخت مسیر' },
+    });
+
+    const result = orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'context-1',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'ANSWER', value: 'شرایط فعلی' },
+    });
+
+    expect(result.answers[1]).toMatchObject({
+      questionId: 'Q-CONTEXT-01',
+      subjectId: 'user-1',
+      actorId: 'user-1',
+      contributorId: null,
+      sourceType: 'UNKNOWN',
+    });
+  });
+
+  it('does not infer proxy attribution merely because Actor and Subject IDs differ', () => {
+    const { context, dialogue } = setup();
+
+    const aggregate = {
+      state: {
+        sessionId: 'proxy-session',
+        stage: 'S3',
+        status: 'ACTIVE',
+        respondentId: 'parent-1',
+        subjectId: 'child-1',
+        thirdPartyAuthorization: null,
+        summaryReview: 'PENDING',
+      },
+      answers: [],
+      clarificationCount: 0,
+      summary: null,
+    } as const;
+
+    const result = context.record(
+      aggregate,
+      {
+        commandId: 'context-proxy',
+        actorId: 'parent-1',
+        status: 'ANSWERED',
+        value: 'شرایط فعلی',
+      },
+    );
+
+    expect(result.answers[0]).toMatchObject({
+      questionId: 'Q-CONTEXT-01',
+      subjectId: 'child-1',
+      actorId: 'parent-1',
+      contributorId: null,
+      sourceType: 'UNKNOWN',
+    });
   });
 
   it('keeps respondent intent self-reported while blocking third-party discovery', () => {

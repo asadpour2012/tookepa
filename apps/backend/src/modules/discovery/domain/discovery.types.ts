@@ -32,7 +32,7 @@ export interface DiscoveryAnswerRecord {
   subjectId: string | null;
   respondentId: string;
   actorId: string;
-  contributorId: string;
+  contributorId: string | null;
   status: DiscoveryAnswerStatus;
   value?: string | string[];
   sourceType: DiscoveryDataSource;

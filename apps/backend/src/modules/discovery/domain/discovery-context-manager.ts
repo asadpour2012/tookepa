@@ -54,11 +54,22 @@ export class DiscoveryContextManager {
       ? aggregate.state.respondentId
       : aggregate.state.subjectId;
 
-    const sourceType = !answerSubjectId
-      ? 'UNKNOWN'
-      : answerSubjectId === input.actorId
-        ? 'SELF_REPORTED'
-        : 'PROXY_REPORTED';
+    // Account/Actor IDs and Profile Subject IDs belong to different
+    // identity domains. Never infer profile attribution by comparing them.
+    // Respondent-scoped answers concern the authenticated respondent's own
+    // request; profile-scoped answers remain unattributed until a trusted
+    // identity/authorization resolver is introduced.
+    const respondentSelfReport =
+      respondentScoped &&
+      aggregate.state.respondentId === input.actorId;
+
+    const sourceType = respondentSelfReport
+      ? 'SELF_REPORTED'
+      : 'UNKNOWN';
+
+    const contributorId = respondentSelfReport
+      ? input.actorId
+      : null;
 
     const answers = aggregate.answers.map((answer) => {
       if (answer.questionId === questionId) {
@@ -92,7 +103,7 @@ export class DiscoveryContextManager {
       subjectId: answerSubjectId,
       respondentId: aggregate.state.respondentId,
       actorId: input.actorId,
-      contributorId: input.actorId,
+      contributorId,
       status: input.status,
       ...(input.value === undefined
         ? {}
