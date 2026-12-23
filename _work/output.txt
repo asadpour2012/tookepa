@@ -1,15 +1,19 @@
-# MSG-SEED: a3dc1ed3
+# MSG-SEED: 4ec30a3a
 [APPLY]
 
-# PATCH_ID: 626
+# PATCH_ID: 627
 
-[P626] [NEW]  TOOKEPA_PROFILE_REVIEW_REGISTER.md
-  [OK]   created (21566 chars)
+[P627] [EDIT] apps/backend/src/modules/auth/auth.service.integration.spec.ts
+  [OK]   [1/1] applied
+[P627] [EDIT] apps/backend/src/modules/auth/auth.service.integration.spec.ts
+  [OK]   [1/1] applied
+[P627] [EDIT] apps/backend/src/modules/auth/auth.service.integration.spec.ts
+  [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 626  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 627  |  OK: 3  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0626-20261223-095259.txt
+[ARCH] _work\applied\P0627-20261223-095557.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,13 +25,9 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 7 files
-  .idea/workspace.xml
+MODIFIED: 3 files
   PROJECT_CONTEXT.md
-  TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md
   _work/.patch_id
-  _work/output.txt
-  TOOKEPA_PROFILE_PHYSICAL_DATA_DESIGN.md
-  TOOKEPA_PROFILE_REVIEW_REGISTER.md
+  apps/backend/src/modules/auth/auth.service.integration.spec.ts
 TOTAL FILES: 250
-LAST: P626  OK:1  SKIP:0  FAIL:0
+LAST: P627  OK:3  SKIP:0  FAIL:0

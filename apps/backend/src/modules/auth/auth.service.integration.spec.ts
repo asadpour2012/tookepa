@@ -16,6 +16,7 @@ let service: AuthServiceType | undefined;
 let prisma: PrismaServiceType | undefined;
 let phoneSequence = 0;
 const sentCodes = new Map<string, string>();
+const sentCodeCounts = new Map<string, number>();
 
 function nextPhone(): string {
   phoneSequence += 1;
@@ -69,6 +70,7 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
     const provider: OtpProvider = {
       send: async (phone, code) => {
         sentCodes.set(phone, code);
+        sentCodeCounts.set(phone, (sentCodeCounts.get(phone) ?? 0) + 1);
       },
     };
 
@@ -234,6 +236,41 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
 
     expect(challenge?.attempts).toBe(1);
     expect(challenge?.consumedAt).toBeNull();
+  });
+
+  it('serializes concurrent OTP requests and enforces the per-phone rate limit', async () => {
+    const phone = nextPhone();
+
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: 4 }, () => getService().requestOtp(phone)),
+    );
+
+    const fulfilled = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+    const rejected = outcomes.filter((outcome) => outcome.status === 'rejected');
+
+    expect(fulfilled).toHaveLength(3);
+    expect(rejected).toHaveLength(1);
+
+    if (rejected[0]?.status === 'rejected') {
+      expect(rejected[0].reason).toBeInstanceOf(HttpException);
+      expect((rejected[0].reason as HttpException).getStatus())
+        .toBe(HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    expect(sentCodeCounts.get(phone)).toBe(3);
+
+    const rate = await getPrisma().client.orm.public.OtpRateLimit
+      .where({ phone })
+      .first();
+
+    expect(rate?.requestCount).toBe(3);
+    expect(rate?.blockedUntil).toBeInstanceOf(Date);
+
+    const outstandingChallenge = await getPrisma().client.orm.public.OtpChallenge
+      .where({ phone, consumedAt: null })
+      .first();
+
+    expect(outstandingChallenge).toBeTruthy();
   });
 
   it('serializes concurrent verification attempts and grants welcome credit only once', async () => {
