@@ -1057,3 +1057,132 @@ P623 اطلاعات ساختاری و وضعیت داده محیط توسعه ر
 - قرارداد منطقی Profile تصویب شده، اما طرح فیزیکی P622 همچنان نیازمند بازبینی فنی و تأیید جداگانه است.
 
 **محدودیت اجرایی:** در P623 هیچ تغییر Prisma، Migration، دیتابیس، API، کد یا داده انجام نشده است.
+
+### 19.13. نتایج تکمیلی ممیزی P623
+
+این بخش ادامه مستقیم بررسی‌های قبلی است و نتایج زیر بر اساس فایل‌های شاخه GitHub `dev` و شواهد ارائه‌شده در همین ممیزی ثبت می‌شود. این بررسی Read-only بوده است.
+
+#### 19.13.1. منشأ ایندکس‌های WalletTransaction
+
+در فایل:
+
+`apps/backend/migrations/app/20261217T1524_add_wallet_foundation/migration.ts`
+
+دو ایندکس زیر تعریف شده‌اند:
+
+- `WalletTransaction_walletId_createdAt_idx_5931d2fb` روی `(walletId, createdAt)`
+- `WalletTransaction_walletId_idx_2e003173` روی `(walletId)`
+
+بنابراین منشأ هر دو ایندکس، Migration مستقل Wallet در تاریخ 2026-12-17 است، نه Migration اولیه.
+
+هر دو ایندکس در Snapshot مقصد همین Migration نیز وجود دارند.
+
+نکته حل‌نشده: خروجی قبلی `git grep` محلی، ایندکس مستقل `walletId` را نشان نداده بود؛ درحالی‌که تعریف آن در نسخه GitHub بررسی‌شده وجود دارد. علت اختلاف نسخه محلی و نسخه GitHub بدون بررسی وضعیت دقیق فایل محلی در همان زمان قطعی نیست. از این اختلاف نباید نتیجه‌ای درباره tracked/untracked بودن فایل گرفت.
+
+#### 19.13.2. تطبیق چهار Snapshot
+
+زنجیره Snapshotها بر اساس `migration.json`:
+
+| Migration | Snapshot مقصد |
+|---|---|
+| `20261212T1753_init` | `de0326a8209b6a1a2663b6c532079b8e86f21dae6728979fa9cb63826a867b5e` |
+| `20261212T1810_init` | `7a07ac7a6f2fc618f73542210f9e80a91979d85b890e9db655bd8ba81e93704a` |
+| `20261215T2038_add_otp_persistence` | `02842a4c8c5143e583b6ebcc930ef89e8eb0b2cb6ccb63970ac4aac6aa4961fb` |
+| `20261217T1524_add_wallet_foundation` | `2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326` |
+
+نتایج:
+
+- پنج ایندکس Assessment، ChildProfile، Report، Response و Subscription در Snapshot مربوط به Migration اولیه دامنه وجود دارند.
+- ایندکس‌های WalletTransaction در Snapshot مقصد Migration کیف پول ظاهر می‌شوند.
+- `apps/backend/src/prisma/contract.json` با محتوای Snapshot نهایی `2bc9d8a1...` در مقایسه JSON برابر است.
+- `profileHash` چهار Snapshot یکسان است؛ این مقدار به‌تنهایی شناسه نسخه فیزیکی نیست.
+
+نتیجه: Snapshot نهایی کیف پول با قرارداد Storage تولیدشده فعلی تطبیق دارد و اختلاف محتوایی در مقایسه انجام‌شده مشاهده نشد.
+
+#### 19.13.3. معنای temporal.UpdatedAt
+
+در `contract.prisma` فیلدهای زیر از `temporal.UpdatedAt` استفاده می‌کنند:
+
+- `User.updatedAt`
+- `OtpRateLimit.updatedAt`
+- `Wallet.updatedAt`
+
+در قرارداد تولیدشده `contract.d.ts` برای این فیلدها رفتارهای زیر ثبت شده است:
+
+- `onCreate: timestampNow`
+- `onUpdate: timestampNow`
+
+بنابراین `temporal.UpdatedAt` علاوه بر نوع زمانی، رفتار تولید مقدار در زمان ایجاد و به‌روزرسانی Mutationهای ORM را نیز تعریف می‌کند.
+
+Migrationهای بررسی‌شده ستون‌ها را با نوع `timestamptz(3) NOT NULL` ایجاد می‌کنند. در عملیات بررسی‌شده، Trigger دیتابیسی متناظر مشاهده نشده است.
+
+نتیجه: رفتار `onUpdate` را نباید تضمین PostgreSQL برای تغییر مستقیم SQL تلقی کرد؛ این رفتار در قرارداد اجرایی ORM تعریف شده است.
+
+#### 19.13.4. بررسی هم‌زمانی OTP و Wallet
+
+**OTP و درخواست کد**
+
+در `apps/backend/src/modules/auth/auth.service.ts`، مسیر `requestOtp` از Transaction و قفل `forUpdate()` روی رکورد `OtpRateLimit` استفاده می‌کند.
+
+این طراحی برای هماهنگ‌کردن درخواست‌های هم‌زمان یک شماره تلفن در نظر گرفته شده است.
+
+بااین‌حال، تست Integration مستقل برای چند درخواست هم‌زمان `requestOtp` در فایل‌های بررسی‌شده مشاهده نشد.
+
+**OTP و تأیید کد**
+
+در مسیر `verifyOtp`، چالش مصرف‌نشده داخل Transaction با `forUpdate()` قفل می‌شود و بررسی، افزایش attempts و مصرف چالش در همان Transaction انجام می‌شوند.
+
+تست Integration زیر در `apps/backend/src/modules/auth/auth.service.integration.spec.ts` وجود دارد:
+
+`serializes concurrent verification attempts and grants welcome credit only once`
+
+این تست دو درخواست هم‌زمان تأیید OTP را بررسی می‌کند و انتظار دارد فقط یکی موفق شود و اعتبار خوشامدگویی فقط یک بار ثبت شود.
+
+شرط اجرای تست:
+
+- فعال‌سازی با `RUN_OTP_INTEGRATION=true`
+- استفاده از دیتابیس مستقل `tookepa_otp_test`
+- عدم اجرا روی دیتابیس توسعه `tookepa_dev`
+
+در این ممیزی، کد تست بررسی شده ولی تست اجرا نشده است.
+
+**Wallet**
+
+فایل `apps/backend/src/modules/wallet/wallet.service.spec.ts` چهار تست مستقیم دارد.
+
+در سرویس Wallet، کلید ثابت زیر برای اعتبار خوشامدگویی استفاده می‌شود:
+
+`welcome-credit:<userId>:v1`
+
+قید Unique روی `idempotencyKey` از ثبت دو تراکنش با یک کلید یکسان جلوگیری می‌کند.
+
+بااین‌حال، تست هم‌زمانی مستقلی برای فراخوانی مستقیم `grantWelcomeCredit` مشاهده نشد. مسیر فعلی OTP از Transaction و قفل‌گذاری استفاده می‌کند، اما رفتار متد Wallet در فراخوانی‌های هم‌زمان مستقل هنوز اثبات نشده است.
+
+موارد باز:
+
+1. تست هم‌زمانی مستقل برای `requestOtp`.
+2. تست هم‌زمانی مستقل برای `grantWelcomeCredit`.
+3. تعیین رفتار مطلوب Wallet در برخورد Unique و تبدیل آن به نتیجه Idempotent، در صورت نیاز به فراخوانی مستقل.
+4. تست عملیات عمومی Debit/Credit پس از طراحی و پیاده‌سازی آن‌ها؛ این عملیات در سرویس فعلی بررسی‌شده وجود ندارند.
+
+#### 19.13.5. جمع‌بندی وضعیت
+
+| موضوع | نتیجه |
+|---|---|
+| منشأ دو ایندکس WalletTransaction | مشخص شد؛ Migration کیف پول |
+| زنجیره چهار Snapshot | مشخص و تطبیق شد |
+| قرارداد Storage فعلی و Snapshot نهایی | برابر |
+| معنای temporal.UpdatedAt | رفتار onCreate و onUpdate در ORM |
+| قفل‌گذاری تأیید OTP | در کد وجود دارد |
+| تست هم‌زمانی تأیید OTP | وجود دارد؛ اجرا نشده |
+| تست هم‌زمانی درخواست OTP | شکاف تست |
+| تست هم‌زمانی مستقل Wallet | شکاف تست |
+
+#### 19.13.6. اقدامات باقی‌مانده
+
+- تعیین علت اختلاف خروجی Git محلی با نسخه GitHub درباره ایندکس Wallet.
+- تکمیل تست‌های هم‌زمانی OTP و Wallet در محیط تست مستقل.
+- بررسی Idempotency مستقل Wallet پیش از توسعه عملیات عمومی مالی.
+- بررسی Query Plan و بار واقعی پیش از تصمیم درباره حذف ایندکس‌های هم‌پوشان.
+
+**محدودیت اجرایی:** این الحاقیه صرفاً نتایج ممیزی را ثبت می‌کند. هیچ تغییر Prisma، Migration، دیتابیس، API، کد یا داده‌ای انجام نشده است.
