@@ -780,3 +780,280 @@ P621 تطبیق Read-only مدل مفهومی C1 تا C10 را با قراردا
 **خروجی:** شکاف‌های معماری و تعارض C7 مستند شدند؛ قرارداد داده تفصیلی در سند مستقل تکمیل شده است.
 
 **محدودیت:** هیچ تغییر Prisma، Migration، دیتابیس، API، کد یا داده‌ای انجام نشده است. وضعیت واقعی تعداد و محتوای رکوردها همچنان نیازمند بررسی جداگانه است.
+
+---
+
+## 19. الحاقیه P623 — بررسی زنده دیتابیس، قرارداد Prisma و وضعیت Migration
+
+- تاریخ: 2026-12-23
+- مبنای Git گزارش‌شده: `082e2de (HEAD -> dev, origin/dev) 14051002:RoadMap`
+- نوع بررسی: Read-only؛ بررسی ساختار دیتابیس توسعه، تعداد رکوردها، قیود، ایندکس‌ها و مدل‌های قرارداد Prisma
+- منبع شواهد دیتابیس: خروجی Queryهای اجراشده توسط مالک پروژه و ارائه‌شده در همین مرحله
+- محدودیت: ممیز مستقیماً به دیتابیس محلی متصل نشده است؛ نتایج بر اساس خروجی‌های ارائه‌شده ثبت می‌شوند.
+- نتیجه اجرایی: هیچ Migration، تغییر Prisma، تغییر دیتابیس، API، کد یا داده‌ای انجام نشده است.
+
+### 19.1. مسیر واقعی Migration — بررسی قبلی و تأیید مجدد
+
+**این موضوع قبلاً در P615 بررسی و مستند شده است و نباید دوباره به‌عنوان کار انجام‌نشده درخواست شود.**
+
+مسیر Migrationهای برنامه:
+
+`apps/backend/migrations/app/`
+
+فایل‌های بررسی‌شده در ممیزی قبلی:
+
+- `apps/backend/migrations/app/20261212T1753_init/migration.ts`
+- `apps/backend/migrations/app/20261212T1810_init/migration.ts`
+- `apps/backend/migrations/app/20261215T2038_add_otp_persistence/migration.ts`
+- `apps/backend/migrations/app/20261217T1524_add_wallet_foundation/migration.ts`
+
+در بررسی امروز، محتویات پوشه زیر نیز مشاهده شد:
+
+`apps/backend/src/prisma/`
+
+فایل‌های موجود در آن:
+
+- `contract.d.ts`
+- `contract.json`
+- `contract.prisma`
+- `db.ts`
+- `prisma.module.ts`
+- `prisma.service.ts`
+- `schema.prisma`
+
+این پوشه محل Migrationها نیست؛ نبود پوشه Migration در `src/prisma` نباید با نامشخص بودن مسیر واقعی Migration اشتباه گرفته شود.
+
+**قاعده جلوگیری از دوباره‌کاری:** پیش از درخواست هر بررسی جدید درباره مسیر Migration، ابتدا بخش 5 این سند و این بخش بررسی شود. مسیر فوق و چهار Migration نام‌برده‌شده قبلاً شناسایی شده‌اند. فقط اگر تغییر جدیدی در ساختار مخزن یا Migrationها گزارش شد، بررسی تکمیلی لازم است.
+
+### 19.2. وضعیت Git و فایل‌های محلی
+
+وضعیت گزارش‌شده در 2026-12-23:
+
+- شاخه: `dev`
+- آخرین Commit: `082e2de`
+- `HEAD` و `origin/dev` برابر گزارش شده‌اند.
+- وضعیت Working Tree:
+
+  - `.idea/workspace.xml` دارای تغییر محلی است.
+  - `TOOKEPA_PROFILE_PHYSICAL_DATA_DESIGN.md` فایل جدید و Untracked است.
+
+نکات نگهداری:
+
+- تغییر محلی `.idea/workspace.xml` نباید بازگردانی یا بازنویسی شود.
+- فایل `TOOKEPA_PROFILE_PHYSICAL_DATA_DESIGN.md` سند طراحی فیزیکی پیشنهادی P622 است و در وضعیت Git گزارش‌شده هنوز Untracked بوده است.
+- Untracked بودن سند به معنی حذف یا نامعتبر بودن محتوای آن نیست.
+- این ممیزی نباید بدون درخواست مالک، فایل طراحی فیزیکی را Commit، حذف یا جایگزین کند.
+
+### 19.3. وضعیت تصمیم‌های معماری P621 و P622
+
+- قرارداد منطقی جامع Profile در P621/P622 به تأیید بنیان‌گذار رسیده است.
+- این تأیید فقط ناظر بر قرارداد منطقی دامنه است.
+- سند `TOOKEPA_PROFILE_PHYSICAL_DATA_DESIGN.md` در P622 ایجاد شده و وضعیت آن Proposed Physical Architecture — Pending Technical Review and Separate Founder Approval است.
+- طراحی فیزیکی هنوز مجوز اجرای Migration یا تغییر مدل Prisma محسوب نمی‌شود.
+- هیچ‌یک از نتایج پروفایل‌سازی P623 به‌تنهایی مجوز تغییر ساختار فیزیکی نیست.
+
+### 19.4. جداول و تعداد رکوردهای دیتابیس توسعه
+
+جداول عمومی مشاهده‌شده:
+
+`Assessment`, `ChildProfile`, `Invite`, `Job`, `OtpChallenge`, `OtpRateLimit`, `Report`, `Response`, `Score`, `Subscription`, `User`, `Wallet`, `WalletTransaction`
+
+تعداد رکوردهای گزارش‌شده:
+
+| جدول | تعداد |
+|---|---:|
+| Assessment | 0 |
+| ChildProfile | 0 |
+| Invite | 0 |
+| Job | 0 |
+| OtpChallenge | 11 |
+| OtpRateLimit | 1 |
+| Report | 0 |
+| Response | 0 |
+| Score | 0 |
+| Subscription | 0 |
+| User | 1 |
+| Wallet | 1 |
+| WalletTransaction | 1 |
+
+Role تنها User موجود در خروجی، `STUDENT` گزارش شده است.
+
+**نتیجه مهم:** در دیتابیس توسعه فعلی هیچ رکوردی از ChildProfile، Assessment، Report، Response یا Score وجود ندارد. بنابراین در این محیط امکان اعتبارسنجی نگاشت داده تاریخی، تشخیص مالک واقعی Assessmentها، بررسی داده‌های تکراری یا تعیین Subject واقعی گزارش‌های قدیمی وجود ندارد.
+
+صفر بودن داده در محیط توسعه، دلیل بر نبود نیاز دامنه‌ای یا غیرضروری بودن موجودیت‌های قرارداد هدف نیست.
+
+### 19.5. ساختار ستون‌های مهم گزارش‌شده
+
+| جدول | ستون‌های مشاهده‌شده |
+|---|---|
+| User | `id`, `phone`, `role`, `createdAt`, `updatedAt` |
+| ChildProfile | `id`, `parentId`, `name`, `birthYear`, `band`, `consentText`, `consentAt`, `createdAt` |
+| Assessment | `id`, `userId`, `band`, `formId`, `status`, `startedAt`, `completedAt` |
+| Response | `id`, `assessmentId`, `itemId`, `valueNum`, `valueText`, `answeredAt` |
+| Score | `id`, `assessmentId`, `dimension`, `value`, `algorithmVersion` |
+| Report | `id`, `assessmentId`, `userId`, `payload`, `status`, `algorithmVersion`, `modelVersion`, `toneProfileId`, `createdAt` |
+
+سایر ستون‌های Wallet و OTP نیز در بررسی ساختاری قبلی ثبت شده‌اند.
+
+### 19.6. تطبیق Constraints و روابط
+
+روابط خارجی گزارش‌شده:
+
+- `Assessment.userId` → `User.id`
+- `ChildProfile.parentId` → `User.id`
+- `Report.assessmentId` → `Assessment.id`
+- `Report.userId` → `User.id`
+- `Response.assessmentId` → `Assessment.id`
+- `Score.assessmentId` → `Assessment.id`
+- `Subscription.userId` → `User.id`
+- `Wallet.userId` → `User.id`
+- `WalletTransaction.walletId` → `Wallet.id`
+
+قیود یکتایی گزارش‌شده:
+
+- `User.phone`
+- `OtpRateLimit.phone`
+- `Report.assessmentId`
+- `Wallet.userId`
+- `WalletTransaction.idempotencyKey`
+
+برای `Invite` و `Response.itemId` در خروجی بررسی‌شده Foreign Key مشاهده نشده است.
+
+Check Constraintهای گزارش‌شده:
+
+- Role: `STUDENT`, `PARENT`, `SCHOOL`, `ADMIN`
+- Band: `BAND_7_10`, `BAND_11_14`, `BAND_15_18`
+- Assessment Status: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`
+- Report Status: `PENDING`, `GENERATED`, `PAID`, `FAILED`
+- Invite Role: `PARENT`, `SCHOOL`
+- Invite Status: `PENDING`, `APPROVED`, `REJECTED`
+- WalletTransaction Type: `CREDIT`, `DEBIT`
+
+مقادیر NOT NULL که ابزار Query به شکل Constraintهای نام‌گذاری‌شده `2200_..._not_null` نمایش داده است، نباید با Check Constraintهای کسب‌وکاری اشتباه گرفته شوند.
+
+### 19.7. تطبیق ایندکس‌های دیتابیس زنده با contract.prisma
+
+ایندکس‌های گزارش‌شده در دیتابیس:
+
+- Assessment: Primary Key و `Assessment.userId`
+- ChildProfile: Primary Key و `ChildProfile.parentId`
+- Report: Primary Key، Unique روی `assessmentId` و ایندکس `userId`
+- Response: Primary Key، ایندکس `assessmentId` و ایندکس ترکیبی `(assessmentId, itemId)`
+- Score: Primary Key و ایندکس `assessmentId`
+- Subscription: Primary Key و ایندکس `userId`
+- User: Primary Key و Unique روی `phone`
+- Wallet: Primary Key و Unique روی `userId`
+- WalletTransaction: Primary Key، Unique روی `idempotencyKey` و ایندکس‌های `walletId` و `(walletId, createdAt)`
+- OtpChallenge: Primary Key و ایندکس‌های `(phone, createdAt)` و `expiresAt`
+- OtpRateLimit: Primary Key و Unique روی `phone`
+
+تطبیق با مدل‌های استخراج‌شده از `contract.prisma`:
+
+ایندکس‌هایی که در قرارداد Prisma مشاهده شده و در دیتابیس نیز گزارش شده‌اند:
+
+- Response: `(assessmentId, itemId)`
+- Score: `(assessmentId)`
+- OtpChallenge: `(phone, createdAt)` و `(expiresAt)`
+- WalletTransaction: `(walletId, createdAt)`
+
+ایندکس‌های اضافی مشاهده‌شده در دیتابیس که در مدل‌های بررسی‌شده قرارداد Prisma تعریف نشده‌اند:
+
+- `Assessment.userId`
+- `ChildProfile.parentId`
+- `Report.userId`
+- `Response.assessmentId`
+- `Subscription.userId`
+- `WalletTransaction.walletId`
+
+تحلیل اولیه:
+
+- ایندکس `Response.assessmentId` ممکن است به دلیل وجود ایندکس ترکیبی `(assessmentId, itemId)` از نظر پیشوندی تکراری باشد.
+- ایندکس `WalletTransaction.walletId` نیز ممکن است با ایندکس `(walletId, createdAt)` هم‌پوشانی داشته باشد.
+- این موارد صرفاً کاندیدای بررسی هستند؛ حذف هیچ‌کدام توصیه یا تأیید نشده است.
+- منشأ ایندکس‌های اضافی باید با Migrationها، Snapshotها و Queryهای واقعی تطبیق داده شود.
+- پیش از هر تصمیم، کاربرد عملیاتی، هزینه نگهداری و برنامه‌های Query باید بررسی شوند.
+
+**قاعده:** صرف مشاهده ایندکس اضافی، مجوز حذف یا بازنویسی Migration نیست.
+
+### 19.8. مدل‌های استخراج‌شده از contract.prisma
+
+مدل‌های مهم و روابط مشاهده‌شده:
+
+- `User`: حساب کاربری، phone یکتا، role، timestamps و ارتباط با ChildProfile، Assessment، Report، Subscription و Wallet.
+- `ChildProfile`: متصل به User از طریق `parentId` و شامل اطلاعات پایه و رضایت فعلی.
+- `Assessment`: متصل به User و دارای band، formId، status، startedAt و completedAt؛ دارای Responseها، Scoreها و رابطه یک‌به‌یک فعلی با Report.
+- `Response`: متصل به Assessment، دارای itemId و مقادیر پاسخ؛ ایندکس ترکیبی `(assessmentId, itemId)`.
+- `Score`: متصل به Assessment، دارای dimension، value و algorithmVersion.
+- `Report`: متصل به Assessment و User، دارای payload و نسخه‌های الگوریتم/مدل؛ `assessmentId` یکتا.
+- `Subscription`: متصل به User.
+- `Invite`: در مدل بررسی‌شده رابطه Foreign Key ندارد.
+- `Wallet`: متصل به User با یکتایی userId.
+- `WalletTransaction`: متصل به Wallet و دارای idempotencyKey یکتا.
+- `OtpChallenge`: دارای phone، codeHash، expiresAt، attempts، consumedAt و createdAt.
+- `OtpRateLimit`: دارای phone یکتا، windowStartedAt، requestCount، blockedUntil و updatedAt.
+
+این استخراج، قرارداد مدل‌های موجود را توصیف می‌کند و نباید به‌عنوان تأیید مدل فیزیکی آینده تفسیر شود.
+
+### 19.9. یافته‌های معماری و محدودیت نگاشت داده
+
+با توجه به ساختار و شمارش داده‌ها:
+
+1. `User` و `ChildProfile` فعلی جایگزین کامل Account و ProfileSubject نیستند.
+2. رابطه `Assessment.userId` فقط اتصال فعلی Assessment به حساب را اثبات می‌کند؛ به‌تنهایی Subject واقعی ارزیابی را اثبات نمی‌کند.
+3. `Report.userId` نیز به‌تنهایی پرداخت‌کننده، درخواست‌کننده یا صاحب پرونده را مشخص نمی‌کند.
+4. `Report.assessmentId` در مدل فعلی Unique است و با کاردینالیتی هدف چند Report برای یک Assessment تفاوت دارد.
+5. `Response` و `Score` به‌تنهایی Claim، Evidence یا Insight در مدل هدف محسوب نمی‌شوند.
+6. نبود داده تاریخی در جداول اصلی محیط توسعه، امکان آزمون عملی قواعد نگاشت را فراهم نمی‌کند.
+7. نبود Unique Constraint روی `(assessmentId, itemId)` و `(assessmentId, dimension)` در خروجی بررسی‌شده باید در تحلیل هم‌زمانی و Queryهای سرویس لحاظ شود؛ اما در این مرحله هیچ Constraint جدیدی تصویب نشده است.
+
+### 19.10. وضعیت موارد باز و بررسی‌های انجام‌نشده
+
+موارد زیر همچنان باز هستند:
+
+- تعیین منشأ ایندکس‌های اضافی و تطبیق دقیق آن‌ها با تمام Migrationها و Snapshotها.
+- بررسی رفتار Queryها و Serviceها برای ارزیابی ضرورت ایندکس‌های هم‌پوشان.
+- بررسی معنای دقیق `temporal.UpdatedAt` و نگاشت فیزیکی آن به timestamp در قرارداد فعال.
+- بررسی کامل Hash قرارداد محلی و Snapshot جاری در کنار Git.
+- بررسی تست‌های عملی و رفتار هم‌زمانی Response و Score.
+- تعیین قواعد نگاشت ChildProfile و Assessment فقط در صورت وجود داده تاریخی قابل بررسی.
+- تعیین تکلیف مالکیت، درخواست‌کننده و پرداخت‌کننده Report در مدل هدف.
+- بررسی جداگانه امنیت و Authorization سرویس‌ها و Endpointها.
+- بازبینی فنی طرح فیزیکی P622 و اخذ تأیید جداگانه پیش از هر تغییر اجرایی.
+
+مواردی که قبلاً انجام شده‌اند و نباید دوباره به‌عنوان کار اولیه درخواست شوند:
+
+- شناسایی مسیر Migration در `apps/backend/migrations/app/` در P615.
+- شناسایی چهار فایل Migration نام‌برده‌شده در بخش 19.1.
+- بررسی ستون‌ها و روابط اصلی دیتابیس توسعه.
+- بررسی Constraints و قیود Unique گزارش‌شده.
+- استخراج شمارش رکوردهای جداول.
+- استخراج مدل‌های اصلی از `contract.prisma`.
+- مقایسه اولیه ایندکس‌های قرارداد و دیتابیس.
+- بررسی وضعیت Git گزارش‌شده در این الحاقیه.
+
+### 19.11. برنامه ادامه P623
+
+ادامه بررسی باید فقط بر موارد باز متمرکز باشد و نتایج بخش‌های 19.1 تا 19.10 را دوباره تولید نکند.
+
+ترتیب پیشنهادی:
+
+1. بررسی منشأ ایندکس‌های اضافی با رجوع به Migrationهای موجود و Snapshotها.
+2. بررسی دقیق نگاشت temporal در قرارداد فعال و پیاده‌سازی ORM.
+3. تطبیق Hash و نسخه فایل‌های محلی با Git و Snapshot.
+4. بررسی رفتار Serviceها و تست‌های هم‌زمانی، بدون تغییر کد.
+5. تکمیل گزارش شواهد و موارد نامشخص برای بازبینی طرح فیزیکی P622.
+
+### 19.12. نتیجه P623
+
+P623 اطلاعات ساختاری و وضعیت داده محیط توسعه را با جزئیات بیشتری ثبت کرد.
+
+نتیجه قطعی این مرحله:
+
+- مسیر Migration از قبل در P615 مشخص شده است.
+- ساختار و قیود اصلی جداول توسعه گزارش شده‌اند.
+- جداول اصلی Profile و Assessment در دیتابیس توسعه فعلی خالی هستند.
+- چند اختلاف در ایندکس‌های قرارداد و دیتابیس مشاهده شده که نیازمند ردیابی منشأ است.
+- نگاشت داده تاریخی و تعیین Subject واقعی از دیتابیس خالی قابل اثبات نیست.
+- قرارداد منطقی Profile تصویب شده، اما طرح فیزیکی P622 همچنان نیازمند بازبینی فنی و تأیید جداگانه است.
+
+**محدودیت اجرایی:** در P623 هیچ تغییر Prisma، Migration، دیتابیس، API، کد یا داده انجام نشده است.
