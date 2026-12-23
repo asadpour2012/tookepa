@@ -158,7 +158,11 @@ export class DiscoveryOrchestrator {
   ): DiscoveryOrchestrationResult {
     const sessionId = command.input.sessionId;
     const fingerprint = JSON.stringify(command);
-    const previous = this.repository.getReceipt(sessionId, command.commandId);
+    const previous =
+      this.repository.getReceipt<DiscoveryOrchestrationResult>(
+        sessionId,
+        command.commandId,
+      );
 
     if (previous) {
       return this.replay(previous, fingerprint);
@@ -192,10 +196,11 @@ export class DiscoveryOrchestrator {
     command: Extract<DiscoveryOrchestratorCommand, { type: 'EVENT' }>,
   ): DiscoveryOrchestrationResult {
     const fingerprint = JSON.stringify(command);
-    const previous = this.repository.getReceipt(
-      command.sessionId,
-      command.commandId,
-    );
+    const previous =
+      this.repository.getReceipt<DiscoveryOrchestrationResult>(
+        command.sessionId,
+        command.commandId,
+      );
 
     if (previous) {
       return this.replay(previous, fingerprint);

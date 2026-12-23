@@ -51,7 +51,7 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
     expect(result.currentQuestionId).toBeNull();
   });
 
-  it('does not accept caller-supplied session state and enforces respondent ownership', () => {
+  it('enforces respondent ownership at the command boundary', () => {
     const { orchestrator } = setup();
     start(orchestrator);
 
@@ -63,7 +63,7 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
         sessionId: 'session-1',
         event: { type: 'CONTINUE' },
       }),
-    ).toThrowError('عامل درخواست‌کننده پاسخ‌دهنده این جلسه نیست.');
+    ).toThrowError('DISCOVERY_ACTOR_NOT_AUTHORIZED');
   });
 
   it('replays an idempotent command without applying it twice', () => {
@@ -89,6 +89,7 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
   it('rejects reuse of a command id with a different payload', () => {
     const { orchestrator } = setup();
     start(orchestrator);
+
     orchestrator.execute({
       type: 'EVENT',
       commandId: 'same-id',
@@ -105,12 +106,13 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
         sessionId: 'session-1',
         event: { type: 'PAUSE' },
       }),
-    ).toThrowError('شناسه فرمان قبلاً با محتوای متفاوت استفاده شده است.');
+    ).toThrowError('DISCOVERY_COMMAND_ID_CONFLICT');
   });
 
   it('records self-reported answers with revision provenance', () => {
     const { orchestrator } = setup();
     start(orchestrator);
+
     orchestrator.execute({
       type: 'EVENT',
       commandId: 'continue-1',
@@ -136,13 +138,15 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       subjectId: 'user-1',
       revision: 1,
       supersedesId: null,
+      validity: 'CURRENT',
     });
     expect(result.state.stage).toBe('S3');
   });
 
-  it('preserves proxy provenance and keeps the third-party gate closed', () => {
+  it('keeps respondent intent self-reported while blocking third-party discovery', () => {
     const { orchestrator } = setup();
     start(orchestrator, 'proxy-session', 'parent-1', 'child-1');
+
     orchestrator.execute({
       type: 'EVENT',
       commandId: 'continue-proxy',
@@ -156,12 +160,27 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       commandId: 'intent-proxy',
       actorId: 'parent-1',
       sessionId: 'proxy-session',
-      event: { type: 'ANSWER', value: 'شناخت مسیر تحصیلی' },
+      event: { type: 'ANSWER', value: 'شناخت مسیر تحصیلی فرزندم' },
     });
 
-    expect(result.answers[0].sourceType).toBe('PROXY_REPORTED');
+    expect(result.answers[0]).toMatchObject({
+      questionId: 'Q-INTENT-01',
+      sourceType: 'SELF_REPORTED',
+      respondentId: 'parent-1',
+      subjectId: 'parent-1',
+    });
     expect(result.state.stage).toBe('S2');
     expect(result.nextAction).toBe('IDENTIFY_SUBJECT_AND_RESPONDENT');
+
+    expect(() =>
+      orchestrator.execute({
+        type: 'EVENT',
+        commandId: 'blocked-subject',
+        actorId: 'parent-1',
+        sessionId: 'proxy-session',
+        event: { type: 'SET_SUBJECT', subjectId: 'child-1' },
+      }),
+    ).toThrowError('DISCOVERY_THIRD_PARTY_GATE_CLOSED');
   });
 
   it('supports pause and resume without confusing them with question skip', () => {
@@ -175,6 +194,7 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       sessionId: 'session-1',
       event: { type: 'PAUSE' },
     });
+
     expect(paused.state.status).toBe('PAUSED');
     expect(paused.nextAction).toBe('RESUME');
 
@@ -185,14 +205,55 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       sessionId: 'session-1',
       event: { type: 'RESUME' },
     });
+
     expect(resumed.state.status).toBe('ACTIVE');
     expect(resumed.nextAction).toBe('INTRODUCE');
     expect(resumed.answers).toHaveLength(0);
   });
 
-  it('requires explicit summary confirmation before moving to S8', () => {
+  it('limits clarification requests to two per session', () => {
     const { orchestrator } = setup();
     start(orchestrator);
+
+    orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'continue-1',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'CONTINUE' },
+    });
+
+    orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'clarify-1',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'NEEDS_CLARIFICATION' },
+    });
+
+    orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'clarify-2',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'NEEDS_CLARIFICATION' },
+    });
+
+    expect(() =>
+      orchestrator.execute({
+        type: 'EVENT',
+        commandId: 'clarify-3',
+        actorId: 'user-1',
+        sessionId: 'session-1',
+        event: { type: 'NEEDS_CLARIFICATION' },
+      }),
+    ).toThrowError('DISCOVERY_CLARIFICATION_LIMIT_REACHED');
+  });
+
+  it('requires all five summary sections to be confirmed before moving to S8', () => {
+    const { orchestrator } = setup();
+    start(orchestrator);
+
     const steps = [
       { commandId: 'c1', event: { type: 'CONTINUE' } },
       { commandId: 'a1', event: { type: 'ANSWER', value: 'هدف' } },
@@ -212,15 +273,121 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       });
     }
 
-    const reviewed = orchestrator.execute({
+    const sections = [
+      'OVERVIEW',
+      'INTERESTS',
+      'STRENGTHS',
+      'GOAL',
+      'NEXT_STEP',
+    ] as const;
+
+    const submitted = orchestrator.execute({
       type: 'EVENT',
-      commandId: 'review-1',
+      commandId: 'summary-1',
       actorId: 'user-1',
       sessionId: 'session-1',
-      event: { type: 'REVIEW_SUMMARY', review: 'CONFIRMED' },
+      event: {
+        type: 'SUBMIT_SUMMARY_REVISION',
+        revisionId: 'summary-rev-1',
+      },
     });
 
-    expect(reviewed.state.stage).toBe('S8');
-    expect(reviewed.nextAction).toBe('PRESENT_INITIAL_OUTPUT');
+    expect(submitted.state.stage).toBe('S7');
+    expect(submitted.summary?.revisionId).toBe('summary-rev-1');
+
+    for (const [index, sectionId] of sections.entries()) {
+      const reviewed = orchestrator.execute({
+        type: 'EVENT',
+        commandId: `section-${index + 1}`,
+        actorId: 'user-1',
+        sessionId: 'session-1',
+        event: {
+          type: 'REVIEW_SUMMARY_SECTION',
+          revisionId: 'summary-rev-1',
+          sectionId,
+          decision: 'CONFIRMED',
+        },
+      });
+
+      expect(reviewed.state.stage).toBe('S7');
+    }
+
+    const ready = orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'continue-final',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'CONTINUE' },
+    });
+
+    expect(ready.state.stage).toBe('S8');
+    expect(ready.state.summaryReview).toBe('CONFIRMED');
+    expect(ready.nextAction).toBe('PRESENT_INITIAL_OUTPUT');
+  });
+
+  it('requires a new summary revision after any section is rejected', () => {
+    const { orchestrator } = setup();
+    start(orchestrator);
+
+    const steps = [
+      { commandId: 'c1', event: { type: 'CONTINUE' } },
+      { commandId: 'a1', event: { type: 'ANSWER', value: 'هدف' } },
+      { commandId: 'a2', event: { type: 'ANSWER', value: 'وضعیت' } },
+      { commandId: 'a3', event: { type: 'ANSWER', value: ['مطالعه'] } },
+      { commandId: 'a4', event: { type: 'ANSWER', value: 'حل مسئله' } },
+      { commandId: 'a5', event: { type: 'ANSWER', value: 'پیشرفت' } },
+    ];
+
+    for (const step of steps) {
+      orchestrator.execute({
+        type: 'EVENT',
+        commandId: step.commandId,
+        actorId: 'user-1',
+        sessionId: 'session-1',
+        event: step.event as any,
+      });
+    }
+
+    orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'summary-1',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: {
+        type: 'SUBMIT_SUMMARY_REVISION',
+        revisionId: 'summary-rev-1',
+      },
+    });
+
+    const rejected = orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'reject-1',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: {
+        type: 'REVIEW_SUMMARY_SECTION',
+        revisionId: 'summary-rev-1',
+        sectionId: 'GOAL',
+        decision: 'REJECTED',
+      },
+    });
+
+    expect(rejected.summary?.requiresRevision).toBe(true);
+    expect(rejected.state.summaryReview).toBe('REJECTED');
+
+    const revised = orchestrator.execute({
+      type: 'EVENT',
+      commandId: 'summary-2',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: {
+        type: 'SUBMIT_SUMMARY_REVISION',
+        revisionId: 'summary-rev-2',
+      },
+    });
+
+    expect(revised.summary?.revisionId).toBe('summary-rev-2');
+    expect(revised.summary?.requiresRevision).toBe(false);
+    expect(revised.summary?.sections.GOAL).toBe('PENDING');
   });
 });

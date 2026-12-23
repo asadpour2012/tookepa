@@ -37,12 +37,14 @@ export class DiscoverySessionRepository {
     );
   }
 
-  getReceipt(
+  getReceipt<T = unknown>(
     sessionId: string,
     commandId: string,
-  ): DiscoveryCommandReceipt | null {
+  ): DiscoveryCommandReceipt<T> | null {
     const receipt = this.receipts.get(this.receiptKey(sessionId, commandId));
-    return receipt ? structuredClone(receipt) : null;
+    return receipt
+      ? (structuredClone(receipt) as DiscoveryCommandReceipt<T>)
+      : null;
   }
 
   saveReceipt(

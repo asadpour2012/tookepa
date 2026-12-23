@@ -55,8 +55,6 @@ export class DiscoveryDialogueManager {
         return state.summaryReview === 'REJECTED'
           ? 'REVISE_SUMMARY'
           : 'REQUEST_SUMMARY_REVIEW';
-      case 'S8':
-        return 'PRESENT_INITIAL_OUTPUT';
     }
     return 'NONE';
   }

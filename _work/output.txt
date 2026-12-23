@@ -1,25 +1,23 @@
-# MSG-SEED: 693c192d
+# MSG-SEED: 1669fc5f
 [APPLY]
 
-# PATCH_ID: 671
+# PATCH_ID: 672
 
-[P671] [EDIT] apps/backend/src/modules/discovery/domain/discovery.types.ts
+[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
   [OK]   [1/1] applied
-[P671] [EDIT] apps/backend/src/modules/discovery/domain/discovery-state-machine.ts
+[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
   [OK]   [1/1] applied
-[P671] [EDIT] apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
+[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
   [OK]   [1/1] applied
-[P671] [EDIT] apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
+[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-dialogue-manager.ts
   [OK]   [1/1] applied
-[P671] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
+[P672] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts
   [OK]   [1/1] applied
-[P671] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts
-  [WARN] empty FILE block
 
 ============================================================
-PATCH_ID: 671  |  OK: 5  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 672  |  OK: 5  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0671-20261223-202326.txt
+[ARCH] _work\applied\P0672-20261223-202820.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -31,16 +29,13 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 10 files
-  .idea/workspace.xml
+MODIFIED: 7 files
   PROJECT_CONTEXT.md
-  apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
-  apps/backend/src/modules/discovery/domain/discovery-state-machine.ts
-  apps/backend/src/modules/discovery/domain/discovery.types.ts
-  apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
   apps/backend/src/modules/discovery/domain/discovery-dialogue-manager.ts
+  apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts
+  apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
   apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
   apps/frontend/src/components/shared/FloatingAssistant.tsx
   tookepa.zip
 TOTAL FILES: 265
-LAST: P671  OK:5  SKIP:0  FAIL:0
+LAST: P672  OK:5  SKIP:0  FAIL:0
