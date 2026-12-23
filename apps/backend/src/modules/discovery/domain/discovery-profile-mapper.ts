@@ -4,6 +4,7 @@ import type {
   DiscoveryDataSource,
   DiscoverySessionAggregate,
 } from './discovery.types.js';
+import { DiscoveryAccessPolicy } from './discovery-access-policy.js';
 
 export type ProfileClaimDomain =
   | 'CIRCUMSTANCES'
@@ -26,6 +27,8 @@ export interface DiscoveryProfileSubjectBinding {
   discoverySubjectId: string;
   profileSubjectId: string;
   verified: boolean;
+  resolutionRef: string;
+  verifiedAt: string;
 }
 
 export interface DiscoveryProfileClaimCandidate {
@@ -63,7 +66,9 @@ export type DiscoveryProfileMappingExclusionReason =
   | 'SUBJECT_BINDING_MISMATCH'
   | 'THIRD_PARTY_AUTHORIZATION_NOT_ESTABLISHED'
   | 'UNSUPPORTED_SOURCE'
-  | 'CONTRIBUTOR_SUBJECT_MISMATCH';
+  | 'CONTRIBUTOR_SUBJECT_MISMATCH'
+  | 'ATTRIBUTION_NOT_VERIFIED'
+  | 'ATTRIBUTION_BINDING_MISMATCH';
 
 export interface DiscoveryProfileMappingExclusion {
   answerId: string;
@@ -125,6 +130,11 @@ function hasValue(
 
 @Injectable()
 export class DiscoveryProfileMapper {
+  constructor(
+    private readonly accessPolicy: DiscoveryAccessPolicy =
+      new DiscoveryAccessPolicy(),
+  ) {}
+
   map(
     aggregate: DiscoverySessionAggregate,
     binding: DiscoveryProfileSubjectBinding,
@@ -168,7 +178,9 @@ export class DiscoveryProfileMapper {
       if (
         !binding.verified ||
         !binding.discoverySubjectId.trim() ||
-        !binding.profileSubjectId.trim()
+        !binding.profileSubjectId.trim() ||
+        !binding.resolutionRef.trim() ||
+        !binding.verifiedAt.trim()
       ) {
         exclude(answer, 'PROFILE_SUBJECT_NOT_RESOLVED');
         continue;
@@ -179,27 +191,50 @@ export class DiscoveryProfileMapper {
         continue;
       }
 
-      // The current Discovery third-party path is intentionally closed.
-      // Do not turn proxy answers into profile claims without a separately
-      // verified relationship, authority, consent, and access decision.
-      if (answer.sourceType === 'PROXY_REPORTED') {
-        exclude(
-          answer,
-          'THIRD_PARTY_AUTHORIZATION_NOT_ESTABLISHED',
-        );
+      const attribution = answer.attribution;
+
+      if (!attribution) {
+        exclude(answer, 'ATTRIBUTION_NOT_VERIFIED');
         continue;
       }
 
-      if (answer.sourceType !== 'SELF_REPORTED') {
+      if (
+        attribution.actorAccountId !== answer.actorId ||
+        attribution.discoverySubjectId !== answer.subjectId ||
+        attribution.profileSubjectId !== binding.profileSubjectId ||
+        attribution.contributorSubjectId !== answer.contributorId ||
+        attribution.sourceType !== answer.sourceType ||
+        !attribution.resolutionRef.trim() ||
+        !attribution.resolvedAt.trim()
+      ) {
+        exclude(answer, 'ATTRIBUTION_BINDING_MISMATCH');
+        continue;
+      }
+
+      // Third-party data requires an independently evaluated and auditable
+      // access decision. The default policy denies it.
+      if (answer.sourceType === 'PROXY_REPORTED') {
+        const decision = this.accessPolicy.evaluateThirdParty({
+          sessionId: answer.sessionId,
+          answerId: answer.id,
+          actorAccountId: answer.actorId,
+          subjectId: attribution.profileSubjectId,
+          contributorSubjectId: attribution.contributorSubjectId,
+          purpose: 'INITIAL_DISCOVERY',
+          category: mapping.domain,
+        });
+
+        if (!this.accessPolicy.isAuditableAllow(decision)) {
+          exclude(
+            answer,
+            'THIRD_PARTY_AUTHORIZATION_NOT_ESTABLISHED',
+          );
+          continue;
+        }
+      } else if (answer.sourceType !== 'SELF_REPORTED') {
         exclude(answer, 'UNSUPPORTED_SOURCE');
         continue;
       }
-
-      if (answer.contributorId !== answer.subjectId) {
-        exclude(answer, 'CONTRIBUTOR_SUBJECT_MISMATCH');
-        continue;
-      }
-
       claims.push({
         candidateId: `discovery:${answer.id}`,
         subjectId: binding.profileSubjectId,
@@ -211,7 +246,7 @@ export class DiscoveryProfileMapper {
           type: 'INITIAL_DISCOVERY',
           sessionId: answer.sessionId,
         },
-        contributorId: answer.contributorId,
+        contributorId: attribution.contributorSubjectId,
         actorId: answer.actorId,
         provenance: {
           sourceType: answer.sourceType,

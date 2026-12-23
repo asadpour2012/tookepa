@@ -5,6 +5,9 @@ import { DiscoveryDialogueManager } from './domain/discovery-dialogue-manager.js
 import { DiscoveryContextManager } from './domain/discovery-context-manager.js';
 import { DiscoveryOrchestrator } from './domain/discovery-orchestrator.js';
 import { DiscoveryProfileMapper } from './domain/discovery-profile-mapper.js';
+import { DiscoveryAttributionResolver } from './domain/discovery-attribution.resolver.js';
+import { DiscoveryAccessPolicy } from './domain/discovery-access-policy.js';
+import { DiscoverySessionStore } from './domain/discovery-session.store.js';
 
 @Module({
   providers: [
@@ -14,6 +17,12 @@ import { DiscoveryProfileMapper } from './domain/discovery-profile-mapper.js';
     DiscoveryContextManager,
     DiscoveryOrchestrator,
     DiscoveryProfileMapper,
+    DiscoveryAttributionResolver,
+    DiscoveryAccessPolicy,
+    {
+      provide: DiscoverySessionStore,
+      useExisting: DiscoverySessionRepository,
+    },
   ],
   exports: [
     DiscoveryStateMachine,
@@ -21,6 +30,9 @@ import { DiscoveryProfileMapper } from './domain/discovery-profile-mapper.js';
     DiscoveryContextManager,
     DiscoveryOrchestrator,
     DiscoveryProfileMapper,
+    DiscoveryAttributionResolver,
+    DiscoveryAccessPolicy,
+    DiscoverySessionStore,
   ],
 })
 export class DiscoveryModule {}

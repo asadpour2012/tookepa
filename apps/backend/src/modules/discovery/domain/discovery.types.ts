@@ -25,6 +25,16 @@ export type DiscoveryAnswerStatus =
   | 'OMITTED'
   | 'NEEDS_CLARIFICATION';
 
+export interface DiscoveryVerifiedAttribution {
+  actorAccountId: string;
+  discoverySubjectId: string;
+  profileSubjectId: string;
+  contributorSubjectId: string;
+  sourceType: Exclude<DiscoveryDataSource, 'UNKNOWN'>;
+  resolutionRef: string;
+  resolvedAt: string;
+}
+
 export interface DiscoveryAnswerRecord {
   id: string;
   sessionId: string;
@@ -33,6 +43,7 @@ export interface DiscoveryAnswerRecord {
   respondentId: string;
   actorId: string;
   contributorId: string | null;
+  attribution?: DiscoveryVerifiedAttribution | null;
   status: DiscoveryAnswerStatus;
   value?: string | string[];
   sourceType: DiscoveryDataSource;

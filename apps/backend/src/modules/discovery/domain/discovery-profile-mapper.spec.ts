@@ -16,6 +16,15 @@ function answer(
     respondentId: 'account-1',
     actorId: 'account-1',
     contributorId: 'discovery-subject-1',
+    attribution: {
+      actorAccountId: 'account-1',
+      discoverySubjectId: 'discovery-subject-1',
+      profileSubjectId: 'profile-subject-42',
+      contributorSubjectId: 'discovery-subject-1',
+      sourceType: 'SELF_REPORTED',
+      resolutionRef: 'identity-resolution-1',
+      resolvedAt: '2026-12-23T10:00:00.000Z',
+    },
     status: 'ANSWERED',
     value: ['design', 'technology'],
     sourceType: 'SELF_REPORTED',
@@ -50,6 +59,8 @@ const verifiedBinding = {
   discoverySubjectId: 'discovery-subject-1',
   profileSubjectId: 'profile-subject-42',
   verified: true,
+  resolutionRef: 'subject-binding-1',
+  verifiedAt: '2026-12-23T10:00:00.000Z',
 };
 
 describe('DiscoveryProfileMapper', () => {
@@ -100,6 +111,20 @@ describe('DiscoveryProfileMapper', () => {
     expect(result.exclusions[0].reason).toBe('NOT_PROFILE_CLAIM');
   });
 
+  it('does not map answers without a trusted attribution resolution', () => {
+    const mapper = new DiscoveryProfileMapper();
+
+    const result = mapper.map(
+      aggregate([answer({ attribution: null })]),
+      verifiedBinding,
+    );
+
+    expect(result.claims).toHaveLength(0);
+    expect(result.exclusions[0].reason).toBe(
+      'ATTRIBUTION_NOT_VERIFIED',
+    );
+  });
+
   it('does not map answers without a verified Profile Subject binding', () => {
     const mapper = new DiscoveryProfileMapper();
 
@@ -121,8 +146,17 @@ describe('DiscoveryProfileMapper', () => {
       aggregate([
         answer({
           sourceType: 'PROXY_REPORTED',
-          contributorId: 'parent-account',
+          contributorId: 'parent-subject',
           actorId: 'parent-account',
+          attribution: {
+            actorAccountId: 'parent-account',
+            discoverySubjectId: 'discovery-subject-1',
+            profileSubjectId: 'profile-subject-42',
+            contributorSubjectId: 'parent-subject',
+            sourceType: 'PROXY_REPORTED',
+            resolutionRef: 'proxy-resolution-1',
+            resolvedAt: '2026-12-23T10:00:00.000Z',
+          },
         }),
       ]),
       verifiedBinding,

@@ -3,6 +3,7 @@ import type {
   DiscoveryCommandReceipt,
   DiscoverySessionAggregate,
 } from './discovery.types.js';
+import { DiscoverySessionStore } from './discovery-session.store.js';
 
 /**
  * Process-local repository used until a separately approved durable
@@ -10,7 +11,7 @@ import type {
  * but is not durable and is not suitable for multi-instance production use.
  */
 @Injectable()
-export class DiscoverySessionRepository {
+export class DiscoverySessionRepository extends DiscoverySessionStore {
   private readonly sessions = new Map<string, DiscoverySessionAggregate>();
   private readonly receipts = new Map<string, DiscoveryCommandReceipt>();
 

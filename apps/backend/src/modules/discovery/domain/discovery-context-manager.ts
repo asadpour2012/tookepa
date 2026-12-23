@@ -5,6 +5,7 @@ import type {
   DiscoverySessionAggregate,
 } from './discovery.types.js';
 import { DiscoveryDialogueManager } from './discovery-dialogue-manager.js';
+import { DiscoveryAttributionResolver } from './discovery-attribution.resolver.js';
 
 const QUESTION_STAGE: Record<string, number> = {
   'Q-INTENT-01': 1,
@@ -20,6 +21,8 @@ const QUESTION_STAGE: Record<string, number> = {
 export class DiscoveryContextManager {
   constructor(
     private readonly dialogue: DiscoveryDialogueManager,
+    private readonly attributionResolver: DiscoveryAttributionResolver =
+      new DiscoveryAttributionResolver(),
   ) {}
 
   record(
@@ -55,21 +58,39 @@ export class DiscoveryContextManager {
       : aggregate.state.subjectId;
 
     // Account/Actor IDs and Profile Subject IDs belong to different
-    // identity domains. Never infer profile attribution by comparing them.
-    // Respondent-scoped answers concern the authenticated respondent's own
-    // request; profile-scoped answers remain unattributed until a trusted
-    // identity/authorization resolver is introduced.
+    // identity domains. Never infer attribution by comparing identifiers.
     const respondentSelfReport =
       respondentScoped &&
       aggregate.state.respondentId === input.actorId;
 
+    const resolved = respondentScoped
+      ? null
+      : this.attributionResolver.resolve({
+          sessionId: aggregate.state.sessionId,
+          actorAccountId: input.actorId,
+          respondentAccountId: aggregate.state.respondentId,
+          discoverySubjectId: answerSubjectId ?? '',
+        });
+
+    const validAttribution =
+      resolved &&
+      answerSubjectId &&
+      resolved.actorAccountId === input.actorId &&
+      resolved.discoverySubjectId === answerSubjectId &&
+      resolved.profileSubjectId.trim().length > 0 &&
+      resolved.contributorSubjectId.trim().length > 0 &&
+      resolved.resolutionRef.trim().length > 0 &&
+      resolved.resolvedAt.trim().length > 0
+        ? resolved
+        : null;
+
+    // Profile-scoped answers require a trusted identity resolution.
     const sourceType = respondentSelfReport
       ? 'SELF_REPORTED'
-      : 'UNKNOWN';
+      : validAttribution?.sourceType ?? 'UNKNOWN';
 
-    const contributorId = respondentSelfReport
-      ? input.actorId
-      : null;
+    const contributorId =
+      validAttribution?.contributorSubjectId ?? null;
 
     const answers = aggregate.answers.map((answer) => {
       if (answer.questionId === questionId) {
@@ -104,6 +125,7 @@ export class DiscoveryContextManager {
       respondentId: aggregate.state.respondentId,
       actorId: input.actorId,
       contributorId,
+      ...(validAttribution ? { attribution: validAttribution } : {}),
       status: input.status,
       ...(input.value === undefined
         ? {}

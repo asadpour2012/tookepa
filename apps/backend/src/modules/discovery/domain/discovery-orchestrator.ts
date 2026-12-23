@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DiscoveryStateMachine } from './discovery-state-machine.js';
-import { DiscoverySessionRepository } from './discovery-session.repository.js';
+import { DiscoverySessionStore } from './discovery-session.store.js';
 import { DiscoveryDialogueManager } from './discovery-dialogue-manager.js';
 import { DiscoveryContextManager } from './discovery-context-manager.js';
 import type {
@@ -134,7 +134,7 @@ const ANSWER_EVENTS: Record<
 export class DiscoveryOrchestrator {
   constructor(
     private readonly stateMachine: DiscoveryStateMachine,
-    private readonly repository: DiscoverySessionRepository,
+    private readonly repository: DiscoverySessionStore,
     private readonly dialogue: DiscoveryDialogueManager,
     private readonly context: DiscoveryContextManager,
   ) {}
