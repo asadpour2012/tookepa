@@ -541,16 +541,19 @@ Detailed evidence: Audit section 19.14.1.
 
 `OPEN`
 
-Source-level query inspection is complete for the current Assessment, Response, Score, Report, and Wallet service paths.
+Source-level query inspection is complete for the current Assessment, Response, Score, Report, and Wallet service paths. Migration, source contract, snapshot, and Storage Contract metadata were also compared.
 
-Candidates identified:
-- Standalone `Response(assessmentId)` versus composite `Response(assessmentId, itemId)`.
-- Standalone `WalletTransaction(walletId)` versus composite `WalletTransaction(walletId, createdAt)`.
-- Potential query optimization for `Assessment` filtered by `userId` and ordered by `startedAt`.
+Candidates and qualifications:
+- `Response(assessmentId)` and `Response(assessmentId, itemId)` have structural prefix overlap. The standalone index is also referenced by the Response Foreign Key metadata.
+- `WalletTransaction(walletId)` and `WalletTransaction(walletId, createdAt)` have structural prefix overlap. The standalone index is also referenced by the WalletTransaction Foreign Key metadata.
+- `Score(assessmentId)` is likewise associated with its Foreign Key metadata.
+- Potential query optimization remains for `Assessment` filtered by `userId` and ordered by `startedAt`.
+
+The Foreign Key metadata association does not, by itself, prove that an index must be retained forever or that it can safely be removed. ORM and Migration behavior must be verified before any change.
 
 No query plan, representative workload, index-usage statistics, or index-removal decision has been produced. The previously recorded empty development tables do not provide a representative workload.
 
-Detailed evidence: Audit section 19.14.2.
+Detailed evidence: Audit sections 19.14.2 and 19.14.5.
 
 ### PR-07 — Physical Profile design review
 

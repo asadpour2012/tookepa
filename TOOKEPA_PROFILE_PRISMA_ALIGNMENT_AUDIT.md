@@ -1465,3 +1465,61 @@ ERD فعلی عمداً نوع دقیق رابطه Prisma و رفتار حذف �
 **وضعیت PR-07:** `OPEN` — بازبینی ایستا تکمیل‌تر شده، اما طرح فیزیکی هنوز برای پیاده‌سازی آماده نیست.
 
 **مرز تغییرات:** هیچ تغییر در سورس اجرایی، قرارداد Prisma، Schema، Migration، دیتابیس یا داده انجام نشده است.
+
+#### 19.14.5. PR-06 — تطبیق ایندکس‌ها با Metadata مربوط به Foreign Key
+
+**مبنای بررسی:**
+- Branch: `dev`
+- Source commit: `3795887d721ab70138b3cb9de268d034e0fd2cab`
+- فایل‌ها:
+  - `apps/backend/src/prisma/contract.prisma`
+  - `apps/backend/src/prisma/contract.json`
+  - `apps/backend/migrations/app/20261212T1810_init/migration.ts`
+  - `apps/backend/migrations/app/20261217T1524_add_wallet_foundation/migration.ts`
+  - Snapshot نهایی Migration کیف پول با شناسه `2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326`
+- روش: مقایسه ایستای تعریف ORM، عملیات Migration و Storage Contract.
+
+**۱. WalletTransaction**
+
+در `contract.prisma` ایندکس مرکب زیر صریحاً تعریف شده است:
+
+`@@index([walletId, createdAt])`
+
+ایندکس مستقل `walletId` به‌صورت `@@index` مستقل در متن همین مدل تعریف نشده است.
+
+بااین‌حال، سه منبع فیزیکی آن را ثبت می‌کنند:
+- Migration کیف پول عملیات ایجاد ایندکس مستقل `WalletTransaction_walletId_idx_2e003173` را دارد.
+- Snapshot نهایی Migration هر دو ایندکس مستقل و مرکب را ثبت می‌کند.
+- `apps/backend/src/prisma/contract.json` نیز هر دو ایندکس را دارد و در Metadata مربوط به Foreign Key، مقدار `foreignKeys[].index.name` به `WalletTransaction_walletId_idx_2e003173` اشاره می‌کند.
+
+بنابراین ایندکس مستقل در Storage Contract با Foreign Key مربوط به `walletId` مرتبط شده است. علت دقیق تولید یا الزام آن در لایه ORM باید با رفتار ابزار Migration و قرارداد ORM تأیید شود؛ صرفاً از روی نبود `@@index` مستقل در فایل Prisma نمی‌توان آن را حذف‌شدنی دانست.
+
+**۲. Response**
+
+در `contract.prisma` ایندکس مرکب `(assessmentId, itemId)` تعریف شده است.
+
+در Migration و `contract.json`:
+- ایندکس مستقل `(assessmentId)` وجود دارد.
+- ایندکس مرکب `(assessmentId, itemId)` نیز وجود دارد.
+- Metadata مربوط به Foreign Key جدول Response، ایندکس مستقل `Response_assessmentId_idx_1fe05216` را به‌عنوان ایندکس مرتبط ثبت می‌کند.
+
+پس هم‌پوشانی پیشوندی دو ایندکس از نظر ساختار وجود دارد، اما ایندکس مستقل با Foreign Key نیز مرتبط است و نباید بدون بررسی رفتار ORM و Migration صرفاً redundant تلقی شود.
+
+**۳. Score**
+
+در Metadata مربوط به Foreign Key جدول Score نیز ایندکس `Score_assessmentId_idx_1fe05216` ثبت شده است. ایندکس `assessmentId` در این مورد هم با رابطه Foreign Key مرتبط است.
+
+**۴. نتیجه فنی**
+
+یافته قبلی درباره هم‌پوشانی ساختاری همچنان درست است، اما برای تصمیم حذف کافی نیست.
+
+از این پس باید سه موضوع جداگانه ارزیابی شوند:
+1. نیاز Queryهای واقعی به ایندکس.
+2. ارتباط ایندکس با Foreign Key و Metadata قرارداد Storage.
+3. رفتار Prisma ORM و Migration در صورت حذف یا بازسازی ایندکس.
+
+هیچ ایندکسی در این مرحله برای حذف توصیه یا تأیید نمی‌شود. همچنین این بررسی علت تاریخی اختلاف خروجی `git grep` محلی و GitHub را اثبات نمی‌کند؛ PR-05 همچنان `NOT_PROVEN` باقی می‌ماند.
+
+**وضعیت PR-06:** `OPEN` — تطبیق Source Contract، Migration و Storage Metadata تکمیل‌تر شد؛ اجرای Query Plan، آمار مصرف ایندکس و ارزیابی بار واقعی همچنان باقی است.
+
+**مرز تغییرات:** فقط مستندات بررسی تغییر می‌کنند. هیچ تغییر اجرایی، Prisma، Migration یا دیتابیس انجام نشده است.
