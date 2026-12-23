@@ -35,7 +35,7 @@ function getPrisma(): PrismaServiceType {
   return prisma;
 }
 
-describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', () => {
+describe.skipIf(!integrationEnabled)('PostgreSQL auth and wallet integration', () => {
   beforeAll(async () => {
     const databaseUrl = process.env.DATABASE_URL;
     if (!databaseUrl) {
@@ -318,6 +318,55 @@ describe.skipIf(!integrationEnabled)('AuthService PostgreSQL OTP integration', (
 
     expect(transaction?.amount).toBe(300000);
     expect(transaction?.idempotencyKey).toBe(`welcome-credit:${user!.id}:v1`);
+  });
+
+  it('grants welcome credit exactly once across independent concurrent PostgreSQL transactions', async () => {
+    const phone = nextPhone();
+
+    const user = await getPrisma().client.orm.public.User.upsert({
+      create: { phone, role: 'STUDENT' },
+      update: {},
+      conflictOn: { phone },
+    });
+
+    const walletService = new WalletService();
+    const concurrentCalls = 8;
+
+    const outcomes = await Promise.allSettled(
+      Array.from({ length: concurrentCalls }, () =>
+        getPrisma().client.transaction(async (tx) => {
+          await walletService.grantWelcomeCredit(tx, user.id);
+        }),
+      ),
+    );
+
+    const fulfilled = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+    const rejected = outcomes.filter((outcome) => outcome.status === 'rejected');
+
+    expect(
+      rejected.map((outcome) =>
+        outcome.status === 'rejected' ? String(outcome.reason) : '',
+      ),
+    ).toEqual([]);
+    expect(fulfilled).toHaveLength(concurrentCalls);
+
+    const wallet = await getPrisma().client.orm.public.Wallet
+      .first({ userId: user.id });
+
+    expect(wallet).toBeTruthy();
+    expect(wallet?.balance).toBe(300000);
+
+    const idempotencyKey = `welcome-credit:${user.id}:v1`;
+    const transaction = await getPrisma().client.orm.public.WalletTransaction
+      .where({ idempotencyKey })
+      .first();
+
+    expect(transaction).toBeTruthy();
+    expect(transaction?.walletId).toBe(wallet?.id);
+    expect(transaction?.type).toBe('CREDIT');
+    expect(transaction?.amount).toBe(300000);
+    expect(transaction?.balanceAfter).toBe(300000);
+    expect(transaction?.idempotencyKey).toBe(idempotencyKey);
   });
 
   it('executes a parameterized PostgreSQL advisory transaction lock through the ORM', async () => {

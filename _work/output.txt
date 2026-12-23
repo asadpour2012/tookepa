@@ -1,19 +1,16 @@
-# MSG-SEED: 1e3c76f7
+# MSG-SEED: 26711800
 [APPLY]
 
-# PATCH_ID: 628
+# PATCH_ID: 629
 
-[P628] [EDIT] apps/backend/src/modules/wallet/wallet.service.ts
-  [OK]   [1/2] applied
-  [OK]   [2/2] applied
-[P628] [EDIT] apps/backend/src/modules/wallet/wallet.service.spec.ts
+[P629] [EDIT] apps/backend/src/modules/auth/auth.service.integration.spec.ts
   [OK]   [1/2] applied
   [OK]   [2/2] applied
 
 ============================================================
-PATCH_ID: 628  |  OK: 4  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 629  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0628-20261223-100055.txt
+[ARCH] _work\applied\P0629-20261223-100413.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -25,10 +22,9 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 4 files
+MODIFIED: 3 files
   PROJECT_CONTEXT.md
   _work/.patch_id
-  apps/backend/src/modules/wallet/wallet.service.spec.ts
-  apps/backend/src/modules/wallet/wallet.service.ts
+  apps/backend/src/modules/auth/auth.service.integration.spec.ts
 TOTAL FILES: 250
-LAST: P628  OK:4  SKIP:0  FAIL:0
+LAST: P629  OK:2  SKIP:0  FAIL:0
