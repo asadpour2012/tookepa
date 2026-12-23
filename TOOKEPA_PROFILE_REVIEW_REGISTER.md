@@ -517,3 +517,53 @@ As of 2026-12-23:
 - No Profile physical schema migration or Profile database implementation is authorized by the logical contract approval alone.
 
 **The next work must focus on the open items in section 5, not repeat the completed inventory in section 6.**
+
+## 10. Latest review pass — 2026-12-23
+
+**Review baseline:**
+- Branch: `dev`
+- Exact source commit: `62018d906de24e6413a4d8eb852dd3e4750e8301`
+- Local Git state reported by the founder: clean working tree; `HEAD` and `origin/dev` both at `62018d9`.
+- Documentation commit SHA: not recorded; this review patch has not been committed.
+
+### PR-05 — Wallet index discrepancy
+
+`NOT_PROVEN`
+
+Both WalletTransaction index definitions are present in the current Wallet migration at the reviewed commit. The discrepancy is not reproducible in the current synchronized state. The historical cause remains unknown because the exact local SHA at the time of the earlier `git grep` output was not captured.
+
+Do not infer that the file was untracked, deleted, or otherwise changed.
+
+Detailed evidence: Audit section 19.14.1.
+
+### PR-06 — Index/query-plan review
+
+`OPEN`
+
+Source-level query inspection is complete for the current Assessment, Response, Score, Report, and Wallet service paths.
+
+Candidates identified:
+- Standalone `Response(assessmentId)` versus composite `Response(assessmentId, itemId)`.
+- Standalone `WalletTransaction(walletId)` versus composite `WalletTransaction(walletId, createdAt)`.
+- Potential query optimization for `Assessment` filtered by `userId` and ordered by `startedAt`.
+
+No query plan, representative workload, index-usage statistics, or index-removal decision has been produced. The previously recorded empty development tables do not provide a representative workload.
+
+Detailed evidence: Audit section 19.14.2.
+
+### PR-07 — Physical Profile design review
+
+`OPEN`
+
+A static technical review was performed against the approved logical contract and current source. The design direction is aligned, but unresolved implementation-level details remain around Membership temporal uniqueness, AssessmentParticipant identity and role constraints, Response/Score concurrency and uniqueness, ProcessingLegalBasis completeness, Provenance structure, OrganizationMembership semantics, Access Audit immutability, and temporal revision storage.
+
+No physical design approval or implementation authorization is implied.
+
+Detailed evidence: Audit section 19.14.3.
+
+### Review boundary
+
+- PR-05 remains unresolved historically.
+- PR-06 remains open pending representative query-plan and workload evidence.
+- PR-07 remains open pending design corrections and a separate approval.
+- No code, Prisma contract, Schema, Migration, database, or data was changed by this review.

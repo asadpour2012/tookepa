@@ -1257,3 +1257,146 @@ Migrationهای بررسی‌شده ستون‌ها را با نوع `timestampt
 **محدودیت شواهد:** اجرای موفق تست‌های ثبت‌شده فقط مسیرهای مشخص‌شده OTP و اعتبار خوشامدگویی را پوشش می‌دهد. این نتایج صحت همه عملیات Wallet، رفتار Production یا اجرای Migration را اثبات نمی‌کنند.
 
 **محدودیت تغییرات:** این تکمیل مستندات به‌خودی‌خود تغییری در Prisma contract، Schema، Migration یا دیتابیس ایجاد نمی‌کند. تغییرات کد و تست در کامیت‌های منبع ذکرشده ثبت شده‌اند.
+
+---
+
+### 19.14. بررسی تکمیلی PR-05 تا PR-07 — 2026-12-23
+
+**مبنای بررسی:**
+- Branch: `dev`
+- Review commit: `62018d906de24e6413a4d8eb852dd3e4750e8301`
+- وضعیت محلی اعلام‌شده: Working tree پاک و `HEAD` برابر `origin/dev`.
+- روش: بررسی مستقیم فایل‌های Git در Commit مشخص، مقایسه قرارداد منطقی و فیزیکی و بازرسی Queryهای فعلی.
+- Test execution: انجام نشده؛ این مرحله ممیزی Read-only است.
+- Documentation commit SHA: هنوز ثبت نشده؛ این پچ Commit نشده است.
+
+#### 19.14.1. PR-05 — وضعیت فعلی اختلاف تاریخی ایندکس Wallet
+
+فایل زیر در Commit بررسی‌شده موجود است:
+
+`apps/backend/migrations/app/20261217T1524_add_wallet_foundation/migration.ts`
+
+این Migration هر دو ایندکس را تعریف می‌کند:
+
+- `WalletTransaction_walletId_createdAt_idx_5931d2fb` روی `(walletId, createdAt)`
+- `WalletTransaction_walletId_idx_2e003173` روی `(walletId)`
+
+نتیجه بررسی نسخه فعلی:
+
+1. هر دو تعریف در فایل Migration نسخه فعلی Git وجود دارند.
+2. کاربر تأیید کرده است که Working Tree پاک است و `HEAD` و `origin/dev` هر دو روی `62018d9` قرار دارند.
+3. محتوای فایل GitHub نیز در SHA کامل `62018d906de24e6413a4d8eb852dd3e4750e8301` بررسی شد.
+4. بنابراین اختلاف قبلی در وضعیت فعلی قابل بازتولید نیست.
+
+**نتیجه:** اختلاف جاری مشاهده نشد، اما علت تاریخی اختلاف خروجی `git grep` محلی با نسخه GitHub همچنان اثبات نشده است؛ زیرا SHA دقیق نسخه محلی در زمان گزارش اختلاف ثبت نشده بود.
+
+**Status: `NOT_PROVEN`**
+
+از این نتیجه نباید درباره حذف فایل، untracked بودن آن یا علت تغییر وضعیت تاریخی حدس زده شود. PR-05 تا زمان دستیابی به شواهد نسخه تاریخی بسته نمی‌شود.
+
+#### 19.14.2. PR-06 — بررسی Queryهای واقعی و کاندیداهای هم‌پوشانی ایندکس
+
+فایل‌های بررسی‌شده:
+
+- `apps/backend/src/modules/assessment/assessment.service.ts`
+- `apps/backend/src/modules/wallet/wallet.service.ts`
+- `apps/backend/src/modules/report/report.service.ts`
+- `apps/backend/migrations/app/20261212T1810_init/migration.ts`
+- `apps/backend/migrations/app/20261217T1524_add_wallet_foundation/migration.ts`
+
+**الف) Response**
+
+در `AssessmentService.submitAnswer`:
+
+- جست‌وجوی پاسخ با `assessmentId` و `itemId` انجام می‌شود.
+- شمارش پاسخ‌ها با فیلتر `assessmentId` انجام می‌شود.
+
+Migration اولیه هر دو ایندکس زیر را ایجاد می‌کند:
+
+- `Response_assessmentId_idx_1fe05216` روی `(assessmentId)`
+- `Response_assessmentId_itemId_idx_97fc7eca` روی `(assessmentId, itemId)`
+
+ایندکس مرکب B-tree با `assessmentId` به‌عنوان ستون ابتدایی، از نظر ساختار قابلیت پشتیبانی از Queryهایی را دارد که فقط `assessmentId` را فیلتر می‌کنند.
+
+بنابراین ایندکس مستقل `assessmentId` یک کاندیدای هم‌پوشانی است؛ اما بدون Query Plan، آمار استفاده و اندازه واقعی ایندکس، حذف آن قابل توصیه نیست.
+
+**نکته صحت داده:** `submitAnswer` ابتدا رکورد موجود را می‌خواند و در صورت نبودن آن `create` انجام می‌دهد. این عملیات در کد مشاهده‌شده به‌صورت یک Upsert اتمیک یا همراه با قید یکتای قطعی روی `(assessmentId, itemId)` اثبات نشده است. درخواست‌های هم‌زمان می‌توانند در این فاصله رقابت کنند. سیاست پاسخ تکراری، تلاش مجدد و یکتایی Response باید پیش از طراحی نهایی قید مشخص شود.
+
+**ب) WalletTransaction**
+
+در `WalletService.grantWelcomeCredit`، جست‌وجوی فعلی بر اساس `idempotencyKey` انجام می‌شود و این فیلد قید Unique مستقل دارد.
+
+در سرویس فعلی، Query مشخصی برای تاریخچه تراکنش‌ها با `walletId` یا مرتب‌سازی تراکنش‌های هر Wallet بر اساس `createdAt` مشاهده نشد.
+
+دو ایندکس زیر در Migration کیف پول تعریف شده‌اند:
+
+- `(walletId, createdAt)`
+- `(walletId)`
+
+ایندکس مستقل `walletId` از نظر پیشوند با ایندکس مرکب هم‌پوشانی ساختاری دارد. بااین‌حال، نبود Query تاریخچه در سرویس فعلی، نیازهای آینده یا سایر مسیرهای استفاده از دیتابیس را رد نمی‌کند.
+
+**ج) Score و Assessment**
+
+- `Assessment` هنگام دریافت جزئیات، رابطه `scores` و `responses` را بارگذاری می‌کند.
+- Migration اولیه برای `Score.assessmentId` ایندکس مستقل تعریف کرده است.
+- `getLatestForUser` در `AssessmentService` بر اساس `userId` فیلتر و بر اساس `startedAt` مرتب می‌کند. ایندکس فعلی `userId` به‌تنهایی لزوماً ترتیب زمانی این Query را بهینه نمی‌کند؛ این موضوع یک کاندیدای مستقل برای بررسی کارایی است، نه مجوز افزودن فوری ایندکس.
+
+**محدودیت Query Plan**
+
+در این مرحله هیچ `EXPLAIN` یا `EXPLAIN ANALYZE` اجرا نشده است. طبق موجودی قبلی، جدول‌های اصلی Profile و Assessment در دیتابیس توسعه هنگام ممیزی خالی بوده‌اند. بنابراین حتی اجرای Plan روی همان دیتابیس بدون داده نماینده، برای تصمیم قطعی درباره بار واقعی کافی نیست.
+
+هیچ ایندکسی در این مرحله حذف یا برای حذف تأیید نشده است.
+
+**Status: `OPEN` — بازرسی Queryهای سورس انجام شده؛ تصمیم نهایی نیازمند Plan و شواهد بار واقعی است.**
+
+#### 19.14.3. PR-07 — بازبینی فنی طرح فیزیکی Profile
+
+سند بررسی‌شده:
+
+`TOOKEPA_PROFILE_PHYSICAL_DATA_DESIGN.md`
+
+قرارداد مرجع:
+
+`TOOKEPA_PROFILE_DATA_CONTRACT.md`
+
+کد جاری نیز در Commit مشخص‌شده بررسی شد.
+
+**نقاط هم‌راستا با قرارداد منطقی:**
+
+- جداسازی Account از ProfileSubject.
+- تفکیک Membership، Relationship، Role Assignment و Authorization.
+- مستقل نگه‌داشتن Wallet، Subscription و OTP از دامنه Profile.
+- حفظ ابهام هویت در داده‌های تاریخی به‌جای ساخت رابطه حدسی.
+- حفظ Reportهای قدیمی و موکول‌کردن حذف Unique مربوط به `Report.assessmentId` به Migration مستقل.
+- تفکیک Consent، Processing Legal Basis و Authorization.
+- استفاده از مهاجرت مرحله‌ای و الزام Data Profiling پیش از اجرای Migration.
+
+**یافته‌های فنی که باید در نسخه بعدی طرح حل شوند:**
+
+1. **ProfileMembership:** ایندکس Unique پیشنهادی `(accountId, subjectId, membershipType, status)` به‌تنهایی از بازه‌های زمانی هم‌پوشان برای Membership فعال جلوگیری نمی‌کند. همچنین سیاست ثبت تاریخچه و فعال‌سازی مجدد را به‌طور کامل مشخص نمی‌کند. باید میان Partial Unique، قید بازه زمانی یا کنترل تراکنشی تصمیم فنی گرفته شود.
+
+2. **AssessmentParticipant:** طرح باید مشخص کند هر Participant دقیقاً با چه ترکیبی از `subjectId` و `accountId` شناخته می‌شود؛ آیا یکی از آن‌ها الزامی است، آیا هر دو می‌توانند هم‌زمان وجود داشته باشند و نقش‌های متعدد چگونه ذخیره می‌شوند. قیدهای لازم برای جلوگیری از Participant نامعتبر یا نقش تکراری نیز باید مشخص شوند.
+
+3. **Response:** رفتار فعلی `submitAnswer` خواندن و سپس ایجاد است. اگر در قرارداد محصول برای هر آیتم فقط یک پاسخ مجاز باشد، باید قید Unique مناسب و عملیات نوشتن اتمیک تعریف شود. اگر چند تلاش یا پاسخ مجاز است، مدل باید مفهوم Attempt یا ترتیب پاسخ‌ها را صریحاً نگه دارد.
+
+4. **Score:** متد `AssessmentService.complete` برای هر Dimension یک رکورد Score ایجاد می‌کند. سیاست اجرای مجدد، محاسبه مجدد با نسخه الگوریتم جدید، یکتایی Score و جلوگیری از ثبت تکراری باید مشخص شود. صرف پیشنهاد Unique روی `(assessmentId, dimension, algorithmVersion)` بدون تعیین چرخه اجرای مجدد کافی نیست.
+
+5. **ProcessingLegalBasis:** قرارداد منطقی علاوه بر Controller، Purpose، Data Categories، Legal Basis، Jurisdiction و Policy Version، Processing Activity، مرجع بررسی حقوقی، Consent مرتبط و وضعیت و سابقه بازبینی را نیز مطرح می‌کند. مدل فیزیکی باید این ابعاد را پوشش دهد یا دلیل مشتق‌سازی آن‌ها را مستند کند.
+
+6. **ProvenanceRecord:** فهرست موجودیت‌ها کافی نیست. ساختار فیزیکی باید نحوه ثبت Actor، Contributor، Source، Method، Context، Recorded At، Observed At، Valid Time، Version، Transformation و Review را مشخص کند. برای روابط داخلی مهم باید Foreign Key واقعی تعریف شود؛ `sourceType + sourceId` به‌تنهایی Referential Integrity ایجاد نمی‌کند.
+
+7. **OrganizationMembership:** متن طرح از عضویت Subject یا Account نام می‌برد، اما مدل و ایندکس پیشنهادی عمدتاً بر `subjectId` متمرکزند. باید روشن شود عضویت سازمانی دقیقاً به Subject متصل می‌شود، به Account، یا به هر دو با semantics جداگانه.
+
+8. **AccessAuditEvent:** Append-only بودن در سطح سیاست برنامه، به‌تنهایی تضمین تغییرناپذیری فنی نیست. نقش‌های دیتابیس، مجوزهای حذف و Update، دسترسی مدیران، نگهداری و حفاظت از سوابق باید در طراحی عملیاتی مشخص شوند.
+
+9. **Temporal History:** `createdAt` و `updatedAt` به‌تنهایی برای بازسازی Transaction Time و Valid Time کافی نیستند. طرح باید مشخص کند اصلاح، جایگزینی، ابطال و ثبت دیرهنگام اطلاعات با چه Revision یا Event ساختاری حفظ می‌شوند.
+
+10. **Index Design:** ایندکس‌های پیشنهادی در سند هنوز Candidate هستند و باید پس از تعیین Queryهای واقعی، cardinality، الگوی دسترسی و Plan نهایی شوند. هیچ ایندکسی صرفاً به دلیل حضور در جدول پیشنهادها نباید خودکار ایجاد شود.
+
+**محدودیت بررسی:** این بازبینی، بررسی فنی ایستا بر اساس سند و سورس فعلی است. اتصال زنده به دیتابیس، اجرای Migration، Data Profiling جدید، تست بار یا بررسی حقوقی انجام نشده است.
+
+**نتیجه PR-07:** طرح از نظر جهت معماری با قرارداد منطقی هم‌راستاست، اما برای تبدیل‌شدن به مشخصات فیزیکی آماده اجرا نیست. موارد بالا باید در نسخه بعدی طراحی حل و سپس برای تأیید مستقل ارائه شوند.
+
+**Status: `OPEN`**
+
+**مرز تغییرات:** در این مرحله هیچ تغییر در کد، Prisma، Schema، Migration یا دیتابیس انجام نشده است.
