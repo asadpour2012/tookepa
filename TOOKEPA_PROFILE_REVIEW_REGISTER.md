@@ -38,6 +38,9 @@ Use these labels consistently:
 | `NOT_PROVEN` | Available evidence is insufficient to establish the claim. |
 | `BLOCKED` | Cannot be completed until a named prerequisite is available. |
 | `SUPERSEDED` | Replaced by a later verified result; retain the historical record. |
+| `TEST_PASSED` | The identified test was executed and passed; execution environment and limitations must be recorded. |
+| `IMPLEMENTED_AND_TESTED` | The identified implementation and its stated tests were completed successfully; this does not imply broader behavior is verified. |
+| `INTEGRATION_TEST_PASSED` | The identified integration test was executed and passed against the explicitly named isolated environment. |
 
 A source-code implementation is not automatically a verified runtime behavior. A test existing in the repository is not proof that the test has passed.
 
@@ -306,7 +309,9 @@ The latest recorded execution passed all 9 integration tests in the file, includ
 
 The integration suite requires `RUN_OTP_INTEGRATION=true` and an isolated database whose `DATABASE_URL` targets `tookepa_otp_test`. It must never be run against `tookepa_dev` or production.
 
-**Evidence commit:** `e95434d37bb5ff3e83e7a972701a25f48a4c371e`
+**Implementation/source commit:** `ee1c0ff16b9d76aed161726bcae058d1faac8246` — OTP concurrency test source.
+**Test execution commit:** Not independently captured in the contemporaneous test output; do not infer it from the later documentation commit.
+**Execution evidence:** The recorded integration run passed all 9 tests in `auth.service.integration.spec.ts` against isolated `tookepa_otp_test`.
 **Evidence source:** `apps/backend/src/modules/auth/auth.service.integration.spec.ts`
 **Detailed evidence:** `TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md`, section 19.13.
 
@@ -353,7 +358,12 @@ The integration test passed as part of the 9-test PostgreSQL integration suite.
 
 **Important limitation:** the integration test does not independently count all ledger rows matching the idempotency key. The at-most-one-row conclusion relies on the existing database uniqueness constraint. This test does not establish the correctness or concurrency semantics of every generic Credit/Debit operation.
 
-**Evidence commit:** `e95434d37bb5ff3e83e7a972701a25f48a4c371e`
+**Implementation/source commits:**
+- `a2745111a1c1f7f2606529ad03604808281e28e5` — wallet service and unit-test changes (PR-03).
+- `e95434d37bb5ff3e83e7a972701a25f48a4c371e` — PostgreSQL integration-test source (PR-04).
+
+**Test execution commit:** The exact SHA for the recorded 13-test unit run, backend build, and 9-test integration run was not independently captured in the contemporaneous execution output. These results must not be attributed to the documentation commit or inferred from the source commit.
+
 **Evidence sources:**
 - `apps/backend/src/modules/wallet/wallet.service.ts`
 - `apps/backend/src/modules/wallet/wallet.service.spec.ts`
@@ -364,14 +374,12 @@ The integration test passed as part of the 9-test PostgreSQL integration suite.
 
 ## 5. Outstanding work — do not mark as complete
 
-These items are intentionally open. Their existence must not be mistaken for completed verification.
+PR-01 through PR-04 are completed within the explicitly stated test scope and are recorded in section 4.7–4.8. They must not remain in the outstanding-work table.
+
+The following items are still open or blocked. Their existence must not be mistaken for completed verification.
 
 | ID | Status | Work required | Completion evidence |
 |---|---|---|---|
-| PR-01 | `TEST_PASSED` | Dedicated concurrent `requestOtp` integration test added and executed. | Four simultaneous requests: three fulfilled, one HTTP 429; isolated `tookepa_otp_test`. See sections 4.7 and audit section 19.13. |
-| PR-02 | `TEST_PASSED` | Concurrent OTP verification integration test executed. | Exactly one successful verification, one Unauthorized result, and one welcome credit; isolated `tookepa_otp_test`. See sections 4.7 and audit section 19.13. |
-| PR-03 | `IMPLEMENTED_AND_TESTED` | `grantWelcomeCredit` hardened with wallet-row locking and idempotency lookup. | 13 wallet unit tests passed; backend build succeeded. See section 4.8 and audit section 19.13. |
-| PR-04 | `INTEGRATION_TEST_PASSED` | Independent concurrent PostgreSQL transaction coverage added for welcome credit. | Eight transactions fulfilled; final balance 300000; unique idempotency key and expected ledger fields verified. See section 4.8 and audit section 19.13. |
 | PR-05 | `NOT_PROVEN` | Resolve the historical local-versus-remote wallet-index grep discrepancy. | Exact local and remote file contents compared at identified commit SHAs. |
 | PR-06 | `OPEN` | Review possible prefix index redundancy using actual query patterns and query plans. | Query plans, workload evidence, and an explicit retain/drop decision. |
 | PR-07 | `OPEN` | Review the proposed physical Profile design technically. | Written review with model, constraints, migration, security, and compatibility findings. |
@@ -480,10 +488,12 @@ Use this template when adding a new investigation:
 ### YYYY-MM-DD — [Short investigation title]
 
 - **ID:** PR-XX
-- **Status:** VERIFIED / OBSERVED / OPEN / NOT_TESTED / NOT_PROVEN
+- **Status:** APPROVED / VERIFIED / OBSERVED / PROPOSED / OPEN / NOT_TESTED / NOT_PROVEN / BLOCKED / SUPERSEDED / TEST_PASSED / IMPLEMENTED_AND_TESTED / INTEGRATION_TEST_PASSED
 - **Branch / commit:** [branch and full SHA]
 - **Evidence:** [paths, symbols, sections, database, or test output]
 - **Method:** [source inspection / database query / contract comparison / executed test]
+- **Test execution commit SHA:** [exact SHA, or `not recorded` when not independently captured]
+- **Documentation commit SHA:** [exact SHA of the commit that records this finding; keep separate from source and execution commits]
 - **Finding:** [precise conclusion]
 - **Limitations:** [what the evidence does not prove]
 - **Follow-up:** [next action, or none]
