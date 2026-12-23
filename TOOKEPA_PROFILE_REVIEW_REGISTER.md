@@ -278,46 +278,87 @@ If the ORM version or temporal contract changes, revisit this finding.
 
 ### 4.7 OTP transaction and concurrency implementation
 
-`OBSERVED`
+`TEST_PASSED` — updated 2026-12-23.
 
-The inspected `requestOtp` implementation uses a transaction, upserts the rate-limit row, locks that row with `forUpdate()`, updates the request count, enforces the limit, consumes previous challenges, and creates a new challenge.
+The earlier source-inspection findings remain valid as historical evidence. The concurrency test coverage has since been executed successfully.
 
-The inspected `verifyOtp` implementation locks the newest unconsumed challenge, checks attempts, updates attempt state, consumes the challenge, and performs user creation and welcome credit within the transaction.
+**PR-01 — concurrent requestOtp**
 
-A dedicated concurrent `requestOtp` integration test was not identified in the inspected test files.
+- A dedicated concurrent integration test was added to `apps/backend/src/modules/auth/auth.service.integration.spec.ts`.
+- Four simultaneous requests were exercised.
+- Three requests fulfilled and one was rejected with HTTP 429.
+- The observed send count and request count were both three.
+- The rate-limit state and outstanding challenge behavior were checked by the test.
+- Result: passed against the isolated `tookepa_otp_test` database.
 
-The integration test named:
+**PR-02 — concurrent verifyOtp**
 
-`serializes concurrent verification attempts and grants welcome credit only once`
+- The concurrent OTP verification integration test was executed.
+- Two simultaneous verification attempts produced exactly one successful verification and one Unauthorized result.
+- Welcome credit was granted only once.
+- Result: passed against the isolated `tookepa_otp_test` database.
 
-was found in:
+The integration test command was:
 
-`apps/backend/src/modules/auth/auth.service.integration.spec.ts`
+`npm run test --workspace=apps/backend -- --run src/modules/auth/auth.service.integration.spec.ts`
 
-Its source code was inspected, but it was not executed during this audit.
+The latest recorded execution passed all 9 integration tests in the file, including the existing OTP tests and the wallet concurrency test added for PR-04.
 
-The test requires `RUN_OTP_INTEGRATION=true` and an isolated database whose `DATABASE_URL` targets `tookepa_otp_test`. It must never be run against `tookepa_dev`.
+The integration suite requires `RUN_OTP_INTEGRATION=true` and an isolated database whose `DATABASE_URL` targets `tookepa_otp_test`. It must never be run against `tookepa_dev` or production.
 
-**Primary evidence:** `TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md`, section 19.13.
+**Evidence commit:** `e95434d37bb5ff3e83e7a972701a25f48a4c371e`
+**Evidence source:** `apps/backend/src/modules/auth/auth.service.integration.spec.ts`
+**Detailed evidence:** `TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md`, section 19.13.
 
 ### 4.8 Wallet welcome-credit idempotency
 
-`OBSERVED` for implementation; independent concurrent-call behavior remains `OPEN`.
+`IMPLEMENTED_AND_TESTED` for the welcome-credit concurrency path; generic wallet Credit/Debit behavior remains outside the verified scope.
 
-The inspected WalletService:
+**PR-03 — service-level concurrency hardening**
 
-- Ensures a wallet using an upsert keyed by `userId`.
-- Uses `welcome-credit:<userId>:v1` as the welcome-credit idempotency key.
-- Relies on the unique `idempotencyKey` constraint.
-- Grants the welcome credit as part of the inspected OTP verification flow.
+`apps/backend/src/modules/wallet/wallet.service.ts` was hardened to:
 
-The inspected service does not establish that two independent concurrent calls to `grantWelcomeCredit` both return a successful idempotent result. A unique-key collision may cause one transaction to fail rather than return the already-created transaction.
+- Ensure the wallet using an upsert keyed by `userId`.
+- Return early when the configured initial credit is zero.
+- Lock the wallet row using `forUpdate()` within the caller's transaction.
+- Check for the stable idempotency key `welcome-credit:<userId>:v1` after acquiring the lock.
+- Avoid creating another welcome-credit ledger entry when the key already exists.
+- Fail safely if the expected wallet row cannot be locked.
 
-The wallet service does not currently establish a complete generic Credit/Debit operation contract.
+The wallet service unit tests were extended to cover lock ordering, an existing ledger entry, and a missing locked row.
 
-Do not describe generic wallet concurrency or all idempotency cases as tested.
+Verification:
 
-**Primary evidence:** `TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md`, section 19.13.
+`npm run test --workspace=apps/backend -- --run src/modules/wallet/wallet.service.spec.ts`
+
+Result: 13 tests passed.
+
+The backend build also completed successfully.
+
+**PR-04 — independent PostgreSQL transaction concurrency**
+
+A PostgreSQL integration test was added to `apps/backend/src/modules/auth/auth.service.integration.spec.ts`.
+
+The test runs eight independent transactions concurrently, each invoking `WalletService.grantWelcomeCredit` for the same user.
+
+Assertions include:
+
+- All eight transactions fulfill successfully.
+- The final wallet balance is 300000.
+- The expected welcome-credit idempotency key is present with CREDIT type, amount 300000, and balanceAfter 300000.
+
+The database's unique constraint on `idempotencyKey` provides the at-most-one-row guarantee for that key.
+
+The integration test passed as part of the 9-test PostgreSQL integration suite.
+
+**Important limitation:** the integration test does not independently count all ledger rows matching the idempotency key. The at-most-one-row conclusion relies on the existing database uniqueness constraint. This test does not establish the correctness or concurrency semantics of every generic Credit/Debit operation.
+
+**Evidence commit:** `e95434d37bb5ff3e83e7a972701a25f48a4c371e`
+**Evidence sources:**
+- `apps/backend/src/modules/wallet/wallet.service.ts`
+- `apps/backend/src/modules/wallet/wallet.service.spec.ts`
+- `apps/backend/src/modules/auth/auth.service.integration.spec.ts`
+- Existing wallet migration and unique constraint: `20261217T1524_add_wallet_foundation`.
 
 ---
 
@@ -327,10 +368,10 @@ These items are intentionally open. Their existence must not be mistaken for com
 
 | ID | Status | Work required | Completion evidence |
 |---|---|---|---|
-| PR-01 | `OPEN` / `NOT_TESTED` | Add or validate a dedicated concurrent `requestOtp` integration test. | Test executed successfully against an isolated OTP test database; result and environment recorded. |
-| PR-02 | `OPEN` / `NOT_TESTED` | Execute the existing concurrent OTP verification integration test in its isolated test environment. | Test output, commit SHA, and test database identity recorded. |
-| PR-03 | `OPEN` | Harden or explicitly define the independent concurrent-call behavior of `grantWelcomeCredit`. | Implementation and tests demonstrate the intended idempotent outcome under concurrent calls. |
-| PR-04 | `OPEN` | Add concurrency coverage for the wallet service's independent idempotency boundary. | Test result and transaction behavior recorded. |
+| PR-01 | `TEST_PASSED` | Dedicated concurrent `requestOtp` integration test added and executed. | Four simultaneous requests: three fulfilled, one HTTP 429; isolated `tookepa_otp_test`. See sections 4.7 and audit section 19.13. |
+| PR-02 | `TEST_PASSED` | Concurrent OTP verification integration test executed. | Exactly one successful verification, one Unauthorized result, and one welcome credit; isolated `tookepa_otp_test`. See sections 4.7 and audit section 19.13. |
+| PR-03 | `IMPLEMENTED_AND_TESTED` | `grantWelcomeCredit` hardened with wallet-row locking and idempotency lookup. | 13 wallet unit tests passed; backend build succeeded. See section 4.8 and audit section 19.13. |
+| PR-04 | `INTEGRATION_TEST_PASSED` | Independent concurrent PostgreSQL transaction coverage added for welcome credit. | Eight transactions fulfilled; final balance 300000; unique idempotency key and expected ledger fields verified. See section 4.8 and audit section 19.13. |
 | PR-05 | `NOT_PROVEN` | Resolve the historical local-versus-remote wallet-index grep discrepancy. | Exact local and remote file contents compared at identified commit SHAs. |
 | PR-06 | `OPEN` | Review possible prefix index redundancy using actual query patterns and query plans. | Query plans, workload evidence, and an explicit retain/drop decision. |
 | PR-07 | `OPEN` | Review the proposed physical Profile design technically. | Written review with model, constraints, migration, security, and compatibility findings. |
@@ -458,10 +499,10 @@ As of 2026-12-23:
 - The logical Profile contract is approved within its documented boundary.
 - The physical Profile data design remains a proposal.
 - The existing migration chain, development database inventory, selected constraints, index origins, active contract comparison, and generated temporal behavior have been investigated and documented.
-- OTP and wallet service implementations have been inspected, but not all concurrency behaviors have been tested.
-- The concurrent OTP verification integration test was found but not executed during the recorded audit.
-- Concurrent `requestOtp` coverage remains outstanding.
-- Independent concurrent `grantWelcomeCredit` idempotency remains outstanding.
+- OTP concurrency coverage for `requestOtp` and `verifyOtp` has passed against the isolated `tookepa_otp_test` database.
+- `grantWelcomeCredit` has been hardened with wallet-row locking and idempotency lookup; its wallet unit tests passed.
+- Independent concurrent PostgreSQL transaction coverage for welcome credit passed with eight simultaneous transactions.
+- These results verify the tested OTP and welcome-credit paths only; they do not establish the correctness of every generic wallet Credit/Debit operation.
 - The historical local-versus-remote wallet-index discrepancy remains unresolved.
 - No Profile physical schema migration or Profile database implementation is authorized by the logical contract approval alone.
 

@@ -1136,6 +1136,65 @@ Migrationهای بررسی‌شده ستون‌ها را با نوع `timestampt
 
 `serializes concurrent verification attempts and grants welcome credit only once`
 
+#### 19.13.7. تکمیل شواهد هم‌زمانی OTP و Wallet — 2026-12-23
+
+- **Branch:** `dev`
+- **Evidence commit:** `e95434d37bb5ff3e83e7a972701a25f48a4c371e`
+- **Method:** اجرای تست‌های واحد و یکپارچه‌سازی PostgreSQL؛ این نتایج صرفاً مبتنی بر بررسی کد نیستند.
+
+**PR-01 — درخواست هم‌زمان OTP**
+
+تست اختصاصی درخواست‌های هم‌زمان OTP به فایل `apps/backend/src/modules/auth/auth.service.integration.spec.ts` اضافه و در پایگاه داده ایزوله `tookepa_otp_test` اجرا شد.
+
+نتیجه ثبت‌شده:
+- چهار درخواست هم‌زمان.
+- سه درخواست موفق و یک درخواست با HTTP 429.
+- تعداد ارسال و تعداد درخواست ثبت‌شده برابر سه.
+- وضعیت محدودیت درخواست و Challenge فعال بررسی شد.
+
+وضعیت: `TEST_PASSED`.
+
+**PR-02 — تأیید هم‌زمان OTP**
+
+تست تأیید هم‌زمان OTP اجرا شد. از دو تلاش هم‌زمان، دقیقاً یک تلاش موفق و یک تلاش با خطای Unauthorized خاتمه یافت و اعتبار خوشامدگویی فقط یک بار اعطا شد.
+
+وضعیت: `TEST_PASSED`.
+
+**PR-03 — سخت‌سازی grantWelcomeCredit**
+
+در `apps/backend/src/modules/wallet/wallet.service.ts`، پس از اطمینان از وجود Wallet، ردیف آن با `forUpdate()` قفل می‌شود؛ سپس کلید تکرارپذیری بررسی و در صورت وجود رکورد قبلی از ایجاد اعتبار مجدد جلوگیری می‌شود.
+
+تست‌های واحد برای ترتیب قفل و بررسی کلید، رکورد موجود و نبود ردیف قابل قفل اضافه شدند.
+
+فرمان اجرا:
+
+`npm run test --workspace=apps/backend -- --run src/modules/wallet/wallet.service.spec.ts`
+
+نتیجه: 13 تست موفق. Build بک‌اند نیز موفق بود.
+
+وضعیت: `IMPLEMENTED_AND_TESTED`.
+
+**PR-04 — تراکنش‌های مستقل و هم‌زمان PostgreSQL**
+
+تست یکپارچه‌سازی، هشت تراکنش مستقل را به‌صورت هم‌زمان اجرا کرد که هرکدام `WalletService.grantWelcomeCredit` را برای یک کاربر فراخوانی می‌کردند.
+
+نتایج بررسی‌شده:
+- هر هشت تراکنش با موفقیت تکمیل شدند.
+- موجودی نهایی Wallet برابر 300000 بود.
+- رکورد دارای کلید مورد انتظار `welcome-credit:<userId>:v1` با نوع `CREDIT`، مبلغ 300000 و `balanceAfter` برابر 300000 بررسی شد.
+
+فرمان اجرای تست یکپارچه‌سازی:
+
+`npm run test --workspace=apps/backend -- --run src/modules/auth/auth.service.integration.spec.ts`
+
+نتیجه: هر 9 تست فایل موفق شدند؛ از جمله تست جدید تراکنش‌های مستقل Wallet.
+
+**محدودیت شواهد PR-04:** تست، تعداد رکوردهای دارای کلید یکسان را به‌طور مستقل با Query شمارش نمی‌کند. تضمین حداکثر یک رکورد از Unique Constraint موجود روی `idempotencyKey` ناشی می‌شود. همچنین این نتیجه رفتار عمومی همه عملیات Credit/Debit را اثبات نمی‌کند.
+
+**محدودیت محیط اجرا:** تست‌های Integration مربوط به OTP و Wallet فقط باید با `RUN_OTP_INTEGRATION=true` و اتصال به `tookepa_otp_test` اجرا شوند؛ اجرای آن‌ها روی `tookepa_dev` یا Production مجاز نیست.
+
+**عدم تغییر ساختار داده:** این تکمیل شواهد شامل تغییر Prisma contract، Schema یا Migration نیست.
+
 این تست دو درخواست هم‌زمان تأیید OTP را بررسی می‌کند و انتظار دارد فقط یکی موفق شود و اعتبار خوشامدگویی فقط یک بار ثبت شود.
 
 شرط اجرای تست:
