@@ -621,3 +621,162 @@ P616 — بررسی محلی و نهایی‌سازی قرارداد نگاشت 
 - ثبت تصمیم‌های لازم برای طراحی فیزیکی
 
 پس از تأیید P616 می‌توان وارد طراحی فیزیکی مدل Prisma شد؛ نه پیش از آن.
+
+---
+
+## 18. الحاقیه P621 — تطبیق C1 تا C10 با سورس و دیتابیس توسعه
+
+- تاریخ: 2026-12-23
+- Commit بررسی‌شده: `d84abbb`
+- شاخه: `dev`
+- وضعیت Git اعلام‌شده و بررسی‌شده توسط مالک: Working Tree پاک؛ `HEAD` و `origin/dev` برابر؛ `git diff --check` بدون خطا
+- نوع بررسی: تطبیق مستندات، سورس Prisma و خروجی Queryهای دیتابیس توسعه
+- محدودیت: هیچ Migration، تغییر Prisma، API، کد یا داده‌ای در این مرحله انجام نشده است.
+
+### 18.1. تفکیک منابع شواهد
+
+یافته‌های این الحاقیه از سه منبع با سطح اعتبار متفاوت تشکیل شده‌اند:
+
+1. **سورس و قرارداد کد:** `apps/backend/src/prisma/contract.prisma` مرجع قرارداد مدل‌های فعال در ممیزی است. `schema.prisma` نسخه‌ای متفاوت و قدیمی‌تر است و نباید به‌تنهایی مبنای تشخیص مدل فعال قرار گیرد.
+2. **دیتابیس توسعه:** خروجی Queryهای ساختار ستون‌ها، Constraints و Ledger که مالک پروژه از دیتابیس توسعه ارسال کرده است.
+3. **اسناد مفهومی:** `TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md` و تصمیم‌های تصویب‌شده C1 تا C10.
+
+این الحاقیه ادعای اتصال مستقیم یا اجرای Query مستقل توسط ممیز ندارد. تعداد رکوردهای داده‌ای جداول اصلی نیز در این مرحله استخراج نشده است.
+
+### 18.2. وضعیت ساختار واقعی گزارش‌شده در دیتابیس
+
+Schemaهای مشاهده‌شده:
+
+- `public`: جداول دامنه برنامه.
+- `prisma`: جداول مدیریتی قرارداد و Migration.
+
+جداول عمومی مشاهده‌شده:
+
+`Assessment`, `ChildProfile`, `Invite`, `Job`, `OtpChallenge`, `OtpRateLimit`, `Report`, `Response`, `Score`, `Subscription`, `User`, `Wallet`, `WalletTransaction`.
+
+فیلدهای مهم گزارش‌شده:
+
+| جدول | فیلدهای مهم مشاهده‌شده |
+|---|---|
+| User | `id`, `phone`, `role`, `createdAt`, `updatedAt` |
+| ChildProfile | `id`, `name`, `birthYear`, `band`, `parentId`, `consentText`, `consentAt`, `createdAt` |
+| Assessment | `id`, `userId`, `band`, `formId`, `status`, `startedAt`, `completedAt` |
+| Response | `id`, `assessmentId`, `itemId` و فیلدهای پاسخ |
+| Score | `id`, `assessmentId` و فیلدهای امتیاز |
+| Report | `id`, `assessmentId`, `userId`, `payload`, `status`, `algorithmVersion`, `modelVersion`, `toneProfileId`, `createdAt` |
+| Wallet | `id`, `userId`, `balance`, timestamps |
+| WalletTransaction | `id`, `walletId`, `type`, `amount`, `balanceAfter`, `idempotencyKey`, `description`, `createdAt` |
+
+این فهرست برای اثبات وجود ساختار و ستون‌های گزارش‌شده است؛ نه اثبات صحت یا کامل بودن تمام داده‌های داخل آن‌ها.
+
+### 18.3. روابط و Constraints گزارش‌شده
+
+روابط مهم:
+
+- `Assessment.userId` به `User.id`
+- `ChildProfile.parentId` به `User.id`
+- `Report.assessmentId` به `Assessment.id`
+- `Report.userId` به `User.id`
+- `Response.assessmentId` به `Assessment.id`
+- `Score.assessmentId` به `Assessment.id`
+- `Subscription.userId` به `User.id`
+- `Wallet.userId` به `User.id`
+- `WalletTransaction.walletId` به `Wallet.id`
+
+قیود مهم:
+
+- `Report.assessmentId` دارای Unique است.
+- `Wallet.userId` دارای Unique است.
+- `WalletTransaction.idempotencyKey` دارای Unique است.
+- `User.phone` و `OtpRateLimit.phone` دارای Unique هستند.
+- برای `Invite` در خروجی بررسی‌شده FK مشاهده نشده است.
+- برای `Response.itemId` نیز FK در خروجی ارائه‌شده مشاهده نشده است.
+- Check Constraintهای مربوط به Role، Band، Status و نوع تراکنش در خروجی وجود داشتند.
+
+**نتیجه قطعی:** قید Unique روی `Report.assessmentId` در وضعیت گزارش‌شده دیتابیس وجود دارد؛ بنابراین مدل فعلی با کاردینالیتی هدف C7 که چند Report برای یک Assessment را مجاز می‌داند، متفاوت است.
+
+### 18.4. تطبیق C1 تا C10
+
+| کد | مفهوم هدف | وضعیت فعلی | نتیجه |
+|---|---|---|---|
+| C1 | Profile Subject مستقل از Account و Profile منطقی | `User` و `ChildProfile` موجودند؛ موجودیت مستقل و جامع Profile Subject مشاهده نشده است | شکاف معماری |
+| C2 | تفکیک Membership، Relationship و Authorization | رابطه محدود والد/فرزند وجود دارد؛ سه مسئولیت مستقل مدل نشده‌اند | شکاف معماری |
+| C3 | Role Assignment وابسته به Context | `User.role` نقش سطح Account است | شکاف معماری |
+| C4 | Organization و Group | مدل مستقل Organization یا Group در ساختار بررسی‌شده مشاهده نشده است | شکاف معماری |
+| C5 | Provenance سراسری | نسخه الگوریتم و مدل در برخی نتایج وجود دارد؛ منشأ عمومی و یکپارچه داده وجود ندارد | پوشش جزئی |
+| C6 | تفکیک Subject و مشارکت‌کنندگان Assessment | Assessment به User متصل است؛ تفکیک کامل نقش‌های Subject، Initiator، Respondent، Recorder و Evaluator مشاهده نشده است | شکاف معماری |
+| C7 | چند Report مستقل برای یک Assessment | `Report.assessmentId` در دیتابیس Unique است | تعارض مستقیم با کاردینالیتی هدف |
+| C8 | Consent و Processing Legal Basis مستقل | ChildProfile فقط `consentText` و `consentAt` دارد؛ مدل جامع مستقل مشاهده نشده است | پوشش محدود |
+| C9 | Access Audit مستقل | مدل مستقل Access Audit در قرارداد بررسی‌شده مشاهده نشده است | شکاف معماری |
+| C10 | Transaction Time و Valid Time | مدل دوگانه زمانی در ساختار بررسی‌شده مشاهده نشده است | شکاف معماری |
+
+این جدول تطبیق وضعیت فعلی با مدل هدف است؛ به معنی مجوز تغییر فیزیکی نیست.
+
+### 18.5. تحلیل Ledger و Migration
+
+در خروجی Ledger ارسالی، شش رکورد مشاهده شد:
+
+- ایجاد جداول اولیه Prisma.
+- دو Migration اولیه در فضای `app`.
+- یک رکورد `app` با نام خالی در خروجی CSV و بدون تغییر `core_hash`.
+- Migration مربوط به OTP.
+- Migration مربوط به Wallet Foundation.
+
+آخرین `destination_core_hash` گزارش‌شده:
+
+`2bc9d8a16e21e902c68ebe18f918e317d2d548510e603170e1ce7ca8f95c3326`
+
+نکته رکورد چهارم:
+
+- ستون `migration_name` در ساختار گزارش‌شده `NOT NULL` است.
+- مقدار خالی CSV را نباید NULL قطعی معرفی کرد؛ محتمل است مقدار رشته خالی باشد.
+- `origin_core_hash` و `destination_core_hash` برابر گزارش شده‌اند.
+- `operations` برای آن رکورد خالی گزارش شده است.
+- بنابراین از نظر تغییر ساختار، رکورد ظاهراً No-op است؛ علت ثبت آن هنوز مشخص نیست و نباید حدس زده شود.
+
+### 18.6. ریسک‌های مرتبط با مالکیت و امنیت
+
+ممیزی سورس قبلی موارد زیر را ثبت کرده است:
+
+- ChildProfile Controller در بررسی قبلی Guard احراز هویت و استخراج امن والد از درخواست را نشان نمی‌داد.
+- ChildProfile Service در بررسی قبلی نمونه Hard-coded برمی‌گرداند و TODO مربوط به Persistence داشت.
+- Report Controller و Service در بررسی قبلی کنترل کامل احراز هویت و مالکیت را نشان نمی‌دادند.
+- Users endpoint در بررسی قبلی داده Hard-coded برمی‌گرداند.
+
+این موارد باید در بازبینی کد اجرایی و تست امنیتی مجدداً بررسی شوند. این سند به‌تنهایی اثبات نمی‌کند که هر مسیر در محیط عملیاتی اکنون قابل سوءاستفاده است.
+
+**قاعده:** تا پیش از رفع و آزمون کنترل مالکیت و Authorization، این Endpointها نباید زیرساخت امن پرونده جامع تلقی شوند.
+
+### 18.7. تصمیم‌های تثبیت‌شده برای طراحی بعدی
+
+- C1 تا C10 در سطح مفهومی تصویب‌شده باقی می‌مانند.
+- قرارداد داده تفصیلی باید پیش از طراحی فیزیکی تکمیل و توسط بنیان‌گذار تأیید شود.
+- `User` فعلی مبنای Account باقی می‌ماند؛ تبدیل آن به Profile Subject مجاز نیست.
+- `ChildProfile` فعلی معادل کامل Profile Subject نیست.
+- Assessmentهای تاریخی تا زمان اثبات Subject واقعی به فرد جدید منتسب نمی‌شوند.
+- `Report.assessmentId` تا زمان Migration جداگانه و تأییدشده Unique باقی می‌ماند.
+- Wallet، WalletTransaction، Subscription و OTP از دامنه Profile جدا باقی می‌مانند.
+- هیچ Migration اجراشده‌ای بازنویسی نمی‌شود.
+- هیچ داده‌ای برای تطبیق ظاهری با مدل هدف حذف یا با حدس تکمیل نمی‌شود.
+
+### 18.8. موارد لازم پیش از طراحی Migration
+
+موارد زیر همچنان نیازمند بررسی محلی یا تصمیم جداگانه‌اند:
+
+- تعداد واقعی User، ChildProfile، Assessment، Response، Score و Report.
+- بررسی داده‌های ChildProfile و امکان تشخیص هویت مستقل هر کودک.
+- بررسی اینکه آیا Assessment تاریخی واقعاً برای صاحب حساب انجام شده یا فرد دیگری.
+- بررسی ارتباط واقعی Reportها با پرداخت‌کننده و درخواست‌کننده.
+- تأیید Hash و Snapshot قرارداد محلی.
+- تطبیق کامل Migrationهای محلی با Ledger دیتابیس.
+- بررسی رفتار واقعی Endpointها و تست‌های دسترسی.
+- تعیین سیاست حقوقی Consent و Processing Legal Basis.
+- تأیید قرارداد داده تفصیلی توسط بنیان‌گذار.
+
+### 18.9. نتیجه P621
+
+P621 تطبیق Read-only مدل مفهومی C1 تا C10 را با قرارداد Prisma، ساختار گزارش‌شده دیتابیس و Ledger تکمیل کرد.
+
+**خروجی:** شکاف‌های معماری و تعارض C7 مستند شدند؛ قرارداد داده تفصیلی در سند مستقل تکمیل شده است.
+
+**محدودیت:** هیچ تغییر Prisma، Migration، دیتابیس، API، کد یا داده‌ای انجام نشده است. وضعیت واقعی تعداد و محتوای رکوردها همچنان نیازمند بررسی جداگانه است.
