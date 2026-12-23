@@ -6,12 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14051002:ConversationProfile">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/discovery/discovery.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/discovery/discovery.module.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/discovery/domain/discovery-orchestrator.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/discovery/domain/discovery-state-machine.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/discovery/domain/discovery-state-machine.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/src/modules/discovery/domain/discovery.types.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/modules/discovery/domain/discovery.types.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/_work/input.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/input.txt" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -119,15 +114,7 @@
       <workItem from="1797833357517" duration="29333000" />
       <workItem from="1797918987363" duration="5620000" />
       <workItem from="1797947661286" duration="16176000" />
-      <workItem from="1798002772749" duration="20732000" />
-    </task>
-    <task id="LOCAL-00116" summary="14050929:performance">
-      <option name="closed" value="true" />
-      <created>1797875904159</created>
-      <option name="number" value="00116" />
-      <option name="presentableId" value="LOCAL-00116" />
-      <option name="project" value="LOCAL" />
-      <updated>1797875904159</updated>
+      <workItem from="1798002772749" duration="21811000" />
     </task>
     <task id="LOCAL-00117" summary="14050930:AboutUs">
       <option name="closed" value="true" />
@@ -513,7 +500,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798026206180</updated>
     </task>
-    <option name="localTasksCounter" value="165" />
+    <task id="LOCAL-00165" summary="14051002:ConversationProfile">
+      <option name="closed" value="true" />
+      <created>1798041139514</created>
+      <option name="number" value="00165" />
+      <option name="presentableId" value="LOCAL-00165" />
+      <option name="project" value="LOCAL" />
+      <updated>1798041139514</updated>
+    </task>
+    <option name="localTasksCounter" value="166" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

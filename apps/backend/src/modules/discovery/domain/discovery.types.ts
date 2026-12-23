@@ -39,12 +39,35 @@ export interface DiscoveryAnswerRecord {
   recordedAt: string;
   revision: number;
   supersedesId: string | null;
+  validity: 'CURRENT' | 'SUPERSEDED' | 'REVIEW_REQUIRED';
+}
+
+export type DiscoverySummarySectionId =
+  | 'OVERVIEW'
+  | 'INTERESTS'
+  | 'STRENGTHS'
+  | 'GOAL'
+  | 'NEXT_STEP';
+
+export type DiscoverySummarySectionStatus =
+  | 'PENDING'
+  | 'CONFIRMED'
+  | 'REJECTED';
+
+export interface DiscoverySummaryReviewAggregate {
+  revisionId: string;
+  sections: Record<
+    DiscoverySummarySectionId,
+    DiscoverySummarySectionStatus
+  >;
+  requiresRevision: boolean;
 }
 
 export interface DiscoverySessionAggregate {
   state: DiscoverySessionState;
   answers: DiscoveryAnswerRecord[];
   clarificationCount: number;
+  summary: DiscoverySummaryReviewAggregate | null;
 }
 
 export interface DiscoveryCommandReceipt<T = unknown> {

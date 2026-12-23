@@ -144,6 +144,38 @@ export class DiscoveryStateMachine {
     };
   }
 
+  rewind(
+    state: DiscoverySessionState,
+    targetStage: DiscoveryStage,
+  ): DiscoverySessionState {
+    this.assertActive(state);
+
+    const order: Record<DiscoveryStage, number> = {
+      S0: 0,
+      S1: 1,
+      S2: 2,
+      S3: 3,
+      S4: 4,
+      S5: 5,
+      S6: 6,
+      S7: 7,
+      S8: 8,
+    };
+
+    if (
+      !['S1', 'S3', 'S4', 'S5', 'S6'].includes(targetStage) ||
+      order[targetStage] >= order[state.stage]
+    ) {
+      throw new Error('DISCOVERY_INVALID_REVISION_TARGET');
+    }
+
+    return {
+      ...state,
+      stage: targetStage,
+      summaryReview: 'PENDING',
+    };
+  }
+
   private resolveSubject(
     state: DiscoverySessionState,
     input: AdvanceDiscoveryInput,
