@@ -5,18 +5,37 @@ const originalInitialCredit = process.env.WALLET_INITIAL_CREDIT_TOMAN;
 
 function createTransactionHarness(walletResult = { id: 'wallet-1' }) {
   const upsert = vi.fn().mockResolvedValue(walletResult);
+  const walletLock = vi.fn().mockResolvedValue(walletResult);
+  const walletWhere = vi.fn().mockReturnValue({
+    forUpdate: () => ({ first: walletLock }),
+  });
+  const transactionLookup = vi.fn().mockResolvedValue(undefined);
+  const transactionWhere = vi.fn().mockReturnValue({
+    first: transactionLookup,
+  });
   const create = vi.fn().mockResolvedValue({ id: 'transaction-1' });
 
   const tx = {
     orm: {
       public: {
-        Wallet: { upsert },
-        WalletTransaction: { create },
+        Wallet: { upsert, where: walletWhere },
+        WalletTransaction: {
+          where: transactionWhere,
+          create,
+        },
       },
     },
   };
 
-  return { tx, upsert, create };
+  return {
+    tx,
+    upsert,
+    walletLock,
+    walletWhere,
+    transactionLookup,
+    transactionWhere,
+    create,
+  };
 }
 
 describe('WalletService', () => {
@@ -102,6 +121,45 @@ describe('WalletService', () => {
       update: {},
       conflictOn: { userId: 'user-4' },
     });
+  });
+
+  it('locks the wallet before checking and creating the welcome-credit transaction', async () => {
+    const harness = createTransactionHarness();
+
+    await service.grantWelcomeCredit(harness.tx as never, 'user-5');
+
+    expect(harness.walletWhere).toHaveBeenCalledWith({ id: 'wallet-1' });
+    expect(harness.walletLock).toHaveBeenCalledOnce();
+    expect(harness.transactionWhere).toHaveBeenCalledWith({
+      idempotencyKey: 'welcome-credit:user-5:v1',
+    });
+    expect(harness.transactionLookup).toHaveBeenCalledOnce();
+    expect(harness.create).toHaveBeenCalledOnce();
+  });
+
+  it('does not create a duplicate transaction when the idempotency key already exists', async () => {
+    const harness = createTransactionHarness();
+    harness.transactionLookup.mockResolvedValue({ id: 'existing-transaction' });
+
+    await service.grantWelcomeCredit(harness.tx as never, 'user-5');
+
+    expect(harness.walletLock).toHaveBeenCalledOnce();
+    expect(harness.transactionLookup).toHaveBeenCalledOnce();
+    expect(harness.create).not.toHaveBeenCalled();
+  });
+
+  it('does not create a transaction when the wallet cannot be locked', async () => {
+    const harness = createTransactionHarness();
+    harness.walletLock.mockResolvedValue(undefined);
+
+    await expect(
+      service.grantWelcomeCredit(harness.tx as never, 'user-6'),
+    ).rejects.toThrow(
+      'Wallet could not be locked before granting welcome credit.',
+    );
+
+    expect(harness.transactionWhere).not.toHaveBeenCalled();
+    expect(harness.create).not.toHaveBeenCalled();
   });
 
   it('uses a stable user-specific idempotency key', async () => {

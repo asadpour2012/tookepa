@@ -9,8 +9,16 @@ type WalletTransaction = {
           update: Record<string, never>;
           conflictOn: { userId: string };
         }): Promise<{ id: string }>;
+        where(args: { id: string }): {
+          forUpdate(): {
+            first(): Promise<{ id: string } | undefined>;
+          };
+        };
       };
       WalletTransaction: {
+        where(args: { idempotencyKey: string }): {
+          first(): Promise<{ id: string } | undefined>;
+        };
         create(args: {
           walletId: string;
           type: 'CREDIT';
@@ -53,12 +61,30 @@ export class WalletService {
 
     if (amount === 0) return;
 
+    // Serialize independent grants for the same wallet. The row lock is held
+    // until the caller's transaction commits or rolls back.
+    const lockedWallet = await tx.orm.public.Wallet
+      .where({ id: wallet.id })
+      .forUpdate()
+      .first();
+
+    if (!lockedWallet) {
+      throw new Error('Wallet could not be locked before granting welcome credit.');
+    }
+
+    const idempotencyKey = `welcome-credit:${userId}:v1`;
+    const existingTransaction = await tx.orm.public.WalletTransaction
+      .where({ idempotencyKey })
+      .first();
+
+    if (existingTransaction) return;
+
     await tx.orm.public.WalletTransaction.create({
-      walletId: wallet.id,
+      walletId: lockedWallet.id,
       type: 'CREDIT',
       amount,
       balanceAfter: amount,
-      idempotencyKey: `welcome-credit:${userId}:v1`,
+      idempotencyKey,
       description: 'اعتبار اولیه خوشامدگویی',
     });
   }
