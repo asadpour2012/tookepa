@@ -522,9 +522,10 @@ As of 2026-12-23:
 
 **Review baseline:**
 - Branch: `dev`
-- Exact source commit: `62018d906de24e6413a4d8eb852dd3e4750e8301`
-- Local Git state reported by the founder: clean working tree; `HEAD` and `origin/dev` both at `62018d9`.
-- Documentation commit SHA: not recorded; this review patch has not been committed.
+- Exact source commit: `3795887d721ab70138b3cb9de268d034e0fd2cab`
+- This commit is the current GitHub `dev` baseline inspected for P635. It is one commit ahead of `62018d9` and includes the previously prepared P634 documentation changes.
+- Local working-tree state at this newer commit has not been independently verified in this review.
+- Documentation commit SHA for P635: pending; this patch is not committed.
 
 ### PR-05 — Wallet index discrepancy
 
@@ -555,7 +556,9 @@ Detailed evidence: Audit section 19.14.2.
 
 `OPEN`
 
-A static technical review was performed against the approved logical contract and current source. The design direction is aligned, but unresolved implementation-level details remain around Membership temporal uniqueness, AssessmentParticipant identity and role constraints, Response/Score concurrency and uniqueness, ProcessingLegalBasis completeness, Provenance structure, OrganizationMembership semantics, Access Audit immutability, and temporal revision storage.
+A static technical review was performed against the approved logical contract and current source. The design direction is aligned, but unresolved implementation-level details remain around Membership temporal uniqueness, AssessmentParticipant identity and role constraints, Response/Score concurrency and uniqueness, ProcessingLegalBasis completeness, Provenance structure, OrganizationMembership semantics, Access Audit immutability, temporal revision storage, temporal uniqueness for Relationship/Role/Group memberships, validity-range checks, per-FK deletion behavior, identity-merge traceability, and Consent/Authorization decision history.
+
+The supplementary findings are documented in Audit sections 19.14.3 and 19.14.4. The newer source baseline for this supplementary review is `3795887d721ab70138b3cb9de268d034e0fd2cab`.
 
 No physical design approval or implementation authorization is implied.
 
