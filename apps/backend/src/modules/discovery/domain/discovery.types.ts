@@ -14,8 +14,44 @@ export type DiscoveryStage = (typeof DISCOVERY_STAGES)[number];
 
 export type DiscoveryConversationStatus =
   | 'ACTIVE'
+  | 'PAUSED'
   | 'CANCELLED'
   | 'COMPLETED';
+
+export type DiscoveryAnswerStatus =
+  | 'ANSWERED'
+  | 'SKIPPED'
+  | 'UNKNOWN'
+  | 'OMITTED'
+  | 'NEEDS_CLARIFICATION';
+
+export interface DiscoveryAnswerRecord {
+  id: string;
+  sessionId: string;
+  questionId: string;
+  subjectId: string | null;
+  respondentId: string;
+  actorId: string;
+  contributorId: string;
+  status: DiscoveryAnswerStatus;
+  value?: string | string[];
+  sourceType: DiscoveryDataSource;
+  recordedAt: string;
+  revision: number;
+  supersedesId: string | null;
+}
+
+export interface DiscoverySessionAggregate {
+  state: DiscoverySessionState;
+  answers: DiscoveryAnswerRecord[];
+  clarificationCount: number;
+}
+
+export interface DiscoveryCommandReceipt<T = unknown> {
+  commandId: string;
+  fingerprint: string;
+  result: T;
+}
 
 export type DiscoveryQuestionStatus =
   | 'NOT_EVALUATED'

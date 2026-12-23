@@ -110,6 +110,22 @@ export class DiscoveryStateMachine {
     };
   }
 
+  pause(state: DiscoverySessionState): DiscoverySessionState {
+    this.assertActive(state);
+    return { ...state, status: 'PAUSED' };
+  }
+
+  resume(state: DiscoverySessionState): DiscoverySessionState {
+    if (state.status !== 'PAUSED') {
+      throw new DiscoveryTransitionError(
+        'SESSION_NOT_ACTIVE',
+        'فقط جلسه متوقف‌شده موقت قابل ادامه است.',
+      );
+    }
+
+    return { ...state, status: 'ACTIVE' };
+  }
+
   cancel(state: DiscoverySessionState): DiscoverySessionState {
     if (state.status === 'COMPLETED') {
       throw new DiscoveryTransitionError(
