@@ -1842,7 +1842,7 @@ body {
   from { translate: 0 2.6rem; }
   to { translate: 0 -2.6rem; }
 }
-<<<REPLACE>>>
+
 @keyframes tk-features-ring-float-one {
   from { translate: 0 4rem; }
   to { translate: 0 -4rem; }
@@ -2336,6 +2336,38 @@ body {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* P661: Replace the robot mark with a calm, mature counselor portrait. */
+.tk-ai-assistant__avatar {
+  overflow: hidden;
+  border-radius: 50%;
+  background: #f0e5ed;
+  box-shadow: 0 2px 9px rgba(40, 29, 62, 0.16);
+}
+
+.tk-ai-assistant__avatar::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: inherit;
+  background: url('/images/tookepa-assistant-female.png') center / cover no-repeat;
+  content: '';
+}
+
+.tk-ai-assistant__avatar svg {
+  display: none;
+}
+
+.tk-ai-assistant__avatar-orbit {
+  z-index: 2;
+  inset: 2px;
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.tk-ai-assistant__avatar--large {
+  box-shadow: 0 4px 14px rgba(57, 41, 106, 0.12);
 }
 
 
