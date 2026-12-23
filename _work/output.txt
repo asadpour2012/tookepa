@@ -1,60 +1,41 @@
-# MSG-SEED: 64274363
+# MSG-SEED: 66b5aca4
 [APPLY]
 
-# PATCH_ID: 679
+# PATCH_ID: 681
 
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery.types.ts
+[P681] [NEW]  apps/backend/src/modules/discovery/domain/tookepa-ai.runtime.ts
+  [OK]   created (3789 chars)
+[P681] [EDIT] apps/backend/src/modules/discovery/domain/discovery-conversation.engine.ts
   [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
+[P681] [EDIT] apps/backend/src/modules/discovery/discovery.module.ts
   [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
+[P681] [EDIT] apps/backend/src/modules/discovery/discovery.module.ts
   [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
+[P681] [EDIT] apps/backend/src/modules/discovery/discovery.module.ts
   [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
+[P681] [EDIT] apps/backend/src/modules/discovery/domain/discovery-conversation.engine.spec.ts
   [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
+[P681] [EDIT] apps/backend/src/modules/discovery/domain/discovery-conversation.engine.spec.ts
   [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
+[P681] [EDIT] apps/backend/src/modules/discovery/domain/discovery-conversation.engine.spec.ts
   [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
-  [SOFT] [1/1] matched level 3
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.spec.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.spec.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.spec.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-profile-mapper.spec.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/discovery.module.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/discovery.module.ts
-  [OK]   [1/1] applied
-[P679] [EDIT] apps/backend/src/modules/discovery/discovery.module.ts
+[P681] [NEW]  apps/backend/src/modules/discovery/domain/tookepa-ai.runtime.spec.ts
+  [OK]   created (2328 chars)
+[P681] [DEL]  apps/backend/src/modules/discovery/domain/ai-chat.provider.ts
+[P681] [DEL]  apps/backend/src/modules/discovery/domain/avalai-chat.provider.ts
+[P681] [DEL]  apps/backend/src/modules/discovery/domain/discovery-ai.service.ts
+[P681] [DEL]  apps/backend/src/modules/discovery/domain/avalai-chat.provider.spec.ts
+[P681] [DEL]  apps/backend/src/modules/discovery/domain/discovery-ai.service.spec.ts
+[P681] [DEL]  apps/backend/src/modules/discovery/domain/discovery-conversation.engine.spec.ts
+[P681] [NEW]  apps/backend/src/modules/discovery/domain/discovery-conversation.engine.spec.ts
+  [OK]   created (1618 chars)
+[P681] [EDIT] apps/backend/.env.example
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 679  |  OK: 23  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 681  |  OK: 17  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0679-20261223-210901.txt
+[ARCH] _work\applied\P0681-20261223-212012.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -66,22 +47,20 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 16 files
+MODIFIED: 14 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
+  apps/backend/.env.example
   apps/backend/src/modules/discovery/discovery.module.ts
-  apps/backend/src/modules/discovery/domain/discovery-context-manager.ts
-  apps/backend/src/modules/discovery/domain/discovery-orchestrator.ts
-  apps/backend/src/modules/discovery/domain/discovery-profile-mapper.spec.ts
-  apps/backend/src/modules/discovery/domain/discovery-profile-mapper.ts
-  apps/backend/src/modules/discovery/domain/discovery-session.repository.ts
-  apps/backend/src/modules/discovery/domain/discovery.types.ts
   apps/backend/tsconfig.build.tsbuildinfo
   apps/backend/src/modules/discovery/domain/discovery-access-policy.ts
   apps/backend/src/modules/discovery/domain/discovery-attribution.resolver.ts
+  apps/backend/src/modules/discovery/domain/discovery-conversation.engine.spec.ts
+  apps/backend/src/modules/discovery/domain/discovery-conversation.engine.ts
   apps/backend/src/modules/discovery/domain/discovery-session.store.ts
+  apps/backend/src/modules/discovery/domain/tookepa-ai.runtime.spec.ts
+  apps/backend/src/modules/discovery/domain/tookepa-ai.runtime.ts
   apps/frontend/src/components/shared/FloatingAssistant.tsx
-  tookepa.zip
-TOTAL FILES: 270
-LAST: P679  OK:23  SKIP:0  FAIL:0
+TOTAL FILES: 274
+LAST: P681  OK:17  SKIP:0  FAIL:0

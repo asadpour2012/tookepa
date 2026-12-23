@@ -8,6 +8,8 @@ import { DiscoveryProfileMapper } from './domain/discovery-profile-mapper.js';
 import { DiscoveryAttributionResolver } from './domain/discovery-attribution.resolver.js';
 import { DiscoveryAccessPolicy } from './domain/discovery-access-policy.js';
 import { DiscoverySessionStore } from './domain/discovery-session.store.js';
+import { TookepaAiRuntime } from './domain/tookepa-ai.runtime.js';
+import { DiscoveryConversationEngine } from './domain/discovery-conversation.engine.js';
 
 @Module({
   providers: [
@@ -19,6 +21,8 @@ import { DiscoverySessionStore } from './domain/discovery-session.store.js';
     DiscoveryProfileMapper,
     DiscoveryAttributionResolver,
     DiscoveryAccessPolicy,
+    TookepaAiRuntime,
+    DiscoveryConversationEngine,
     {
       provide: DiscoverySessionStore,
       useExisting: DiscoverySessionRepository,
@@ -33,6 +37,8 @@ import { DiscoverySessionStore } from './domain/discovery-session.store.js';
     DiscoveryAttributionResolver,
     DiscoveryAccessPolicy,
     DiscoverySessionStore,
+    TookepaAiRuntime,
+    DiscoveryConversationEngine,
   ],
 })
 export class DiscoveryModule {}
