@@ -52,7 +52,7 @@ A source-code implementation is not automatically a verified runtime behavior. A
 |---|---|---|
 | `PROJECT_CONTEXT.md` — Section 37 | Product and architecture direction for User Intelligence and Profile | Existing project-level reference |
 | `TOOKEPA_PROFILE_DATA_CONTRACT.md` | Logical domain contract and invariants | `APPROVED` within its explicit scope |
-| `TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md` | Detailed evidence, database inspection, migration history, Prisma alignment, and technical findings | Investigation record; includes P615, P621, P623, and P625 findings |
+| `TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md` | Detailed evidence, database inspection, migration history, Prisma alignment, and technical findings | Investigation record; includes P615, P621, P623, P625, P636, and P637 findings |
 | `TOOKEPA_PROFILE_PHYSICAL_DATA_DESIGN.md` | Proposed physical model and entity design | `PROPOSED`; technical review and separate founder approval required |
 | `TOOKEPA_PROFILE_REVIEW_REGISTER.md` | Long-term status index, evidence map, unresolved work, and anti-duplication rules | This document |
 
@@ -569,7 +569,55 @@ Detailed evidence: Audit section 19.14.3.
 
 ### Review boundary
 
-- PR-05 remains unresolved historically.
-- PR-06 remains open pending representative query-plan and workload evidence.
+- PR-05 remains unresolved historically; the origin of the standalone WalletTransaction `walletId` index in the current Wallet migration is now verified, but this does not resolve the earlier local-versus-remote Git discrepancy.
+- PR-06 remains open pending representative query-plan and workload evidence; no index removal is authorized by the current evidence.
 - PR-07 remains open pending design corrections and a separate approval.
 - No code, Prisma contract, Schema, Migration, database, or data was changed by this review.
+
+---
+
+## 11. Latest evidence update — P637 — 2026-12-23
+
+**Evidence location:** `TOOKEPA_PROFILE_PRISMA_ALIGNMENT_AUDIT.md`, section 19.15.
+
+**Evidence environment:** local development database `tookepa_dev`, PostgreSQL 15.20, database user `tookepa`. The inspection was read-only. The exact local Git commit SHA associated with the database inspection was not independently recorded; do not infer one from the earlier GitHub baseline or from the documentation patch number.
+
+### 11.1 Newly recorded database evidence
+
+The live database inspection recorded the following:
+
+- The actual index inventory includes the standalone `WalletTransaction(walletId)` index and the composite `WalletTransaction(walletId, createdAt)` index.
+- The Wallet migration `20261217T1524_add_wallet_foundation` explicitly creates both indexes. Therefore, the origin of the standalone WalletTransaction `walletId` index in the current migration history is `VERIFIED`.
+- The inspected Foreign Key inventory contains nine relationships and matches the previously recorded P623 inventory.
+- The App Core Hash chain is continuous through the Wallet migration. The destination Core Hash of the Wallet migration matches the latest App contract and the App signature Core Hash. This continuity is `VERIFIED` by the recorded ledger and contract evidence.
+- Profile Hash values exist in the signatures metadata, but the inspected Ledger rows do not populate the Profile origin/destination hash columns. The Profile Hash chain therefore cannot be reconstructed from the available Ledger evidence; status remains `OPEN`.
+- The App signature contains an empty `invariants` object. Signature presence does not prove that specific invariants were validated; invariant validation remains `NOT_PROVEN`.
+- One Ledger row has a blank migration name, identical Core origin/destination hashes, and an empty operations array. This is consistent with a possible no-op/checkpoint record, but its exact semantics have not been established; status remains `NOT_PROVEN`.
+- The inspected index usage counters were all zero and `stats_reset` was null. This does not establish that the indexes are unused or redundant, because no reliable observation window can be inferred. No index deletion or retention decision follows from these counters.
+- The OTP and Wallet Ledger rows contain the previously recorded migration operations and hashes. Their presence in the live Ledger is database evidence; it must not be conflated with a fresh migration execution or a new test run.
+
+### 11.2 PR status after P637
+
+| ID / subject | Status | Updated conclusion |
+|---|---|---|
+| PR-05 — historical local-versus-remote wallet-index discrepancy | `NOT_PROVEN` | The standalone WalletTransaction `walletId` index is now confirmed in the current Wallet migration and live database. This establishes its migration origin in the inspected history, but does not explain the earlier discrepancy between local `git grep` and GitHub. Resolve that historical discrepancy only by comparing exact local and remote file contents at identified commit SHAs. |
+| PR-06 — index/query-plan review | `OPEN` | The live index inventory and Foreign Key associations are now recorded. Zero usage counters with a null reset timestamp are insufficient to establish redundancy. Representative workload, query plans, and a safe retain/drop assessment remain outstanding. Do not remove either Response or WalletTransaction prefix index based only on structural overlap or these statistics. |
+| PR-07 — physical Profile design review | `OPEN` | P637 adds no new physical-design approval. The proposed physical design still requires technical review and separate founder approval. |
+| App Core Hash chain | `VERIFIED` | The recorded Core Hash progression through the Wallet migration is continuous and its final destination matches the latest App contract and signature Core Hash. |
+| Profile Hash chain reconstruction | `OPEN` | Ledger Profile origin/destination hash fields are blank in the inspected rows; the chain cannot be reconstructed from this evidence. |
+| Invariant validation | `NOT_PROVEN` | An empty `invariants` object does not prove invariant execution or validation. |
+| Blank-name Ledger row semantics | `NOT_PROVEN` | Do not label it definitively as a checkpoint or no-op migration until the tool's ledger semantics are verified. |
+
+### 11.3 Anti-duplication and next-investigation rules
+
+Before further work in this area:
+
+1. Read Audit section 19.15 and this section 11 before issuing database queries or repeating the index inventory.
+2. Reuse the recorded live database results while the database, migration history, and relevant contract remain unchanged. Repeat only the specific observation invalidated by a later change.
+3. Do not rerun the same catalog queries merely to rediscover the nine Foreign Keys, the recorded index names, the Ledger rows, or the current Core Hash chain.
+4. For PR-06, move to representative query patterns and `EXPLAIN`/query-plan evidence. Record the actual query, representative data/workload assumptions, plan, and limitations before making any index recommendation.
+5. For PR-05, compare the exact local and remote migration files at explicit commit SHAs. The migration origin finding does not explain the historical Git discrepancy.
+6. For Profile Hash reconstruction and the blank-name Ledger row, inspect the relevant contract/tool semantics before assigning meaning to metadata fields. Do not infer semantics from matching hashes or empty arrays alone.
+7. Keep all conclusions read-only and documentary unless the founder separately authorizes a physical-design, Prisma, migration, schema, or database change.
+
+**Change boundary:** P637/P638 documentation only. No code, Prisma contract, schema, migration, database, index, or data change is authorized or implied.

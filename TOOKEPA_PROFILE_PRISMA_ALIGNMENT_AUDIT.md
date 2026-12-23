@@ -1523,3 +1523,46 @@ ERD فعلی عمداً نوع دقیق رابطه Prisma و رفتار حذف �
 **وضعیت PR-06:** `OPEN` — تطبیق Source Contract، Migration و Storage Metadata تکمیل‌تر شد؛ اجرای Query Plan، آمار مصرف ایندکس و ارزیابی بار واقعی همچنان باقی است.
 
 **مرز تغییرات:** فقط مستندات بررسی تغییر می‌کنند. هیچ تغییر اجرایی، Prisma، Migration یا دیتابیس انجام نشده است.
+
+---
+
+## 19.15. الحاقیه P637 — تکمیل شواهد زنده دیتابیس، Ledger و زنجیره قرارداد — 2026-12-23
+
+### 19.15.1. مبنای بررسی و قابلیت بازتولید
+
+این الحاقیه نتایج خروجی‌های Read-only ارائه‌شده از محیط توسعه را ثبت می‌کند.
+
+- **Branch فایل‌های مرجع:** `dev`
+- **Audit file blob SHA دریافت‌شده از GitHub:** `02453d966bd26ad773abbc51ff7777c74882a1ca`
+- **Review Register file blob SHA دریافت‌شده از GitHub:** `d74cd824163588212fc69291d64e88e26dfcd5ed`
+- **Database:** `tookepa_dev`
+- **Database user:** `tookepa`
+- **PostgreSQL:** `15.20`
+- **روش:** اجرای Queryهای فقط‌خواندنی روی اطلاعات هویتی دیتابیس، Metadata، Index، Foreign Key، آمار مصرف، Ledger، Contract و Signature.
+- **محدودیت نسخه:** SHA کامیت جاری شاخه در زمان دریافت این فایل‌ها مستقلاً ثبت نشده است. SHAهای بالا Blob SHA فایل‌ها هستند، نه Commit SHA.
+- **محدودیت دسترسی:** خروجی‌ها توسط کاربر از محیط محلی اجرا و ارائه شده‌اند؛ این ممیزی اتصال مستقیم یا مستقل به دیتابیس محلی ندارد.
+
+این شواهد باید به‌عنوان وضعیت مشاهده‌شده دیتابیس توسعه در تاریخ بررسی تفسیر شوند، نه تضمین وضعیت محیط تولید یا وضعیت فعلی در تاریخ‌های آینده.
+
+### 19.15.2. هویت دیتابیس و Metadata داخلی Prisma
+
+خروجی هویت دیتابیس این موارد را تأیید کرد:
+
+- `current_database() = tookepa_dev`
+- `current_user = tookepa`
+- PostgreSQL 15.20
+
+ساختار Schema داخلی `prisma` نیز بررسی شد:
+
+| جدول | ستون‌های گزارش‌شده |
+|---|---|
+| `config` | `id`, `policies` |
+| `contract` | `core_hash`, `created_at`, `contract_json` |
+| `ledger` | `id`, `created_at`, `space`, `migration_name`, `migration_hash`, `origin_core_hash`, `origin_profile_hash`, `destination_core_hash`, `destination_profile_hash`, `operations` |
+| `signatures` | `space`, `core_hash`, `profile_hash`, `invariants`, `signed_at` |
+
+این بخش Metadata داخلی ابزار Migration و قرارداد را از جداول دامنه محصول تفکیک می‌کند. در بررسی‌های بعدی، این چهار جدول باید به‌عنوان منابع مستقل برای بازسازی وضعیت قرارداد و تاریخچه Migration در نظر گرفته شوند.
+
+### 19.15.3. تطبیق مجدد Indexهای واقعی دیتابیس
+
+خروج
