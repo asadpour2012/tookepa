@@ -1,17 +1,25 @@
-# MSG-SEED: 76d3bb9e
+# MSG-SEED: 18ac8b72
 [APPLY]
 
-# PATCH_ID: 619
+# PATCH_ID: 620
 
-[P619] [NEW]  TOOKEPA_DEVELOPMENT_PROTOCOL.md
-  [OK]   created (6286 chars)
-[P619] [EDIT] PROJECT_CONTEXT.md
+[P620] [EDIT] TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
+  [OK]   [1/1] applied
+[P620] [EDIT] TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
+  [OK]   [1/1] applied
+[P620] [EDIT] TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
+  [OK]   [1/1] applied
+[P620] [EDIT] PROJECT_CONTEXT.md
+  [OK]   [1/1] applied
+[P620] [EDIT] PROJECT_CONTEXT.md
+  [OK]   [1/1] applied
+[P620] [EDIT] PROJECT_CONTEXT.md
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 619  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 620  |  OK: 6  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0619-20261222-221445.txt
+[ARCH] _work\applied\P0620-20261222-224150.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -26,7 +34,7 @@ LAST TAG: v0.1.10
 MODIFIED: 4 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
+  TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md
   _work/.patch_id
-  TOOKEPA_DEVELOPMENT_PROTOCOL.md
 TOTAL FILES: 248
-LAST: P619  OK:2  SKIP:0  FAIL:0
+LAST: P620  OK:6  SKIP:0  FAIL:0
