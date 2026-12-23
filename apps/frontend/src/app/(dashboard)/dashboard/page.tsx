@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatNumber } from '@/i18n/format';
 
@@ -49,6 +50,31 @@ export default function DashboardPage() {
   return (
     <div dir={direction} className="mx-auto max-w-4xl space-y-6">
       <h1 className="text-3xl font-light">{t('dashboard', 'dashboardPage')}</h1>
+
+      <Link
+        href="/discovery"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#39296a]/25 p-5 transition hover:border-[#83205e]/60 hover:bg-[#39296a]/40"
+      >
+        <span>
+          <span className="block font-bold">
+            {{
+              fa: 'شروع گفت‌وگوی شناخت اولیه',
+              en: 'Start your discovery conversation',
+              ar: 'ابدأ محادثة الاستكشاف الأولي',
+              zh: '开始初步探索对话',
+            }[locale]}
+          </span>
+          <span className="mt-1 block text-sm text-white/60">
+            {{
+              fa: 'شناخت علایق، شرایط و توانمندی‌ها',
+              en: 'Explore your interests, circumstances, and strengths',
+              ar: 'استكشف اهتماماتك وظروفك ونقاط قوتك',
+              zh: '探索你的兴趣、现状和优势',
+            }[locale]}
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-xl text-white/70">←</span>
+      </Link>
 
       {error && (
         <div role="alert" className="liquid-glass rounded-xl p-4 text-sm text-red-400">
