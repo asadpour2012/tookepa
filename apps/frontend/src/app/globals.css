@@ -2034,7 +2034,558 @@ body {
   to { translate: -1rem -1.2rem; }
 }
 
-/* P660: Global floating AI assistant */
+/* P707: Persistent Tookepa conversations workspace */
+.tk-inbox {
+  display: grid;
+  width: 100%;
+  height: min(760px, calc(100dvh - 270px));
+  min-height: 520px;
+  grid-template-columns: minmax(290px, 360px) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #e1dce9;
+  border-radius: 18px;
+  background: #fff;
+  color: #281d3e;
+  box-shadow: 0 8px 30px rgba(40, 29, 62, .07);
+}
+
+.tk-inbox__sidebar {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-inline-end: 1px solid #e8e4ed;
+  background: #fff;
+}
+
+.tk-inbox__sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 16px 12px;
+}
+
+.tk-inbox__sidebar-head h1 {
+  margin: 0;
+  color: #39296a;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.tk-inbox__sidebar-head p {
+  margin: 4px 0 0;
+  color: #8a8394;
+  font-size: 11px;
+}
+
+.tk-inbox__new {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #39296a;
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tk-inbox__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 14px 12px;
+  padding: 0 11px;
+  border: 1px solid #e8e4ed;
+  border-radius: 12px;
+  background: #f8f7fa;
+  color: #8b8494;
+}
+
+.tk-inbox__search input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #281d3e;
+  font: inherit;
+  font-size: 12px;
+}
+
+.tk-inbox__filters {
+  display: flex;
+  gap: 6px;
+  padding: 0 14px 10px;
+}
+
+.tk-inbox__filters button {
+  flex: 1;
+  border: 1px solid #e9e5ee;
+  border-radius: 9px;
+  padding: 7px;
+  background: #fff;
+  color: #777083;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tk-inbox__filters button.is-active {
+  border-color: #d9cde8;
+  background: #f2eef7;
+  color: #39296a;
+  font-weight: 700;
+}
+
+.tk-inbox__thread-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.tk-inbox__thread {
+  display: flex;
+  width: 100%;
+  min-height: 76px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid #f0edf3;
+  background: #fff;
+  color: #30283d;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tk-inbox__thread:hover,
+.tk-inbox__thread.is-active {
+  background: #f7f4fa;
+}
+
+.tk-inbox__avatar {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #eee8f2;
+  border-radius: 50%;
+  background: #f4f0f7;
+}
+
+.tk-inbox__avatar svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tk-inbox__thread-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tk-inbox__thread-copy strong {
+  overflow: hidden;
+  color: #39296a;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-inbox__thread-copy small {
+  overflow: hidden;
+  color: #898292;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-inbox__thread-meta {
+  align-self: flex-start;
+  padding-top: 3px;
+  color: #9a93a2;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.tk-inbox__list-empty {
+  padding: 28px 16px;
+  color: #96909e;
+  font-size: 12px;
+  text-align: center;
+}
+
+.tk-inbox__temporary {
+  margin: 0;
+  padding: 9px 12px;
+  border-top: 1px solid #f0edf3;
+  color: #a19aa9;
+  font-size: 9px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.tk-inbox__expert-picker {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee9f2;
+  background: #fbfafd;
+}
+
+.tk-inbox__expert-picker h2 {
+  margin: 0 0 8px;
+  color: #39296a;
+  font-size: 12px;
+}
+
+.tk-inbox__expert-picker button,
+.tk-inbox__welcome button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #39296a;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tk-inbox__expert-picker button:hover,
+.tk-inbox__welcome button:hover {
+  background: #f1edf6;
+}
+
+.tk-inbox__expert-picker button span:last-child,
+.tk-inbox__welcome button span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tk-inbox__expert-picker strong,
+.tk-inbox__welcome strong {
+  font-size: 11px;
+}
+
+.tk-inbox__expert-picker small,
+.tk-inbox__welcome small {
+  color: #898292;
+  font-size: 10px;
+}
+
+.tk-inbox__conversation {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  background: #f8f7fa;
+}
+
+.tk-inbox__chat-head {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 18px;
+  border-bottom: 1px solid #e8e4ed;
+  background: #fff;
+}
+
+.tk-inbox__chat-head > span:not(.tk-inbox__avatar) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tk-inbox__chat-head strong {
+  color: #39296a;
+  font-size: 13px;
+}
+
+.tk-inbox__chat-head small {
+  overflow: hidden;
+  color: #8a8394;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tk-inbox__back {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: #83205e;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tk-inbox__archive {
+  border: 1px solid #e8e2ed;
+  border-radius: 9px;
+  padding: 7px 10px;
+  background: #fff;
+  color: #777083;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.tk-inbox__messages {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(131, 32, 94, .035), transparent 28%),
+    #f7f5f9;
+}
+
+.tk-inbox__chat-empty,
+.tk-inbox__welcome p {
+  margin: auto;
+  color: #96909e;
+  font-size: 12px;
+  text-align: center;
+}
+
+.tk-inbox__bubble {
+  display: flex;
+  max-width: min(78%, 560px);
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 14px;
+  border: 1px solid #eee9f2;
+  border-radius: 14px;
+  background: #fff;
+  color: #30283d;
+  box-shadow: 0 1px 3px rgba(40, 29, 62, .035);
+}
+
+.tk-inbox__bubble--user {
+  align-self: flex-end;
+  border-color: #e4dced;
+  border-end-end-radius: 4px;
+  background: #eee9f5;
+}
+
+.tk-inbox__bubble--assistant {
+  align-self: flex-start;
+  border-end-start-radius: 4px;
+}
+
+.tk-inbox__bubble p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tk-inbox__bubble small {
+  color: #9a93a2;
+  font-size: 9px;
+}
+
+.tk-inbox__attachment {
+  display: block;
+  padding: 8px 10px;
+  border: 1px solid #e7e0ed;
+  border-radius: 8px;
+  background: #fff;
+  color: #39296a;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.tk-inbox__typing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: #fff;
+  color: #777083;
+  font-size: 11px;
+}
+
+.tk-inbox__typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #83205e;
+  animation: tk-ai-typing 1s ease-in-out infinite;
+}
+
+.tk-inbox__typing i:nth-child(2) { animation-delay: 150ms; }
+.tk-inbox__typing i:nth-child(3) { animation-delay: 300ms; }
+
+.tk-inbox__error {
+  align-self: center;
+  color: #a52c50;
+  font-size: 11px;
+}
+
+.tk-inbox__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #e8e4ed;
+  background: #fff;
+}
+
+.tk-inbox__composer textarea {
+  min-width: 0;
+  min-height: 44px;
+  max-height: 120px;
+  flex: 1;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid #e3dce9;
+  border-radius: 13px;
+  outline: none;
+  color: #281d3e;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.tk-inbox__composer textarea:focus {
+  border-color: #83205e;
+  box-shadow: 0 0 0 3px rgba(131, 32, 94, .07);
+}
+
+.tk-inbox__composer button {
+  display: grid;
+  min-width: 42px;
+  min-height: 42px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  padding: 0 10px;
+  background: #39296a;
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tk-inbox__composer button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.tk-inbox__composer button.is-recording {
+  background: #83205e;
+}
+
+.tk-inbox__welcome {
+  display: flex;
+  width: min(420px, 90%);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+}
+
+.tk-inbox__welcome-mark {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #39296a, #83205e);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.tk-inbox__welcome h2 {
+  margin: 0;
+  color: #39296a;
+  font-size: 18px;
+}
+
+.tk-inbox__welcome p {
+  margin: 0 0 8px;
+  line-height: 1.9;
+}
+
+@media (max-width: 760px) {
+  .tk-inbox {
+    position: relative;
+    height: calc(100dvh - 250px);
+    min-height: 480px;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 13px;
+  }
+
+  .tk-inbox__sidebar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .tk-inbox__sidebar--mobile-hidden {
+    display: none;
+  }
+
+  .tk-inbox__conversation {
+    display: none;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .tk-inbox__conversation--mobile-open {
+    display: flex;
+  }
+
+  .tk-inbox__back {
+    display: inline-flex;
+  }
+
+  .tk-inbox__chat-head {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .tk-inbox__chat-head .tk-inbox__avatar {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+
+  .tk-inbox__archive {
+    max-width: 94px;
+    padding: 6px;
+    font-size: 9px;
+  }
+
+  .tk-inbox__messages {
+    padding: 13px;
+  }
+
+  .tk-inbox__bubble {
+    max-width: 90%;
+  }
+}
 .tk-ai-assistant {
   position: fixed;
   z-index: 1200;

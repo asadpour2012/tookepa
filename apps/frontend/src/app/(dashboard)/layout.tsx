@@ -135,6 +135,13 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   connections: [
     {
+      title: 'گفتگوها',
+      commands: [
+        { label: 'صندوق گفتگوها', description: 'گفتگو با کارشناسان توکپا', href: '/messages' },
+        { label: 'گفتگوی جدید', description: 'شروع گفتگو با یک کارشناس', href: '/messages' },
+      ],
+    },
+    {
       title: 'خانواده',
       commands: [
         { label: 'فرزندان من', description: 'مدیریت پروفایل فرزندان', disabled: true },
@@ -200,6 +207,11 @@ const EN_TEXT: Record<string, string> = {
   'دسترسی والدین': 'Parent Access',
   'مشاوران': 'Specialists',
   'ارتباطات من': 'My Connections',
+  'گفتگوها': 'Chats',
+  'صندوق گفتگوها': 'Message inbox',
+  'گفتگوی جدید': 'New conversation',
+  'گفتگو با کارشناسان توکپا': 'Chat with Tookepa experts',
+  'شروع گفتگو با یک کارشناس': 'Start a conversation with an expert',
   'فضای کاری هوشمند رشد و ارتباط': 'Intelligent Growth & Connection Workspace',
   'حساب کاربری': 'My Account',
   'بخش‌های اصلی داشبورد': 'Main Workspace Sections',

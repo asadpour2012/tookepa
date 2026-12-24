@@ -1,21 +1,25 @@
-# MSG-SEED: 435e0d3c
+# MSG-SEED: 0f204a12
 [APPLY]
 
-# PATCH_ID: 706
+# PATCH_ID: 708
 
-[P706] [EDIT] apps/frontend/src/components/shared/FloatingAssistantExperience.tsx
+[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
   [OK]   [1/1] applied
-[P706] [EDIT] apps/frontend/src/components/shared/FloatingAssistantExperience.tsx
+[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
   [OK]   [1/1] applied
-[P706] [EDIT] apps/frontend/src/components/shared/FloatingAssistantExperience.tsx
+[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
   [OK]   [1/1] applied
-[P706] [EDIT] apps/frontend/src/components/shared/FloatingAssistantExperience.tsx
+[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
+  [OK]   [1/1] applied
+[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
+  [OK]   [1/1] applied
+[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 706  |  OK: 4  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 708  |  OK: 6  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0706-20261224-132935.txt
+[ARCH] _work\applied\P0708-20261224-165251.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -31,13 +35,13 @@ MODIFIED: 11 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/output.txt
-  apps/backend/tsconfig.build.tsbuildinfo
+  apps/frontend/src/app/(dashboard)/layout.tsx
   apps/frontend/src/app/globals.css
   apps/frontend/src/app/layout.tsx
-  apps/frontend/src/i18n/messages.ts
   apps/frontend/tsconfig.tsbuildinfo
   apps/backend/src/modules/assistant/
   apps/backend/var/
-  apps/frontend/src/components/shared/FloatingAssistantExperience.tsx
-TOTAL FILES: 286
-LAST: P706  OK:4  SKIP:0  FAIL:0
+  apps/frontend/src/app/(dashboard)/messages/
+  apps/frontend/src/components/shared/MessagesWorkspace.tsx
+TOTAL FILES: 288
+LAST: P708  OK:6  SKIP:0  FAIL:0

@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import './globals.css';
 import { ScrollExperience } from '@/components/shared/ScrollExperience';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
-import { FloatingAssistant } from '@/components/shared/FloatingAssistantExperience';
+
 import {
   defaultLocale,
   getLocaleDirection,
@@ -96,7 +96,6 @@ export default async function RootLayout({
       <body className="min-h-screen bg-white font-sans text-gray-900">
         <LocaleProvider initialLocale={locale}>
           <ScrollExperience>{children}</ScrollExperience>
-          <FloatingAssistant />
         </LocaleProvider>
       </body>
     </html>
