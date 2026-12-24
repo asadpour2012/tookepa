@@ -7,6 +7,7 @@ import { apiFetch, ApiError } from '@/lib/api';
 import { isAuthenticated, logout } from '@/lib/auth';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { MessagesWorkspace } from '@/components/shared/MessagesWorkspace';
 
 type RibbonTab =
   | 'profile'
@@ -15,6 +16,73 @@ type RibbonTab =
   | 'growth'
   | 'wallet'
   | 'connections';
+
+function RibbonTabIcon({ tab }: { tab: RibbonTab }) {
+  const common = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="19"
+      height="19"
+      aria-hidden="true"
+      focusable="false"
+      className="block shrink-0 self-center"
+      {...common}
+    >
+      {tab === 'profile' && (
+        <>
+          <circle cx="12" cy="8" r="3.5" />
+          <path d="M5 21v-1.5a7 7 0 0 1 14 0V21" />
+        </>
+      )}
+      {tab === 'tests' && (
+        <>
+          <rect x="5" y="3" width="14" height="18" rx="2" />
+          <path d="M9 3.5h6M9 9h6M9 13h6M9 17h3" />
+          <path d="m15 16 1.5 1.5L20 14" />
+        </>
+      )}
+      {tab === 'reports' && (
+        <>
+          <path d="M4 20V4" />
+          <path d="M4 20h17" />
+          <rect x="7" y="12" width="3" height="6" rx=".5" />
+          <rect x="13" y="8" width="3" height="10" rx=".5" />
+          <rect x="19" y="5" width="2" height="13" rx=".5" />
+        </>
+      )}
+      {tab === 'growth' && (
+        <>
+          <path d="m3 17 6-6 4 3 8-9" />
+          <path d="M15 5h6v6" />
+        </>
+      )}
+      {tab === 'wallet' && (
+        <>
+          <rect x="3" y="5" width="18" height="15" rx="2" />
+          <path d="M3 9h18" />
+          <path d="M16 14h2" />
+          <path d="M7 5V3h10v2" />
+        </>
+      )}
+      {tab === 'connections' && (
+        <>
+          <circle cx="9" cy="8" r="3" />
+          <circle cx="18" cy="10" r="2.5" />
+          <path d="M3 20v-1a6 6 0 0 1 12 0v1" />
+          <path d="M16 16a4.5 4.5 0 0 1 5 4" />
+        </>
+      )}
+    </svg>
+  );
+}
 
 interface RibbonCommand {
   label: string;
@@ -135,13 +203,6 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   connections: [
     {
-      title: 'گفتگوها',
-      commands: [
-        { label: 'صندوق گفتگوها', description: 'گفتگو با کارشناسان توکپا', href: '/messages' },
-        { label: 'گفتگوی جدید', description: 'شروع گفتگو با یک کارشناس', href: '/messages' },
-      ],
-    },
-    {
       title: 'خانواده',
       commands: [
         { label: 'فرزندان من', description: 'مدیریت پروفایل فرزندان', disabled: true },
@@ -256,6 +317,8 @@ export default function DashboardLayout({
   const router = useRouter();
   const { locale, direction, t } = useLocale();
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
+  const [hoveredTab, setHoveredTab] = useState<RibbonTab | null>(null);
+  const [isSubmenuPinned, setIsSubmenuPinned] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [authStatus, setAuthStatus] = useState<'checking' | 'authorized' | 'error'>('checking');
@@ -319,6 +382,16 @@ export default function DashboardLayout({
       : translated;
   };
 
+  const submenuPinLabel = isSubmenuPinned
+    ? locale === 'fa' ? 'آزاد کردن زیرمجموعه‌ها'
+      : locale === 'ar' ? 'إلغاء تثبيت القوائم الفرعية'
+      : locale === 'zh' ? '取消固定子菜单'
+      : 'Unpin submenu'
+    : locale === 'fa' ? 'ثابت کردن زیرمجموعه‌ها'
+      : locale === 'ar' ? 'تثبيت القوائم الفرعية'
+      : locale === 'zh' ? '固定子菜单'
+      : 'Pin submenu';
+
   if (authStatus !== 'authorized') {
     return (
       <div
@@ -356,11 +429,11 @@ export default function DashboardLayout({
   }
 
   return (
-    <div dir={direction} className="min-h-screen bg-[#e0e3e8] text-[#252b38]">
-      <header className="sticky top-0 z-40 shadow-sm">
+    <div dir={direction} className="tk-dashboard-shell min-h-screen bg-[#e0e3e8] text-[#252b38]">
+      <header className="sticky top-0 z-[100] shadow-sm">
         <div
           dir={direction === 'ltr' ? 'rtl' : 'ltr'}
-          className="flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6"
+          className="relative z-[110] flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6"
         >
           <Link
             href="/dashboard"
@@ -527,32 +600,38 @@ export default function DashboardLayout({
           </div>
         </div>
 
+        <div className={`tk-ribbon-workspace${isSubmenuPinned ? ' is-pinned' : ''}`}>
         <nav
           dir={direction}
           aria-label={t('dashboard', 'workspaceSections')}
-          className="flex items-stretch gap-0 overflow-x-auto bg-[#0862d9] px-2 pt-2 text-white sm:px-4"
+          className="relative z-10 flex items-stretch gap-0 overflow-x-auto bg-[#0862d9] px-2 pt-2 text-white sm:px-4"
         >
           {RIBBON_TABS.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              aria-pressed={activeTab === tab.id}
-              className={`relative flex min-h-[30px] shrink-0 items-center gap-2 border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
-                activeTab === tab.id
+              onMouseEnter={() => {
+                setActiveTab(tab.id);
+                setHoveredTab(tab.id);
+              }}
+              onMouseLeave={() => setHoveredTab(null)}
+              aria-pressed={activeTab === tab.id && isSubmenuPinned}
+              className={`relative inline-flex min-h-[30px] shrink-0 items-center justify-center gap-1 leading-none border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
+                (isSubmenuPinned && activeTab === tab.id) || hoveredTab === tab.id
                   ? 'rounded-t-md bg-[#edeef3] text-[#202633]'
-                  : 'text-white/95 hover:bg-white/10'
+                  : 'text-white/95'
               }`}
             >
-
-              {label(tab.label)}
+              <RibbonTabIcon tab={tab.id} />
+              <span className="block self-center leading-none">{label(tab.label)}</span>
             </button>
           ))}
         </nav>
 
         <div
           dir={direction}
-          className="flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] px-2 py-2 sm:px-4"
+          className="tk-ribbon-submenu relative flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] px-2 py-2 pb-8 sm:px-4"
         >
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
@@ -614,12 +693,32 @@ export default function DashboardLayout({
               </div>
             </section>
           ))}
+          <button
+            type="button"
+            className="tk-ribbon-pin"
+            aria-label={submenuPinLabel}
+            title={submenuPinLabel}
+            aria-pressed={isSubmenuPinned}
+            onClick={() => setIsSubmenuPinned((pinned) => !pinned)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 3h8l-1.5 5 3 3v2H6.5v-2l3-3L8 3Z" />
+              <path d="M12 13v8" />
+            </svg>
+          </button>
+        </div>
         </div>
       </header>
 
-      <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-[1500px] px-4 py-5 sm:px-7 sm:py-7">
-
-        {children}
+      <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-[1800px] px-4 py-5 sm:px-5 sm:py-6">
+        <div className="tk-dashboard-workspace">
+          <div className="tk-dashboard-page-content">
+            {children}
+          </div>
+          <aside className="tk-persistent-chat-panel">
+            <MessagesWorkspace />
+          </aside>
+        </div>
       </main>
     </div>
   );

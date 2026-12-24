@@ -4,6 +4,7 @@ import './globals.css';
 import { ScrollExperience } from '@/components/shared/ScrollExperience';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 
+
 import {
   defaultLocale,
   getLocaleDirection,

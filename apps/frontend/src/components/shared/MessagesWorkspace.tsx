@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { apiFetch } from '@/lib/api';
+import { getUser } from '@/lib/auth';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type ExpertId = 'general' | 'discovery-male' | 'discovery-female';
@@ -29,6 +30,7 @@ interface Message {
   content: string;
   expertId?: ExpertId;
   attachments?: Attachment[];
+  availableExperts?: ExpertId[];
   createdAt: number;
 }
 
@@ -36,6 +38,7 @@ interface Thread {
   id: string;
   conversationId?: string;
   expertId: ExpertId;
+  selectedExpertId: ExpertId;
   messages: Message[];
   updatedAt: number;
   archived: boolean;
@@ -52,20 +55,16 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
 
 const COPY = {
   fa: {
-    title: 'گفتگوها',
-    subtitle: 'همراهی و ارتباط با کارشناسان توکپا',
+
     search: 'جست‌وجوی گفتگوها',
-    archived: 'بایگانی',
-    all: 'همه گفتگوها',
-    new: 'گفتگوی جدید',
-    choose: 'کارشناس موردنظرت را انتخاب کن',
-    chooseHint: 'برای شروع، یکی از کارشناسان توکپا را انتخاب کن.',
-    general: 'کارشناس عمومی توکپا',
-    generalRole: 'پاسخ‌گویی به پرسش‌های عمومی',
+
+
+    general: 'دانا',
+    generalRole: 'مشاور عمومی و پاسخ‌گوی پرسش‌های عمومی',
     male: 'آرمان',
-    maleRole: 'کارشناس استعدادشناسی و مسیر تحصیلی و شغلی',
-    female: 'نیلوفر',
-    femaleRole: 'کارشناس شناخت فردی، علایق و توانمندی‌ها',
+    maleRole: 'مشاور بیزنسی و راهنمای رشد کسب‌وکار',
+    female: 'مانا',
+    femaleRole: 'مشاور تخصصی شناخت فردی، استعدادها و توانمندی‌ها',
     emptyList: 'هنوز گفتگویی نداری.',
     emptyChat: 'گفتگو را با نوشتن پیام آغاز کن.',
     select: 'یک گفتگو را انتخاب کن یا گفتگوی تازه‌ای بساز.',
@@ -85,24 +84,21 @@ const COPY = {
     fileError: 'بارگذاری فایل انجام نشد.',
     micError: 'دسترسی به میکروفون ممکن نیست.',
     experts: 'کارشناسان',
+    chooseSpecialist: 'برای ادامهٔ شناخت فرد، کارشناس تخصصی را انتخاب کن:',
     back: 'بازگشت به گفتگوها',
-    temporary: 'تاریخچه این نسخه فقط در همین نشست نگهداری می‌شود.',
+    temporary: 'گفتگوها در همین مرورگر ذخیره می‌شوند.',
   },
   en: {
-    title: 'Chats',
-    subtitle: 'Connect with Tookepa experts',
+
     search: 'Search conversations',
-    archived: 'Archived',
-    all: 'All chats',
-    new: 'New chat',
-    choose: 'Choose an expert',
-    chooseHint: 'Select a Tookepa expert to start a conversation.',
-    general: 'Tookepa General Expert',
-    generalRole: 'General questions and guidance',
+
+
+    general: 'Dana',
+    generalRole: 'General advisor for everyday questions',
     male: 'Arman',
-    maleRole: 'Talent discovery and education/career paths',
-    female: 'Niloufar',
-    femaleRole: 'Personal discovery, interests, and strengths',
+    maleRole: 'Business advisor for business growth',
+    female: 'Mana',
+    femaleRole: 'Specialist advisor for personal discovery and strengths',
     emptyList: 'You have no conversations yet.',
     emptyChat: 'Start the conversation by writing a message.',
     select: 'Select a conversation or start a new one.',
@@ -122,24 +118,21 @@ const COPY = {
     fileError: 'File upload failed.',
     micError: 'Microphone access is unavailable.',
     experts: 'Experts',
+    chooseSpecialist: 'Choose a discovery specialist to continue:',
     back: 'Back to chats',
-    temporary: 'In this version, chat history is kept only for the current session.',
+    temporary: 'Conversations are saved in this browser.',
   },
   ar: {
-    title: 'المحادثات',
-    subtitle: 'تواصل مع خبراء توكپا',
+
     search: 'البحث في المحادثات',
-    archived: 'الأرشيف',
-    all: 'كل المحادثات',
-    new: 'محادثة جديدة',
-    choose: 'اختر الخبير المناسب',
-    chooseHint: 'اختر أحد خبراء توكپا لبدء المحادثة.',
-    general: 'خبير توكپا العام',
-    generalRole: 'الأسئلة العامة والإرشاد',
+
+
+    general: 'دانا',
+    generalRole: 'مستشارة عامة للأسئلة والاستفسارات',
     male: 'أرمان',
-    maleRole: 'اكتشاف المواهب والمسارات الدراسية والمهنية',
-    female: 'نیلوفر',
-    femaleRole: 'اكتشاف الذات والاهتمامات والقدرات',
+    maleRole: 'مستشار أعمال ونمو المشاريع',
+    female: 'مانا',
+    femaleRole: 'مستشارة متخصصة في اكتشاف الذات والقدرات',
     emptyList: 'ليس لديك محادثات بعد.',
     emptyChat: 'ابدأ المحادثة بكتابة رسالة.',
     select: 'اختر محادثة أو ابدأ محادثة جديدة.',
@@ -159,24 +152,21 @@ const COPY = {
     fileError: 'فشل رفع الملف.',
     micError: 'لا يمكن الوصول إلى الميكروفون.',
     experts: 'الخبراء',
+    chooseSpecialist: 'اختر خبيرًا متخصصًا لمتابعة اكتشاف الذات:',
     back: 'العودة إلى المحادثات',
-    temporary: 'يتم الاحتفاظ بسجل المحادثات في هذه النسخة خلال الجلسة الحالية فقط.',
+    temporary: 'يتم حفظ المحادثات في هذا المتصفح.',
   },
   zh: {
-    title: '对话',
-    subtitle: '与 Tookepa 专家交流',
+
     search: '搜索对话',
-    archived: '已归档',
-    all: '全部对话',
-    new: '新建对话',
-    choose: '选择一位专家',
-    chooseHint: '选择一位 Tookepa 专家开始对话。',
-    general: 'Tookepa 通用专家',
-    generalRole: '一般问题与服务指引',
+
+
+    general: 'Dana',
+    generalRole: '通用顾问，解答一般问题',
     male: 'Arman',
-    maleRole: '人才探索与学习、职业方向',
-    female: 'Niloufar',
-    femaleRole: '自我探索、兴趣与优势',
+    maleRole: '企业顾问与业务增长指导',
+    female: 'Mana',
+    femaleRole: '个人认知、兴趣与能力发展顾问',
     emptyList: '还没有对话。',
     emptyChat: '输入消息，开始对话。',
     select: '选择一个对话或创建新对话。',
@@ -196,8 +186,9 @@ const COPY = {
     fileError: '文件上传失败。',
     micError: '无法访问麦克风。',
     experts: '专家',
+    chooseSpecialist: '请选择一位个人探索专家继续对话：',
     back: '返回对话列表',
-    temporary: '当前版本的对话记录仅在本次会话期间保留。',
+    temporary: '对话记录保存在当前浏览器中。',
   },
 } as const;
 
@@ -219,19 +210,15 @@ function ExpertAvatar({ expertId }: { expertId: ExpertId }) {
 
   return (
     <span className={`tk-inbox__avatar tk-inbox__avatar--${expertId}`} aria-hidden="true">
-      <svg viewBox="0 0 64 64">
-        <circle cx="32" cy="32" r="32" fill={female ? '#f2e3ec' : general ? '#e8e7f2' : '#e7e1f1'} />
-        <path d="M9 64c2-13 10-21 23-21s21 8 23 21" fill={female ? '#83205e' : '#39296a'} />
-        <ellipse cx="32" cy="27" rx="13" ry="16" fill="#e9b18e" />
-        {female ? (
-          <path d="M18 30C14 9 25 4 34 4c14 0 19 12 13 30l-5-13c-7 3-15 2-22-2z" fill="#34272e" />
-        ) : (
-          <path d="M18 26C17 12 23 6 33 6c11 0 16 8 13 23l-5-9c-7 2-14 1-20-3z" fill={general ? '#514276' : '#352a2a'} />
-        )}
-        <circle cx="27" cy="28" r="1.4" fill="#39296a" />
-        <circle cx="37" cy="28" r="1.4" fill="#39296a" />
-        <path d="M28 36c2 2 6 2 8 0" fill="none" stroke="#9b5b54" strokeWidth="1.4" strokeLinecap="round" />
-      </svg>
+      {general ? (
+        <span className="tk-inbox__avatar-fallback">{String.fromCharCode(1583)}</span>
+      ) : (
+        <img
+          className="tk-inbox__avatar-image"
+          src={female ? '/images/tookepa-assistant-female.png' : '/images/tookepa-assistant-male.png'}
+          alt=""
+        />
+      )}
     </span>
   );
 }
@@ -243,6 +230,44 @@ function formatTime(timestamp: number, locale: Locale) {
   }).format(new Date(timestamp));
 }
 
+function mergeThreadsByContact(threads: Thread[]): Thread[] {
+  const groups = new Map<ExpertId, Thread[]>();
+
+  for (const thread of threads) {
+    const contactId = thread.selectedExpertId ?? thread.expertId;
+    const group = groups.get(contactId) ?? [];
+    group.push(thread);
+    groups.set(contactId, group);
+  }
+
+  return Array.from(groups.entries())
+    .map(([contactId, group]) => {
+      const ordered = [...group].sort((a, b) => b.updatedAt - a.updatedAt);
+      const primary = ordered[0];
+      const messages = new Map<string, Message>();
+
+      for (const thread of group) {
+        for (const message of thread.messages) {
+          const previous = messages.get(message.id);
+          if (!previous || message.createdAt >= previous.createdAt) {
+            messages.set(message.id, message);
+          }
+        }
+      }
+
+      return {
+        ...primary,
+        selectedExpertId: contactId,
+        messages: Array.from(messages.values()).sort(
+          (a, b) => a.createdAt - b.createdAt,
+        ),
+        updatedAt: Math.max(...group.map((thread) => thread.updatedAt)),
+        archived: false,
+      };
+    })
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
 export function MessagesWorkspace() {
   const { locale, direction } = useLocale();
   const copy = COPY[locale as Locale] ?? COPY.fa;
@@ -251,7 +276,9 @@ export function MessagesWorkspace() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
-  const [showExperts, setShowExperts] = useState(false);
+  const [showExperts, setShowExperts] = useState(true);
+  const [storageKey, setStorageKey] = useState<string | null>(null);
+  const [historyReady, setHistoryReady] = useState(false);
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -268,7 +295,7 @@ export function MessagesWorkspace() {
 
   const visibleThreads = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
-    return threads
+    const sortedThreads = threads
       .filter((thread) => thread.archived === showArchived)
       .filter((thread) => {
         if (!query) return true;
@@ -278,7 +305,54 @@ export function MessagesWorkspace() {
         return `${name} ${last}`.toLocaleLowerCase().includes(query);
       })
       .sort((a, b) => b.updatedAt - a.updatedAt);
+
+    const uniqueContacts = new Map<ExpertId, Thread>();
+    for (const thread of sortedThreads) {
+      if (!uniqueContacts.has(thread.expertId)) {
+        uniqueContacts.set(thread.expertId, thread);
+      }
+    }
+
+    return Array.from(uniqueContacts.values()).slice(0, 3);
   }, [threads, showArchived, search, copy]);
+
+  useEffect(() => {
+    const user = getUser();
+
+    if (!user?.id) {
+      setHistoryReady(true);
+      return;
+    }
+
+    const key = `tookepa.messages.v1:${user.id}`;
+    setStorageKey(key);
+
+    try {
+      const raw = window.localStorage.getItem(key);
+
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+
+        if (Array.isArray(parsed)) {
+          setThreads(parsed as Thread[]);
+        }
+      }
+    } catch {
+      window.localStorage.removeItem(key);
+    }
+
+    setHistoryReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!historyReady || !storageKey) return;
+
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(threads));
+    } catch {
+      setError(copy.error);
+    }
+  }, [threads, historyReady, storageKey]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
@@ -294,15 +368,57 @@ export function MessagesWorkspace() {
     streamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
 
+  useEffect(() => {
+    const merged = mergeThreadsByContact(threads);
+
+    if (merged.length !== threads.length) {
+      const activeThread = threads.find((thread) => thread.id === activeId);
+      const activeContact = activeThread
+        ? activeThread.selectedExpertId ?? activeThread.expertId
+        : null;
+      const mergedActive = activeContact
+        ? merged.find(
+            (thread) =>
+              (thread.selectedExpertId ?? thread.expertId) === activeContact,
+          )
+        : null;
+
+      setThreads(merged);
+
+      if (mergedActive) {
+        setActiveId(mergedActive.id);
+        setShowArchived(false);
+      }
+    }
+  }, [threads, activeId]);
+
   function startConversation(expertId: ExpertId) {
+    const merged = mergeThreadsByContact(threads);
+    const existingThread = merged.find(
+      (thread) =>
+        (thread.selectedExpertId ?? thread.expertId) === expertId,
+    );
+
+    if (existingThread) {
+      setThreads(merged);
+      setActiveId(existingThread.id);
+      setShowArchived(false);
+      setShowExperts(false);
+      setDraft('');
+      setError('');
+      return;
+    }
+
     const thread: Thread = {
       id: makeId(),
       expertId,
+      selectedExpertId: expertId,
       messages: [],
       updatedAt: Date.now(),
       archived: false,
     };
-    setThreads((current) => [thread, ...current]);
+
+    setThreads((current) => mergeThreadsByContact([thread, ...current]));
     setActiveId(thread.id);
     setShowArchived(false);
     setShowExperts(false);
@@ -318,6 +434,18 @@ export function MessagesWorkspace() {
     updateThread(thread.id, (current) => ({ ...current, archived: !current.archived }));
     setActiveId(null);
     setDraft('');
+  }
+
+  function chooseSpecialist(threadId: string, expertId: ExpertId) {
+    if (expertId === 'general') return;
+
+    updateThread(threadId, (current) => ({
+      ...current,
+      expertId,
+      selectedExpertId: expertId,
+      updatedAt: Date.now(),
+    }));
+    setError('');
   }
 
   async function uploadFile(file: File): Promise<Attachment> {
@@ -365,7 +493,7 @@ export function MessagesWorkspace() {
         body: JSON.stringify({
           message,
           locale,
-          expertId: thread.expertId,
+          expertId: thread.selectedExpertId,
           ...(thread.conversationId ? { conversationId: thread.conversationId } : {}),
           attachmentIds: attachments.map((attachment) => attachment.id),
         }),
@@ -376,6 +504,7 @@ export function MessagesWorkspace() {
         role: 'assistant',
         content: response.assistantMessage,
         expertId: response.expertId,
+        availableExperts: response.availableExperts,
         createdAt: Date.now(),
       };
 
@@ -383,6 +512,7 @@ export function MessagesWorkspace() {
         ...current,
         conversationId: response.conversationId,
         expertId: response.expertId,
+        selectedExpertId: current.selectedExpertId,
         messages: [...current.messages, assistantMessage],
         updatedAt: Date.now(),
       }));
@@ -456,34 +586,19 @@ export function MessagesWorkspace() {
   return (
     <section className="tk-inbox" dir={direction}>
       <aside className={`tk-inbox__sidebar${mobileChatOpen ? ' tk-inbox__sidebar--mobile-hidden' : ''}`}>
-        <div className="tk-inbox__sidebar-head">
-          <div>
-            <h1>{copy.title}</h1>
-            <p>{copy.subtitle}</p>
-          </div>
-          <button type="button" className="tk-inbox__new" onClick={() => setShowExperts((value) => !value)}>
-            <span aria-hidden="true">＋</span>
-            {copy.new}
-          </button>
-        </div>
+
 
         <label className="tk-inbox__search">
           <span aria-hidden="true">⌕</span>
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search} />
         </label>
 
-        <div className="tk-inbox__filters">
-          <button type="button" className={!showArchived ? 'is-active' : ''} onClick={() => { setShowArchived(false); setActiveId(null); }}>
-            {copy.all}
-          </button>
-          <button type="button" className={showArchived ? 'is-active' : ''} onClick={() => { setShowArchived(true); setActiveId(null); }}>
-            {copy.archived}
-          </button>
-        </div>
+
+
+
 
         {showExperts && (
           <div className="tk-inbox__expert-picker">
-            <h2>{copy.choose}</h2>
             {EXPERTS.map((expert) => (
               <button type="button" key={expert.id} onClick={() => startConversation(expert.id)}>
                 <ExpertAvatar expertId={expert.id} />
@@ -497,7 +612,15 @@ export function MessagesWorkspace() {
           {visibleThreads.length === 0 && !showExperts && (
             <p className="tk-inbox__list-empty">{threads.length === 0 ? copy.emptyList : copy.emptyList}</p>
           )}
-          {visibleThreads.map((thread) => {
+          {visibleThreads
+            .filter((thread, index, list) => {
+              const expertId = thread.selectedExpertId ?? thread.expertId;
+              return list.findIndex(
+                (item) => (item.selectedExpertId ?? item.expertId) === expertId,
+              ) === index;
+            })
+            .slice(0, 3)
+            .map((thread) => {
             const lastMessage = thread.messages.at(-1);
             return (
               <button
@@ -518,14 +641,14 @@ export function MessagesWorkspace() {
             );
           })}
         </div>
-        <p className="tk-inbox__temporary">{copy.temporary}</p>
+
       </aside>
 
       <main className={`tk-inbox__conversation${mobileChatOpen ? ' tk-inbox__conversation--mobile-open' : ''}`}>
         {activeThread ? (
           <>
             <header className="tk-inbox__chat-head">
-              <button type="button" className="tk-inbox__back" onClick={() => setActiveId(null)}>{copy.back}</button>
+              <button type="button" className="tk-inbox__back" onClick={() => { setActiveId(null); setShowExperts(true); }}>{copy.back}</button>
               <ExpertAvatar expertId={activeThread.expertId} />
               <span><strong>{expertName(activeThread.expertId)}</strong><small>{expertRole(activeThread.expertId)} · {copy.online}</small></span>
               <button type="button" className="tk-inbox__archive" onClick={() => toggleArchive(activeThread)}>
@@ -543,6 +666,24 @@ export function MessagesWorkspace() {
                       {attachment.name}
                     </a>
                   ))}
+                  {message.availableExperts && message.availableExperts.length > 0 && (
+                    <div className="tk-inbox__expert-picker">
+                      <h2>{copy.chooseSpecialist}</h2>
+                      {message.availableExperts.map((expertId) => (
+                        <button
+                          type="button"
+                          key={expertId}
+                          onClick={() => chooseSpecialist(activeThread.id, expertId)}
+                        >
+                          <ExpertAvatar expertId={expertId} />
+                          <span>
+                            <strong>{expertName(expertId)}</strong>
+                            <small>{expertRole(expertId)}</small>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <small>{message.role === 'user' ? copy.you : expertName(message.expertId ?? activeThread.expertId)} · {formatTime(message.createdAt, locale as Locale)}</small>
                 </article>
               ))}
@@ -566,9 +707,7 @@ export function MessagesWorkspace() {
         ) : (
           <div className="tk-inbox__welcome">
             <div className="tk-inbox__welcome-mark">{copy.brandMark}</div>
-            <h2>{showExperts ? copy.choose : copy.title}</h2>
-            <p>{showExperts ? copy.chooseHint : copy.select}</p>
-            {showExperts && EXPERTS.map((expert) => (
+            {EXPERTS.map((expert) => (
               <button type="button" key={expert.id} onClick={() => startConversation(expert.id)}>
                 <ExpertAvatar expertId={expert.id} />
                 <span><strong>{copy[expert.name]}</strong><small>{copy[expert.role]}</small></span>

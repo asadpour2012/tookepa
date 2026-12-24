@@ -1,25 +1,17 @@
-# MSG-SEED: 0f204a12
+# MSG-SEED: 8777d7c5
 [APPLY]
 
-# PATCH_ID: 708
+# PATCH_ID: 697
 
-[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
+[P697] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
   [OK]   [1/1] applied
-[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
-  [OK]   [1/1] applied
-[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
-  [OK]   [1/1] applied
-[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
-  [OK]   [1/1] applied
-[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
-  [OK]   [1/1] applied
-[P708] [EDIT] apps/frontend/src/components/shared/MessagesWorkspace.tsx
+[P697] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 708  |  OK: 6  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 697  |  OK: 2  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0708-20261224-165251.txt
+[ARCH] _work\applied\P0697-20261224-214344.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -31,17 +23,19 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 11 files
+MODIFIED: 13 files
+  .idea/php.xml
   .idea/workspace.xml
   PROJECT_CONTEXT.md
+  _work/.patch_id
   _work/output.txt
+  apps/frontend/src/app/(dashboard)/dashboard/page.tsx
+  apps/frontend/src/app/(dashboard)/discovery/page.tsx
   apps/frontend/src/app/(dashboard)/layout.tsx
+  apps/frontend/src/app/(dashboard)/messages/page.tsx
   apps/frontend/src/app/globals.css
   apps/frontend/src/app/layout.tsx
-  apps/frontend/tsconfig.tsbuildinfo
-  apps/backend/src/modules/assistant/
-  apps/backend/var/
-  apps/frontend/src/app/(dashboard)/messages/
   apps/frontend/src/components/shared/MessagesWorkspace.tsx
-TOTAL FILES: 288
-LAST: P708  OK:6  SKIP:0  FAIL:0
+  apps/frontend/tsconfig.tsbuildinfo
+TOTAL FILES: 287
+LAST: P697  OK:2  SKIP:0  FAIL:0
