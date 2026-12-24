@@ -48,4 +48,4 @@ coverage/
 
 .next/
 .nyc_output/apps/frontend/.next/
-
+apps/backend/var/
