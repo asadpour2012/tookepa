@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+import { AssistantRoutingService } from './assistant-routing.service.js';
+
+describe('AssistantRoutingService', () => {
+  const service = new AssistantRoutingService();
+
+  it('routes a selected discovery expert to discovery', () => {
+    const result = service.route(
+      'می‌خواهم درباره استعداد و علایقم صحبت کنم',
+      'fa',
+      'conversation-1',
+      'discovery-male',
+    );
+
+    expect(result.route).toBe('DISCOVERY');
+    expect(result.expertId).toBe('discovery-male');
+    expect(result.recipient).toEqual({
+      type: 'EXPERT',
+      id: 'discovery-male',
+    });
+  });
+
+  it('switches a specialist conversation to the general expert for a general question', () => {
+    const result = service.route(
+      'قیمت خدمات توکپا چقدر است؟',
+      'fa',
+      'conversation-2',
+      'discovery-female',
+    );
+
+    expect(result.route).toBe('GENERAL');
+    expect(result.expertId).toBe('general');
+  });
+
+  it('asks the user to choose a specialist when discovery is requested from the general expert', () => {
+    const result = service.route(
+      'می‌خواهم توانمندی‌هایم را بشناسم',
+      'fa',
+      'conversation-3',
+      'general',
+    );
+
+    expect(result.route).toBe('CLARIFY');
+    expect(result.availableExperts).toEqual([
+      'discovery-male',
+      'discovery-female',
+    ]);
+  });
+
+  it('supports all four locales', () => {
+    for (const locale of ['fa', 'en', 'ar', 'zh'] as const) {
+      const result = service.route(
+        'hello there',
+        locale,
+        `conversation-${locale}`,
+        'general',
+      );
+      expect(result.engine).toBe('tookepa');
+      expect(result.assistantMessage.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('keeps messaging participants separate from Discovery state', () => {
+    const result = service.route(
+      'می‌خواهم توانمندی‌هایم را بشناسم',
+      'fa',
+      'conversation-4',
+      'discovery-female',
+    );
+
+    expect(result.conversationKind).toBe('EXPERT');
+    expect(result.sender.type).toBe('USER');
+    expect(result.recipient.type).toBe('EXPERT');
+    expect(result).not.toHaveProperty('discoveryState');
+    expect(result).not.toHaveProperty('answers');
+  });
+
+  it('accepts attachment-only messages', () => {
+    const result = service.route(
+      '',
+      'fa',
+      'conversation-5',
+      'general',
+      [{
+        id: 'attachment-1',
+        name: 'voice.webm',
+        mimeType: 'audio/webm',
+        size: 1200,
+        kind: 'audio',
+        url: '/assistant/attachments/attachment-1',
+      }],
+    );
+
+    expect(result.attachments).toHaveLength(1);
+    expect(result.assistantMessage).toContain('دریافت');
+  });
+
+  it('rejects an empty message without attachments', () => {
+    expect(() =>
+      service.route('', 'fa', 'conversation-6', 'general'),
+    ).toThrow('ASSISTANT_MESSAGE_REQUIRED');
+  });
+});
