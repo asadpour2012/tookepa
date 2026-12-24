@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import './globals.css';
 import { ScrollExperience } from '@/components/shared/ScrollExperience';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
-import { FloatingAssistant } from '@/components/shared/FloatingAssistant';
+import { FloatingAssistant } from '@/components/shared/FloatingAssistantExperience';
 import {
   defaultLocale,
   getLocaleDirection,

@@ -679,19 +679,7 @@ const fa = {
     loginNotice: 'با ورود به توکپا، مسیر تازه‌ای برای شناخت، ارتباط و پیشرفت آغاز می‌کنید.',
     footerTagline: 'توکپا · مسیر رشد، ارتباط و فرصت',
   },
-  assistant: {
-    title: 'دستیار توکپا',
-    subtitle: 'همراه تو در مسیر رشد',
-    greeting: 'سلام! چطور می‌توانم کمکت کنم؟',
-    newChat: 'گفتگوی جدید',
-    history: 'تاریخچه گفتگوها',
-    emptyHistoryTitle: 'هنوز گفتگویی نداری',
-    emptyHistoryDescription: 'گفتگوهای قبلی تو در این قسمت نمایش داده می‌شوند.',
-    chatComingSoon: 'اتصال گفتگوی هوشمند در حال آماده‌سازی است.',
-    back: 'بازگشت',
-    close: 'بستن دستیار',
-    open: 'باز کردن دستیار هوشمند',
-  },
+
 } as const;
 
 const en = {
@@ -1373,19 +1361,7 @@ const en = {
     loginNotice: 'By signing in to Tookepa, you begin a new path of discovery, connection, and progress.',
     footerTagline: 'Tookepa · Growth, connection, and opportunity',
   },
-  assistant: {
-    title: 'Tookepa Assistant',
-    subtitle: 'Your companion on the growth journey',
-    greeting: 'Hello! How can I help you?',
-    newChat: 'New conversation',
-    history: 'Conversation history',
-    emptyHistoryTitle: 'No conversations yet',
-    emptyHistoryDescription: 'Your previous conversations will appear here.',
-    chatComingSoon: 'The smart chat connection is being prepared.',
-    back: 'Back',
-    close: 'Close assistant',
-    open: 'Open AI assistant',
-  },
+
 } as const;
 
 const ar = {
@@ -2067,19 +2043,7 @@ const ar = {
     loginNotice: 'بتسجيل الدخول إلى توكبا، تبدأ مساراً جديداً نحو المعرفة والتواصل والتقدم.',
     footerTagline: 'توكبا · مسار النمو والتواصل والفرص',
   },
-  assistant: {
-    title: 'مساعد توكبا',
-    subtitle: 'رفيقك في رحلة النمو',
-    greeting: 'مرحباً! كيف يمكنني مساعدتك؟',
-    newChat: 'محادثة جديدة',
-    history: 'سجل المحادثات',
-    emptyHistoryTitle: 'لا توجد محادثات بعد',
-    emptyHistoryDescription: 'ستظهر محادثاتك السابقة هنا.',
-    chatComingSoon: 'يجري إعداد الاتصال بالمحادثة الذكية.',
-    back: 'رجوع',
-    close: 'إغلاق المساعد',
-    open: 'فتح مساعد الذكاء الاصطناعي',
-  },
+
 } as const;
 
 const zh = {
@@ -2761,19 +2725,7 @@ const zh = {
     loginNotice: '登录 Tookepa，开启自我认知、交流与成长的新旅程。',
     footerTagline: 'Tookepa · 成长、连接与机会',
   },
-  assistant: {
-    title: 'Tookepa 智能助手',
-    subtitle: '陪伴你的成长之旅',
-    greeting: '你好！有什么可以帮你？',
-    newChat: '开始新对话',
-    history: '对话历史',
-    emptyHistoryTitle: '还没有对话',
-    emptyHistoryDescription: '你之前的对话会显示在这里。',
-    chatComingSoon: '智能聊天服务正在准备接入。',
-    back: '返回',
-    close: '关闭助手',
-    open: '打开人工智能助手',
-  },
+
 } as const;
 
 export const messages: Record<Locale, MessageDictionary> = {
