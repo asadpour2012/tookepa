@@ -7,8 +7,10 @@
     <list default="true" id="8b0d8291-157d-47c9-9e1b-5ccc8623533b" name="Changes" comment="14051002:TookepaAi">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/PROJECT_CONTEXT.md" beforeDir="false" afterPath="$PROJECT_DIR$/PROJECT_CONTEXT.md" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/TOOKEPA_AI_ARCHITECTURE.md" beforeDir="false" afterPath="$PROJECT_DIR$/TOOKEPA_AI_ARCHITECTURE.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/_work/output.txt" beforeDir="false" afterPath="$PROJECT_DIR$/_work/output.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/src/app.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/src/app.module.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/backend/tsconfig.build.tsbuildinfo" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/src/app/globals.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" beforeDir="false" afterPath="$PROJECT_DIR$/apps/frontend/tsconfig.tsbuildinfo" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -117,15 +119,8 @@
       <workItem from="1797833357517" duration="29333000" />
       <workItem from="1797918987363" duration="5620000" />
       <workItem from="1797947661286" duration="16176000" />
-      <workItem from="1798002772749" duration="28928000" />
-    </task>
-    <task id="LOCAL-00124" summary="14051001:login">
-      <option name="closed" value="true" />
-      <created>1797928820881</created>
-      <option name="number" value="00124" />
-      <option name="presentableId" value="LOCAL-00124" />
-      <option name="project" value="LOCAL" />
-      <updated>1797928820882</updated>
+      <workItem from="1798002772749" duration="30105000" />
+      <workItem from="1798097993442" duration="1137000" />
     </task>
     <task id="LOCAL-00125" summary="14051001:login">
       <option name="closed" value="true" />
@@ -511,7 +506,15 @@
       <option name="project" value="LOCAL" />
       <updated>1798050194687</updated>
     </task>
-    <option name="localTasksCounter" value="173" />
+    <task id="LOCAL-00173" summary="14051002:TookepaAi">
+      <option name="closed" value="true" />
+      <created>1798052251096</created>
+      <option name="number" value="00173" />
+      <option name="presentableId" value="LOCAL-00173" />
+      <option name="project" value="LOCAL" />
+      <updated>1798052251096</updated>
+    </task>
+    <option name="localTasksCounter" value="174" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

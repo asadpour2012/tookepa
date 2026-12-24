@@ -2327,6 +2327,166 @@ body {
   }
 }
 
+.tk-ai-assistant__chat-toolbar {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 18px;
+  border-bottom: 1px solid rgba(57, 41, 106, 0.08);
+}
+
+.tk-ai-assistant__new-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  color: #83205e;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.tk-ai-assistant__messages {
+  display: flex;
+  min-height: 150px;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 16px;
+  background: #fcfbfd;
+}
+
+.tk-ai-assistant__chat-welcome {
+  margin: auto;
+  padding: 14px 4px;
+}
+
+.tk-ai-assistant__chat-welcome p {
+  max-width: 290px;
+  margin: 0;
+  color: #837b8c;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+.tk-ai-assistant__message {
+  display: flex;
+  max-width: 88%;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.tk-ai-assistant__message p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.tk-ai-assistant__message--user {
+  align-self: flex-start;
+  border: 1px solid rgba(57, 41, 106, 0.1);
+  border-end-start-radius: 4px;
+  background: #f0edf7;
+  color: #30234d;
+}
+
+.tk-ai-assistant__message--assistant {
+  align-self: flex-end;
+  border: 1px solid rgba(131, 32, 94, 0.1);
+  border-end-end-radius: 4px;
+  background: #fff;
+  color: #34283f;
+}
+
+.tk-ai-assistant__message-expert,
+.tk-ai-assistant__message-meta {
+  color: #83205e;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tk-ai-assistant__typing {
+  align-self: flex-end;
+  color: #746d80;
+  font-size: 11px;
+}
+
+.tk-ai-assistant__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #9b244e;
+  font-size: 11px;
+}
+
+.tk-ai-assistant__error button {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: #39296a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tk-ai-assistant__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid rgba(57, 41, 106, 0.1);
+  background: #fff;
+}
+
+.tk-ai-assistant__composer textarea {
+  min-width: 0;
+  min-height: 46px;
+  max-height: 110px;
+  flex: 1;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid rgba(57, 41, 106, 0.2);
+  border-radius: 12px;
+  outline: none;
+  color: #281d3e;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.tk-ai-assistant__composer textarea:focus {
+  border-color: #83205e;
+  box-shadow: 0 0 0 3px rgba(131, 32, 94, 0.08);
+}
+
+.tk-ai-assistant__composer button {
+  display: inline-flex;
+  min-height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #39296a, #83205e);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tk-ai-assistant__composer button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tk-ai-assistant__launcher,
   .tk-ai-assistant__launcher-halo,

@@ -18,6 +18,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { InvitesModule } from './modules/invites/invites.module.js';
 import { DiscoveryModule } from './modules/discovery/discovery.module.js';
+import { AssistantModule } from './modules/assistant/assistant.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -46,6 +47,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AdminModule,
     InvitesModule,
     DiscoveryModule,
+    AssistantModule,
   ],
   controllers: [AppController],
   providers: [AppService],
