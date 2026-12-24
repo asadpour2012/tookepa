@@ -87,6 +87,8 @@ const COPY = {
     chooseSpecialist: 'برای ادامهٔ شناخت فرد، کارشناس تخصصی را انتخاب کن:',
     back: 'بازگشت به گفتگوها',
     temporary: 'گفتگوها در همین مرورگر ذخیره می‌شوند.',
+    collapse: 'جمع کردن پنل گفتگو',
+    expand: 'باز کردن پنل گفتگو',
   },
   en: {
 
@@ -121,6 +123,8 @@ const COPY = {
     chooseSpecialist: 'Choose a discovery specialist to continue:',
     back: 'Back to chats',
     temporary: 'Conversations are saved in this browser.',
+    collapse: 'Collapse chat panel',
+    expand: 'Expand chat panel',
   },
   ar: {
 
@@ -155,6 +159,8 @@ const COPY = {
     chooseSpecialist: 'اختر خبيرًا متخصصًا لمتابعة اكتشاف الذات:',
     back: 'العودة إلى المحادثات',
     temporary: 'يتم حفظ المحادثات في هذا المتصفح.',
+    collapse: 'طي لوحة المحادثات',
+    expand: 'فتح لوحة المحادثات',
   },
   zh: {
 
@@ -189,6 +195,8 @@ const COPY = {
     chooseSpecialist: '请选择一位个人探索专家继续对话：',
     back: '返回对话列表',
     temporary: '对话记录保存在当前浏览器中。',
+    collapse: '收起聊天面板',
+    expand: '展开聊天面板',
   },
 } as const;
 
@@ -277,6 +285,7 @@ export function MessagesWorkspace() {
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
   const [showExperts, setShowExperts] = useState(true);
+  const [isCompact, setIsCompact] = useState(false);
   const [storageKey, setStorageKey] = useState<string | null>(null);
   const [historyReady, setHistoryReady] = useState(false);
   const [draft, setDraft] = useState('');
@@ -584,7 +593,26 @@ export function MessagesWorkspace() {
   const mobileChatOpen = Boolean(activeThread);
 
   return (
-    <section className="tk-inbox" dir={direction}>
+    <section className={`tk-inbox${isCompact ? ' tk-inbox--compact' : ''}`} dir={direction}>
+      <button
+        type="button"
+        className="tk-inbox__collapse-toggle"
+        aria-label={isCompact ? copy.expand : copy.collapse}
+        title={isCompact ? copy.expand : copy.collapse}
+        aria-expanded={!isCompact}
+        onClick={() => setIsCompact((compact) => !compact)}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d={isCompact ? 'm9 18 6-6-6-6' : 'm15 18-6-6 6-6'}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
       <aside className={`tk-inbox__sidebar${mobileChatOpen ? ' tk-inbox__sidebar--mobile-hidden' : ''}`}>
 
 
@@ -592,6 +620,20 @@ export function MessagesWorkspace() {
           <span aria-hidden="true">⌕</span>
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search} />
         </label>
+
+        <div className="tk-inbox__compact-contacts" aria-label={copy.experts}>
+          {EXPERTS.map((expert) => (
+            <button
+              type="button"
+              key={expert.id}
+              aria-label={String(copy[expert.name])}
+              title={String(copy[expert.name])}
+              onClick={() => startConversation(expert.id)}
+            >
+              <ExpertAvatar expertId={expert.id} />
+            </button>
+          ))}
+        </div>
 
 
 

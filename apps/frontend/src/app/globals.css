@@ -4097,6 +4097,161 @@ html[dir="ltr"] .tk-persistent-chat-content {
   }
 }
 
+/* P698: Collapsible dashboard chat with an avatar-only compact rail. */
+.tk-dashboard-workspace {
+  transition: grid-template-columns 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tk-dashboard-workspace:has(.tk-inbox--compact) {
+  grid-template-columns: minmax(0, 1fr) 64px !important;
+}
+
+.tk-dashboard-shell .tk-persistent-chat-panel {
+  transition:
+    width 350ms cubic-bezier(0.22, 1, 0.36, 1),
+    min-width 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tk-dashboard-shell .tk-persistent-chat-panel:has(.tk-inbox--compact) {
+  width: 64px !important;
+  min-width: 64px !important;
+  overflow: visible !important;
+}
+
+.tk-inbox--compact {
+  position: relative;
+  overflow: visible !important;
+}
+
+.tk-inbox__collapse-toggle {
+  position: absolute;
+  z-index: 50;
+    inset-block-start: 50%;
+    inset-inline-start: -12px;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;  place-items: center;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid #d9d2e4;
+  border-radius: 50%;
+  background: #fff;
+  color: #39296a;
+  box-shadow: 0 2px 8px rgb(40 29 62 / 12%);
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.tk-inbox__collapse-toggle:hover {
+  background: #39296a;
+  color: #fff;
+}
+
+.tk-inbox__collapse-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+
+.tk-inbox__compact-contacts {
+  display: none;
+}
+
+.tk-inbox--compact .tk-inbox__sidebar,
+.tk-inbox--compact .tk-inbox__sidebar--mobile-hidden {
+  display: flex !important;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  overflow: hidden;
+  border: 0;
+}
+
+.tk-inbox--compact .tk-inbox__search,
+.tk-inbox--compact .tk-inbox__expert-picker,
+.tk-inbox--compact .tk-inbox__thread-list,
+.tk-inbox--compact .tk-inbox__conversation {
+  display: none !important;
+}
+
+.tk-inbox--compact .tk-inbox__compact-contacts {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 5px;
+  box-sizing: border-box;
+}
+
+.tk-inbox--compact .tk-inbox__compact-contacts button {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  padding: 3px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tk-inbox--compact .tk-inbox__compact-contacts button:hover {
+  background: #f1edf6;
+}
+
+.tk-inbox--compact .tk-inbox__compact-contacts .tk-inbox__avatar {
+  width: 44px;
+  height: 44px;
+  flex-basis: 44px;
+}
+
+@media (max-width: 900px) {
+  .tk-dashboard-workspace:has(.tk-inbox--compact) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .tk-dashboard-shell .tk-persistent-chat-panel:has(.tk-inbox--compact) {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .tk-inbox--compact .tk-inbox__compact-contacts {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+
+.tk-dashboard-shell .tk-persistent-chat-panel:has(.tk-inbox__collapse-toggle) {
+  overflow: visible !important;
+}
+
+.tk-dashboard-shell .tk-persistent-chat-panel .tk-inbox:has(.tk-inbox__collapse-toggle) {
+  overflow: visible !important;
+}
+
+@keyframes tk-contact-text-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tk-dashboard-shell .tk-persistent-chat-panel:not(:has(.tk-inbox--compact)) .tk-inbox__expert-picker > button > span > strong {
+  animation: tk-contact-text-reveal 320ms ease-out 350ms both;
+}
+
+.tk-dashboard-shell .tk-persistent-chat-panel:not(:has(.tk-inbox--compact)) .tk-inbox__expert-picker > button > span > small {
+  animation: tk-contact-text-reveal 320ms ease-out 420ms both;
+}
+
+
+
 
 
 
