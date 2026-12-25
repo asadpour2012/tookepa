@@ -871,21 +871,12 @@ export default function DashboardLayout({
         </nav>
         <div
           dir={direction}
-          className="tk-ribbon-submenu relative flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] px-2 py-2 pb-8 sm:px-4"
+          className="tk-ribbon-submenu relative flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] px-2 py-0 pb-8 sm:px-4"
         >
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}
               className={`flex h-full shrink-0 flex-col px-1 ${
-<<<END>>
-
-===== FILE: apps/frontend/src/app/(dashboard)/layout.tsx =====
-<<<FIND>>>
-              <div className="mt-auto pt-1 text-center text-[10px] font-medium text-[#777f8d]">
-<<<END>>
-<<<REPLACE>>>
-              <div className="mt-auto pt-1 text-center text-[10px] font-medium text-[#777f8d]">
-<<<END>>
                 activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت'
                   ? 'min-w-[440px] sm:min-w-[460px]'
                   : activeTab === 'developer'
@@ -1001,7 +992,7 @@ export default function DashboardLayout({
                   );
                 })}
               </div>
-              <div className="pt-1 text-center text-[10px] font-medium text-[#777f8d]">
+              <div className="mt-auto pt-1 text-center text-[10px] font-medium text-[#777f8d]">
                 {label(group.title)}
               </div>
             </section>

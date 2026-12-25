@@ -4249,13 +4249,3 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .tk-dashboard-shell .tk-persistent-chat-panel:not(:has(.tk-inbox--compact)) .tk-inbox__expert-picker > button > span > small {
   animation: tk-contact-text-reveal 320ms ease-out 420ms both;
 }
-
-
-
-
-
-
-
-
-
-
