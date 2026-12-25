@@ -108,13 +108,17 @@ interface RibbonCommand {
   href?: string;
   disabled?: boolean;
   icon?: 'user';
-  kind?: 'large' | 'dropdown';
   options?: RibbonMenuOption[];
 }
 
+type RibbonColumn =
+  | { kind: 'large'; command: RibbonCommand }
+  | { kind: 'compact'; commands: [RibbonCommand, RibbonCommand, RibbonCommand] };
+
 interface RibbonGroup {
   title: string;
-  commands: RibbonCommand[];
+  commands?: RibbonCommand[];
+  columns?: RibbonColumn[];
 }
 
 const RIBBON_TABS: { id: RibbonTab; label: string; icon: string }[] = [
@@ -241,79 +245,53 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   developer: [
     {
       title: 'تنظیمات عمومی سایت',
-      commands: [
-        {
-          label: 'هویت و اطلاعات سایت',
-          description: 'مدیریت اطلاعات پایه و هویت توکپا',
-          kind: 'large',
-          disabled: true,
-        },
-        {
-          label: 'زبان و منطقه',
-          description: 'زبان پیش‌فرض و تنظیمات منطقه‌ای',
-          kind: 'large',
-          disabled: true,
-        },
-        {
-          label: 'برند و لوگو',
-          description: 'تنظیمات هویت بصری سایت',
-          kind: 'large',
-          disabled: true,
-        },
-        {
-          label: 'تنظیمات تاریخ',
-          description: 'قالب تاریخ و منطقه زمانی',
-          kind: 'large',
-          disabled: true,
-        },
+      columns: [
+        { kind: 'large', command: { label: 'هویت و اطلاعات سایت', description: 'مدیریت اطلاعات پایه و هویت توکپا', disabled: true } },
+        { kind: 'large', command: { label: 'زبان و منطقه', description: 'زبان پیش‌فرض و تنظیمات منطقه‌ای', disabled: true } },
+        { kind: 'large', command: { label: 'برند و لوگو', description: 'تنظیمات هویت بصری سایت', disabled: true } },
+        { kind: 'large', command: { label: 'تنظیمات تاریخ', description: 'قالب تاریخ و منطقه زمانی', disabled: true } },
       ],
     },
     {
       title: 'هوش مصنوعی و ارائه‌دهندگان',
-      commands: [
+      columns: [
         {
-          label: 'ارائه‌دهنده و مدل',
-          description: 'مدیریت Provider و مدل فعال',
-          kind: 'dropdown',
-          disabled: true,
-          options: [
-            { label: 'سقف مصرف API', disabled: true },
-            { label: 'مسیریابی مدل‌ها', disabled: true },
-            { label: 'Failover', disabled: true },
+          kind: 'compact',
+          commands: [
+            { label: 'سقف مصرف API', description: 'کنترل بودجه و محدودیت مصرف', disabled: true },
+            { label: 'مسیریابی مدل‌ها', description: 'تنظیم مسیریابی وظیفه‌محور', disabled: true },
+            { label: 'Failover', description: 'مدیریت جایگزینی هنگام اختلال', disabled: true },
           ],
         },
       ],
     },
     {
       title: 'امنیت و دسترسی',
-      commands: [
+      columns: [
         {
-          label: 'سیاست نشست و ورود',
-          description: 'مدیریت سیاست‌های احراز هویت',
-          kind: 'dropdown',
-          disabled: true,
-          options: [
-            { label: 'نقش‌ها و دسترسی‌ها', disabled: true },
-            { label: 'حریم خصوصی', disabled: true },
-            { label: 'کلیدهای سرویس', disabled: true },
+          kind: 'compact',
+          commands: [
+            { label: 'نقش‌ها و دسترسی‌ها', description: 'مدیریت سطح دسترسی کاربران', disabled: true },
+            { label: 'حریم خصوصی', description: 'سیاست نگهداری و حذف اطلاعات', disabled: true },
+            { label: 'کلیدهای سرویس', description: 'مدیریت امن کلیدهای API در Backend', disabled: true },
           ],
         },
       ],
     },
     {
       title: 'عملیات و نگهداری',
-      commands: [
+      columns: [
         {
-          label: 'سلامت سرویس‌ها',
-          description: 'وضعیت سرویس‌ها و وابستگی‌ها',
-          kind: 'dropdown',
-          disabled: true,
-          options: [
-            { label: 'حالت تعمیر', disabled: true },
-            { label: 'قابلیت‌های فعال', disabled: true },
-            { label: 'گزارش رویدادها', disabled: true },
-            { label: 'پشتیبان‌گیری', disabled: true },
+          kind: 'compact',
+          commands: [
+            { label: 'حالت تعمیر', description: 'مدیریت حالت نگهداری سایت', disabled: true },
+            { label: 'قابلیت‌های فعال', description: 'مدیریت Feature Flags', disabled: true },
+            { label: 'گزارش رویدادها', description: 'مشاهده رویدادها و خطاهای سیستم', disabled: true },
           ],
+        },
+        {
+          kind: 'large',
+          command: { label: 'پشتیبان‌گیری', description: 'وضعیت نسخه‌های پشتیبان', disabled: true },
         },
       ],
     },
@@ -871,12 +849,12 @@ export default function DashboardLayout({
         </nav>
         <div
           dir={direction}
-          className="tk-ribbon-submenu relative flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] px-2 py-0 pb-8 sm:px-4"
+          className="tk-ribbon-submenu relative flex min-h-0 items-start gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] m-0 px-2 py-0 sm:px-4"
         >
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}
-              className={`flex h-full shrink-0 flex-col px-1 ${
+              className={`flex shrink-0 self-start flex-col px-1 ${
                 activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت'
                   ? 'min-w-[440px] sm:min-w-[460px]'
                   : activeTab === 'developer'
@@ -886,20 +864,62 @@ export default function DashboardLayout({
                 direction === 'rtl' ? 'border-l' : 'border-r'
               } border-[#d4d8e0] last:border-0`}
             >
-              <div className={`grid flex-1 gap-1 ${
-                activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت'
-                  ? 'grid-cols-4'
-                  : activeTab === 'developer'
-                    ? 'grid-cols-1'
-                    : 'grid-cols-2'
-              }`}>
-                {group.commands.map((command, index) => {
-                  const menuKey = `${activeTab}:${group.title}:${command.label}`;
-                  const isGeneralDeveloperCommand =
-                    activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت';
-                  const className = `flex min-w-0 flex-col items-center justify-center rounded-md ${
-                    isGeneralDeveloperCommand ? 'px-1 py-1' : 'px-2 py-1.5'
-                  } text-center transition ${
+              <div className="flex items-stretch gap-1">
+                {(group.columns ?? (group.commands ?? []).map((command) => ({
+                  kind: 'large' as const,
+                  command,
+                }))).map((column, columnIndex) => {
+                  if (column.kind === 'compact') {
+                    return (
+                      <div key={`compact-${columnIndex}`} className="flex min-w-[164px] flex-col gap-0">
+{column.commands.map((command, commandIndex) => {
+                          const menuKey = `${activeTab}:${group.title}:${command.label}`;
+                          const hasOptions = Boolean(command.options?.length);
+                          const isMenuOpen = openRibbonMenu === menuKey;
+
+                          return (
+                            <div key={command.label} className="relative flex min-w-0">
+                              <button
+                                type="button"
+                                disabled={Boolean(command.disabled && !hasOptions)}
+                                aria-haspopup={hasOptions ? 'menu' : undefined}
+                                aria-expanded={hasOptions ? isMenuOpen : undefined}
+                                onClick={hasOptions ? () => setOpenRibbonMenu(isMenuOpen ? null : menuKey) : undefined}
+                                title={label(command.description)}
+                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0 text-start text-[10px] font-semibold leading-4 transition sm:text-[11px] ${
+                                  command.disabled && !hasOptions
+                                    ? 'cursor-not-allowed text-[#9298a3]'
+                                    : 'text-[#303846] hover:bg-white hover:text-[#0862d9]'
+                                }`}
+                              >
+                                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-[14px]">
+                                  {['⚙', '◈', '✳'][commandIndex % 3]}
+                                </span>
+                                <span className="min-w-0 flex-1 text-start">{label(command.label)}</span>
+                                {hasOptions && (
+                                  <svg viewBox="0 0 12 12" className={`h-3 w-3 shrink-0 ${isMenuOpen ? 'rotate-180' : ''}`} fill="currentColor" aria-hidden="true">
+                                    <path d="M2 4.25 6 8l4-3.75H2Z" />
+                                  </svg>
+                                )}
+                              </button>
+                              {hasOptions && isMenuOpen && (
+                                <div dir={direction} role="menu" className="absolute start-0 top-full z-30 mt-1 grid grid-flow-col grid-rows-3 grid-cols-2 gap-1 rounded-md border border-[#d4d8e0] bg-white p-1.5 shadow-md">
+                                  {command.options?.map((option) => (
+                                    <button key={option.label} type="button" role="menuitem" disabled={option.disabled} className="flex min-h-8 min-w-0 items-center rounded px-2 py-1 text-start text-[10px] leading-4 text-[#9298a3] cursor-not-allowed">
+                                      {label(option.label)}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  }
+
+                  const command = column.command;
+                  const className = `flex h-auto min-w-[76px] flex-1 flex-col items-center justify-center rounded-md px-1 py-1 text-center transition ${
                     command.disabled
                       ? 'cursor-not-allowed text-[#9298a3]'
                       : 'text-[#303846] hover:text-[#0862d9]'
@@ -907,92 +927,30 @@ export default function DashboardLayout({
 
                   const content = (
                     <>
-                      <span className="mb-1 flex h-6 items-center justify-center text-[23px] leading-6">
+                      <span className="mb-1 flex h-8 items-center justify-center text-[30px] leading-8">
                         {command.icon === 'user' ? (
                           <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <circle cx="12" cy="8" r="3.5" />
                             <path d="M5 20a7 7 0 0 1 14 0" />
                           </svg>
-                        ) : (
-                          ['▣', '◉', '▤', '↗', '◈', '◎'][index % 6]
-                        )}
+                        ) : ['▣', '◉', '▤', '↗', '◈', '◎'][columnIndex % 6]}
                       </span>
-                      <span className="text-[10px] font-semibold leading-4 sm:text-[11px]">
-                        {label(command.label)}
-                      </span>
+                      <span className="text-[10px] font-semibold leading-4 sm:text-[11px]">{label(command.label)}</span>
                     </>
                   );
 
-                  if (command.kind === 'dropdown') {
-                    return (
-                      <div key={command.label} className="min-w-0">
-                        <button
-                          type="button"
-                          aria-expanded={openRibbonMenu === menuKey}
-                          onClick={() => setOpenRibbonMenu(
-                            openRibbonMenu === menuKey ? null : menuKey
-                          )}
-                          className="inline-flex min-h-8 w-fit max-w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-right text-[11px] font-semibold text-[#303846] transition hover:bg-white hover:text-[#0862d9]"
-                        >
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center text-base leading-none">
-                            {['⚙', '◈', '✳', '▣', '↻'][index % 5]}
-                          </span>
-                          <span className="min-w-0 whitespace-nowrap text-start">
-                            {label(command.label)}
-                          </span>
-                          <svg
-                            viewBox="0 0 12 12"
-                            className={`h-3 w-3 shrink-0 transition-transform ${
-                              openRibbonMenu === menuKey ? 'rotate-180' : ''
-                            }`}
-                            fill="currentColor"
-                            aria-hidden="true"
-                          >
-                            <path d="M2 4.25 6 8l4-3.75H2Z" />
-                          </svg>
-                        </button>
-
-                        {openRibbonMenu === menuKey && (
-                          <div className="mt-1 grid grid-flow-col grid-rows-3 grid-cols-2 gap-1 rounded-md border border-[#d4d8e0] bg-white p-1.5 shadow-sm">
-                            {command.options?.map((option) => (
-                              <button
-                                key={option.label}
-                                type="button"
-                                disabled={option.disabled}
-                                className="flex min-h-8 min-w-0 items-center rounded px-2 py-1 text-start text-[10px] leading-4 text-[#9298a3] cursor-not-allowed"
-                              >
-                                {label(option.label)}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }
-
                   return command.href ? (
-                    <Link
-                      key={command.label}
-                      href={command.href}
-                      title={label(command.description)}
-                      className={className}
-                    >
+                    <Link key={command.label} href={command.href} title={label(command.description)} className={className}>
                       {content}
                     </Link>
                   ) : (
-                    <button
-                      key={command.label}
-                      type="button"
-                      disabled={command.disabled}
-                      title={label(command.description)}
-                      className={className}
-                    >
+                    <button key={command.label} type="button" disabled={command.disabled} title={label(command.description)} className={className}>
                       {content}
                     </button>
                   );
                 })}
               </div>
-              <div className="mt-auto pt-1 text-center text-[10px] font-medium text-[#777f8d]">
+              <div className="pt-1 text-center text-[10px] font-medium leading-4 text-[#777f8d]">
                 {label(group.title)}
               </div>
             </section>
