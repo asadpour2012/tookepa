@@ -2,7 +2,7 @@
 ## Tookepa AI Intelligence Engine Architecture
 
 - شناسه: TKP-AI-ARCH-001
-- نسخه: 1.3
+- نسخه: 1.4
 - تاریخ: 2026-12-25
 - وضعیت: مرجع معماری هدف؛ تصمیم Hybrid/Multimodal مصوب و جزئیات فنی نیازمند ارزیابی
 - دامنه: موتور هوش مصنوعی، مکالمه، حافظه، دانش و قابلیت‌های تخصصی توکپا
@@ -214,16 +214,17 @@ AI Gateway مرز پایدار میان منطق Tookepa و ارائه‌دهن�
 
 انتخاب Specialist به‌تنهایی Provider یا مدل را تعیین نمی‌کند؛ یک Specialist می‌تواند در وظایف مختلف از capabilityهای متفاوت استفاده کند.
 
-### 3.8. Multimodal Conversation — ورودی و خروجی چندوجهی
+### 3.8. Multimodal Conversation — پردازش چندوجهی واقعی از نسخه نخست
 
-پشتیبانی معماری از متن، صوت و فایل از روز اول الزامی است؛ فعال‌سازی هر مسیر عملیاتی منوط به Provider/processor و آزمون پذیرش همان قابلیت است.
+نسخه نخست باید پردازش واقعی متن، صوت، تصویر و فایل را در یک conversation identity و context مشترک ارائه کند. صرف پذیرش upload، ذخیره attachment یا ثبت metadata، پشتیبانی چندوجهی محسوب نمی‌شود.
 
-- **Text:** ورودی/خروجی متنی، تشخیص زبان و نگهداری پیام.
-- **Voice:** دریافت صوت، STT، پاسخ متنی، TTS و در مرحله مناسب real-time voice؛ STT/TTS/real-time capabilityهای جداگانه‌اند.
-- **Files & Images:** upload امن، نوع‌سنجی، استخراج متن، OCR، تحلیل تصویر، chunking/indexing اسناد و ارجاع به صفحه/بخش منبع.
-- **Unified Context:** خروجی استخراج‌شده از هر modality با provenance، confidence، source reference و وضعیت تأیید وارد context مشترک می‌شود؛ فایل خام یا transcript به‌تنهایی واقعیت پذیرفته‌شده Profile نیست.
-- **Graceful Degradation:** اگر یک modality یا Provider در دسترس نباشد، سیستم باید راه جایگزین روشن (مثلاً متن به‌جای صوت) ارائه دهد و نباید وانمود کند فایل/صوت تحلیل شده است.
-- **Data Governance:** مجوز دریافت، پردازش، نگهداری، ارسال به Provider و حذف فایل‌ها و مشتقات آن مستقل و قابل ممیزی است.
+- **Text:** دریافت و تولید متن، تشخیص زبان، context-aware response و structured extraction با اعتبارسنجی.
+- **Voice:** پردازش صوت ورودی از طریق STT و تولید صوت خروجی از طریق TTS؛ transcript باید به media source و زمان مربوط متصل باشد. real-time voice، interruption و diarization پیشرفته capabilityهای جداگانه برای گسترش بعدی‌اند.
+- **Images:** تحلیل محتوای تصویر از طریق vision و OCR متناسب با نوع ورودی؛ خروجی باید محدودیت‌ها، confidence و ارجاع به منبع را حفظ کند.
+- **Files & Documents:** استخراج واقعی محتوای فرمت‌های پشتیبانی‌شده (از جمله PDF/DOCX/XLSX/TXT بر اساس parserهای تأییدشده)، حفظ page/section/cell references و مدیریت فایل‌های اسکن‌شده از طریق OCR.
+- **Unified Context:** transcript و extraction هر modality با provenance، confidence، source reference، subject و permission وارد context مشترک می‌شوند؛ فایل خام یا خروجی مدل به‌تنهایی fact پذیرفته‌شده Profile نیست.
+- **Graceful Degradation:** نبود Provider یا parser باید با وضعیت روشن و مسیر جایگزین امن پاسخ داده شود؛ سیستم نباید وانمود کند فایل/صوت/تصویر را تحلیل کرده است.
+- **Data Governance:** مجوز دریافت، پردازش، نگهداری، ارسال به Provider و حذف فایل خام و مشتقات مستقل و قابل ممیزی است.
 
 ### 3.9. تفکیک Model Catalog، Route Availability و Provider Health
 
@@ -483,75 +484,52 @@ backend/
 
 ## 11. مراحل توسعه و ترتیب اجرایی
 
-معماری چندوجهی و Hybrid از ابتدا در قراردادها لحاظ می‌شود؛ اجرای قابلیت‌ها مرحله‌ای است. «در معماری پشتیبانی می‌شود» با «در محصول فعال و آزموده شده» یکسان نیست.
+چهار ستون «مسیریابی هوشمند، پردازش چندوجهی واقعی، حافظه و Context، دانش کارشناسان» از نسخه نخست محصول الزامی‌اند. مرحله‌ای بودن توسعه فقط به معنی گسترش بلوغ، پوشش، کیفیت و ظرفیت است؛ نه به تعویق انداختن اصل قابلیت‌ها.
 
-### فاز 0 — ممیزی و تثبیت قراردادها
+### فاز 0 — ممیزی هدفمند و تثبیت قراردادها
 
-- ممیزی کد، Providerها، SDKها، APIها، داده، consent، ذخیره مکالمه و رسانه.
-- تعیین دقیق قابلیت‌های موجود و شکاف‌ها.
-- تکمیل قراردادهای Conversation, Event, State, Profile, Provenance, Consent و Authorization.
-- تعیین معیار benchmark و threat/privacy review.
-- عدم تغییر API، Prisma یا Migration پیش از تصویب طراحی فنی مستقل.
+- ممیزی read-only و time-boxed کد، Providerها، SDKها، APIها، داده، consent، Conversation، Memory، Knowledge و Media Pipeline.
+- تعیین شواهد قابلیت‌های موجود و شکاف‌های واقعی.
+- تثبیت قراردادهای Conversation, Event, State, Context, Memory, Knowledge Source/Chunk, Provenance, Consent, Authorization و Capability.
+- تعیین threat model، privacy review و benchmark اولیه.
+- عدم تغییر API، Prisma، Migration، دیتابیس یا dependency بدون بررسی و مجوز فنی مستقل.
 
-### فاز 1 — هسته مکالمه و Context
+### فاز 1 — ساخت هسته یکپارچه نسخه نخست
 
-- تکمیل Dialogue Manager و State Machine.
-- هویت مکالمه مشترک برای متن، صوت و فایل.
-- Context Manager با provenance، subject/respondent، purpose، scope، freshness و confidence.
-- ذخیره پایدار session و recovery پس از خطا.
-- مرزبندی قطعی میان domain logic و LLM.
+این فاز باید هر چهار ستون را در یک هسته اجرایی و یک Conversation مشترک تحویل دهد:
 
-### فاز 2 — AI Gateway و Provider واقعی
+1. **Conversation و Context:** Dialogue Manager، State Machine، session persistence و Context Manager با subject/respondent، purpose، scope، freshness و provenance.
+2. **Memory:** حافظه مکالمه و حافظه پایدار کاربر با بازیابی، اصلاح، حذف، تاریخچه، consent و access control؛ تفکیک قطعی facts تأییدشده از AI hypotheses.
+3. **Expert Knowledge:** ingestion و نسخه‌بندی منابع کارشناسان، metadata و source references، indexing/retrieval و RAG مجوزمحور؛ جداسازی دانش کارشناسان از حافظه کاربران.
+4. **Orchestration و Routing:** Specialist Routing مستقل از Capability/Model/Provider Routing؛ AI Gateway، capability registry و route matrix با primary و secondary تأییدشده برای مسیرهای بحرانی.
+5. **Multimodal Processing:** مسیر واقعی text، image (vision/OCR)، document/file extraction و audio (STT/TTS)؛ همه در همان conversation/context با provenance و source references.
+6. **Safety و Validation:** consent، authorization، data minimization، policy gate، schema و semantic/business validation، audit و کنترل عملیات جانبی.
 
-- قرارداد capability-based برای درخواست و پاسخ.
-- Provider Adapter و اتصال SDK رسمی یک Provider واقعی برای capabilityهای اولویت‌دار.
-- نگهداری adapter موجود گزارش در جایگاه فعلی و ارزیابی امکان reuse بدون تعمیم نادرست آن.
-- structured output با schema validation و semantic/business validation مستقل.
-- timeout، usage/cost، error normalization و observability پایه.
-- مسیر mock فقط برای تست و محیط توسعه.
+### فاز 2 — یکپارچه‌سازی، تاب‌آوری و گسترش
 
-### فاز 3 — Hybrid Routing و Failover
+- آزمون end-to-end چهار ستون در سناریوهای ترکیبی و حفظ یک conversation identity.
+- health monitoring، bounded retry، deadline، circuit breaker، capacity/quota classification، failover و gradual failback.
+- benchmark تفکیکی capability/modality/language و quality gate برای primary/secondary.
+- hardening امنیت فایل، prompt injection در اسناد و retrieval، retention/deletion و observability.
+- گسترش Providerها، زبان‌ها، فرمت‌ها و ظرفیت بر اساس شواهد.
+- real-time voice، diarization و قابلیت‌های پیشرفته به‌عنوان توسعه افزوده؛ STT و TTS واقعی جزو حداقل نسخه نخست‌اند.
 
-- ثبت capability registry و approved route matrix.
-- اتصال حداقل یک Provider ثانویه برای capabilityهای منتخب.
-- health monitoring، circuit breaker، retry budget، deadline، quota classification.
-- quality gate و failover policy برای هر task/modality.
-- failback تدریجی، manual override و گزارش رخداد.
-- آزمون idempotency، stream interruption و side-effect replay.
+### دروازه پذیرش نسخه نخست
 
-### فاز 4 — Multimodal ingestion و processing
+نسخه نخست تا زمانی که همه موارد زیر آزموده نشده‌اند، کامل محسوب نمی‌شود:
 
-- قرارداد مشترک پیام و attachment.
-- فایل/تصویر: extraction، OCR، document parsing و vision در مسیرهای مستقل.
-- صوت: STT و سپس TTS؛ real-time voice به‌عنوان capability جداگانه.
-- نگاشت transcript و extraction به context همراه با provenance و تأیید.
-- retention، deletion، access control و امنیت فایل.
-- fallback تجربه کاربری بین modalityها.
+- هر دو نوع routing (Specialist و Capability/Provider) در مسیر واقعی و مستقل کار کنند.
+- برای capabilityهای بحرانی primary و secondary تأییدشده موجود باشد؛ هر استثنا مستند و دارای graceful degradation باشد.
+- متن، تصویر، اسناد/فایل و صوت (STT/TTS) واقعاً پردازش شوند؛ upload تنها کافی نیست.
+- حافظه مکالمه و حافظه پایدار در درخواست بعدی بازیابی و قابل اصلاح/حذف باشند.
+- دانش کارشناسان از طریق retrieval مجوزمحور و ارجاع به منابع نسخه‌دار قابل استفاده باشد.
+- سناریوی ترکیبی چندوجهی + حافظه + دانش + تعویض Specialist/Provider با حفظ مکالمه پاس شود.
+- هیچ فرضیه AI بدون تأیید لازم وارد facts پذیرفته‌شده نشود.
+- denialهای consent/policy/auth و quota exhausted با failover دور زده نشوند.
+- نبود route/parser با وضعیت روشن گزارش شود؛ ادعای پردازش انجام‌نشده ممنوع است.
+- کیفیت، امنیت، حریم خصوصی، هزینه و latency بر اساس معیارهای از پیش تعیین‌شده Go/No-Go شوند.
 
-### فاز 5 — Discovery تطبیقی و حافظه
-
-- استخراج نقش‌ها و زمینه‌های متعدد بدون فرض mutually exclusive.
-- خوداظهاری، گزارش نیابتی، مشاهده، ارزیابی، فرضیه AI و unknown با منشأ مستقل.
-- LLM فقط extraction/ پیشنهاد/ تولید زبان طبیعی؛ Backend مالک transition و consent.
-- تأیید کاربر قبل از تبدیل فرضیه به fact پذیرفته‌شده.
-- سؤال تطبیقی بر اساس داده موجود، شکاف و هدف.
-
-### فاز 6 — Knowledge, Tools و Specialistها
-
-- RAG و جست‌وجوی وب کنترل‌شده.
-- tool calling با allowlist، permission و audit.
-- مانا، آرمان و دانا به‌صورت expert profile روی هسته مشترک، با scope و prompt/config مستقل.
-- جلوگیری از چت، حافظه و مجوزهای جداگانه ناسازگار.
-
-### فاز 7 — ارزیابی، سخت‌سازی و گسترش
-
-- benchmark فارسی و چهارزبانه در صورت نیاز محصول.
-- ارزیابی مستقل text, reasoning, structured extraction, vision/document, STT, TTS و real-time voice.
-- سنجش کیفیت، هزینه، latency، availability، privacy و robustness.
-- red-team، adversarial، privacy و end-to-end tests.
-- گسترش Providerها فقط بر اساس نتایج آزمون و ظرفیت عملیاتی.
-
-هر فاز دارای entry criteria، خروجی قابل تحویل، آزمون پذیرش، owner و تصمیم Go/No-Go در سند برنامه اجرایی ثبت می‌شود.
+هر فاز باید خروجی قابل تحویل، آزمون پذیرش و تصمیم Go/No-Go داشته باشد. وجود قرارداد یا کد بدون اجرای آزمون، اثبات قابلیت نیست.
 
 ## 12. شاخص‌های ارزیابی موتور
 
@@ -617,7 +595,7 @@ backend/
 
 ### 14.1. شواهد ممیزی شاخه dev در 2026-12-25
 
-این موارد فقط snapshot شاخه `dev` در commit `c60635c21ed4812830ad1ca206d5b9dd6ecbc3f4` هستند و باید پیش از هر پیاده‌سازی با working tree محلی دوباره تطبیق داده شوند:
+این موارد snapshot شاخه `dev` در commit `e48694f77f07bda863cf4c7758dd3d0fd94a238b` هستند و باید پیش از هر پیاده‌سازی با working tree محلی دوباره تطبیق داده شوند:
 
 - `apps/backend/src/modules/report/llm/llm.provider.ts` قرارداد `LlmProvider` و token انتزاعی `LLM_PROVIDER` را تعریف می‌کند.
 - `llm.module.ts` بین `MockLlmProvider` و `AvalAiLlmProvider` با متغیر محیطی انتخاب می‌کند؛ `avalai-llm.provider.ts` اتصال AvalAI را برای تولید گزارش پیاده می‌کند. این اتصال محدود به ماژول گزارش است و AI Gateway عمومی یا failover چندProvider نیست.
@@ -649,5 +627,5 @@ backend/
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
-| 1.3 | 2026-12-25 | تفکیک catalog از route availability و credential/provider health، ثبت قواعد observability و اصلاح snapshot شواهد به آخرین commit شاخه dev |\n| 1.2 | 2026-12-25 | تصویب معماری Hybrid و Multimodal؛ افزودن AI Gateway، capability routing، Provider adapters، quality gate، failover/failback، سیاست replay امن و تفکیک وضعیت واقعی پیاده‌سازی از معماری هدف |\n| 1.1 | 2026-12-23 | تثبیت موتور داخلی Tookepa، دستیار مکالمه یکپارچه، مسیریابی کارشناس عمومی و Discovery؛ این نسخه به‌اشتباه API خارجی را غیرپیش‌فرض می‌دانست و در 1.2 اصلاح شد |
+| 1.4 | 2026-12-25 | الزام چهار ستون اجرایی در نسخه نخست، تفکیک مرحله ممیزی از ساخت هسته یکپارچه و بازنویسی دروازه پذیرش |\n| 1.3 | 2026-12-25 | تفکیک catalog از route availability و credential/provider health، ثبت قواعد observability و اصلاح snapshot شواهد به آخرین commit شاخه dev |\n| 1.2 | 2026-12-25 | تصویب معماری Hybrid و Multimodal؛ افزودن AI Gateway، capability routing، Provider adapters، quality gate، failover/failback، سیاست replay امن و تفکیک وضعیت واقعی پیاده‌سازی از معماری هدف |\n| 1.1 | 2026-12-23 | تثبیت موتور داخلی Tookepa، دستیار مکالمه یکپارچه، مسیریابی کارشناس عمومی و Discovery؛ این نسخه به‌اشتباه API خارجی را غیرپیش‌فرض می‌دانست و در 1.2 اصلاح شد |
 | 1.0 | 2026-12-23 | تدوین مبنای معماری موتور هوش مصنوعی، مکالمه و توسعه چندمدلی توکپا |
