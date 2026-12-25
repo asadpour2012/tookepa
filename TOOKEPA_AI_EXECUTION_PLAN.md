@@ -2,7 +2,7 @@
 ## Hybrid Routing, Controlled Failover & Multimodal Conversation
 
 - شناسه: TKP-AI-PLAN-001
-- نسخه: 1.1
+- نسخه: 1.2
 - تاریخ: 2026-12-25
 - وضعیت: برنامه اجرایی مبتنی بر تصمیم معماری تأییدشده
 - مرجع معماری: `TOOKEPA_AI_ARCHITECTURE.md`
@@ -41,7 +41,7 @@ Tookepa از معماری **Hybrid** استفاده می‌کند:
 
 ## 3. شواهد snapshot مخزن و وضعیت موجود
 
-ممیزی read-only شاخه `dev` در commit `db0fdca5c214d7d4b715052bde09fc49b657731c` در 2026-12-25:
+ممیزی read-only شاخه `dev` در commit `e48694f77f07bda863cf4c7758dd3d0fd94a238b` در 2026-12-25:
 
 | حوزه | شاهد موجود | نتیجه مجاز |
 |---|---|---|
@@ -213,22 +213,70 @@ Benchmark باید با داده‌های نماینده محصول و بازب�
 - هیچ ادعای «کیفیت برابر» بدون شواهد آزمون ثبت نشود.
 - شکست quality gate باید route را غیرفعال کند یا تجربه جایگزین محدود و شفاف ارائه دهد.
 
-## 10. برنامه فازبندی و دروازه‌های پذیرش
+## 10. برنامه اجرایی نسخه نخست و دروازه‌های پذیرش
 
-| فاز | خروجی | معیار ورود به فاز بعد |
-|---|---|---|
-| 0. Audit & Contracts | ممیزی و قراردادهای دامنه/داده/مجوز | شواهد کامل و تصمیم‌های باز مشخص |
-| 1. Conversation Core | State/Context/Session پایدار | تست transition، resume، provenance و permission |
-| 2. AI Gateway + Primary | Gateway و Adapter اولیه | contract tests، schema/semantic validation، cost/latency telemetry |
-| 3. Hybrid Failover | route matrix، secondary، breaker و recovery | آزمون اختلال، quota، timeout، idempotency و quality gate |
-| 4. Multimodal | pipelineهای متن/صوت/فایل/تصویر | تست مستقل هر modality، security، provenance و fallback |
-| 5. Discovery & Memory | adaptive dialogue و accepted facts | سناریوهای Discovery و consent/access |
-| 6. Knowledge & Specialists | RAG، tools و expert profiles | permission tests، source attribution و یکپارچگی حافظه |
-| 7. Hardening | benchmark، red-team و observability | Go/No-Go بر اساس SLO، quality و privacy |
+### اصل غیرقابل تغییر نسخه نخست
 
-فازبندی بالا ترتیب اجرایی پیشنهادی است؛ با نتایج ممیزی و دروازه‌های محصولی G3 تا G8 تطبیق داده می‌شود. هیچ دروازه‌ای صرفاً با ایجاد سند یا نوشتن کد، خودکار پاس‌شده محسوب نمی‌شود.
+نسخه نخست موتور Tookepa باید هر چهار ستون زیر را به‌صورت واقعی، قابل استفاده و یکپارچه ارائه کند؛ این موارد صرفاً قابلیت‌های آتی یا قراردادهای خالی نیستند:
 
-## 11. آزمون‌های الزامی
+1. **مسیریابی هوشمند:** Specialist Routing و Capability/Model/Provider Routing از ابتدا عملیاتی و مستقل باشند؛ انتخاب کارشناس و سپس انتخاب capability و route مناسب، با primary و secondary تأییدشده در مسیرهای بحرانی.
+2. **پردازش چندوجهی واقعی:** متن، صوت، تصویر و فایل در یک conversation/context مشترک پردازش شوند. دریافت یا ذخیره پیوست به‌تنهایی پذیرش این الزام نیست.
+3. **حافظه و Context:** context مکالمه و حافظه پایدار کاربر از ابتدا قابل ذخیره، بازیابی، اصلاح و حذف، دارای provenance/freshness/consent/access و قابل استفاده در پاسخ باشند.
+4. **دانش کارشناسان:** Expert Knowledge Layer از ابتدا امکان ثبت، نسخه‌بندی، نمایه‌سازی، بازیابی و استناد به منابع را با RAG مجوزمحور فراهم کند؛ دانش کارشناسان از حافظه شخصی کاربران جدا بماند.
+
+بلوغ، پوشش زبانی، ظرفیت، کیفیت و دامنه هر capability می‌تواند پس از عرضه گسترش یابد؛ اما حذف هر یک از چهار ستون از نسخه نخست یا موکول‌کردن آن به فاز آینده مجاز نیست. اگر یک مسیر به دلیل محدودیت Provider یا policy در دسترس نباشد، باید وضعیت و جایگزین شفاف داشته باشد؛ ادعای پردازش موفق یا fallback تأییدنشده ممنوع است.
+
+### فاز 0 — ممیزی هدفمند و تثبیت قراردادها (کوتاه و time-boxed)
+
+- ممیزی read-only کد، Providerها، SDKها، APIها، مدل داده، consent، مکالمه، حافظه، دانش و media pipeline.
+- ثبت شواهد، قابلیت‌های واقعاً موجود، شکاف‌ها و وابستگی‌های مسدودکننده؛ بدون تکرار ممیزی‌های قبلی مگر برای تطبیق با HEAD جاری.
+- تثبیت قراردادهای Conversation, Message, Event, State, Context, Memory, Knowledge Source/Chunk, Provenance, Consent, Authorization و Capability.
+- تعیین threat model، طبقه‌بندی داده، معیارهای اولیه benchmark و تصمیم‌های فنی باز.
+- خروجی فاز: نقشه شکاف و طراحی اجرایی قابل پیاده‌سازی؛ نه دوره‌ای طولانی برای عقب‌انداختن چهار ستون.
+- هیچ تغییر API، Prisma، Migration، دیتابیس یا dependency بدون بررسی و مجوز فنی مستقل انجام نمی‌شود.
+
+### فاز 1 — هسته یکپارچه هوشمندی نسخه نخست
+
+این فاز چهار ستون را در یک مسیر مکالمه مشترک می‌سازد؛ کار موازی روی اجزا مجاز است، اما پذیرش فقط با یکپارچگی end-to-end انجام می‌شود.
+
+- Conversation Core، Dialogue Manager و State Machine تحت مالکیت Backend.
+- Context Manager و حافظه پایدار با تفکیک Conversation Context، User/Profile Memory و AI hypotheses.
+- Expert Knowledge Layer شامل ingestion، نسخه‌بندی، metadata، chunk/source references، retrieval و permission-aware RAG.
+- AI Orchestrator با Specialist Routing و Capability Router مستقل.
+- AI Gateway و Provider Adapterها با route registry، primary و secondary تأییدشده برای capabilityهای بحرانی.
+- پردازش واقعی text، image، document/file و audio؛ حداقل vision/OCR برای تصویر، استخراج ساختارمند اسناد پشتیبانی‌شده، STT و TTS برای صوت.
+- Safety, Consent, Authorization, Schema/Semantic Validation و provenance در تمام مسیرها.
+- ذخیره پایدار مکالمه و بازیابی context/memory/knowledge در درخواست بعدی.
+- آزمون یکپارچه سناریوهایی که در یک مکالمه، انتخاب متخصص، مسیریابی مدل، تحلیل پیوست، حافظه و دانش کارشناسی را با هم به‌کار می‌گیرند.
+
+### فاز 2 — تاب‌آوری، کیفیت و تکمیل پوشش
+
+- تکمیل route matrix و benchmark تفکیکی برای هر capability/modality/language.
+- health monitoring، bounded retry، deadline، circuit breaker، capacity/quota classification، failover و gradual failback.
+- hardening امنیت فایل، prompt-injection defense در اسناد و retrieval، retention/deletion و audit.
+- گسترش Providerها، زبان‌ها، فرمت‌ها و real-time voice بر اساس نیاز و آزمون؛ real-time voice قابلیت جدا از STT/TTS است و نباید با پشتیبانی صوت پایه اشتباه شود.
+- تست‌های بار، هزینه، latency، دسترس‌پذیری، red-team و بازیابی پس از اختلال.
+
+### دروازه پذیرش نسخه نخست (Release 1 Gate)
+
+عرضه نسخه نخست منوط به عبور همه موارد زیر است:
+
+- Specialist Routing و Capability/Provider Routing در یک درخواست واقعی و با ثبت دلیل انتخاب مسیر کار کنند.
+- برای هر capability بحرانی primary فعال و secondary تأییدشده وجود داشته باشد؛ استثناها باید صریح، محدود و با graceful degradation مستند شوند.
+- مسیرهای واقعی text، image، document/file و audio (STT و TTS) end-to-end اجرا و آزموده شده باشند؛ upload تنها مردود است.
+- حافظه مکالمه و حافظه پایدار کاربر در درخواست‌های بعدی بازیابی شوند؛ اصلاح، حذف، freshness، provenance و permission آزموده شوند.
+- Expert Knowledge با نسخه منبع، retrieval مجوزمحور و ارجاع قابل ردیابی به منبع پاسخ دهد.
+- سناریوی ترکیبی «متن + پیوست + حافظه + دانش کارشناس + تعویض Specialist/Provider» با حفظ یک conversation identity پاس شود.
+- هیچ فرضیه AI بدون تأیید لازم به fact پذیرفته‌شده تبدیل نشود.
+- consent/authorization denial، policy refusal، auth failure و exhausted quota با failover دور زده نشوند.
+- عدم دسترسی route یا parser به‌صورت شفاف گزارش شود و سیستم وانمود به تحلیل موفق نکند.
+- معیارهای کیفیت، privacy، امنیت، latency و هزینه پیش از Go/No-Go تعریف و با شواهد آزمون ثبت شوند.
+
+هر فاز باید ورودی، خروجی، وابستگی، مالک، آزمون پذیرش و تصمیم Go/No-Go داشته باشد. نوشتن سند یا کد به‌تنهایی به معنی پاس‌شدن آزمون نیست.
+
+## 11. آزمون‌های الزامی نسخه نخست و تاب‌آوری
+
+آزمون‌های زیر برای پذیرش نسخه نخست الزامی‌اند و نباید به سخت‌سازی آینده موکول شوند
 
 - primary سالم: route صحیح برای هر capability
 - primary timeout: failover به secondary تأییدشده
@@ -260,19 +308,20 @@ Benchmark باید با داده‌های نماینده محصول و بازب�
 
 ## 12. تصمیم‌های باز که نیازمند ارزیابی‌اند
 
-این موارد هنوز در این سند تصمیم نهایی ندارند:
+این موارد هنوز نیازمند شواهد، benchmark یا تصمیم فنی مستقل‌اند و نباید به‌عنوان قابلیت موجود فرض شوند:
 
-- فهرست Providerهای اصلی و ثانویه به تفکیک capability
-- SDK و نسخه دقیق هر Provider
-- region و data residency مجاز
-- سقف هزینه و latency برای هر task
-- quality threshold عددی هر benchmark
-- سیاست retention برای transcript، فایل خام و مشتقات
-- نیاز یا عدم نیاز به streaming و real-time voice در هر release
-- نیاز به parallel inference برای وظایف حساس (قابلیت افزوده و نه پیش‌فرض تمام درخواست‌ها)
-- معماری فیزیکی نهایی و زمان احتمالی جداسازی سرویس‌ها
-
-هر مورد با شواهد، آزمون و تصمیم ثبت‌شده تکمیل می‌شود؛ حدس یا پیش‌فرض به‌عنوان تصمیم مصوب ثبت نشود.
+- فهرست Providerهای اصلی و ثانویه به تفکیک capability و modality
+- SDK و نسخه دقیق هر Provider و سازگاری واقعی protocol/streaming/tools
+- region و data residency مجاز و قرارداد پردازش داده هر Provider
+- سقف هزینه و latency برای هر task و سیاست بودجه هر مکالمه
+- quality threshold عددی هر benchmark و مجموعه داده ارزیابی
+- سیاست retention، deletion و export برای transcript، فایل خام، مشتقات و حافظه
+- مدل authorization و consent برای حافظه، اسناد دانش و کاربران نماینده/والد
+- منابع اولیه دانش کارشناسان، مالک علمی/تخصصی هر منبع، چرخه بازبینی و نسخه‌بندی
+- فناوری storage/index/vector retrieval با توجه به زیرساخت موجود؛ انتخاب ابزار به معنی مجوز migration نیست
+- دامنه زبان‌ها و فرمت‌های فایل در Release 1 در برابر گسترش بعدی
+- نیاز به parallel inference برای وظایف حساس
+- real-time voice، diarization و interruption پیشرفته؛ این موارد جدا از حداقل STT/TTS نسخه نخست ارزیابی می‌شوند
 
 ## 13. محدودیت دامنه و مجوز
 
@@ -288,4 +337,4 @@ Benchmark باید با داده‌های نماینده محصول و بازب�
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
-| 1.1 | 2026-12-25 | افزودن تفکیک Model Catalog، credential health و route availability؛ ثبت آزمون‌های مسیر ناسالم و جداسازی رخدادهای ابزار توسعه از Runtime محصول |\n| 1.0 | 2026-12-25 | ایجاد برنامه اجرایی برای معماری Hybrid و Multimodal بر اساس تصمیم بنیان‌گذار |
+| 1.2 | 2026-12-25 | الزام عملیاتی‌شدن چهار ستون در نسخه نخست؛ بازچینی فازها، Release 1 Gate و آزمون‌های یکپارچه |\n| 1.1 | 2026-12-25 | افزودن تفکیک Model Catalog، credential health و route availability؛ ثبت آزمون‌های مسیر ناسالم و جداسازی رخدادهای ابزار توسعه از Runtime محصول |\n| 1.0 | 2026-12-25 | ایجاد برنامه اجرایی برای معماری Hybrid و Multimodal بر اساس تصمیم بنیان‌گذار |
