@@ -15,7 +15,8 @@ type RibbonTab =
   | 'reports'
   | 'growth'
   | 'wallet'
-  | 'connections';
+  | 'connections'
+  | 'developer';
 
 function RibbonTabIcon({ tab }: { tab: RibbonTab }) {
   const common = {
@@ -80,8 +81,25 @@ function RibbonTabIcon({ tab }: { tab: RibbonTab }) {
           <path d="M16 16a4.5 4.5 0 0 1 5 4" />
         </>
       )}
+      {tab === 'developer' && (
+        <>
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <path d="M8 9 5.5 12 8 15M16 9l2.5 3-2.5 3M14 8l-4 8" />
+        </>
+      )}
+      {tab === 'developer' && (
+        <>
+          <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
+        </>
+      )}
     </svg>
   );
+}
+
+interface RibbonMenuOption {
+  label: string;
+  disabled?: boolean;
 }
 
 interface RibbonCommand {
@@ -90,6 +108,8 @@ interface RibbonCommand {
   href?: string;
   disabled?: boolean;
   icon?: 'user';
+  kind?: 'large' | 'dropdown';
+  options?: RibbonMenuOption[];
 }
 
 interface RibbonGroup {
@@ -104,6 +124,7 @@ const RIBBON_TABS: { id: RibbonTab; label: string; icon: string }[] = [
   { id: 'growth', label: 'برنامه رشد', icon: '↗' },
   { id: 'wallet', label: 'کیف پول', icon: '◈' },
   { id: 'connections', label: 'ارتباطات', icon: '◎' },
+  { id: 'developer', label: 'توسعه‌دهنده', icon: '</>' },
 ];
 
 const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
@@ -217,6 +238,45 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       ],
     },
   ],
+  developer: [
+    {
+      title: 'تنظیمات عمومی سایت',
+      commands: [
+        { label: 'هویت و اطلاعات سایت', description: 'مدیریت اطلاعات پایه و هویت توکپا', disabled: true },
+        { label: 'زبان و منطقه', description: 'زبان پیش‌فرض و تنظیمات منطقه‌ای', disabled: true },
+        { label: 'برند و لوگو', description: 'تنظیمات هویت بصری سایت', disabled: true },
+        { label: 'تنظیمات تاریخ', description: 'قالب تاریخ و منطقه زمانی', disabled: true },
+      ],
+    },
+    {
+      title: 'هوش مصنوعی و ارائه‌دهندگان',
+      commands: [
+        { label: 'ارائه‌دهنده و مدل', description: 'مدیریت Provider و مدل فعال', disabled: true },
+        { label: 'سقف مصرف API', description: 'کنترل بودجه و محدودیت مصرف', disabled: true },
+        { label: 'مسیریابی مدل‌ها', description: 'تنظیم مسیریابی وظیفه‌محور', disabled: true },
+        { label: 'Failover', description: 'مدیریت جایگزینی هنگام اختلال', disabled: true },
+      ],
+    },
+    {
+      title: 'امنیت و دسترسی',
+      commands: [
+        { label: 'سیاست نشست و ورود', description: 'مدیریت سیاست‌های احراز هویت', disabled: true },
+        { label: 'نقش‌ها و دسترسی‌ها', description: 'مدیریت سطح دسترسی کاربران', disabled: true },
+        { label: 'حریم خصوصی', description: 'سیاست نگهداری و حذف اطلاعات', disabled: true },
+        { label: 'کلیدهای سرویس', description: 'مدیریت امن کلیدهای API در Backend', disabled: true },
+      ],
+    },
+    {
+      title: 'عملیات و نگهداری',
+      commands: [
+        { label: 'سلامت سرویس‌ها', description: 'وضعیت سرویس‌ها و وابستگی‌ها', disabled: true },
+        { label: 'حالت تعمیر', description: 'مدیریت حالت نگهداری سایت', disabled: true },
+        { label: 'قابلیت‌های فعال', description: 'مدیریت Feature Flags', disabled: true },
+        { label: 'گزارش رویدادها', description: 'مشاهده رویدادها و خطاهای سیستم', disabled: true },
+        { label: 'پشتیبان‌گیری', description: 'وضعیت نسخه‌های پشتیبان', disabled: true },
+      ],
+    },
+  ],
 };
 
 const EN_TEXT: Record<string, string> = {
@@ -226,6 +286,43 @@ const EN_TEXT: Record<string, string> = {
   'برنامه رشد': 'Growth Plan',
   'کیف پول': 'Wallet',
   'ارتباطات': 'Connections',
+  'توسعه‌دهنده': 'Developer',
+  'تنظیمات عمومی سایت': 'General Site Settings',
+  'هوش مصنوعی و ارائه‌دهندگان': 'AI & Providers',
+  'امنیت و دسترسی': 'Security & Access',
+  'عملیات و نگهداری': 'Operations & Maintenance',
+  'هویت و اطلاعات سایت': 'Site Identity & Information',
+  'زبان و منطقه': 'Language & Region',
+  'برند و لوگو': 'Brand & Logo',
+  'تنظیمات تاریخ': 'Date Settings',
+  'ارائه‌دهنده و مدل': 'Provider & Model',
+  'سقف مصرف API': 'API Usage Limits',
+  'مسیریابی مدل‌ها': 'Model Routing',
+  'سیاست نشست و ورود': 'Session & Sign-in Policy',
+  'نقش‌ها و دسترسی‌ها': 'Roles & Permissions',
+  'کلیدهای سرویس': 'Service Keys',
+  'سلامت سرویس‌ها': 'Service Health',
+  'حالت تعمیر': 'Maintenance Mode',
+  'قابلیت‌های فعال': 'Feature Flags',
+  'گزارش رویدادها': 'Event Logs',
+  'پشتیبان‌گیری': 'Backups',
+  'مدیریت اطلاعات پایه و هویت توکپا': 'Manage Tookepa identity and basic information',
+  'زبان پیش‌فرض و تنظیمات منطقه‌ای': 'Default language and regional settings',
+  'تنظیمات هویت بصری سایت': 'Manage the visual identity of the site',
+  'قالب تاریخ و منطقه زمانی': 'Date format and time zone',
+  'مدیریت Provider و مدل فعال': 'Manage the active provider and model',
+  'کنترل بودجه و محدودیت مصرف': 'Control API budget and usage limits',
+  'تنظیم مسیریابی وظیفه‌محور': 'Configure task-based model routing',
+  'مدیریت جایگزینی هنگام اختلال': 'Manage failover during provider outages',
+  'مدیریت سیاست‌های احراز هویت': 'Manage authentication policies',
+  'مدیریت سطح دسترسی کاربران': 'Manage user access levels',
+  'سیاست نگهداری و حذف اطلاعات': 'Data retention and deletion policies',
+  'مدیریت امن کلیدهای API در Backend': 'Secure API key management in the backend',
+  'وضعیت سرویس‌ها و وابستگی‌ها': 'Service and dependency health',
+  'مدیریت حالت نگهداری سایت': 'Manage site maintenance mode',
+  'مدیریت Feature Flags': 'Manage feature flags',
+  'مشاهده رویدادها و خطاهای سیستم': 'View system events and errors',
+  'وضعیت نسخه‌های پشتیبان': 'Backup status',
   'اطلاعات شخصی': 'Personal Information',
   'امنیت و حریم خصوصی': 'Security & Privacy',
   'تنظیمات': 'Settings',
@@ -319,9 +416,11 @@ export default function DashboardLayout({
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
   const [hoveredTab, setHoveredTab] = useState<RibbonTab | null>(null);
   const [isSubmenuPinned, setIsSubmenuPinned] = useState(false);
+  const [openRibbonMenu, setOpenRibbonMenu] = useState<string | null>(null);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [authStatus, setAuthStatus] = useState<'checking' | 'authorized' | 'error'>('checking');
+
 
   useEffect(() => {
     let active = true;
@@ -334,7 +433,7 @@ export default function DashboardLayout({
       }
 
       try {
-        await apiFetch<{ user: { id: string; phone: string; role: string } }>('/auth/me');
+        const session = await apiFetch<{ user: { id: string; phone: string; role: string } }>('/auth/me');
 
         if (active) {
           setAuthStatus('authorized');
@@ -375,7 +474,104 @@ export default function DashboardLayout({
     }
   }, [pathname]);
 
+  const DEVELOPER_TEXT: Record<string, Record<string, string>> = {
+    fa: {
+      'توسعه‌دهنده': 'توسعه‌دهنده',
+      'تنظیمات عمومی سایت': 'تنظیمات عمومی سایت',
+      'هوش مصنوعی و ارائه‌دهندگان': 'هوش مصنوعی و ارائه‌دهندگان',
+      'امنیت و دسترسی': 'امنیت و دسترسی',
+      'عملیات و نگهداری': 'عملیات و نگهداری',
+    },
+    en: {
+      'توسعه‌دهنده': 'Developer',
+      'تنظیمات عمومی سایت': 'General Site Settings',
+      'هوش مصنوعی و ارائه‌دهندگان': 'AI & Providers',
+      'امنیت و دسترسی': 'Security & Access',
+      'عملیات و نگهداری': 'Operations & Maintenance',
+    },
+    ar: {
+      'توسعه‌دهنده': 'المطور',
+      'تنظیمات عمومی سایت': 'إعدادات الموقع العامة',
+      'هوش مصنوعی و ارائه‌دهندگان': 'الذكاء الاصطناعي ومزودو الخدمة',
+      'امنیت و دسترسی': 'الأمان والصلاحيات',
+      'عملیات و نگهداری': 'التشغيل والصيانة',
+    },
+    zh: {
+      'توسعه‌دهنده': '开发者',
+      'تنظیمات عمومی سایت': '网站常规设置',
+      'هوش مصنوعی و ارائه‌دهندگان': '人工智能与服务提供商',
+      'امنیت و دسترسی': '安全与权限',
+      'عملیات و نگهداری': '运维管理',
+    },
+  };
+
+  const DEVELOPER_DETAIL_TEXT: Record<string, Record<string, string>> = {
+    en: {
+      'هویت و اطلاعات سایت': 'Site Identity & Information',
+      'زبان و منطقه': 'Language & Region',
+      'برند و لوگو': 'Brand & Logo',
+      'تنظیمات تاریخ': 'Date Settings',
+      'ارائه‌دهنده و مدل': 'Provider & Model',
+      'سقف مصرف API': 'API Usage Limits',
+      'مسیریابی مدل‌ها': 'Model Routing',
+      'Failover': 'Failover',
+      'سیاست نشست و ورود': 'Session & Sign-in Policy',
+      'نقش‌ها و دسترسی‌ها': 'Roles & Permissions',
+      'حریم خصوصی': 'Privacy',
+      'کلیدهای سرویس': 'Service Keys',
+      'سلامت سرویس‌ها': 'Service Health',
+      'حالت تعمیر': 'Maintenance Mode',
+      'قابلیت‌های فعال': 'Feature Flags',
+      'گزارش رویدادها': 'Event Logs',
+      'پشتیبان‌گیری': 'Backups',
+    },
+    ar: {
+      'هویت و اطلاعات سایت': 'هوية الموقع ومعلوماته',
+      'زبان و منطقه': 'اللغة والمنطقة',
+      'برند و لوگو': 'العلامة التجارية والشعار',
+      'تنظیمات تاریخ': 'إعدادات التاريخ',
+      'ارائه‌دهنده و مدل': 'مزود الخدمة والنموذج',
+      'سقف مصرف API': 'حدود استهلاك API',
+      'مسیریابی مدل‌ها': 'توجيه النماذج',
+      'Failover': 'التحويل الاحتياطي',
+      'سیاست نشست و ورود': 'سياسة الجلسات وتسجيل الدخول',
+      'نقش‌ها و دسترسی‌ها': 'الأدوار والصلاحيات',
+      'حریم خصوصی': 'الخصوصية',
+      'کلیدهای سرویس': 'مفاتيح الخدمة',
+      'سلامت سرویس‌ها': 'سلامة الخدمات',
+      'حالت تعمیر': 'وضع الصيانة',
+      'قابلیت‌های فعال': 'مفاتيح الميزات',
+      'گزارش رویدادها': 'سجلات الأحداث',
+      'پشتیبان‌گیری': 'النسخ الاحتياطي',
+    },
+    zh: {
+      'هویت و اطلاعات سایت': '网站身份与信息',
+      'زبان و منطقه': '语言与地区',
+      'برند و لوگو': '品牌与标志',
+      'تنظیمات تاریخ': '日期设置',
+      'ارائه‌دهنده و مدل': '服务提供商与模型',
+      'سقف مصرف API': 'API 使用限额',
+      'مسیریابی مدل‌ها': '模型路由',
+      'Failover': '故障切换',
+      'سیاست نشست و ورود': '会话与登录策略',
+      'نقش‌ها و دسترسی‌ها': '角色与权限',
+      'حریم خصوصی': '隐私',
+      'کلیدهای سرویس': '服务密钥',
+      'سلامت سرویس‌ها': '服务健康状态',
+      'حالت تعمیر': '维护模式',
+      'قابلیت‌های فعال': '功能开关',
+      'گزارش رویدادها': '事件日志',
+      'پشتیبان‌گیری': '备份',
+    },
+  };
+
   const label = (value: string) => {
+    const developerTranslation =
+      DEVELOPER_TEXT[locale]?.[value] ??
+      DEVELOPER_DETAIL_TEXT[locale]?.[value];
+
+    if (developerTranslation) return developerTranslation;
+
     const translated = t('dashboard', value);
     return translated === value && locale === 'en'
       ? EN_TEXT[value] ?? translated
@@ -610,10 +806,14 @@ export default function DashboardLayout({
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => {
+                setActiveTab(tab.id);
+                setOpenRibbonMenu(null);
+              }}
               onMouseEnter={() => {
                 setActiveTab(tab.id);
                 setHoveredTab(tab.id);
+                setOpenRibbonMenu(null);
               }}
               onMouseLeave={() => setHoveredTab(null)}
               aria-pressed={activeTab === tab.id && isSubmenuPinned}
@@ -626,9 +826,8 @@ export default function DashboardLayout({
               <RibbonTabIcon tab={tab.id} />
               <span className="block self-center leading-none">{label(tab.label)}</span>
             </button>
-          ))}
+            ))}
         </nav>
-
         <div
           dir={direction}
           className="tk-ribbon-submenu relative flex min-h-[116px] items-stretch gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] px-2 py-2 pb-8 sm:px-4"
@@ -636,12 +835,19 @@ export default function DashboardLayout({
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}
-              className={`flex min-w-[190px] shrink-0 flex-col px-2 ${
+              className={`flex shrink-0 flex-col px-2 ${
+                activeTab === 'developer'
+                  ? 'min-w-[260px] sm:min-w-[280px]'
+                  : 'min-w-[190px] sm:min-w-[210px]'
+              } ${
                 direction === 'rtl' ? 'border-l' : 'border-r'
-              } border-[#d4d8e0] last:border-0 sm:min-w-[210px]`}
+              } border-[#d4d8e0] last:border-0`}
             >
-              <div className="grid flex-1 grid-cols-2 gap-1.5">
+              <div className={`grid flex-1 gap-1.5 ${
+                activeTab === 'developer' ? 'grid-cols-1' : 'grid-cols-2'
+              }`}>
                 {group.commands.map((command, index) => {
+                  const menuKey = `${activeTab}:${group.title}:${command.label}`;
                   const className = `flex min-w-0 flex-col items-center justify-center rounded-md px-2 py-1.5 text-center transition ${
                     command.disabled
                       ? 'cursor-not-allowed text-[#9298a3]'
@@ -665,6 +871,53 @@ export default function DashboardLayout({
                       </span>
                     </>
                   );
+
+                  if (command.kind === 'dropdown') {
+                    return (
+                      <div key={command.label} className="min-w-0">
+                        <button
+                          type="button"
+                          aria-expanded={openRibbonMenu === menuKey}
+                          onClick={() => setOpenRibbonMenu(
+                            openRibbonMenu === menuKey ? null : menuKey
+                          )}
+                          className="flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-2 text-right text-[11px] font-semibold text-[#303846] transition hover:bg-white hover:text-[#0862d9]"
+                        >
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center text-base leading-none">
+                            {['⚙', '◈', '✳', '▣', '↻'][index % 5]}
+                          </span>
+                          <span className="min-w-0 flex-1 text-start">
+                            {label(command.label)}
+                          </span>
+                          <svg
+                            viewBox="0 0 12 12"
+                            className={`h-3 w-3 shrink-0 transition-transform ${
+                              openRibbonMenu === menuKey ? 'rotate-180' : ''
+                            }`}
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path d="M2 4.25 6 8l4-3.75H2Z" />
+                          </svg>
+                        </button>
+
+                        {openRibbonMenu === menuKey && (
+                          <div className="mt-1 grid grid-flow-col grid-rows-3 grid-cols-2 gap-1 rounded-md border border-[#d4d8e0] bg-white p-1.5 shadow-sm">
+                            {command.options?.map((option) => (
+                              <button
+                                key={option.label}
+                                type="button"
+                                disabled={option.disabled}
+                                className="flex min-h-8 min-w-0 items-center rounded px-2 py-1 text-start text-[10px] leading-4 text-[#9298a3] cursor-not-allowed"
+                              >
+                                {label(option.label)}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
 
                   return command.href ? (
                     <Link
