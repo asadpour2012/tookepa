@@ -1,17 +1,15 @@
-# MSG-SEED: 8777d7c5
+# MSG-SEED: e50a19d9
 [APPLY]
 
-# PATCH_ID: 697
+# PATCH_ID: 711
 
-[P697] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
-  [OK]   [1/1] applied
-[P697] [EDIT] apps/frontend/src/app/(dashboard)/layout.tsx
+[P711] [EDIT] apps/frontend/src/app/globals.css
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 697  |  OK: 2  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 711  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0697-20261224-214344.txt
+[ARCH] _work\applied\P0711-20261225-083542.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -23,19 +21,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 13 files
-  .idea/php.xml
+MODIFIED: 5 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
   _work/.patch_id
   _work/output.txt
-  apps/frontend/src/app/(dashboard)/dashboard/page.tsx
-  apps/frontend/src/app/(dashboard)/discovery/page.tsx
-  apps/frontend/src/app/(dashboard)/layout.tsx
-  apps/frontend/src/app/(dashboard)/messages/page.tsx
   apps/frontend/src/app/globals.css
-  apps/frontend/src/app/layout.tsx
-  apps/frontend/src/components/shared/MessagesWorkspace.tsx
-  apps/frontend/tsconfig.tsbuildinfo
 TOTAL FILES: 287
-LAST: P697  OK:2  SKIP:0  FAIL:0
+LAST: P711  OK:1  SKIP:0  FAIL:0
