@@ -2,9 +2,9 @@
 ## Tookepa AI Intelligence Engine Architecture
 
 - شناسه: TKP-AI-ARCH-001
-- نسخه: 1.0
-- تاریخ: 2026-12-23
-- وضعیت: مبنای معماری پیشنهادی
+- نسخه: 1.3
+- تاریخ: 2026-12-25
+- وضعیت: مرجع معماری هدف؛ تصمیم Hybrid/Multimodal مصوب و جزئیات فنی نیازمند ارزیابی
 - دامنه: موتور هوش مصنوعی، مکالمه، حافظه، دانش و قابلیت‌های تخصصی توکپا
 
 ---
@@ -136,20 +136,19 @@ Python در معماری اولیه الزامی نیست.
 
 Orchestrator مرجع کنترل است. هیچ Specialist یا مولفه تولید پاسخ نباید مستقلاً وضعیت فرایند تخصصی، مجوز دسترسی یا داده‌های کاربر را تغییر دهد.
 
-### 3.4. Tookepa Internal AI Runtime — موتور داخلی هوش مصنوعی توکپا
+### 3.4. Tookepa Internal AI Runtime — موتور هوشمند تحت کنترل توکپا
 
-توکپا باید موتور هوش مصنوعی اختصاصی و تحت کنترل خود را توسعه دهد. منطق مکالمه، مدیریت زمینه، مسیریابی کارشناسان، قواعد تخصصی، دانش، اعتبارسنجی و تصمیم‌های محصولی متعلق به Tookepa است.
+Tookepa مالک موتور محصول، منطق مکالمه، مدیریت زمینه، حافظه، مجوزها، انتخاب متخصص، اعتبارسنجی و سیاست‌های اجراست؛ اما برای فهم و تولید زبان طبیعی، تحلیل و پردازش چندوجهی از مدل‌ها و Providerهای بیرونیِ تأییدشده استفاده می‌کند. «داخلی بودن موتور» به معنی آموزش مدل پایه از صفر یا ممنوعیت API خارجی نیست؛ به معنی باقی‌ماندن کنترل محصول و داده در Backend توکپا است.
 
 اصول:
 
-- اجرای هسته مکالمه و منطق تخصصی در Backend خود توکپا.
-- عدم وابستگی الزامی به API یا سرویس مدل هوش مصنوعی خارجی.
-- عدم پراکندگی منطق محصول در رابط کاربری یا سرویس‌های ثالث.
-- امکان استفاده از قواعد، قالب‌های کنترل‌شده، دانش ساختاریافته و اجزای پردازشی داخلی.
-- جداسازی قرارداد تولید پاسخ از منطق محصول، به‌گونه‌ای که اجزای داخلی در آینده بدون بازنویسی Orchestrator قابل ارتقا باشند.
-- استفاده از مدل زبانی خارجی یا API تجاری، جزء پیش‌فرض یا پیش‌نیاز معماری نیست و بدون تصمیم و تأیید مستقل محصول مجاز به تبدیل‌شدن به وابستگی اجرایی نخواهد بود.
-
-این تصمیم به معنی الزام آموزش یک مدل پایه از صفر نیست؛ منظور مالکیت و کنترل موتور هوشمند محصول، جریان مکالمه و تخصص‌ها توسط Tookepa است.
+- معماری هدف از ابتدا چندوجهی است و ورودی/خروجی متن، صوت و فایل را در قرارداد مکالمه مشترک می‌پذیرد.
+- مدل یا Provider مشخص، منطق محصول و وضعیت مکالمه را مالک نمی‌شود.
+- استفاده از SDK رسمی هر Provider در Adapter اختصاصی همان Provider انجام می‌شود؛ SDK نباید در Dialogue Manager، Discovery یا لایه محصول نشت کند.
+- حداقل یک Provider واقعی برای قابلیت‌های موردنیاز هر مرحله باید انتخاب و ارزیابی شود؛ استفاده از mock فقط برای تست و توسعه کنترل‌شده است و جایگزین اتصال واقعی در مسیر محصول نیست.
+- هیچ Provider واحدی برای همه وظایف فرض نمی‌شود؛ قابلیت، کیفیت، زبان، modality، هزینه، latency، دسترس‌پذیری، محدودیت جغرافیایی و سیاست داده برای هر مسیر سنجیده می‌شوند.
+- قواعد و پردازش داخلی (از جمله scoring قطعی، state transition، دسترسی و عملیات مالی) به مدل زبانی واگذار نمی‌شوند.
+- افزودن سرویس Python فقط در صورت نیاز اثبات‌شده workload و با قرارداد روشن انجام می‌شود.
 
 ### 3.5. Specialist Routing — مسیریابی میان کارشناسان
 
@@ -176,9 +175,71 @@ Orchestrator مرجع کنترل است. هیچ Specialist یا مولفه تو�
 
 - FloatingAssistant درگاه اصلی و مشترک مکالمه در صفحات محصول است.
 - همین رابط در صفحات عمومی، داشبورد و صفحه Discovery استفاده می‌شود؛ Discovery نباید چت مستقل و موازی با تاریخچه جداگانه بسازد.
-- در صفحه Discovery، رابط شناور باید زمینه و مرحله مجاز فرایند را به Orchestrator ارائه کند؛ اما وضعیت تخصصی فقط از طریق قراردادهای Discovery تغییر می‌کند.
-- در هر لحظه فقط یک تجربه ورودی و تاریخچه مکالمه برای این دستیار وجود دارد؛ فرم‌ها یا کنترل‌های اختصاصی Discovery فقط وقتی مجازند که واقعاً بخشی از تعامل مرحله‌ای باشند و نباید یک چت دوم ایجاد کنند.
+- متن، صوت و فایل باید در همان conversation identity و context مشترک ثبت شوند؛ هر پیام و attachment باید modality، منبع، زمان، مالک/موضوع داده و مجوز استفاده خود را حفظ کند.
+- تفاوت ورودی‌ها در لایه ingestion و adapterهای modality مدیریت می‌شود؛ نه با ساخت مکالمه یا حافظه جداگانه.
+- در صفحه Discovery، رابط شناور زمینه و مرحله مجاز فرایند را به Orchestrator ارائه می‌کند؛ اما وضعیت تخصصی فقط از طریق قراردادهای Discovery تغییر می‌کند.
 - نمایش نام یا نقش کارشناس می‌تواند برای شفافیت تجربه کاربر استفاده شود، اما هویت محصولی دستیار یکپارچه و متعلق به Tookepa باقی می‌ماند.
+
+### 3.7. AI Gateway & Hybrid Model Routing — درگاه و مسیریابی ترکیبی مدل
+
+تمام درخواست‌های مدل از یک مرز مرکزی در Backend عبور می‌کنند:
+
+`Conversation / Domain Modules → AI Orchestrator → AI Gateway → Capability Router → Provider Adapter(s)`
+
+AI Gateway مرز پایدار میان منطق Tookepa و ارائه‌دهندگان مدل است و مسئولیت‌های زیر را دارد:
+
+1. **Capability Registry:** تعریف capabilityهای مستقل مانند گفت‌وگوی فارسی، استخراج ساختاریافته، reasoning، تحلیل تصویر، استخراج سند، STT، TTS و real-time voice؛ برای هر capability فقط مدل‌ها/Providerهایی مجازند که آزمون پذیرش آن را گذرانده باشند.
+2. **Hybrid Routing:** انتخاب مسیر بر اساس نوع وظیفه، modality، زبان، کیفیت ارزیابی‌شده، دسترس‌پذیری، latency، هزینه، محدودیت داده و ظرفیت؛ این مسیریابی با Specialist Routing متفاوت است.
+3. **Provider Adapters:** Adapter مستقل برای هر Provider و SDK رسمی آن؛ قرارداد داخلی یکسان، خطاهای نرمال‌شده و قابلیت‌های صریح، بدون فرض برابری قابلیت همه Providerها.
+4. **Reliability & Failover:** health state، timeout، retry محدود، backoff با jitter، circuit breaker، ظرفیت و quota، failover کنترل‌شده و بازگشت تدریجی به مسیر اصلی.
+5. **Quality Gate:** Provider جایگزین فقط برای capability و modality مربوطه و پس از عبور از benchmark و آستانه کیفیت مصوب قابل انتخاب است؛ «پاسخ می‌دهد» به معنی «جایگزین باکیفیت است» نیست.
+6. **Policy & Privacy Gate:** پیش از ارسال، هدف پردازش، consent، authorization، data classification، حداقل‌سازی داده، محدودیت نگهداری و مجازبودن مقصد Provider بررسی می‌شود.
+7. **Observability & Cost:** ثبت provider/model/version، capability، prompt/schema version، latency، token/usage، هزینه، نتیجه validation، retry/failover و خطا؛ بدون ثبت غیرضروری متن حساس یا PII.
+8. **Safe Execution:** ابزارها و عملیات دارای اثر جانبی، مالی، تغییر Profile یا Consent با retry/failover کورکورانه اجرا نمی‌شوند؛ idempotency، deduplication و reconciliation لازم است.
+
+**سیاست failover:**
+
+- قابل بررسی برای خطاهای موقت و قابل بازیابی مانند timeout، اختلال شبکه و ظرفیت موقت، مشروط به deadline و بودجه تلاش.
+- 429 باید به capacity throttling در برابر quota/billing تفکیک شود؛ quota تمام‌شده نباید به‌عنوان اختلال موقت تلقی شود.
+- خطاهای authentication/authorization، درخواست نامعتبر، policy refusal، محدودیت داده، exhausted quota و خطاهای معنایی/اعتبارسنجی‌شده نباید به‌طور خودکار با Provider دیگر دور زده شوند.
+- فقط Provider جایگزینِ تأییدشده برای همان capability، modality، زبان و policy قابل استفاده است.
+- اگر خروجی stream به کاربر نمایش داده شده باشد، پاسخ دوم نباید کورکورانه به آن append شود؛ باید checkpoint، توقف و شروع مجدد امن یا پیام شفاف انتخاب شود.
+- عملیات read-only و idempotent می‌توانند با سیاست مشخص تکرار شوند؛ عملیات جانبی فقط پس از اثبات عدم اجرا یا reconciliation و با idempotency key.
+- failback به Provider اصلی تدریجی و پس از سلامت پایدار انجام می‌شود؛ امکان غیرفعال‌سازی دستی مسیر وجود دارد.
+
+**دو نوع مسیریابی باید مستقل بمانند:**
+
+- Specialist Routing: انتخاب نقش منطقی مانند General، Discovery، مانا، آرمان یا دانا.
+- Model/Capability Routing: انتخاب مدل و Provider برای اجرای یک وظیفه مشخص.
+
+انتخاب Specialist به‌تنهایی Provider یا مدل را تعیین نمی‌کند؛ یک Specialist می‌تواند در وظایف مختلف از capabilityهای متفاوت استفاده کند.
+
+### 3.8. Multimodal Conversation — ورودی و خروجی چندوجهی
+
+پشتیبانی معماری از متن، صوت و فایل از روز اول الزامی است؛ فعال‌سازی هر مسیر عملیاتی منوط به Provider/processor و آزمون پذیرش همان قابلیت است.
+
+- **Text:** ورودی/خروجی متنی، تشخیص زبان و نگهداری پیام.
+- **Voice:** دریافت صوت، STT، پاسخ متنی، TTS و در مرحله مناسب real-time voice؛ STT/TTS/real-time capabilityهای جداگانه‌اند.
+- **Files & Images:** upload امن، نوع‌سنجی، استخراج متن، OCR، تحلیل تصویر، chunking/indexing اسناد و ارجاع به صفحه/بخش منبع.
+- **Unified Context:** خروجی استخراج‌شده از هر modality با provenance، confidence، source reference و وضعیت تأیید وارد context مشترک می‌شود؛ فایل خام یا transcript به‌تنهایی واقعیت پذیرفته‌شده Profile نیست.
+- **Graceful Degradation:** اگر یک modality یا Provider در دسترس نباشد، سیستم باید راه جایگزین روشن (مثلاً متن به‌جای صوت) ارائه دهد و نباید وانمود کند فایل/صوت تحلیل شده است.
+- **Data Governance:** مجوز دریافت، پردازش، نگهداری، ارسال به Provider و حذف فایل‌ها و مشتقات آن مستقل و قابل ممیزی است.
+
+### 3.9. تفکیک Model Catalog، Route Availability و Provider Health
+
+تجربه عیب‌یابی ابزارهای توسعه در 2026-12-25 نشان داد که فهرست مدل‌ها و وضعیت اجرای واقعی درخواست باید به‌عنوان مفاهیم جداگانه طراحی شوند. این تجربه مربوط به Codex/FreeLLMAPI است و شاهدی درباره وضعیت Runtime توکپا محسوب نمی‌شود؛ اما اصل معماری زیر برای Tookepa لازم‌الاجرا است:
+
+- **Catalog metadata:** نام مدل، شناسه، modalityهای اعلام‌شده و سازگاری اسمی با API را توصیف می‌کند؛ زنده‌بودن مسیر اجرا را تضمین نمی‌کند.
+- **Provider registration:** مشخص می‌کند Provider و Adapter در سیستم شناخته شده‌اند؛ ثبت‌شدن به معنی فعال یا سالم بودن نیست.
+- **Credential health:** اعتبار و مجازبودن کلید/حساب را جداگانه نشان می‌دهد؛ مقدار Secret هرگز در خروجی health یا log افشا نمی‌شود.
+- **Route availability:** امکان اجرای یک ترکیب مشخص از Provider، مدل، capability، modality، endpoint/protocol، region و policy را مشخص می‌کند.
+- **Runtime health:** نتیجه probe یا درخواست کنترل‌شده به همان مسیر اجرایی را با زمان، latency و نوع خطا ثبت می‌کند؛ health عمومی Provider جایگزین health هر route نیست.
+- **Capacity/quota:** ظرفیت موقت، rate limit و سهمیه/اعتبار مالی باید از هم تفکیک شوند؛ quota exhausted اختلال موقت محسوب نمی‌شود.
+- **API compatibility:** پرچم‌هایی مانند `supported_in_api` صرفاً metadata سازگاری‌اند و به‌تنهایی پشتیبانی عملیاتی از Responses، ابزارها، streaming یا modality موردنیاز را اثبات نمی‌کنند.
+
+**قاعده Router:** انتخاب مسیر فقط بر اساس catalog یا نام مدل ممنوع است. Route باید از credential، compatibility، capability/modality, policy، quality gate و health جاری عبور کند. اگر مدل در catalog دیده شود ولی هیچ route سالم و مجازی وجود نداشته باشد، نتیجه باید «route unavailable» با علت طبقه‌بندی‌شده باشد؛ نه تلاش نامحدود، fallback بی‌قاعده یا اعلام موفقیت.
+
+**قاعده Observability:** شکست باید در یکی از لایه‌های client/config، اتصال Gateway، authentication، route selection، credential/provider health، upstream response، capacity/quota یا validation طبقه‌بندی شود. این تفکیک مانع نسبت‌دادن خطای ابزار توسعه به GitHub integration یا Runtime محصول بدون شواهد می‌شود.
 
 ## 4. مسیریابی وظیفه و انتخاب کارشناس
 
@@ -420,75 +481,77 @@ backend/
 
 این ساختار نقشه مفهومی است، نه دستور ایجاد فوری پوشه‌ها یا ماژول‌ها. نام‌ها و مرزبندی نهایی باید پس از بررسی ساختار واقعی Backend تعیین شوند.
 
-## 11. مراحل توسعه
+## 11. مراحل توسعه و ترتیب اجرایی
 
-### فاز ۱ — هسته مکالمه
+معماری چندوجهی و Hybrid از ابتدا در قراردادها لحاظ می‌شود؛ اجرای قابلیت‌ها مرحله‌ای است. «در معماری پشتیبانی می‌شود» با «در محصول فعال و آزموده شده» یکسان نیست.
 
-- طراحی وضعیت و مراحل مکالمه
-- پیاده‌سازی Dialogue Manager
-- مدیریت سؤال و پاسخ
-- پشتیبانی از مکالمه تطبیقی
-- اعتبارسنجی ورودی و خروجی
-- مدیریت خطا و ادامه مکالمه
+### فاز 0 — ممیزی و تثبیت قراردادها
 
-### فاز ۲ — اتصال اولین مدل
+- ممیزی کد، Providerها، SDKها، APIها، داده، consent، ذخیره مکالمه و رسانه.
+- تعیین دقیق قابلیت‌های موجود و شکاف‌ها.
+- تکمیل قراردادهای Conversation, Event, State, Profile, Provenance, Consent و Authorization.
+- تعیین معیار benchmark و threat/privacy review.
+- عدم تغییر API، Prisma یا Migration پیش از تصویب طراحی فنی مستقل.
 
-- ایجاد AI Provider abstraction
-- اتصال یک ارائه‌دهنده مدل
-- طراحی مدیریت Prompt
-- اتصال Orchestrator
-- کنترل هزینه و زمان پاسخ
-- ارزیابی کیفیت خروجی
+### فاز 1 — هسته مکالمه و Context
 
-### فاز ۳ — شناخت و حافظه
+- تکمیل Dialogue Manager و State Machine.
+- هویت مکالمه مشترک برای متن، صوت و فایل.
+- Context Manager با provenance، subject/respondent، purpose، scope، freshness و confidence.
+- ذخیره پایدار session و recovery پس از خطا.
+- مرزبندی قطعی میان domain logic و LLM.
 
-- ساخت Context Manager
-- تفکیک منشأ اطلاعات
-- ذخیره وضعیت مکالمه
-- پشتیبانی از اصلاح اطلاعات
-- مدیریت فرضیه‌های مدل
-- تولید خروجی ساختاریافته شناخت اولیه
+### فاز 2 — AI Gateway و Provider واقعی
 
-### فاز ۴ — گزارش و پیشنهاد
+- قرارداد capability-based برای درخواست و پاسخ.
+- Provider Adapter و اتصال SDK رسمی یک Provider واقعی برای capabilityهای اولویت‌دار.
+- نگهداری adapter موجود گزارش در جایگاه فعلی و ارزیابی امکان reuse بدون تعمیم نادرست آن.
+- structured output با schema validation و semantic/business validation مستقل.
+- timeout، usage/cost، error normalization و observability پایه.
+- مسیر mock فقط برای تست و محیط توسعه.
 
-- تولید گزارش چندبخشی
-- تفکیک واقعیت و فرضیه
-- مشخص‌کردن موارد ناشناخته
-- ارائه پیشنهاد گام بعدی
-- ارزیابی کیفیت و قابلیت اعتماد گزارش
+### فاز 3 — Hybrid Routing و Failover
 
-### فاز ۵ — توسعه چندمدلی
+- ثبت capability registry و approved route matrix.
+- اتصال حداقل یک Provider ثانویه برای capabilityهای منتخب.
+- health monitoring، circuit breaker، retry budget، deadline، quota classification.
+- quality gate و failover policy برای هر task/modality.
+- failback تدریجی، manual override و گزارش رخداد.
+- آزمون idempotency، stream interruption و side-effect replay.
 
-- اتصال ارائه‌دهندگان دوم و بعدی
-- طراحی Model Router
-- انتخاب مدل بر اساس نوع وظیفه
-- مقایسه کیفیت، هزینه و سرعت
-- سیاست جایگزینی در زمان اختلال
+### فاز 4 — Multimodal ingestion و processing
 
-### فاز ۶ — دانش و اینترنت
+- قرارداد مشترک پیام و attachment.
+- فایل/تصویر: extraction، OCR، document parsing و vision در مسیرهای مستقل.
+- صوت: STT و سپس TTS؛ real-time voice به‌عنوان capability جداگانه.
+- نگاشت transcript و extraction به context همراه با provenance و تأیید.
+- retention، deletion، access control و امنیت فایل.
+- fallback تجربه کاربری بین modalityها.
 
-- ایجاد Knowledge Base
-- پیاده‌سازی RAG
-- اتصال Web Search
-- رهگیری و ارزیابی منابع
-- طراحی Tool Calling کنترل‌شده
+### فاز 5 — Discovery تطبیقی و حافظه
 
-### فاز ۷ — ماژول‌های تخصصی
+- استخراج نقش‌ها و زمینه‌های متعدد بدون فرض mutually exclusive.
+- خوداظهاری، گزارش نیابتی، مشاهده، ارزیابی، فرضیه AI و unknown با منشأ مستقل.
+- LLM فقط extraction/ پیشنهاد/ تولید زبان طبیعی؛ Backend مالک transition و consent.
+- تأیید کاربر قبل از تبدیل فرضیه به fact پذیرفته‌شده.
+- سؤال تطبیقی بر اساس داده موجود، شکاف و هدف.
 
-- راهنمایی تحصیلی
-- راهنمایی شغلی
-- راهنمایی کسب‌وکار
-- رشد فردی
-- حمایت عمومی و ایمن در حوزه سلامت روان
+### فاز 6 — Knowledge, Tools و Specialistها
 
-### فاز ۸ — بهینه‌سازی و مقیاس‌پذیری
+- RAG و جست‌وجوی وب کنترل‌شده.
+- tool calling با allowlist، permission و audit.
+- مانا، آرمان و دانا به‌صورت expert profile روی هسته مشترک، با scope و prompt/config مستقل.
+- جلوگیری از چت، حافظه و مجوزهای جداگانه ناسازگار.
 
-- ارزیابی مستمر کیفیت
-- مدیریت هزینه در مقیاس بالا
-- کش و پردازش غیرهم‌زمان در صورت نیاز
-- پایش عملکرد
-- بهینه‌سازی معماری سرویس‌ها
-- استخراج سرویس Python در صورت اثبات نیاز
+### فاز 7 — ارزیابی، سخت‌سازی و گسترش
+
+- benchmark فارسی و چهارزبانه در صورت نیاز محصول.
+- ارزیابی مستقل text, reasoning, structured extraction, vision/document, STT, TTS و real-time voice.
+- سنجش کیفیت، هزینه، latency، availability، privacy و robustness.
+- red-team، adversarial، privacy و end-to-end tests.
+- گسترش Providerها فقط بر اساس نتایج آزمون و ظرفیت عملیاتی.
+
+هر فاز دارای entry criteria، خروجی قابل تحویل، آزمون پذیرش، owner و تصمیم Go/No-Go در سند برنامه اجرایی ثبت می‌شود.
 
 ## 12. شاخص‌های ارزیابی موتور
 
@@ -511,19 +574,24 @@ backend/
 
 ## 13. اصول غیرقابل چشم‌پوشی معماری
 
-1. منطق اصلی محصول و موتور هوشمند تحت کنترل Backend خود Tookepa باقی می‌مانند.
-2. Next.js و FloatingAssistant مسئول رابط مکالمه یکپارچه‌اند، نه اجرای منطق هوش مصنوعی.
-3. یک دستیار و تاریخچه مکالمه مشترک، در تمام صفحات و مراحل محصول استفاده می‌شود.
-4. انتخاب General Assistant یا Specialist متناسب با قصد و زمینه بر عهده Orchestrator است.
-5. Specialistها نقش‌های منطقی روی یک موتور مرکزی‌اند و الزاماً مدل یا سرویس مستقل نیستند.
-6. پیام عمومی نباید وضعیت فرایند تخصصی مانند Discovery را ناخواسته تغییر دهد.
-7. تغییر وضعیت Discovery فقط از مسیر Dialogue Manager و State Machine مجاز انجام می‌شود.
-8. هیچ API یا مدل هوش مصنوعی خارجی پیش‌نیاز یا وابستگی الزامی موتور اختصاصی توکپا نیست.
-9. Python فقط برای نیاز تخصصی اثبات‌شده اضافه می‌شود.
-10. اجرای ابزارها تحت کنترل Orchestrator انجام می‌شود.
-11. اطلاعات صریح، گزارش دیگران و فرضیه مدل تفکیک می‌شوند.
-12. ایمنی، رضایت، حریم خصوصی و کنترل دسترسی در هسته طراحی قرار دارند.
-13. هیچ تغییر دیتابیس یا مهاجرتی بدون بررسی و تصمیم مستقل انجام نمی‌شود.
+1. منطق محصول، State، مکالمه، Profile، رضایت، مجوز و داده مرجع تحت کنترل Backend توکپا است.
+2. معماری AI از ابتدا Hybrid و Multimodal است: capability-based routing به‌علاوه failover کنترل‌شده.
+3. AI Gateway تنها مسیر استاندارد دسترسی ماژول‌های محصول به Providerهاست؛ فراخوانی SDK در domain modules ممنوع است.
+4. Providerها و مدل‌ها قابل تعویض‌اند؛ هیچ Provider واحدی برای همه وظایف فرض نمی‌شود.
+5. Provider جایگزین باید برای همان capability، modality، زبان، کیفیت و policy تأیید شده باشد.
+6. failover تضمین برابری کیفیت نیست؛ کیفیت باید با benchmark واقعی سنجیده و آستانه پذیرش تعریف شود.
+7. خطاهای policy، احراز هویت، quota/billing و خطاهای معنایی نباید با retry/failover دور زده شوند.
+8. عملیات جانبی بدون idempotency و reconciliation تکرار نمی‌شوند.
+9. partial stream با پاسخ جایگزین کورکورانه ترکیب نمی‌شود.
+10. Specialist Routing با Model/Capability Routing دو تصمیم مستقل‌اند.
+11. متن، صوت و فایل در یک conversation/context مشترک هستند؛ modality و provenance داده حفظ می‌شود.
+12. دریافت/ذخیره فایل به‌تنهایی به معنی پردازش محتوایی یا پشتیبانی کامل voice نیست.
+13. فرضیه AI واقعیت پذیرفته‌شده نیست؛ Backend مالک تأیید و انتقال داده به Profile است.
+14. Structured Output ساختار را محدود می‌کند، نه صحت معنایی و قواعد کسب‌وکار را؛ validation مستقل لازم است.
+15. consent، authorization، data minimization و provider data policy پیش از هر ارسال اعمال می‌شوند.
+16. لاگ و ارزیابی باید قابل ممیزی باشند و از ذخیره غیرضروری داده حساس جلوگیری کنند.
+17. Python یا microservice فقط با نیاز اثبات‌شده و ADR مستقل افزوده می‌شود.
+18. هیچ تغییر API، Prisma، Migration، دیتابیس یا کد اجرایی صرفاً با تصویب معماری مجاز نمی‌شود.
 
 ## 14. بررسی‌های لازم پیش از پیاده‌سازی
 
@@ -531,6 +599,11 @@ backend/
 
 موارد بررسی:
 
+- ساختار فعلی Backend و مرزبندی ماژول‌ها
+- Provider abstraction و SDKهای واقعاً متصل، محل مصرف و محدودیت هرکدام
+- مسیرهای واقعی text/voice/file و تفاوت upload با content processing
+- سیاست‌های provider data handling، محل پردازش و محدودیت‌های جغرافیایی
+- وضعیت فعلی observability، retry، idempotency و circuit breaker
 - ساختار فعلی Backend
 - APIها و مسیرهای موجود
 - احراز هویت و سطح دسترسی
@@ -542,7 +615,23 @@ backend/
 - ارائه‌دهندگان مدل قابل استفاده
 - هزینه و محدودیت سرویس‌ها
 
+### 14.1. شواهد ممیزی شاخه dev در 2026-12-25
+
+این موارد فقط snapshot شاخه `dev` در commit `c60635c21ed4812830ad1ca206d5b9dd6ecbc3f4` هستند و باید پیش از هر پیاده‌سازی با working tree محلی دوباره تطبیق داده شوند:
+
+- `apps/backend/src/modules/report/llm/llm.provider.ts` قرارداد `LlmProvider` و token انتزاعی `LLM_PROVIDER` را تعریف می‌کند.
+- `llm.module.ts` بین `MockLlmProvider` و `AvalAiLlmProvider` با متغیر محیطی انتخاب می‌کند؛ `avalai-llm.provider.ts` اتصال AvalAI را برای تولید گزارش پیاده می‌کند. این اتصال محدود به ماژول گزارش است و AI Gateway عمومی یا failover چندProvider نیست.
+- `apps/backend/src/modules/discovery/domain/tookepa-ai.runtime.ts` در snapshot بررسی‌شده `generationMode: controlled-template` دارد؛ بنابراین نباید آن را موتور مکالمه متصل به Provider واقعی معرفی کرد.
+- `apps/backend/src/modules/assistant/assistant-routing.service.ts` مسیرهای GENERAL/DISCOVERY/CLARIFY و خروجی controlled-template دارد؛ این Specialist Routing اولیه است، نه Model/Capability Routing.
+- `assistant-media.store.ts` فایل، تصویر و صوت را با MIME allowlist ذخیره می‌کند؛ این قابلیت به‌تنهایی OCR، vision، document extraction، STT، TTS یا real-time voice را اثبات نمی‌کند.
+- در `apps/backend/package.json` در snapshot مذکور SDK اختصاصی Providerهای گفت‌وگوی چندوجهی در dependencies مشخص نشده است؛ اتصال فعلی AvalAI از fetch استفاده می‌کند. پیش از انتخاب SDK، provider compatibility و قرارداد فعلی دوباره بررسی شود.
+- قرارداد Prisma بررسی‌شده مدل‌های صریح AI Gateway/Provider health/Conversation Memory را نشان نمی‌دهد؛ این مشاهده مجوز افزودن مدل یا migration نیست.
+
 هیچ‌یک از تصمیم‌های این سند به‌تنهایی مجوز تغییر API، مدل‌های Prisma، Migration یا دیتابیس نیست.
+
+### 14.2. تفکیک شواهد ابزار توسعه از Runtime محصول
+
+خطاهای Codex، FreeLLMAPI یا ابزارهای Git فقط وضعیت همان زنجیره توسعه را نشان می‌دهند. برای تشخیص باید تنظیمات client، اتصال به gateway محلی، catalog، credentialهای upstream، route health و GitHub authentication/permissions مستقل بررسی شوند. موفقیت دریافت catalog اثبات‌کننده سلامت مسیر تولید پاسخ نیست؛ شکست تولید پاسخ نیز به‌تنهایی خطای GitHub را اثبات نمی‌کند. این رخدادها نباید بدون شواهد مستقل به‌عنوان وضعیت AI Gateway یا Providerهای Runtime Tookepa ثبت شوند.
 
 ## 15. جمع‌بندی
 
@@ -552,7 +641,7 @@ backend/
 
 **Next.js برای تجربه کاربری + Backend مبتنی بر Node.js/TypeScript برای موتور مرکزی + لایه مستقل ارائه‌دهندگان مدل + حافظه ساختاریافته + دانش و ابزارهای کنترل‌شده + ماژول‌های تخصصی.**
 
-این معماری امکان می‌دهد توکپا از سیستم شناخت اولیه کاربر به یک پلتفرم هوشمند راهنمایی و تصمیم‌یار در حوزه‌های مختلف توسعه پیدا کند؛ بدون اینکه از ابتدا به یک مدل، زبان برنامه‌نویسی یا سرویس خاص وابسته شود.
+این معماری امکان می‌دهد Tookepa از شناخت اولیه به یک پلتفرم هوشمند چندوجهی توسعه یابد؛ با مسیریابی هوشمند میان Providerهای تأییدشده، Failover کنترل‌شده و حفظ مالکیت Tookepa بر مکالمه، حافظه، داده و تصمیم‌های محصولی.
 
 ---
 
@@ -560,5 +649,5 @@ backend/
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
-| 1.1 | 2026-12-23 | تثبیت موتور داخلی Tookepa، دستیار مکالمه یکپارچه، مسیریابی کارشناس عمومی و Discovery و حذف وابستگی الزامی به API مدل خارجی |
+| 1.3 | 2026-12-25 | تفکیک catalog از route availability و credential/provider health، ثبت قواعد observability و اصلاح snapshot شواهد به آخرین commit شاخه dev |\n| 1.2 | 2026-12-25 | تصویب معماری Hybrid و Multimodal؛ افزودن AI Gateway، capability routing، Provider adapters، quality gate، failover/failback، سیاست replay امن و تفکیک وضعیت واقعی پیاده‌سازی از معماری هدف |\n| 1.1 | 2026-12-23 | تثبیت موتور داخلی Tookepa، دستیار مکالمه یکپارچه، مسیریابی کارشناس عمومی و Discovery؛ این نسخه به‌اشتباه API خارجی را غیرپیش‌فرض می‌دانست و در 1.2 اصلاح شد |
 | 1.0 | 2026-12-23 | تدوین مبنای معماری موتور هوش مصنوعی، مکالمه و توسعه چندمدلی توکپا |
