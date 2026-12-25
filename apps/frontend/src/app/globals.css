@@ -2215,10 +2215,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
   width: var(--tk-persistent-chat-width) !important;
 }
 
-.tk-persistent-chat-shell:has(.tk-dashboard-shell .tk-ribbon-workspace:hover) .tk-persistent-chat-panel,
-.tk-persistent-chat-shell:has(.tk-dashboard-shell .tk-ribbon-workspace.is-pinned) .tk-persistent-chat-panel {
-  top: 212px !important;
-}
+
 
 .tk-persistent-chat-panel .tk-inbox {
   width: 100%;
@@ -3026,12 +3023,9 @@ html[dir="ltr"] .tk-persistent-chat-content {
 /* Hover does not change chat geometry or stacking order. */
 .tk-dashboard-shell:has(.tk-ribbon-workspace:hover) .tk-persistent-chat-panel {
   top: 96px !important;
-  bottom: 12px !important;
 }
 
-.tk-dashboard-shell:has(.tk-ribbon-workspace:hover):has(.tk-ribbon-pin[aria-pressed="true"]) .tk-persistent-chat-panel {
-  top: 212px !important;
-}
+
 
 @media (max-width: 900px) {
   .tk-dashboard-shell .tk-ribbon-workspace {
@@ -4249,3 +4243,22 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .tk-dashboard-shell .tk-persistent-chat-panel:not(:has(.tk-inbox--compact)) .tk-inbox__expert-picker > button > span > small {
   animation: tk-contact-text-reveal 320ms ease-out 420ms both;
 }
+
+/* P714: Dynamic dashboard ribbon offsets. */
+.tk-dashboard-shell .tk-persistent-chat-panel {
+  top: var(--tk-dashboard-header-height, 96px) !important;
+}
+
+/* Pin reserves exactly the measured submenu height for the page content. */
+.tk-dashboard-shell:has(.tk-ribbon-pin[aria-pressed="true"]) > main {
+  padding-top: calc(var(--tk-dashboard-submenu-height, 0px) + 20px) !important;
+}
+
+/* The chat starts immediately below the measured header and pinned submenu. */
+.tk-dashboard-shell:has(.tk-ribbon-pin[aria-pressed="true"]) .tk-persistent-chat-panel {
+  top: calc(
+    var(--tk-dashboard-header-height, 96px) +
+    var(--tk-dashboard-submenu-height, 0px)
+  ) !important;
+}
+

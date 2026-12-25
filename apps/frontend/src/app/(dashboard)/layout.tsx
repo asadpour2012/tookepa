@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 import { isAuthenticated, logout } from '@/lib/auth';
@@ -34,7 +34,7 @@ function RibbonTabIcon({ tab }: { tab: RibbonTab }) {
       height="19"
       aria-hidden="true"
       focusable="false"
-      className="block shrink-0 self-center"
+      className="relative -top-0.5 block shrink-0 self-center"
       {...common}
     >
       {tab === 'profile' && (
@@ -87,12 +87,76 @@ function RibbonTabIcon({ tab }: { tab: RibbonTab }) {
           <path d="M8 9 5.5 12 8 15M16 9l2.5 3-2.5 3M14 8l-4 8" />
         </>
       )}
-      {tab === 'developer' && (
-        <>
-          <path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14" />
-          <rect x="2.5" y="2.5" width="19" height="19" rx="4" />
-        </>
-      )}
+    </svg>
+  );
+}
+
+function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 'compact' | 'large' }) {
+  const icon =
+    /مشخصات|حساب کاربری|اطلاعات حساب|پروفایل/.test(label) ? 'user' :
+    /رمز|امنیت|نقش‌ها|دسترسی|حریم/.test(label) ? 'shield' :
+    /تنظیمات/.test(label) ? 'settings' :
+    /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
+    /هیجانی|EQ|عادت‌ها/.test(label) ? 'heart' :
+    /شخصیت|علایق|ارزش‌های کاری/.test(label) ? 'target' :
+    /مهارت|توانمندی/.test(label) ? 'award' :
+    /گزارش|رویدادها/.test(label) ? 'file' :
+    /مقایسه|روند پیشرفت/.test(label) ? 'chart' :
+    /PDF/.test(label) ? 'download' :
+    /نقشه راه/.test(label) ? 'route' :
+    /روزانه|تاریخ|زمان|منطقه/.test(label) ? 'calendar' :
+    /کیف پول|موجودی|اعتبار/.test(label) ? 'wallet' :
+    /افزایش اعتبار|پرداخت|تراکنش/.test(label) ? 'credit' :
+    /فرزندان|والدین|خانواده/.test(label) ? 'family' :
+    /مشاور|ارتباط/.test(label) ? 'users' :
+    /زبان/.test(label) ? 'globe' :
+    /برند|لوگو|هویت/.test(label) ? 'palette' :
+    /API|مصرف|سقف/.test(label) ? 'gauge' :
+    /مسیریابی|مدل‌ها|Failover/.test(label) ? 'workflow' :
+    /کلید/.test(label) ? 'key' :
+    /تعمیر|نگهداری|پشتیبان/.test(label) ? 'server' :
+    /قابلیت‌های فعال/.test(label) ? 'toggle' :
+    /اعلان/.test(label) ? 'bell' :
+    'grid';
+
+  const iconClass = size === 'large' ? 'h-7 w-7' : 'h-[18px] w-[18px]';
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={`${iconClass} shrink-0`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icon === 'user' && <><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></>}
+      {icon === 'shield' && <><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z" /><path d="m9 12 2 2 4-4" /></>}
+      {icon === 'settings' && <><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" /></>}
+      {icon === 'brain' && <><path d="M12 5a4 4 0 0 0-7 2.5A4 4 0 0 0 5 15a4 4 0 0 0 7 3z" /><path d="M12 5a4 4 0 0 1 7 2.5A4 4 0 0 1 19 15a4 4 0 0 1-7 3zM12 5v14M8 9h2M14 13h2" /></>}
+      {icon === 'heart' && <><path d="M20.8 8.8c0 5-8.8 10-8.8 10s-8.8-5-8.8-10A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z" /><path d="M8 12h2l1-2 2 4 1-2h2" /></>}
+      {icon === 'target' && <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>}
+      {icon === 'award' && <><circle cx="12" cy="9" r="6" /><path d="m8 14-1 7 5-2 5 2-1-7M9.5 9l1.7 1.7L15 7" /></>}
+      {icon === 'file' && <><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" /></>}
+      {icon === 'chart' && <><path d="M4 20V4M4 20h17" /><path d="m7 15 4-4 3 2 6-7" /></>}
+      {icon === 'download' && <><path d="M12 3v12m-5-5 5 5 5-5" /><path d="M5 17v4h14v-4" /></>}
+      {icon === 'route' && <><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h3a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3" /></>}
+      {icon === 'calendar' && <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2" /></>}
+      {icon === 'wallet' && <><rect x="3" y="5" width="18" height="15" rx="2" /><path d="M3 9h18M16 14h2M7 5V3h10v2" /></>}
+      {icon === 'credit' && <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /><path d="M17 13v4m-2-2h4" /></>}
+      {icon === 'family' && <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 15a5 5 0 0 1 6.5 4" /></>}
+      {icon === 'users' && <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="8" r="3" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 16a6.5 6.5 0 0 1 6.5 4" /></>}
+      {icon === 'globe' && <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>}
+      {icon === 'palette' && <><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.7-4-8.5-9-8.5Z" /><circle cx="7.5" cy="11" r="1" /><circle cx="10" cy="7.5" r="1" /><circle cx="15" cy="8" r="1" /></>}
+      {icon === 'gauge' && <><path d="M4 18a9 9 0 1 1 16 0" /><path d="m12 13 4-4M7 18h10" /><circle cx="12" cy="13" r="1" /></>}
+      {icon === 'workflow' && <><rect x="3" y="4" width="7" height="6" rx="1" /><rect x="14" y="14" width="7" height="6" rx="1" /><path d="M10 7h3a2 2 0 0 1 2 2v5M12 14l3 3 3-3" /></>}
+      {icon === 'key' && <><circle cx="8" cy="15" r="4" /><path d="m11 12 9-9M16 7l2 2M13 10l2 2" /></>}
+      {icon === 'server' && <><rect x="3" y="4" width="18" height="7" rx="2" /><rect x="3" y="14" width="18" height="7" rx="2" /><path d="M7 7.5h.01M7 17.5h.01M11 7.5h6M11 17.5h6" /></>}
+      {icon === 'toggle' && <><rect x="3" y="7" width="18" height="10" rx="5" /><circle cx="15" cy="12" r="3" /></>}
+      {icon === 'bell' && <><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></>}
+      {icon === 'grid' && <><rect x="3" y="3" width="8" height="8" rx="1.5" /><rect x="13" y="3" width="8" height="8" rx="1.5" /><rect x="3" y="13" width="8" height="8" rx="1.5" /><rect x="13" y="13" width="8" height="8" rx="1.5" /></>}
     </svg>
   );
 }
@@ -439,7 +503,48 @@ export default function DashboardLayout({
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
   const [authStatus, setAuthStatus] = useState<'checking' | 'authorized' | 'error'>('checking');
+  const shellRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const submenuRef = useRef<HTMLDivElement | null>(null);
 
+
+  useEffect(() => {
+    if (authStatus !== 'authorized') return;
+
+    const shell = shellRef.current;
+    const header = headerRef.current;
+    const submenu = submenuRef.current;
+
+    if (!shell || !header || !submenu) return;
+
+    const topBar = header.querySelector<HTMLElement>(':scope > div');
+    const tabBar = header.querySelector<HTMLElement>('.tk-ribbon-workspace > nav');
+
+    if (!topBar || !tabBar) return;
+
+    const updateRibbonOffsets = () => {
+      const topBarHeight = Math.ceil(topBar.getBoundingClientRect().height);
+      const tabBarHeight = Math.ceil(tabBar.getBoundingClientRect().height);
+      const headerHeight = topBarHeight + tabBarHeight;
+      const submenuHeight = Math.ceil(submenu.getBoundingClientRect().height);
+
+      shell.style.setProperty('--tk-dashboard-header-height', `${headerHeight}px`);
+      shell.style.setProperty('--tk-dashboard-submenu-height', `${submenuHeight}px`);
+    };
+
+    updateRibbonOffsets();
+
+    const observer = new ResizeObserver(updateRibbonOffsets);
+    observer.observe(topBar);
+    observer.observe(tabBar);
+    observer.observe(submenu);
+    window.addEventListener('resize', updateRibbonOffsets);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', updateRibbonOffsets);
+    };
+  }, [authStatus]);
 
   useEffect(() => {
     let active = true;
@@ -644,8 +749,8 @@ export default function DashboardLayout({
   }
 
   return (
-    <div dir={direction} className="tk-dashboard-shell min-h-screen bg-[#e0e3e8] text-[#252b38]">
-      <header className="sticky top-0 z-[100] shadow-sm">
+    <div ref={shellRef} dir={direction} className="tk-dashboard-shell min-h-screen bg-[#e0e3e8] text-[#252b38]">
+      <header ref={headerRef} className="sticky top-0 z-[100] shadow-sm">
         <div
           dir={direction === 'ltr' ? 'rtl' : 'ltr'}
           className="relative z-[110] flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6"
@@ -842,24 +947,27 @@ export default function DashboardLayout({
                   : 'text-white/95'
               }`}
             >
-              <RibbonTabIcon tab={tab.id} />
-              <span className="block self-center leading-none">{label(tab.label)}</span>
+              <span className="inline-flex h-5 flex-row items-center gap-1">
+                <RibbonTabIcon tab={tab.id} />
+                <span className="inline-flex h-5 items-center leading-5">{label(tab.label)}</span>
+              </span>
             </button>
             ))}
         </nav>
         <div
+          ref={submenuRef}
           dir={direction}
-          className="tk-ribbon-submenu relative flex min-h-0 items-start gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] m-0 px-2 py-0 sm:px-4"
+          className="tk-ribbon-submenu relative flex min-h-0 items-start gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] m-0 px-2 py-1 sm:px-4"
         >
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}
               className={`flex shrink-0 self-start flex-col px-1 ${
                 activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت'
-                  ? 'min-w-[440px] sm:min-w-[460px]'
+                  ? 'w-fit min-w-0'
                   : activeTab === 'developer'
-                    ? 'min-w-[260px] sm:min-w-[280px]'
-                    : 'min-w-[190px] sm:min-w-[210px]'
+                    ? 'w-fit min-w-0'
+                    : 'w-fit min-w-0'
               } ${
                 direction === 'rtl' ? 'border-l' : 'border-r'
               } border-[#d4d8e0] last:border-0`}
@@ -871,7 +979,7 @@ export default function DashboardLayout({
                 }))).map((column, columnIndex) => {
                   if (column.kind === 'compact') {
                     return (
-                      <div key={`compact-${columnIndex}`} className="flex min-w-[164px] flex-col gap-0">
+                      <div key={`compact-${columnIndex}`} className="flex w-fit min-w-0 flex-col gap-0">
 {column.commands.map((command, commandIndex) => {
                           const menuKey = `${activeTab}:${group.title}:${command.label}`;
                           const hasOptions = Boolean(command.options?.length);
@@ -886,13 +994,13 @@ export default function DashboardLayout({
                                 aria-expanded={hasOptions ? isMenuOpen : undefined}
                                 onClick={hasOptions ? () => setOpenRibbonMenu(isMenuOpen ? null : menuKey) : undefined}
                                 title={label(command.description)}
-                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0 text-start text-[10px] font-semibold leading-4 transition sm:text-[11px] ${
+                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
                                   command.disabled && !hasOptions
                                     ? 'cursor-not-allowed text-[#9298a3]'
                                     : 'text-[#303846] hover:bg-white hover:text-[#0862d9]'
                                 }`}
                               >
-                                <span className="flex h-5 w-5 shrink-0 items-center justify-center text-[14px]">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[20px]">
                                   {['⚙', '◈', '✳'][commandIndex % 3]}
                                 </span>
                                 <span className="min-w-0 flex-1 text-start">{label(command.label)}</span>
@@ -905,7 +1013,7 @@ export default function DashboardLayout({
                               {hasOptions && isMenuOpen && (
                                 <div dir={direction} role="menu" className="absolute start-0 top-full z-30 mt-1 grid grid-flow-col grid-rows-3 grid-cols-2 gap-1 rounded-md border border-[#d4d8e0] bg-white p-1.5 shadow-md">
                                   {command.options?.map((option) => (
-                                    <button key={option.label} type="button" role="menuitem" disabled={option.disabled} className="flex min-h-8 min-w-0 items-center rounded px-2 py-1 text-start text-[10px] leading-4 text-[#9298a3] cursor-not-allowed">
+                                    <button key={option.label} type="button" role="menuitem" disabled={option.disabled} className="flex min-h-8 min-w-0 items-center rounded px-2 py-1 text-start text-[11px] leading-4 text-[#9298a3] cursor-not-allowed">
                                       {label(option.label)}
                                     </button>
                                   ))}
@@ -919,7 +1027,7 @@ export default function DashboardLayout({
                   }
 
                   const command = column.command;
-                  const className = `flex h-auto min-w-[76px] flex-1 flex-col items-center justify-center rounded-md px-1 py-1 text-center transition ${
+                  const className = `flex min-h-[72px] min-w-[76px] flex-col items-center justify-center rounded-md px-1 py-1 text-center transition ${
                     command.disabled
                       ? 'cursor-not-allowed text-[#9298a3]'
                       : 'text-[#303846] hover:text-[#0862d9]'
@@ -927,15 +1035,10 @@ export default function DashboardLayout({
 
                   const content = (
                     <>
-                      <span className="mb-1 flex h-8 items-center justify-center text-[30px] leading-8">
-                        {command.icon === 'user' ? (
-                          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="8" r="3.5" />
-                            <path d="M5 20a7 7 0 0 1 14 0" />
-                          </svg>
-                        ) : ['▣', '◉', '▤', '↗', '◈', '◎'][columnIndex % 6]}
+                      <span className="mb-1 flex h-8 items-center justify-center text-[#596579]">
+                        <RibbonCommandIcon label={command.label} size="large" />
                       </span>
-                      <span className="text-[10px] font-semibold leading-4 sm:text-[11px]">{label(command.label)}</span>
+                      <span className="text-[11px] font-semibold leading-4 sm:text-[12px]">{label(command.label)}</span>
                     </>
                   );
 
