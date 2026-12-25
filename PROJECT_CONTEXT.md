@@ -1736,67 +1736,50 @@
 
 ### 37-11. نقشه راه اجرایی هوش مصنوعی
 
-معماری Hybrid و Multimodal از ابتدا در قراردادها لحاظ می‌شود؛ اجرای قابلیت‌ها مرحله‌ای است. پشتیبانی معماری با فعال بودن و آزموده شدن قابلیت در محصول یکسان نیست.
+**تصمیم الزام‌آور نسخه نخست:** چهار ستون زیر باید از همان نسخه نخست به‌صورت واقعی، یکپارچه و قابل استفاده وجود داشته باشند؛ این‌ها صرفاً موضوعات معماری یا فازهای آینده نیستند:
 
-**فاز ۰ — ممیزی و تثبیت قراردادها**
-- ممیزی کد، Providerها، SDKها، APIها، داده، consent، مکالمه و رسانه.
-- ثبت قابلیت‌های موجود و شکاف‌ها با شواهد مخزن.
-- تثبیت قرارداد Conversation, Event, State, Profile, Provenance, Consent و Authorization.
-- تعریف benchmark، privacy review و threat model.
-- عدم تغییر API، Prisma یا Migration پیش از تصویب طراحی فنی مستقل.
+1. **مسیریابی هوشمند:** Specialist Routing و Capability/Model/Provider Routing مستقل از هم و هر دو عملیاتی باشند؛ مسیر اصلی و مسیر جایگزین تأییدشده برای capabilityهای بحرانی تعریف شود.
+2. **پردازش چندوجهی واقعی:** متن، صوت، تصویر و فایل در یک مکالمه و context مشترک پردازش شوند. ذخیره پیوست به‌تنهایی پردازش چندوجهی نیست.
+3. **حافظه و Context:** حافظه مکالمه و حافظه پایدار کاربر از ابتدا قابل ذخیره، بازیابی، اصلاح و حذف باشند؛ provenance، freshness، consent و access رعایت شوند.
+4. **دانش کارشناسان:** Expert Knowledge Layer از ابتدا ثبت، نسخه‌بندی، بازیابی و ارجاع به منابع را از طریق RAG مجوزمحور پشتیبانی کند؛ دانش کارشناسان با حافظه کاربران مخلوط نشود.
 
-**فاز ۱ — هسته مکالمه و Context**
-- تکمیل Dialogue Manager و State Machine.
-- هویت مکالمه مشترک برای متن، صوت و فایل.
-- Context Manager با provenance، subject/respondent، purpose، scope، freshness و confidence.
-- ذخیره پایدار session و recovery پس از خطا.
-- جداسازی قطعی domain logic از LLM.
+بلوغ و دامنه قابلیت‌ها می‌تواند مرحله‌ای گسترش یابد، اما هیچ‌یک از چهار ستون به فازهای بعدی موکول نمی‌شود. عدم دسترسی یک capability باید شفاف و همراه با graceful degradation باشد؛ ادعای اجرای پردازشی که واقعاً انجام نشده ممنوع است.
 
-**فاز ۲ — AI Gateway و Provider واقعی**
-- قرارداد capability-based درخواست و پاسخ.
-- Provider Adapter و اتصال SDK رسمی یک Provider واقعی برای capabilityهای اولویت‌دار.
-- ارزیابی Adapter موجود گزارش و تعیین محدوده reuse آن.
-- structured output همراه schema و semantic/business validation مستقل.
-- timeout، usage/cost، error normalization و observability پایه.
-- mock صرفاً برای تست و توسعه کنترل‌شده.
+**فاز ۰ — ممیزی هدفمند و تثبیت قراردادها (کوتاه و time-boxed)**
+- ممیزی read-only وضعیت کد، Provider/SDK، API، Conversation، Memory، Knowledge، Media، داده و مجوز.
+- ثبت قابلیت‌های واقعی و شکاف‌ها با شواهد آخرین dev؛ ممیزی‌های قبلی فقط برای تطبیق با HEAD جاری به‌کار روند.
+- تثبیت قراردادهای Conversation, Event, State, Context, Memory, Knowledge Source/Chunk, Provenance, Consent, Authorization و Capability.
+- تعیین threat model، privacy review، benchmark اولیه و تصمیم‌های باز.
+- خروجی: طراحی اجرایی و نقشه شکاف؛ نه تعویق طولانی پیاده‌سازی چهار ستون.
+- هر تغییر کد، API، Prisma، Migration، دیتابیس یا dependency نیازمند بررسی و مجوز فنی مستقل است.
 
-**فاز ۳ — Hybrid Routing و Failover**
-- capability registry و approved route matrix.
-- Provider ثانویه برای capabilityهای منتخب و تأییدشده.
-- health monitoring، circuit breaker، retry budget، deadline و تفکیک quota از throttling.
-- quality gate و failover policy به تفکیک task/modality.
-- failback تدریجی و manual override.
-- آزمون idempotency، stream interruption و side-effect replay.
+**فاز ۱ — هسته یکپارچه هوشمندی نسخه نخست**
+- Conversation Core، Dialogue Manager و State Machine با مالکیت Backend.
+- Context Manager و حافظه پایدار با تفکیک Conversation Context، User/Profile Memory و AI hypotheses.
+- Expert Knowledge Layer شامل ingestion، نسخه‌بندی، source references، retrieval و RAG مجوزمحور.
+- AI Orchestrator، Specialist Routing و Capability/Provider Routing مستقل، AI Gateway و Adapterها.
+- مسیر واقعی text، image (vision/OCR)، document/file extraction و audio (STT/TTS) در همان مکالمه مشترک.
+- Safety، Consent، Authorization، provenance و validation در همه مسیرها.
+- آزمون end-to-end سناریوهای ترکیبی که چهار ستون را در یک مکالمه به‌کار می‌گیرند.
 
-**فاز ۴ — Multimodal ingestion و processing**
-- قرارداد مشترک پیام و attachment.
-- فایل/تصویر: extraction، OCR، document parsing و vision.
-- صوت: STT و TTS؛ real-time voice به‌عنوان capability جداگانه.
-- ورود transcript/extraction به context با provenance و تأیید.
-- retention، deletion، access control و امنیت فایل.
-- fallback تجربه کاربری بین modalityها.
+**فاز ۲ — تاب‌آوری، کیفیت و گسترش**
+- route health، bounded retry، deadline، circuit breaker، تفکیک capacity از quota، failover و gradual failback.
+- benchmark تفکیکی capability/modality/language و quality gate برای مسیر اصلی و جایگزین.
+- hardening امنیت فایل، prompt injection، retention/deletion، observability و آزمون بار.
+- گسترش Provider، زبان، فرمت و ظرفیت بر اساس شواهد؛ real-time voice و قابلیت‌های پیشرفته صوتی توسعه افزوده‌اند، نه جایگزین STT/TTS نسخه نخست.
 
-**فاز ۵ — Discovery تطبیقی و حافظه**
-- نقش‌ها و زمینه‌های متعدد و غیرانحصاری.
-- تفکیک خوداظهاری، گزارش نیابتی، مشاهده، ارزیابی، فرضیه AI و unknown.
-- LLM مسئول extraction/پیشنهاد/زبان طبیعی؛ Backend مالک transition و consent.
-- تأیید کاربر پیش از تبدیل فرضیه به fact پذیرفته‌شده.
-- انتخاب سؤال بر اساس داده موجود، شکاف و هدف.
+**دروازه پذیرش نسخه نخست**
+- هر دو نوع routing در مسیر واقعی و مستقل کار کنند.
+- برای capabilityهای بحرانی primary و secondary تأییدشده موجود باشد؛ استثناها مستند و دارای graceful degradation باشند.
+- متن، تصویر، اسناد/فایل و صوت (STT/TTS) واقعاً پردازش و end-to-end آزموده شوند؛ upload تنها مردود است.
+- حافظه در درخواست‌های بعدی بازیابی و قابل اصلاح/حذف باشد.
+- دانش کارشناسان با permission-aware retrieval و ارجاع به منابع نسخه‌دار استفاده شود.
+- سناریوی ترکیبی چندوجهی + حافظه + دانش + Specialist/Provider routing با حفظ conversation identity پاس شود.
+- AI hypothesis بدون تأیید لازم به fact پذیرفته‌شده تبدیل نشود.
+- denialهای consent/policy/auth و quota exhausted با failover دور زده نشوند.
+- معیارهای کیفیت، امنیت، حریم خصوصی، latency و هزینه پیش از Go/No-Go تعریف و آزموده شوند.
 
-**فاز ۶ — Knowledge، Tools و Specialistها**
-- RAG و جست‌وجوی وب کنترل‌شده.
-- tool calling با allowlist، permission و audit.
-- مانا، آرمان و دانا روی هسته مشترک، با expert profile و scope مستقل.
-- عدم ایجاد حافظه و چت‌های جداگانه ناسازگار.
-
-**فاز ۷ — ارزیابی و سخت‌سازی**
-- benchmark فارسی و زبان‌های هدف.
-- ارزیابی مستقل text, reasoning, structured extraction, vision/document, STT, TTS و real-time voice.
-- سنجش کیفیت، هزینه، latency، availability، privacy و robustness.
-- آزمون‌های end-to-end، adversarial، privacy و safety.
-- توسعه Providerها فقط بر اساس نتایج آزمون و ظرفیت عملیاتی.
-
-هر فاز باید ورودی، خروجی، وابستگی، معیار پذیرش و تصمیم Go/No-Go در سند `TOOKEPA_AI_EXECUTION_PLAN.md` ثبت کند.
+جزئیات ورودی/خروجی، مالک، وابستگی و آزمون هر مرحله در TOOKEPA_AI_EXECUTION_PLAN.md ثبت می‌شود. هیچ فازی صرفاً با نوشتن سند یا کد پاس‌شده محسوب نمی‌شود.
 
 ### 37-12. جهت رسمی توسعه داشبورد
 
@@ -1851,8 +1834,8 @@
 - `TOOKEPA_INITIAL_DISCOVERY_EXECUTION_MATRIX.md`: مشخصات اجرایی مکمل گفت‌وگوی آغازین؛ نسخه 0.2 در تاریخ 2026-12-23 به‌روزرسانی شده است. جریان S0–S8 و منطق تطبیقی، تفکیک منابع داده، دروازه رابطه/اختیار/رضایت و ساختار پنج‌بخشی خروجی قبلاً تأیید محصولی شده‌اند. تصمیم‌های O-01 تا O-05، O-07، O-09 و O-12 تأیید شده‌اند؛ O-06، O-08، O-10 و O-11 فقط در سطح جهت‌گیری محصولی تأیید شده‌اند و جزئیات حقوقی، امنیتی، نگهداری و اهداف عددی باز هستند. آزمون‌های T-01 تا T-16 اجرا نشده‌اند و معیارهای AC-01 تا AC-12 نیازمند اعتبارسنجی مستقل‌اند.
 - `TOOKEPA_INITIAL_DISCOVERY_UX_SPECIFICATION.md`: سند مکمل طراحی تجربه کاربری و متن‌های پیشنهادی مکالمه؛ نسخه 0.2 در تاریخ 2026-12-23 با تأیید محصولی کاربر، در وضعیت `APPROVED — PRODUCT / UX SPECIFICATION` قرار دارد. این تأیید شامل جریان تجربه و متن‌های UX سند است و مجوز تغییر کد، API، Prisma، Migration یا دیتابیس نیست.
 - `TOOKEPA_INITIAL_DISCOVERY_SCENARIO_VALIDATION.md`: گزارش بازبینی G2؛ سناریوهای محصولی SV-01 تا SV-12 با تأیید بنیان‌گذار در تاریخ 2026-12-23 تصویب شدند و مبنای ورود به G3 هستند. گزارش هنوز در working tree محلی و خارج از Git tracking است و باید در چرخه ثبت Git مدیریت شود. اجرای T-01 تا T-28 همچنان انجام نشده و وضعیت آن‌ها `NOT_RUN` است؛ این تأیید محصولی، اجرای آزمون یا تأیید فنی محسوب نمی‌شود.
-- `TOOKEPA_AI_ARCHITECTURE.md`: مرجع معماری هدف موتور AI، Gateway، Hybrid Routing/Failover، Provider Adapters، چندوجهی، Specialistها، حافظه و کنترل‌های ایمنی. نسخه 1.2 در 2026-12-25 با تصمیم Hybrid/Multimodal هم‌راستا شده است.
-- `TOOKEPA_AI_EXECUTION_PLAN.md`: برنامه اجرایی مکمل معماری؛ شامل شواهد وضعیت فعلی، شکاف‌ها، ترتیب فازها، معیارهای پذیرش، آزمون‌ها و دروازه‌های Go/No-Go. این سند مجوز تغییر کد/API/Prisma/Migration/DB نیست.
+- `TOOKEPA_AI_ARCHITECTURE.md`: مرجع معماری هدف موتور AI، Gateway، Hybrid Routing/Failover، Provider Adapters، چهار ستون الزامی نسخه نخست، Specialistها، حافظه و کنترل‌های ایمنی. نسخه 1.4 در 2026-12-25 با تصمیم Hybrid/Multimodal هم‌راستا شده است.
+- `TOOKEPA_AI_EXECUTION_PLAN.md`: برنامه اجرایی مکمل معماری؛ نسخه 1.2 با الزام چهار ستون عملیاتی در نسخه نخست، شواهد وضعیت فعلی، شکاف‌ها، معیارهای پذیرش، آزمون‌ها و دروازه‌های Go/No-Go. این سند مجوز تغییر کد/API/Prisma/Migration/DB نیست.
 
 سند گفت‌وگوی آغازین، جزئیات اجرایی تجربه را نگهداری می‌کند و Section 37 مرجع تصمیم‌های کلان باقی می‌ماند. پیشنهادهای تأییدنشده این سند نباید به‌عنوان الزام قطعی یا مجوز تغییر کد، API، Prisma، Migration یا دیتابیس تلقی شوند.
 
@@ -1875,14 +1858,14 @@
 - **مالکیت:** Backend توکپا مالک Conversation State، Profile، Context، Consent، Authorization، Specialist Routing و اجرای ابزارها باقی می‌ماند.
 - **مرزها:** Specialist Routing با Model/Capability Routing متفاوت است؛ Provider جایگزین باید برای همان capability/modality تأیید شده باشد.
 - **ایمنی اجرا:** retry/failover محدود و policy-aware؛ عملیات دارای اثر جانبی نیازمند idempotency و reconciliation.
-- **چندوجهی:** text، voice و files/images در یک context مشترک با provenance و مجوز مستقل؛ ذخیره فایل معادل پردازش محتوایی نیست.
+- **چهار ستون نسخه نخست:** مسیریابی هوشمند، پردازش چندوجهی واقعی (متن/صوت/تصویر/فایل)، حافظه و Context قابل استفاده، و دانش کارشناسان با RAG مجوزمحور باید همگی از Release 1 فعال و آزموده باشند؛ مرحله‌ای بودن فقط به گسترش بلوغ و پوشش مربوط است.\n- **چندوجهی:** text، voice و files/images در یک context مشترک با provenance و مجوز مستقل؛ ذخیره فایل معادل پردازش محتوایی نیست.
 - **عدم مجوز ضمنی:** این تصمیم مجوز تغییر کد، API، قرارداد Prisma، Migration، دیتابیس، نصب SDK یا خرید سرویس نیست.
 
 </details>
 
 #### شواهد وضعیت مخزن در snapshot شاخه dev
 
-ممیزی remote شاخه `dev` با commit `c60635c21ed4812830ad1ca206d5b9dd6ecbc3f4` در 2026-12-25 نشان داد:
+ممیزی remote شاخه `dev` با commit `e48694f77f07bda863cf4c7758dd3d0fd94a238b` در 2026-12-25 نشان داد:
 
 - `apps/backend/src/modules/report/llm/llm.provider.ts` قرارداد انتزاعی `LlmProvider` را دارد.
 - `llm.module.ts` میان `MockLlmProvider` و `AvalAiLlmProvider` انتخاب می‌کند؛ AvalAI فقط برای تولید گزارش متصل است و Gateway چندوظیفه‌ای یا failover نیست.
