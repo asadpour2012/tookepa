@@ -1400,6 +1400,15 @@
 
 مرجع اجرایی `apps/frontend/I18N_DEVELOPMENT.md` است. اعتبارسنجی فرانت‌اند از `check:i18n` برای کامل بودن کلیدهای دیکشنری استفاده می‌کند؛ Build و CI این بررسی را اجرا می‌کنند و نبود کلید یا locale مانع ادامه می‌شود. هشدارهای متن hardcode، کلاس‌های جهت فیزیکی و کلیدهای احتمالاً استفاده‌نشده heuristic هستند؛ در گام‌های بعدی باید موارد موجود بررسی و کنترل پوشش ترجمه محتوای پویا دقیق‌تر شود.
 
+### 36-14-8. سیاست شاخه Git و محل ثبت تغییرات
+
+- ترجیح اجرایی بنیان‌گذار این است که تمام کارهای Tookepa، شامل کد و اسناد مرجع، مستقیماً روی شاخه `dev` انجام شوند.
+- ایجاد Branch جداگانه یا Pull Request برای کارهای معمول مجاز نیست، مگر آنکه کاربر صریحاً درخواست کند.
+- پیش از هر تغییر، HEAD و وضعیت واقعی remote شاخه `dev` و فایل هدف بررسی شوند؛ تغییرات محلی کاربر باید حفظ شوند.
+- اگر تغییر مستنداتی اشتباهاً روی Branch جداگانه ایجاد شد، محتوای آن پس از تطبیق با آخرین `dev` مستقیماً و کنترل‌شده به `dev` منتقل شود؛ صرفاً برای ادغام آن Branch، کاربر را مجبور به تغییر شاخه کاری نکن.
+- Stash، reset، checkout اجباری، حذف فایل یا بازنویسی تغییرات محلی بدون بررسی و تأیید صریح ممنوع است.
+- پس از هر ثبت مستقیم روی `dev`، SHA کامیت، فایل‌های تغییرکرده و وضعیت PRهای تکراری گزارش شوند.
+
 ### 36-15. وضعیت تأییدشده OTP و Commit محلی (2026-12-16)
 
 > این بخش یافته‌های جدیدتر و تأییدشده را ثبت می‌کند. در موارد تعارض درباره وضعیت فعلی Auth و OTP، این بخش بر گزارش‌های تاریخی Section 36-12 و 36-11 مقدم است. یافته‌های Migration در Section 36-12-3 و 36-12-3-B همچنان معتبرند، مگر آنکه شواهد جدید خلاف آن را نشان دهند.
@@ -1450,6 +1459,32 @@
 - ابتدا فایل‌های فرانت‌اند را از محیط محلی کاربر بررسی کن؛ به‌خصوص مسیرهای Untracked ثبت‌شده در Snapshot بالا.
 - فایل‌های محلی را با نسخه GitHub مقایسه کن و تغییرات موجود را حفظ کن.
 - تا دریافت مجوز صریح، Commit یا Push جدید انجام نده.
+
+### 36-16. تجربه عیب‌یابی Codex و FreeLLMAPI — 2026-12-25
+
+این بخش تجربه ابزار توسعه را ثبت می‌کند و نباید با وضعیت Providerهای Runtime خود Tookepa یکی دانسته شود.
+
+**شواهد ثبت‌شده در بررسی امروز:**
+
+- تغییر مدل Codex به `default` به‌تنهایی مشکل را رفع نکرد؛ حتی پیام ساده «سلام» نیز پاسخ نگرفت.
+- لاگ مسیریابی Responses شامل `FallbackLoop: responses routing exhausted` بود.
+- مدل درخواست‌شده در لاگ `gpt-6-luna` گزارش شد و برای platformهای `electronhub` و `meldport` هیچ کلید فعال و سالمی موجود نبود؛ طبق همان لاگ، درخواست به upstream نرسید/آزموده نشد.
+- مقدار `model_catalog_url` صرفاً برای دریافت metadata کاتالوگ مدل است و به‌تنهایی route، سلامت کلید، ظرفیت یا دسترسی واقعی به endpoint را برقرار یا اثبات نمی‌کند.
+- نمایش یک مدل در catalog یا مقدار `supported_in_api=True` اثبات نمی‌کند که مسیر اجرایی Responses برای آن مدل در لحظه سالم، مجاز و دارای credential معتبر است.
+- تنظیمات مدل و provider در Codex، اتصال به gateway محلی، کاتالوگ مدل، سلامت کلیدهای upstream و اتصال GitHub لایه‌های جداگانه‌اند و باید جداگانه عیب‌یابی شوند.
+- این شواهد مشکل را در مسیر انتخاب/سلامت Provider و کلیدهای upstream نشان می‌دهند؛ به‌تنهایی خطای احراز هویت GitHub، مجوز Repository یا خرابی Git را اثبات نمی‌کنند.
+- هیچ‌یک از این رخدادها شاهدی بر وجود یا خرابی AI Gateway، Provider routing یا Failover در Runtime خود Tookepa نیست.
+
+**درس‌های عملیاتی برای ابزارهای توسعه و معماری Tookepa:**
+
+1. فهرست مدل‌ها (Catalog) را از وضعیت route و health جدا نگه دار.
+2. وضعیت route باید به ترکیب Provider، مدل، capability، modality، endpoint/protocol، region و credential وابسته باشد؛ health کلی Provider کافی نیست.
+3. «مدل شناخته‌شده»، «مدل سازگار با API»، «کلید فعال»، «route قابل اجرا» و «route سالم» وضعیت‌های مستقل‌اند.
+4. لاگ باید لایه شکست را مشخص کند: client/config، اتصال gateway، authentication، انتخاب route، credential/provider health، upstream response، quota/capacity یا GitHub integration.
+5. کلیدها و مقادیر Secret هرگز در سند، لاگ یا خروجی ترمینال ثبت نشوند؛ فقط نام متغیر و وضعیت redacted قابل ثبت است.
+6. خطای ابزار توسعه نباید موجب تغییر شتاب‌زده کد Tookepa، API، Prisma یا دیتابیس شود؛ ابتدا مرز ابزار توسعه و Runtime محصول مشخص شود.
+
+**وضعیت:** ثبت تجربه و قواعد عیب‌یابی؛ نه تأیید Provider خاص، نه تصمیم برای تغییر Codex/FreeLLMAPI و نه مجوز تغییر Runtime Tookepa.
 
 ## Section 37 — Tookepa User Intelligence & AI Roadmap
 
@@ -1576,25 +1611,62 @@
 
 هیچ آزمون منفرد یا برداشت منفرد مدل زبانی نباید مبنای تصمیم قطعی درباره آینده فرد باشد. تناقض داده‌ها، محدودیت شواهد و عدم قطعیت باید در تحلیل مشخص شوند.
 
-### 37-7. Tookepa Intelligence — سرویس مستقل هوش مصنوعی
+### 37-7. Tookepa Intelligence — موتور هوشمند تحت کنترل Tookepa
 
-تصمیم معماری: موتور هوشمندی توکپا اختصاصی، ماژولار و تحت کنترل خود Tookepa است؛ منطق محصول، مدیریت مکالمه، زمینه، مسیریابی تخصص‌ها، دانش، اعتبارسنجی و قواعد اجرایی نباید به API یک مدل هوش مصنوعی خارجی وابسته باشند.
+تصمیم معماری: Tookepa مالک موتور محصول، منطق مکالمه، مدیریت زمینه، حافظه، مجوزها، انتخاب متخصص، اعتبارسنجی و سیاست‌های اجراست. برای فهم و تولید زبان طبیعی، تحلیل و پردازش چندوجهی از مدل‌ها و Providerهای بیرونیِ تأییدشده استفاده می‌کند. «مستقل بودن موتور» به معنی آموزش مدل پایه از صفر یا ممنوعیت API خارجی نیست؛ به معنی باقی‌ماندن کنترل محصول و داده در Backend توکپا است.
 
 اجزای مفهومی:
 
-- Profile & Context Service
-- Dialogue Manager
-- Tookepa Internal AI Runtime
+- Profile & Context Manager
+- Dialogue Manager و Conversation State
 - AI Orchestrator
+- AI Gateway & Capability Router
+- Provider Adapters و SDKهای رسمی
 - Specialist Routing & Specialist Advisors
-- Knowledge Base
-- Assessment Analysis Engine
-- Recommendation Engine
-- Growth Plan & Progress Engine
+- Multimodal Ingestion/Processing
+- Knowledge Base و Retrieval
+- Safety, Consent, Authorization & Validation
+- Evaluation, Observability & Cost Management
 
-این اجزا در معماری فعلی ابتدا به‌صورت ماژول‌های منطقی در Backend خود توکپا توسعه می‌یابند؛ تبدیل آن‌ها به سرویس مستقل فقط در صورت نیاز و تصمیم معماری جداگانه انجام می‌شود.
+این اجزا ابتدا به‌صورت ماژول‌های منطقی در Backend فعلی Node.js/TypeScript توسعه می‌یابند؛ تبدیل به process یا سرویس مستقل فقط در صورت نیاز اثبات‌شده و تصمیم معماری جداگانه انجام می‌شود. Python یا microservice پیش‌فرض نیست.
 
-این تصمیم الزام به آموزش مدل زبانی پایه از صفر نیست؛ اما استفاده از API یا مدل هوش مصنوعی خارجی نیز پیش‌فرض یا وابستگی لازم محصول نیست و بدون تأیید مستقل نباید وارد مسیر اجرایی شود.
+### 37-7-1. تصمیم مصوب Hybrid Routing و Failover
+
+معماری هدف از تاریخ 2026-12-25 ترکیبی است:
+
+1. **Capability Routing:** انتخاب مدل/Provider بر اساس وظیفه، modality، زبان، کیفیت ارزیابی‌شده، latency، هزینه، ظرفیت، محدودیت داده و دسترس‌پذیری.
+2. **Reliability Failover:** جایگزینی کنترل‌شده هنگام اختلال موقت، فقط با Provider تأییدشده برای همان capability و modality.
+3. **Quality Gate:** صرف پاسخ‌گو بودن Provider جایگزین کافی نیست؛ باید benchmark اختصاصی Tookepa و حداقل کیفیت مصوب را پاس کرده باشد.
+4. **Provider Adapter:** هر Provider از طریق Adapter مستقل و SDK رسمی خودش استفاده می‌شود؛ منطق محصول به SDK یا API یک Provider گره نمی‌خورد.
+5. **Gateway مرکزی:** ماژول‌های محصول مستقیماً Provider را فراخوانی نمی‌کنند؛ AI Gateway مرز استاندارد routing، policy، reliability و observability است.
+6. **حافظه و State مستقل:** تاریخچه، Profile، رضایت و Conversation State در اختیار Tookepa می‌ماند و هنگام تغییر Provider از context مجاز و استاندارد بازسازی می‌شود.
+7. **Failover امن:** timeout، اختلال شبکه و capacity throttling ممکن است مشروط به deadline و retry budget failover شوند. خطای auth، درخواست نامعتبر، policy refusal، محدودیت مجوز، quota/billing exhausted و خطای معنایی با Provider دیگر دور زده نمی‌شوند.
+8. **Side Effects:** عملیات مالی، تغییر Profile/Consent و ابزارهای دارای اثر جانبی بدون idempotency و reconciliation تکرار نمی‌شوند. partial stream نیز با خروجی Provider دوم کورکورانه ترکیب نمی‌شود.
+9. **Failback:** بازگشت تدریجی به Provider اصلی پس از سلامت پایدار، همراه با امکان manual disable.
+10. **حریم خصوصی:** ارسال هر داده به هر Provider تابع purpose، consent، authorization، data minimization و سیاست نگهداری/مقصد داده است.
+
+این تصمیم، تأیید معماری هدف است؛ به‌تنهایی به معنی انتخاب نهایی نام Providerها، تأیید کیفیت آن‌ها، خرید سرویس، نصب SDK یا مجوز تغییر کد/API/Prisma/Migration/DB نیست.
+
+### 37-7-2. معماری چندوجهی از ابتدا
+
+قراردادهای مکالمه از ابتدا باید متن، صوت و فایل/تصویر را پشتیبانی کنند؛ قابلیت‌های عملیاتی مرحله‌ای و پس از آزمون فعال می‌شوند:
+
+- Text: پیام متنی و پاسخ متنی.
+- Voice: دریافت صوت، STT، TTS و real-time voice به‌عنوان قابلیت‌های مستقل و قابل ارزیابی.
+- Files & Images: فایل‌های سندی، PDF، تصویر، OCR، document parsing و vision با پردازش و provenance مستقل.
+- Unified Context: تمام modalityها به conversation identity و context مشترک متصل‌اند؛ modality، منبع، subject، respondent، purpose، scope، زمان، confidence و وضعیت تأیید حفظ می‌شود.
+- استخراج از فایل/صوت یا فرضیه مدل خودبه‌خود واقعیت پذیرفته‌شده Profile نیست و باید از قواعد تأیید عبور کند.
+- upload و ذخیره رسانه به معنی پردازش محتوا، STT، OCR، vision یا تولید صوت نیست.
+- اگر capability در دسترس نباشد، سیستم باید graceful degradation و مسیر جایگزین شفاف ارائه کند.
+
+### 37-7-3. نقش SDK و انتخاب Provider
+
+- SDK رسمی هر Provider داخل Adapter همان Provider قرار می‌گیرد.
+- انتخاب Provider بر اساس benchmark و شرایط عملیاتی انجام می‌شود، نه صرفاً شهرت یا دسترس‌پذیری.
+- برای هر task/modality فهرست primary و secondary تأییدشده نگهداری می‌شود.
+- SDK، مدل و endpoint جزئیات پیاده‌سازی‌اند؛ قراردادهای داخلی Tookepa باید مستقل بمانند.
+- وجود Adapter فعلی گزارش به معنی وجود Gateway عمومی مکالمه یا failover نیست.
+- انتخاب نهایی Providerها و نسخه SDK پس از ممیزی محدودیت‌های دسترسی، هزینه، data residency، کیفیت فارسی و نیازهای چندوجهی انجام می‌شود.
 
 ### 37-8. متخصصان هوشمند
 
@@ -1662,41 +1734,69 @@
 - عدم استفاده از داده حساس غیرضروری برای تحلیل.
 - بازبینی انسانی یا ارجاع مناسب در موقعیت‌های پرخطر و خارج از صلاحیت مشاور هوشمند.
 
-### 37-11. نقشه راه اجرایی
+### 37-11. نقشه راه اجرایی هوش مصنوعی
 
-**فاز اول — زیرساخت شناخت کاربر:**
+معماری Hybrid و Multimodal از ابتدا در قراردادها لحاظ می‌شود؛ اجرای قابلیت‌ها مرحله‌ای است. پشتیبانی معماری با فعال بودن و آزموده شدن قابلیت در محصول یکسان نیست.
 
-- تعریف مدل پرونده جامع و پروفایل‌های اختصاصی.
-- تعیین فیلدها، منبع، اعتبار، رضایت و تاریخچه داده.
-- هم‌راستاسازی مدل داده و API با معماری آینده.
-- طراحی بخش‌های پایه داشبورد برای مشاهده و تکمیل پرونده.
-- آماده‌سازی قراردادهای داده برای اتصال آتی به هوش مصنوعی.
+**فاز ۰ — ممیزی و تثبیت قراردادها**
+- ممیزی کد، Providerها، SDKها، APIها، داده، consent، مکالمه و رسانه.
+- ثبت قابلیت‌های موجود و شکاف‌ها با شواهد مخزن.
+- تثبیت قرارداد Conversation, Event, State, Profile, Provenance, Consent و Authorization.
+- تعریف benchmark، privacy review و threat model.
+- عدم تغییر API، Prisma یا Migration پیش از تصویب طراحی فنی مستقل.
 
-**فاز دوم — شناخت تعاملی:**
+**فاز ۱ — هسته مکالمه و Context**
+- تکمیل Dialogue Manager و State Machine.
+- هویت مکالمه مشترک برای متن، صوت و فایل.
+- Context Manager با provenance، subject/respondent، purpose، scope، freshness و confidence.
+- ذخیره پایدار session و recovery پس از خطا.
+- جداسازی قطعی domain logic از LLM.
 
-- گفت‌وگوی تطبیقی.
-- پرسش‌های کوتاه و موقعیتی.
-- آزمون‌های بازی‌محور.
-- دفترچه رشد و ثبت تجربه.
-- بازخورد اختیاری و تکمیل تدریجی پروفایل.
-- برنامه‌ریزی و پیگیری رشد مطابق تصمیمات قفل‌شده موجود.
+**فاز ۲ — AI Gateway و Provider واقعی**
+- قرارداد capability-based درخواست و پاسخ.
+- Provider Adapter و اتصال SDK رسمی یک Provider واقعی برای capabilityهای اولویت‌دار.
+- ارزیابی Adapter موجود گزارش و تعیین محدوده reuse آن.
+- structured output همراه schema و semantic/business validation مستقل.
+- timeout، usage/cost، error normalization و observability پایه.
+- mock صرفاً برای تست و توسعه کنترل‌شده.
 
-**فاز سوم — Tookepa Intelligence:**
+**فاز ۳ — Hybrid Routing و Failover**
+- capability registry و approved route matrix.
+- Provider ثانویه برای capabilityهای منتخب و تأییدشده.
+- health monitoring، circuit breaker، retry budget، deadline و تفکیک quota از throttling.
+- quality gate و failover policy به تفکیک task/modality.
+- failback تدریجی و manual override.
+- آزمون idempotency، stream interruption و side-effect replay.
 
-- راه‌اندازی سرویس مستقل.
-- اتصال امن به پروفایل و نتایج آزمون.
-- پایگاه دانش و موتور تحلیل.
-- متخصصان هوشمند حوزه‌های مختلف.
-- تولید گزارش تحلیلی و برنامه رشد ۹۰ روزه.
+**فاز ۴ — Multimodal ingestion و processing**
+- قرارداد مشترک پیام و attachment.
+- فایل/تصویر: extraction، OCR، document parsing و vision.
+- صوت: STT و TTS؛ real-time voice به‌عنوان capability جداگانه.
+- ورود transcript/extraction به context با provenance و تأیید.
+- retention، deletion، access control و امنیت فایل.
+- fallback تجربه کاربری بین modalityها.
 
-**فاز چهارم — همراه هوشمند مستمر:**
+**فاز ۵ — Discovery تطبیقی و حافظه**
+- نقش‌ها و زمینه‌های متعدد و غیرانحصاری.
+- تفکیک خوداظهاری، گزارش نیابتی، مشاهده، ارزیابی، فرضیه AI و unknown.
+- LLM مسئول extraction/پیشنهاد/زبان طبیعی؛ Backend مالک transition و consent.
+- تأیید کاربر پیش از تبدیل فرضیه به fact پذیرفته‌شده.
+- انتخاب سؤال بر اساس داده موجود، شکاف و هدف.
 
-- حافظه بلندمدت و تاریخچه رشد.
-- مشاوره مستمر و شخصی‌سازی‌شده.
-- پیگیری اهداف و اصلاح برنامه.
-- ارزیابی کیفیت، دقت و اثربخشی مشاوره.
+**فاز ۶ — Knowledge، Tools و Specialistها**
+- RAG و جست‌وجوی وب کنترل‌شده.
+- tool calling با allowlist، permission و audit.
+- مانا، آرمان و دانا روی هسته مشترک، با expert profile و scope مستقل.
+- عدم ایجاد حافظه و چت‌های جداگانه ناسازگار.
 
-این فازبندی مسیر هدف است؛ ترتیب اجرای آن باید با وضعیت واقعی پروژه، ظرفیت توسعه، اولویت بازار و تصمیمات قفل‌شده هماهنگ شود.
+**فاز ۷ — ارزیابی و سخت‌سازی**
+- benchmark فارسی و زبان‌های هدف.
+- ارزیابی مستقل text, reasoning, structured extraction, vision/document, STT, TTS و real-time voice.
+- سنجش کیفیت، هزینه، latency، availability، privacy و robustness.
+- آزمون‌های end-to-end، adversarial، privacy و safety.
+- توسعه Providerها فقط بر اساس نتایج آزمون و ظرفیت عملیاتی.
+
+هر فاز باید ورودی، خروجی، وابستگی، معیار پذیرش و تصمیم Go/No-Go در سند `TOOKEPA_AI_EXECUTION_PLAN.md` ثبت کند.
 
 ### 37-12. جهت رسمی توسعه داشبورد
 
@@ -1751,7 +1851,8 @@
 - `TOOKEPA_INITIAL_DISCOVERY_EXECUTION_MATRIX.md`: مشخصات اجرایی مکمل گفت‌وگوی آغازین؛ نسخه 0.2 در تاریخ 2026-12-23 به‌روزرسانی شده است. جریان S0–S8 و منطق تطبیقی، تفکیک منابع داده، دروازه رابطه/اختیار/رضایت و ساختار پنج‌بخشی خروجی قبلاً تأیید محصولی شده‌اند. تصمیم‌های O-01 تا O-05، O-07، O-09 و O-12 تأیید شده‌اند؛ O-06، O-08، O-10 و O-11 فقط در سطح جهت‌گیری محصولی تأیید شده‌اند و جزئیات حقوقی، امنیتی، نگهداری و اهداف عددی باز هستند. آزمون‌های T-01 تا T-16 اجرا نشده‌اند و معیارهای AC-01 تا AC-12 نیازمند اعتبارسنجی مستقل‌اند.
 - `TOOKEPA_INITIAL_DISCOVERY_UX_SPECIFICATION.md`: سند مکمل طراحی تجربه کاربری و متن‌های پیشنهادی مکالمه؛ نسخه 0.2 در تاریخ 2026-12-23 با تأیید محصولی کاربر، در وضعیت `APPROVED — PRODUCT / UX SPECIFICATION` قرار دارد. این تأیید شامل جریان تجربه و متن‌های UX سند است و مجوز تغییر کد، API، Prisma، Migration یا دیتابیس نیست.
 - `TOOKEPA_INITIAL_DISCOVERY_SCENARIO_VALIDATION.md`: گزارش بازبینی G2؛ سناریوهای محصولی SV-01 تا SV-12 با تأیید بنیان‌گذار در تاریخ 2026-12-23 تصویب شدند و مبنای ورود به G3 هستند. گزارش هنوز در working tree محلی و خارج از Git tracking است و باید در چرخه ثبت Git مدیریت شود. اجرای T-01 تا T-28 همچنان انجام نشده و وضعیت آن‌ها `NOT_RUN` است؛ این تأیید محصولی، اجرای آزمون یا تأیید فنی محسوب نمی‌شود.
-- `TOOKEPA_AI_ARCHITECTURE.md`: معماری سرویس مستقل هوش مصنوعی و متخصصان.
+- `TOOKEPA_AI_ARCHITECTURE.md`: مرجع معماری هدف موتور AI، Gateway، Hybrid Routing/Failover، Provider Adapters، چندوجهی، Specialistها، حافظه و کنترل‌های ایمنی. نسخه 1.2 در 2026-12-25 با تصمیم Hybrid/Multimodal هم‌راستا شده است.
+- `TOOKEPA_AI_EXECUTION_PLAN.md`: برنامه اجرایی مکمل معماری؛ شامل شواهد وضعیت فعلی، شکاف‌ها، ترتیب فازها، معیارهای پذیرش، آزمون‌ها و دروازه‌های Go/No-Go. این سند مجوز تغییر کد/API/Prisma/Migration/DB نیست.
 
 سند گفت‌وگوی آغازین، جزئیات اجرایی تجربه را نگهداری می‌کند و Section 37 مرجع تصمیم‌های کلان باقی می‌ماند. پیشنهادهای تأییدنشده این سند نباید به‌عنوان الزام قطعی یا مجوز تغییر کد، API، Prisma، Migration یا دیتابیس تلقی شوند.
 
@@ -1762,4 +1863,33 @@
 - پیش از افزودن فیلد یا صفحه جدید، قرارداد داده موجود و امکانات واقعی API بررسی شوند.
 - ابتدا تجربه کاربری و مدل داده هماهنگ شوند؛ سپس پیاده‌سازی مرحله‌ای انجام شود.
 - ساخت Tookepa Intelligence تا آماده شدن قرارداد داده، کنترل دسترسی و نیازمندی‌های فاز مربوطه به‌صورت مستقل و مرحله‌ای پیش برود.
-- این مسیر، مبنای تصمیم‌گیری برای توسعه بعدی داشبورد است و با تأیید بنیان‌گذار قابل اصلاح خواهد بود. 
+- این مسیر، مبنای تصمیم‌گیری برای توسعه بعدی داشبورد است و با تأیید بنیان‌گذار قابل اصلاح خواهد بود.
+
+### 37-16. ثبت تصمیم معماری Hybrid و Multimodal — 2026-12-25
+
+<details>
+<summary>تصمیم و دامنه</summary>
+
+- **تصمیم:** معماری Hybrid شامل Capability Routing هوشمند و Reliability Failover کنترل‌شده، همراه با قرارداد چندوجهی متن/صوت/فایل از ابتدا.
+- **وضعیت:** تصمیم معماری مورد تأیید بنیان‌گذار؛ جزئیات Provider، مدل، SDK، benchmark و طراحی فنی باید طبق برنامه اجرایی اعتبارسنجی شوند.
+- **مالکیت:** Backend توکپا مالک Conversation State، Profile، Context، Consent، Authorization، Specialist Routing و اجرای ابزارها باقی می‌ماند.
+- **مرزها:** Specialist Routing با Model/Capability Routing متفاوت است؛ Provider جایگزین باید برای همان capability/modality تأیید شده باشد.
+- **ایمنی اجرا:** retry/failover محدود و policy-aware؛ عملیات دارای اثر جانبی نیازمند idempotency و reconciliation.
+- **چندوجهی:** text، voice و files/images در یک context مشترک با provenance و مجوز مستقل؛ ذخیره فایل معادل پردازش محتوایی نیست.
+- **عدم مجوز ضمنی:** این تصمیم مجوز تغییر کد، API، قرارداد Prisma، Migration، دیتابیس، نصب SDK یا خرید سرویس نیست.
+
+</details>
+
+#### شواهد وضعیت مخزن در snapshot شاخه dev
+
+ممیزی remote شاخه `dev` با commit `c60635c21ed4812830ad1ca206d5b9dd6ecbc3f4` در 2026-12-25 نشان داد:
+
+- `apps/backend/src/modules/report/llm/llm.provider.ts` قرارداد انتزاعی `LlmProvider` را دارد.
+- `llm.module.ts` میان `MockLlmProvider` و `AvalAiLlmProvider` انتخاب می‌کند؛ AvalAI فقط برای تولید گزارش متصل است و Gateway چندوظیفه‌ای یا failover نیست.
+- `discovery/domain/tookepa-ai.runtime.ts` از `controlled-template` استفاده می‌کند.
+- `assistant-routing.service.ts` مسیرهای GENERAL/DISCOVERY/CLARIFY و controlled-template دارد؛ Model/Capability Router نیست.
+- `assistant-media.store.ts` upload و ذخیره فایل، تصویر و صوت را پشتیبانی می‌کند؛ پردازش محتوایی OCR/vision/document/STT/TTS/real-time voice از آن نتیجه نمی‌شود.
+- در snapshot مذکور SDK Provider چندوجهی در dependencies مشخص نبود؛ اتصال AvalAI موجود از fetch استفاده می‌کند.
+- قرارداد Prisma بررسی‌شده مدل اختصاصی AI Gateway یا Provider health ندارد؛ این مشاهده به معنی نیاز قطعی به schema change نیست.
+
+این snapshot جایگزین بررسی working tree محلی نیست. هر اختلاف محلی یا تغییر ثبت‌نشده باید پیش از اعمال پچ اجرایی reconcile شود.
