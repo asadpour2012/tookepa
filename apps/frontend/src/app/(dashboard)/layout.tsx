@@ -242,38 +242,79 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     {
       title: 'تنظیمات عمومی سایت',
       commands: [
-        { label: 'هویت و اطلاعات سایت', description: 'مدیریت اطلاعات پایه و هویت توکپا', disabled: true },
-        { label: 'زبان و منطقه', description: 'زبان پیش‌فرض و تنظیمات منطقه‌ای', disabled: true },
-        { label: 'برند و لوگو', description: 'تنظیمات هویت بصری سایت', disabled: true },
-        { label: 'تنظیمات تاریخ', description: 'قالب تاریخ و منطقه زمانی', disabled: true },
+        {
+          label: 'هویت و اطلاعات سایت',
+          description: 'مدیریت اطلاعات پایه و هویت توکپا',
+          kind: 'large',
+          disabled: true,
+        },
+        {
+          label: 'زبان و منطقه',
+          description: 'زبان پیش‌فرض و تنظیمات منطقه‌ای',
+          kind: 'large',
+          disabled: true,
+        },
+        {
+          label: 'برند و لوگو',
+          description: 'تنظیمات هویت بصری سایت',
+          kind: 'large',
+          disabled: true,
+        },
+        {
+          label: 'تنظیمات تاریخ',
+          description: 'قالب تاریخ و منطقه زمانی',
+          kind: 'large',
+          disabled: true,
+        },
       ],
     },
     {
       title: 'هوش مصنوعی و ارائه‌دهندگان',
       commands: [
-        { label: 'ارائه‌دهنده و مدل', description: 'مدیریت Provider و مدل فعال', disabled: true },
-        { label: 'سقف مصرف API', description: 'کنترل بودجه و محدودیت مصرف', disabled: true },
-        { label: 'مسیریابی مدل‌ها', description: 'تنظیم مسیریابی وظیفه‌محور', disabled: true },
-        { label: 'Failover', description: 'مدیریت جایگزینی هنگام اختلال', disabled: true },
+        {
+          label: 'ارائه‌دهنده و مدل',
+          description: 'مدیریت Provider و مدل فعال',
+          kind: 'dropdown',
+          disabled: true,
+          options: [
+            { label: 'سقف مصرف API', disabled: true },
+            { label: 'مسیریابی مدل‌ها', disabled: true },
+            { label: 'Failover', disabled: true },
+          ],
+        },
       ],
     },
     {
       title: 'امنیت و دسترسی',
       commands: [
-        { label: 'سیاست نشست و ورود', description: 'مدیریت سیاست‌های احراز هویت', disabled: true },
-        { label: 'نقش‌ها و دسترسی‌ها', description: 'مدیریت سطح دسترسی کاربران', disabled: true },
-        { label: 'حریم خصوصی', description: 'سیاست نگهداری و حذف اطلاعات', disabled: true },
-        { label: 'کلیدهای سرویس', description: 'مدیریت امن کلیدهای API در Backend', disabled: true },
+        {
+          label: 'سیاست نشست و ورود',
+          description: 'مدیریت سیاست‌های احراز هویت',
+          kind: 'dropdown',
+          disabled: true,
+          options: [
+            { label: 'نقش‌ها و دسترسی‌ها', disabled: true },
+            { label: 'حریم خصوصی', disabled: true },
+            { label: 'کلیدهای سرویس', disabled: true },
+          ],
+        },
       ],
     },
     {
       title: 'عملیات و نگهداری',
       commands: [
-        { label: 'سلامت سرویس‌ها', description: 'وضعیت سرویس‌ها و وابستگی‌ها', disabled: true },
-        { label: 'حالت تعمیر', description: 'مدیریت حالت نگهداری سایت', disabled: true },
-        { label: 'قابلیت‌های فعال', description: 'مدیریت Feature Flags', disabled: true },
-        { label: 'گزارش رویدادها', description: 'مشاهده رویدادها و خطاهای سیستم', disabled: true },
-        { label: 'پشتیبان‌گیری', description: 'وضعیت نسخه‌های پشتیبان', disabled: true },
+        {
+          label: 'سلامت سرویس‌ها',
+          description: 'وضعیت سرویس‌ها و وابستگی‌ها',
+          kind: 'dropdown',
+          disabled: true,
+          options: [
+            { label: 'حالت تعمیر', disabled: true },
+            { label: 'قابلیت‌های فعال', disabled: true },
+            { label: 'گزارش رویدادها', disabled: true },
+            { label: 'پشتیبان‌گیری', disabled: true },
+          ],
+        },
       ],
     },
   ],
@@ -835,20 +876,39 @@ export default function DashboardLayout({
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}
-              className={`flex shrink-0 flex-col px-2 ${
-                activeTab === 'developer'
-                  ? 'min-w-[260px] sm:min-w-[280px]'
-                  : 'min-w-[190px] sm:min-w-[210px]'
+              className={`flex h-full shrink-0 flex-col px-1 ${
+<<<END>>
+
+===== FILE: apps/frontend/src/app/(dashboard)/layout.tsx =====
+<<<FIND>>>
+              <div className="mt-auto pt-1 text-center text-[10px] font-medium text-[#777f8d]">
+<<<END>>
+<<<REPLACE>>>
+              <div className="mt-auto pt-1 text-center text-[10px] font-medium text-[#777f8d]">
+<<<END>>
+                activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت'
+                  ? 'min-w-[440px] sm:min-w-[460px]'
+                  : activeTab === 'developer'
+                    ? 'min-w-[260px] sm:min-w-[280px]'
+                    : 'min-w-[190px] sm:min-w-[210px]'
               } ${
                 direction === 'rtl' ? 'border-l' : 'border-r'
               } border-[#d4d8e0] last:border-0`}
             >
-              <div className={`grid flex-1 gap-1.5 ${
-                activeTab === 'developer' ? 'grid-cols-1' : 'grid-cols-2'
+              <div className={`grid flex-1 gap-1 ${
+                activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت'
+                  ? 'grid-cols-4'
+                  : activeTab === 'developer'
+                    ? 'grid-cols-1'
+                    : 'grid-cols-2'
               }`}>
                 {group.commands.map((command, index) => {
                   const menuKey = `${activeTab}:${group.title}:${command.label}`;
-                  const className = `flex min-w-0 flex-col items-center justify-center rounded-md px-2 py-1.5 text-center transition ${
+                  const isGeneralDeveloperCommand =
+                    activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت';
+                  const className = `flex min-w-0 flex-col items-center justify-center rounded-md ${
+                    isGeneralDeveloperCommand ? 'px-1 py-1' : 'px-2 py-1.5'
+                  } text-center transition ${
                     command.disabled
                       ? 'cursor-not-allowed text-[#9298a3]'
                       : 'text-[#303846] hover:text-[#0862d9]'
@@ -881,12 +941,12 @@ export default function DashboardLayout({
                           onClick={() => setOpenRibbonMenu(
                             openRibbonMenu === menuKey ? null : menuKey
                           )}
-                          className="flex min-h-9 w-full items-center gap-2 rounded-md px-2 py-2 text-right text-[11px] font-semibold text-[#303846] transition hover:bg-white hover:text-[#0862d9]"
+                          className="inline-flex min-h-8 w-fit max-w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-right text-[11px] font-semibold text-[#303846] transition hover:bg-white hover:text-[#0862d9]"
                         >
                           <span className="flex h-5 w-5 shrink-0 items-center justify-center text-base leading-none">
                             {['⚙', '◈', '✳', '▣', '↻'][index % 5]}
                           </span>
-                          <span className="min-w-0 flex-1 text-start">
+                          <span className="min-w-0 whitespace-nowrap text-start">
                             {label(command.label)}
                           </span>
                           <svg
