@@ -595,7 +595,7 @@ backend/
 
 ### 14.1. شواهد ممیزی شاخه dev در 2026-12-25
 
-این موارد snapshot شاخه `dev` در commit `e48694f77f07bda863cf4c7758dd3d0fd94a238b` هستند و باید پیش از هر پیاده‌سازی با working tree محلی دوباره تطبیق داده شوند:
+این موارد snapshot شاخه `dev` در commit `bfcecbbc655fe9b662de0b7675478f6ae8029205` هستند و باید پیش از هر پیاده‌سازی با working tree محلی دوباره تطبیق داده شوند:
 
 - `apps/backend/src/modules/report/llm/llm.provider.ts` قرارداد `LlmProvider` و token انتزاعی `LLM_PROVIDER` را تعریف می‌کند.
 - `llm.module.ts` بین `MockLlmProvider` و `AvalAiLlmProvider` با متغیر محیطی انتخاب می‌کند؛ `avalai-llm.provider.ts` اتصال AvalAI را برای تولید گزارش پیاده می‌کند. این اتصال محدود به ماژول گزارش است و AI Gateway عمومی یا failover چندProvider نیست.
@@ -610,6 +610,17 @@ backend/
 ### 14.2. تفکیک شواهد ابزار توسعه از Runtime محصول
 
 خطاهای Codex، FreeLLMAPI یا ابزارهای Git فقط وضعیت همان زنجیره توسعه را نشان می‌دهند. برای تشخیص باید تنظیمات client، اتصال به gateway محلی، catalog، credentialهای upstream، route health و GitHub authentication/permissions مستقل بررسی شوند. موفقیت دریافت catalog اثبات‌کننده سلامت مسیر تولید پاسخ نیست؛ شکست تولید پاسخ نیز به‌تنهایی خطای GitHub را اثبات نمی‌کند. این رخدادها نباید بدون شواهد مستقل به‌عنوان وضعیت AI Gateway یا Providerهای Runtime Tookepa ثبت شوند.
+
+
+### 14.3. مرجع ممیزی پیاده‌سازی و حدود شواهد
+
+سند `TOOKEPA_AI_IMPLEMENTATION_AUDIT.md` مرجع وضعیت فنی مشاهده‌شده، شکاف‌ها، فایل‌های درگیر، پیامدهای احتمالی API/Prisma/Migration و برنامه آزمون است. snapshot پایه آن `dev` در commit `bfcecbbc655fe9b662de0b7675478f6ae8029205` است.
+
+ممیزی از نوع static/read-only بوده است؛ اجرای برنامه، build/test، اتصال به دیتابیس محلی، بررسی migrationهای واقعاً اعمال‌شده، آزمون end-to-end و بررسی جامع Guardهای سراسری در آن انجام نشده‌اند. بنابراین:
+- «در فایل بررسی‌شده یافت نشد» معادل «در کل سامانه وجود ندارد» نیست.
+- وجود زیرساخت یا UI به‌تنهایی اثبات‌کننده اتصال runtime یا پردازش واقعی نیست.
+- هر تغییر پیشنهادی در سند ممیزی تا زمان طراحی فنی مستقل و مجوز صریح، صرفاً پیشنهاد/نیازمندی است.
+- چهار ستون Release 1 در این معماری همچنان الزام هدف هستند؛ ممیزی نشان می‌دهد چه بخش‌هایی از آن‌ها در snapshot بررسی‌شده هنوز اثبات نشده‌اند.
 
 ## 15. جمع‌بندی
 
@@ -627,6 +638,7 @@ backend/
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
+| 1.5 | 2026-12-25 | ارجاع به ممیزی پیاده‌سازی، تثبیت snapshot شواهد در bfcecbb و ثبت محدودیت‌های بررسی ایستا |
 | 1.4 | 2026-12-25 | الزام چهار ستون اجرایی در نسخه نخست، تفکیک مرحله ممیزی از ساخت هسته یکپارچه و بازنویسی دروازه پذیرش |
 | 1.3 | 2026-12-25 | تفکیک catalog از route availability و credential/provider health، ثبت قواعد observability و اصلاح snapshot شواهد به آخرین commit شاخه dev |
 | 1.2 | 2026-12-25 | تصویب معماری Hybrid و Multimodal؛ افزودن AI Gateway، capability routing، Provider adapters، quality gate، failover/failback، سیاست replay امن و تفکیک وضعیت واقعی پیاده‌سازی از معماری هدف |

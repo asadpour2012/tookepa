@@ -1866,7 +1866,7 @@
 
 #### شواهد وضعیت مخزن در snapshot شاخه dev
 
-ممیزی remote شاخه `dev` با commit `e48694f77f07bda863cf4c7758dd3d0fd94a238b` در 2026-12-25 نشان داد:
+ممیزی remote شاخه `dev` با commit `bfcecbbc655fe9b662de0b7675478f6ae8029205` در 2026-12-25 نشان داد:
 
 - `apps/backend/src/modules/report/llm/llm.provider.ts` قرارداد انتزاعی `LlmProvider` را دارد.
 - `llm.module.ts` میان `MockLlmProvider` و `AvalAiLlmProvider` انتخاب می‌کند؛ AvalAI فقط برای تولید گزارش متصل است و Gateway چندوظیفه‌ای یا failover نیست.
@@ -1877,3 +1877,16 @@
 - قرارداد Prisma بررسی‌شده مدل اختصاصی AI Gateway یا Provider health ندارد؛ این مشاهده به معنی نیاز قطعی به schema change نیست.
 
 این snapshot جایگزین بررسی working tree محلی نیست. هر اختلاف محلی یا تغییر ثبت‌نشده باید پیش از اعمال پچ اجرایی reconcile شود.
+
+
+### 37-17. ثبت ممیزی فنی پیاده‌سازی هوش مصنوعی — 2026-12-25
+
+- سند مرجع شواهد و شکاف‌های پیاده‌سازی: `TOOKEPA_AI_IMPLEMENTATION_AUDIT.md`.
+- مبنای ممیزی: snapshot شاخه `dev` در commit `bfcecbbc655fe9b662de0b7675478f6ae8029205`؛ بررسی ایستا و read-only فایل‌ها و ساختار مخزن.
+- وضعیت فعلی که در ممیزی ثبت شده: Assistant و Discovery دارای اجزای دامنه و API هستند، اما Runtimeهای بررسی‌شده هنوز مبتنی بر `controlled-template` هستند؛ Provider AvalAI مشاهده‌شده در ماژول Report مصرف می‌شود و Gateway عمومی مکالمه یا failover از آن اثبات نمی‌شود؛ Repository نشست Discovery در فایل بررسی‌شده in-memory است؛ upload رسانه به معنی پردازش محتوایی چندوجهی نیست.
+- ممیزی، نبود مطلق قابلیت در تمام مسیرهای احتمالی را ادعا نمی‌کند؛ هر مورد «یافت نشد» محدود به فایل‌ها و snapshot بررسی‌شده است و باید در مرحله اجرای محلی/آزمون تکمیلی راستی‌آزمایی شود.
+- موارد امنیتی Assistant، از جمله Guard و کنترل مالکیت پیوست، به‌عنوان یافته نیازمند بررسی تکمیلی ثبت شده‌اند؛ نبود Guard در Controller بررسی‌شده به‌تنهایی نبود Guard سراسری را اثبات نمی‌کند.
+- پیامدهای احتمالی API، Prisma، Migration، ذخیره‌سازی، Queue و CI در سند ممیزی تفکیک شده‌اند؛ هیچ مدل یا Migration پیشنهادی بدون طراحی و بررسی DB قطعی تلقی نمی‌شود.
+- این ثبت مستنداتی مجوز تغییر کد اجرایی، API، Prisma، Migration، دیتابیس، dependency، Provider یا ارسال داده کاربران نیست.
+- اجرای build/test، بررسی runtime محلی، مشاهده وضعیت واقعی دیتابیس و migrationهای اعمال‌شده، و بررسی کامل Guardهای سراسری در این ممیزی انجام نشده‌اند؛ پیش از implementation باید انجام شوند.
+
