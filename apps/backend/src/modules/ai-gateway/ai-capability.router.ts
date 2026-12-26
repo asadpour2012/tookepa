@@ -22,6 +22,7 @@ export class AiCapabilityRouter {
   route(
     task: AiTask,
     capability: AiCapability,
+    locale: string,
     providers: Record<AiProviderId, AiProviderAdapter>,
   ): AiProviderId[] {
     if (!TASK_CAPABILITIES[task]?.includes(capability)) {
@@ -32,8 +33,11 @@ export class AiCapabilityRouter {
     const candidates = ordered.filter((id) => {
       const provider = providers[id];
       return (
+        provider.configured &&
         provider.capabilities.approved &&
-        provider.capabilities.capabilities.includes(capability)
+        provider.capabilities.approvedTasks.includes(task) &&
+        provider.capabilities.capabilities.includes(capability) &&
+        provider.capabilities.locales.includes(locale)
       );
     });
 
