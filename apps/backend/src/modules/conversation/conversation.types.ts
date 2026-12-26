@@ -6,6 +6,8 @@ export interface ConversationAttachment {
   name?: string;
   mimeType?: string;
   size?: number;
+  kind?: 'image' | 'audio' | 'file';
+  url?: string;
 }
 
 export interface ConversationMessage {
