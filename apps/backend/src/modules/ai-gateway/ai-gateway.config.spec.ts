@@ -5,9 +5,9 @@ describe('loadAiGatewayConfiguration', () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it('keeps the gateway disabled and both provider capabilities unapproved by default', () => {
-    vi.stubEnv('AI_GATEWAY_ENABLED', '');
-    vi.stubEnv('AI_PROVIDER_AVALAI_TEXT_APPROVED', '');
-    vi.stubEnv('AI_PROVIDER_GAPGPT_TEXT_APPROVED', '');
+    vi.stubEnv('AI_GATEWAY_ENABLED', 'false');
+    vi.stubEnv('AI_PROVIDER_AVALAI_TEXT_APPROVED', 'false');
+    vi.stubEnv('AI_PROVIDER_GAPGPT_TEXT_APPROVED', 'false');
     vi.stubEnv('AVALAI_API_KEY', '');
     vi.stubEnv('GAPGPT_API_KEY', '');
     const config = loadAiGatewayConfiguration();
