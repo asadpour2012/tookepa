@@ -58,7 +58,7 @@ describe('AssistantController', () => {
   it('requires a conversation capability for guest uploads', async () => {
     const { controller, mediaSave } = createController();
     const file = { buffer: Buffer.from('file'), originalname: 'file.txt', mimetype: 'text/plain', size: 4 };
-    expect(() => controller.upload(file, {}, undefined)).toThrow('ASSISTANT_ATTACHMENT_OWNER_REQUIRED');
+    expect(() => controller.upload(file, {}, undefined)).toThrow('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     await controller.upload(file, {}, 'guest-conversation');
     expect(mediaSave).toHaveBeenCalledWith(file, 'guest:guest-conversation', 'guest-conversation');
   });
