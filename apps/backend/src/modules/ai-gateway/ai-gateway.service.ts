@@ -109,15 +109,25 @@ export class AiGatewayService {
     throw new AiGatewayPolicyError('AI_NO_PROVIDER_AVAILABLE_WITHIN_DEADLINE');
   }
 
-  getProviderHealth(): Record<AiProviderId, { state: string; failures: number; configured: boolean }> {
+  // This is local configuration/circuit state, not an upstream health probe.
+  getProviderRuntimeState(): Record<AiProviderId, {
+    circuitState: string;
+    failures: number;
+    configured: boolean;
+    textCapabilityApproved: boolean;
+  }> {
     return {
       avalai: {
-        ...this.circuit.snapshot('avalai'),
+        circuitState: this.circuit.snapshot('avalai').state,
+        failures: this.circuit.snapshot('avalai').failures,
         configured: this.providers.avalai.configured,
+        textCapabilityApproved: this.providers.avalai.capabilities.approved,
       },
       gapgpt: {
-        ...this.circuit.snapshot('gapgpt'),
+        circuitState: this.circuit.snapshot('gapgpt').state,
+        failures: this.circuit.snapshot('gapgpt').failures,
         configured: this.providers.gapgpt.configured,
+        textCapabilityApproved: this.providers.gapgpt.capabilities.approved,
       },
     };
   }
