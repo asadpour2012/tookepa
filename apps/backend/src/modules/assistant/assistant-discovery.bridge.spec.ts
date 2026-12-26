@@ -1,0 +1,128 @@
+import { describe, expect, it, vi } from 'vitest';
+import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
+import { DiscoveryConversationEngine } from '../discovery/domain/discovery-conversation.engine.js';
+import { DiscoverySessionStore } from '../discovery/domain/discovery-session.store.js';
+import type { AssistantTurn } from './assistant-routing.service.js';
+
+function setup(session: any = null) {
+  const execute = vi.fn(async (command: any) => ({
+    state: {
+      sessionId: 'conversation-1',
+      stage: command.type === 'START' ? 'S0' : 'S1',
+      status: 'ACTIVE',
+      respondentId: 'actor-1',
+      subjectId: null,
+      thirdPartyAuthorization: null,
+      summaryReview: 'PENDING',
+    },
+    answers: [],
+    summary: null,
+    outcome: command.type === 'START' ? 'SESSION_STARTED' : 'STATE_ADVANCED',
+    nextAction: command.type === 'START' ? 'INTRODUCE' : 'ASK_INTENT',
+    currentQuestionId: null,
+    assistantMessage: command.type === 'START' ? 'سلام' : 'دوست داری چه چیزی را بشناسی؟',
+    aiEngine: 'tookepa',
+    generationMode: 'controlled-template',
+  }));
+  const bridge = new AssistantDiscoveryBridge(
+    { execute } as unknown as DiscoveryConversationEngine,
+    { get: vi.fn().mockReturnValue(session) } as unknown as DiscoverySessionStore,
+  );
+  const input = {
+    conversationId: 'conversation-1',
+    commandId: 'command-1',
+    actorId: 'actor-1',
+    locale: 'fa' as const,
+    message: 'سلام',
+  };
+  const baseTurn = {
+    conversationId: input.conversationId,
+    conversationKind: 'EXPERT' as const,
+    route: 'DISCOVERY' as const,
+    expertId: 'discovery-male' as const,
+    expert: 'آرمان',
+    assistantMessage: 'پاسخ پایه',
+    sender: { type: 'USER' as const, id: null },
+    recipient: { type: 'EXPERT' as const, id: 'discovery-male' as const },
+    attachments: [],
+    engine: 'tookepa' as const,
+    generationMode: 'controlled-template' as const,
+  } satisfies AssistantTurn;
+  return { bridge, execute, input, baseTurn };
+}
+
+describe('AssistantDiscoveryBridge', () => {
+  it('starts a new discovery session for a greeting', async () => {
+    const { bridge, execute, input, baseTurn } = setup();
+    const result = await bridge.execute(input, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].type).toBe('START');
+    expect(execute.mock.calls[0][0].actorId).toBe('actor-1');
+    expect(result.assistantMessage).toBe('سلام');
+  });
+
+  it('records a non-greeting first message as the initial intent answer', async () => {
+    const { bridge, execute, input, baseTurn } = setup();
+    const result = await bridge.execute({ ...input, message: 'می‌خواهم علایقم را بشناسم' }, baseTurn);
+    expect(execute).toHaveBeenCalledTimes(3);
+    expect(execute.mock.calls.map((call) => call[0].type === 'START' ? 'START' : call[0].event.type))
+      .toEqual(['START', 'CONTINUE', 'ANSWER']);
+    expect(execute.mock.calls[2][0].event.value).toBe('می‌خواهم علایقم را بشناسم');
+    expect(result.assistantMessage).toContain('دوست داری');
+  });
+
+  it('records free text as an answer only at an answer stage', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    await bridge.execute({ ...input, message: 'به طراحی علاقه دارم' }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({
+      type: 'ANSWER',
+      value: 'به طراحی علاقه دارم',
+    });
+  });
+
+  it('pauses an active discovery session only for an explicit pause command', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    await bridge.execute({ ...input, message: 'توقف' }, baseTurn);
+    expect(execute.mock.calls[0][0].event.type).toBe('PAUSE');
+  });
+
+  it('does not resume a paused session from arbitrary free text', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'PAUSED' },
+    });
+    const result = await bridge.execute({ ...input, message: 'بعداً برمی‌گردم' }, baseTurn);
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('متوقف');
+  });
+
+  it('requires an exact self-subject choice before advancing from subject selection', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    const result = await bridge.execute({ ...input, message: 'برای دوستم' }, baseTurn);
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('فقط مسیر شناخت خودت');
+  });
+
+  it('rejects a session owned by another actor', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'another-actor', stage: 'S4', status: 'ACTIVE' },
+    });
+    await expect(bridge.execute(input, baseTurn)).rejects.toThrow('DISCOVERY_ACTOR_NOT_AUTHORIZED');
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it('does not treat free text as summary approval', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S7', status: 'ACTIVE' },
+    });
+    const result = await bridge.execute({ ...input, message: 'بله خوب است' }, baseTurn);
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('تأیید جمع‌بندی');
+  });
+});
