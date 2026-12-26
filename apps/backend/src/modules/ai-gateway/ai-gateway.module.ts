@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import type { AiProviderAdapter } from './ai-gateway.contracts.js';
 import { loadAiGatewayConfiguration } from './ai-gateway.config.js';
 import { AiCapabilityRouter } from './ai-capability.router.js';
 import { AiProviderCircuitBreaker } from './ai-provider-circuit-breaker.js';
@@ -14,9 +13,6 @@ const gapgpt = new OpenAiCompatibleProvider('gapgpt', configuration.providers.ga
 
 @Module({
   providers: [
-    { provide: 'AI_GATEWAY_CONFIGURATION', useValue: configuration },
-    { provide: 'AI_PROVIDER_AVALAI', useValue: avalai },
-    { provide: 'AI_PROVIDER_GAPGPT', useValue: gapgpt },
     {
       provide: AiCapabilityRouter,
       useFactory: () => new AiCapabilityRouter(configuration),
