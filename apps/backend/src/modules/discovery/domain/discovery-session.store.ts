@@ -12,18 +12,24 @@ import type {
  */
 export abstract class DiscoverySessionStore {
   abstract get(sessionId: string): DiscoverySessionAggregate | null;
-
   abstract create(aggregate: DiscoverySessionAggregate): void;
-
   abstract save(aggregate: DiscoverySessionAggregate): void;
-
   abstract getReceipt<T = unknown>(
     sessionId: string,
     commandId: string,
   ): DiscoveryCommandReceipt<T> | null;
-
   abstract saveReceipt(
     sessionId: string,
     receipt: DiscoveryCommandReceipt,
   ): void;
+
+  /**
+   * Runs one logical session operation against an isolated working copy.
+   * Implementations publish aggregate and receipt changes together only
+   * after the callback succeeds, and discard them on failure.
+   */
+  abstract withTransaction<T>(
+    sessionId: string,
+    operation: () => Promise<T> | T,
+  ): Promise<T>;
 }
