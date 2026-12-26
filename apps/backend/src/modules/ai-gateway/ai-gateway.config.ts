@@ -70,6 +70,7 @@ export function loadAiGatewayConfiguration(): AiGatewayConfiguration {
         model: process.env.AVALAI_MODEL ?? 'gpt-6.1-terra',
         inputCostUsdPer1k: optionalNonNegativeNumber('AVALAI_INPUT_COST_USD_PER_1K'),
         outputCostUsdPer1k: optionalNonNegativeNumber('AVALAI_OUTPUT_COST_USD_PER_1K'),
+        textCapabilityApproved: (process.env.AI_PROVIDER_AVALAI_TEXT_APPROVED ?? 'false').trim().toLowerCase() === 'true',
       },
       gapgpt: {
         baseUrl: baseUrl('GAPGPT_BASE_URL', 'https://api.gapgpt.ir/v1'),
@@ -77,6 +78,7 @@ export function loadAiGatewayConfiguration(): AiGatewayConfiguration {
         model: process.env.GAPGPT_MODEL ?? 'gpt-6.1-terra',
         inputCostUsdPer1k: optionalNonNegativeNumber('GAPGPT_INPUT_COST_USD_PER_1K'),
         outputCostUsdPer1k: optionalNonNegativeNumber('GAPGPT_OUTPUT_COST_USD_PER_1K'),
+        textCapabilityApproved: (process.env.AI_PROVIDER_GAPGPT_TEXT_APPROVED ?? 'false').trim().toLowerCase() === 'true',
       },
     },
   };
