@@ -43,6 +43,14 @@ describe('AiCapabilityRouter', () => {
     })).toEqual(['gapgpt']);
   });
 
+  it('does not route Assistant until its task-specific approval gate passes', () => {
+    const router = new AiCapabilityRouter(config);
+    expect(() => router.route('assistant.respond', 'text.chat', 'fa', {
+      avalai: adapter('avalai'),
+      gapgpt: adapter('gapgpt'),
+    })).toThrow('AI_CAPABILITY_ROUTE_UNAVAILABLE');
+  });
+
   it('rejects task and capability mismatches', () => {
     const router = new AiCapabilityRouter(config);
     expect(() => router.route('report.generate', 'vision.analyze', 'fa', {
