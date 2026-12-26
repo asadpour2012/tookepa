@@ -9,12 +9,10 @@ describe('ReportAiGatewayAdapter', () => {
       provider: 'avalai',
       model: 'gpt-6.1-terra',
       usage: { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
-      usageReported: true,
       latencyMs: 120,
       attempts: 1,
       failoverUsed: false,
       failoverReason: null,
-      usageReported: true,
       correlationId: 'synthetic-correlation',
       estimatedCostUsd: null,
     });
