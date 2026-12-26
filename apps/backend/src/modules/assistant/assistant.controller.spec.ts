@@ -20,13 +20,14 @@ function createController() {
     id: '11111111-1111-4111-8111-111111111111', name: 'file.txt', mimeType: 'text/plain', size: 4, kind: 'file', url: '/assistant/attachments/11111111-1111-4111-8111-111111111111',
   }, path: '/tmp/fake-attachment' });
   const mediaSave = vi.fn();
+  const mediaRevoke = vi.fn();
   const controller = new AssistantController(
     { route } as never,
-    { get: mediaGet, save: mediaSave } as never,
+    { get: mediaGet, save: mediaSave, revoke: mediaRevoke } as never,
     { executeTurn } as never,
     { execute: vi.fn() } as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaSave };
+  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke };
 }
 
 describe('AssistantController', () => {
@@ -81,6 +82,22 @@ describe('AssistantController', () => {
       { user: { userId: 'account-1' } },
     );
     expect(mediaGet).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-1',
+      'account-conversation',
+    );
+  });
+
+  it('revokes an attachment with the same owner and conversation headers', async () => {
+    const { controller, mediaRevoke } = createController();
+    await expect(controller.revoke(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-conversation',
+      { user: { userId: 'account-1' } },
+    )).resolves.toEqual({ revoked: true });
+    expect(mediaRevoke).toHaveBeenCalledWith(
       '11111111-1111-4111-8111-111111111111',
       'A'.repeat(43),
       'account-1',
