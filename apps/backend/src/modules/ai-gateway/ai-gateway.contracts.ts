@@ -70,7 +70,7 @@ export interface AiProviderAdapter {
   generateText(
     request: AiTextGenerationRequest,
     timeoutMs: number,
-  ): Promise<Omit<AiTextGenerationResult, 'latencyMs' | 'attempts' | 'failoverUsed' | 'correlationId' | 'estimatedCostUsd'>>;
+  ): Promise<Omit<AiTextGenerationResult, 'latencyMs' | 'attempts' | 'failoverUsed' | 'failoverReason' | 'correlationId' | 'estimatedCostUsd'>>;
 }
 
 export interface AiGatewayConfiguration {
@@ -92,4 +92,3 @@ export interface AiGatewayConfiguration {
   }>;
 }
 
-export const AI_GATEWAY = Symbol('AI_GATEWAY');
