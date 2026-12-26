@@ -1,5 +1,5 @@
 import type { LlmProvider, LlmReportInput, LlmReportOutput } from './llm.provider.js';
-import { AiGatewayService } from '../../ai-gateway/ai-gateway.service.js';
+import type { AiGatewayService } from '../../ai-gateway/ai-gateway.service.js';
 
 export class ReportAiGatewayAdapter implements LlmProvider {
   constructor(private readonly gateway: AiGatewayService) {}
