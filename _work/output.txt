@@ -1,15 +1,23 @@
-# MSG-SEED: 08522c81
+# MSG-SEED: 894062c6
 [APPLY]
 
-# PATCH_ID: 737
+# PATCH_ID: 738
 
-[P737] [EDIT] apps/backend/src/modules/auth/auth.service.spec.ts
+[P738] [EDIT] apps/backend/src/modules/assistant/assistant.module.ts
   [OK]   [1/1] applied
+[P738] [EDIT] apps/backend/src/modules/assistant/assistant.controller.ts
+  [OK]   [1/5] applied
+  [OK]   [2/5] applied
+  [OK]   [3/5] applied
+  [OK]   [4/5] applied
+  [OK]   [5/5] applied
+[P738] [NEW]  apps/backend/src/modules/assistant/assistant.controller.spec.ts
+  [OK]   created (3389 chars)
 
 ============================================================
-PATCH_ID: 737  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 738  |  OK: 7  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0737-20261226-110608.txt
+[ARCH] _work\applied\P0738-20261226-112310.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,16 +29,14 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 10 files
+MODIFIED: 8 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
-  _work/.patch_id
-  _work/output.txt
-  apps/backend/src/modules/auth/auth.service.spec.ts
-  apps/backend/tsconfig.build.tsbuildinfo
-  apps/frontend/tsconfig.tsbuildinfo
+  apps/backend/src/modules/assistant/assistant.controller.ts
+  apps/backend/src/modules/assistant/assistant.module.ts
   .github/workflows/backend.yml
+  apps/backend/src/modules/assistant/assistant.controller.spec.ts
   apps/backend/src/modules/auth/guards/optional-jwt-auth.guard.ts
   apps/backend/src/modules/conversation/
-TOTAL FILES: 298
-LAST: P737  OK:1  SKIP:0  FAIL:0
+TOTAL FILES: 299
+LAST: P738  OK:7  SKIP:0  FAIL:0
