@@ -14,7 +14,6 @@ on:
     paths:
       - "apps/backend/**"
       - "packages/**"
-      - "package.json"
       - "package-lock.json"
       - ".github/workflows/backend.yml"
 
@@ -28,5 +27,6 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: node --check apps/backend/scripts/ai-provider-smoke.mjs
       - run: npm test --workspace=apps/backend
       - run: npm run build --workspace=apps/backend
