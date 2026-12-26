@@ -21,6 +21,7 @@ function adapter(id: AiProviderId, approved = true, capabilities: readonly ('tex
       provider: id,
       model: 'gpt-6.1-terra',
       usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
+      usageReported: true,
     }),
   };
 }
