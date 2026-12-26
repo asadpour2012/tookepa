@@ -25,7 +25,7 @@ export class OpenAiCompatibleProvider implements AiProviderAdapter {
     locales: ['fa', 'en', 'ar', 'zh'] as const,
     // Both endpoints are configured as text candidates only. Other modalities
     // require independent provider/model acceptance tests before registration.
-    approved: false,
+    approved: config.textCapabilityApproved,
   };
 
   constructor(
