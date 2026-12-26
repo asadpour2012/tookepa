@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { AssistantMediaStore } from './assistant-media.store.js';
@@ -39,6 +39,17 @@ describe('AssistantMediaStore ownership and capabilities', () => {
     const store = new AssistantMediaStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
     await expect(store.get(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-2'))
+      .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+  });
+
+  it('rejects an expired attachment capability', async () => {
+    const store = new AssistantMediaStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    const metadataPath = join(directory, `${uploaded.id}.json`);
+    const metadata = JSON.parse(await readFile(metadataPath, 'utf8')) as { expiresAt: number };
+    metadata.expiresAt = Date.now() - 1;
+    await writeFile(metadataPath, JSON.stringify(metadata));
+    await expect(store.get(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-1'))
       .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
   });
 
