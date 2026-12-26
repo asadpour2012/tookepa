@@ -14,7 +14,11 @@ export class GapGptLlmProvider implements LlmProvider {
     this.baseUrl = process.env.GAPGPT_BASE_URL ?? 'https://api.gapgpt.ir/v1';
     this.apiKey = process.env.GAPGPT_API_KEY ?? '';
     this.model = process.env.GAPGPT_MODEL ?? 'gpt-6.1-terra';
-    this.timeoutMs = Number(process.env.AI_PROVIDER_REQUEST_TIMEOUT_MS ?? 30_000);
+    const configuredTimeout = Number(process.env.AI_PROVIDER_REQUEST_TIMEOUT_MS ?? 30_000);
+    this.timeoutMs =
+      Number.isFinite(configuredTimeout) && configuredTimeout > 0
+        ? configuredTimeout
+        : 30_000;
   }
 
   async generate(input: LlmReportInput): Promise<LlmReportOutput> {
