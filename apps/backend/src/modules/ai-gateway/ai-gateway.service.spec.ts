@@ -28,7 +28,8 @@ function provider(id: AiProviderId, generateText: AiProviderAdapter['generateTex
   return {
     id,
     model: 'gpt-6.1-terra',
-    capabilities: { approved: true, capabilities: ['text.generate'], locales: ['fa'] },
+    configured: true,
+    capabilities: { approved: true, capabilities: ['text.generate'], locales: ['fa'], approvedTasks: ['report.generate'] },
     generateText,
   };
 }
