@@ -10,6 +10,8 @@ import type {
 import { AiCapabilityRouter } from './ai-capability.router.js';
 import { AiGatewayPolicyError, AiProviderError } from './ai-gateway.errors.js';
 import { AiProviderCircuitBreaker } from './ai-provider-circuit-breaker.js';
+import { AiProviderRegistry } from './ai-provider.registry.js';
+import { AiProviderRateLimiter } from './ai-provider-rate-limiter.js';
 
 @Injectable()
 export class AiGatewayService {
@@ -20,10 +22,10 @@ export class AiGatewayService {
     private readonly config: AiGatewayConfiguration,
     private readonly router: AiCapabilityRouter,
     private readonly circuit: AiProviderCircuitBreaker,
-    avalai: AiProviderAdapter,
-    gapgpt: AiProviderAdapter,
+    private readonly registry: AiProviderRegistry,
+    private readonly rateLimiter: AiProviderRateLimiter,
   ) {
-    this.providers = { avalai, gapgpt };
+    this.providers = this.registry.all();
   }
 
   async generateText(request: AiTextGenerationRequest): Promise<AiTextGenerationResult> {
@@ -60,10 +62,17 @@ export class AiGatewayService {
       if (remainingMs <= 0) break;
       attempts += 1;
       const provider = this.providers[providerId];
+      const release = this.rateLimiter.acquire(providerId);
+      if (!release) {
+        this.logger.warn(`provider_skipped provider=${providerId} reason=local_rate_limit task=${request.task}`);
+        failoverReason = failoverReason ?? 'local_rate_limit';
+        continue;
+      }
       const attemptStartedAt = Date.now();
 
       try {
         const output = await provider.generateText(request, remainingMs);
+        release();
         this.circuit.recordSuccess(providerId);
         const latencyMs = Date.now() - attemptStartedAt;
         const cost = output.usageReported &&
@@ -87,6 +96,7 @@ export class AiGatewayService {
           estimatedCostUsd: cost,
         };
       } catch (error) {
+        release();
         const normalized = error instanceof AiProviderError
           ? error
           : new AiProviderError('Provider failed with an unclassified error', providerId, 'unknown');
@@ -121,6 +131,7 @@ export class AiGatewayService {
     failures: number;
     configured: boolean;
     textCapabilityApproved: boolean;
+    rateLimit: { requests: number; inFlight: number };
   }> {
     return {
       avalai: {
@@ -128,12 +139,14 @@ export class AiGatewayService {
         failures: this.circuit.snapshot('avalai').failures,
         configured: this.providers.avalai.configured,
         textCapabilityApproved: this.providers.avalai.capabilities.approved,
+        rateLimit: this.rateLimiter.snapshot('avalai'),
       },
       gapgpt: {
         circuitState: this.circuit.snapshot('gapgpt').state,
         failures: this.circuit.snapshot('gapgpt').failures,
         configured: this.providers.gapgpt.configured,
         textCapabilityApproved: this.providers.gapgpt.capabilities.approved,
+        rateLimit: this.rateLimiter.snapshot('gapgpt'),
       },
     };
   }
