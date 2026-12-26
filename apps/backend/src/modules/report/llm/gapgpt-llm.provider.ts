@@ -1,0 +1,123 @@
+import { Injectable, Logger } from '@nestjs/common';
+import type { LlmProvider, LlmReportInput, LlmReportOutput } from './llm.provider.js';
+import { classifyProviderHttpError, LlmProviderError } from './llm-provider.error.js';
+
+@Injectable()
+export class GapGptLlmProvider implements LlmProvider {
+  private readonly logger = new Logger(GapGptLlmProvider.name);
+  private readonly baseUrl: string;
+  private readonly apiKey: string;
+  private readonly model: string;
+  private readonly timeoutMs: number;
+
+  constructor() {
+    this.baseUrl = process.env.GAPGPT_BASE_URL ?? 'https://api.gapgpt.ir/v1';
+    this.apiKey = process.env.GAPGPT_API_KEY ?? '';
+    this.model = process.env.GAPGPT_MODEL ?? 'gpt-6.1-terra';
+    this.timeoutMs = Number(process.env.AI_PROVIDER_REQUEST_TIMEOUT_MS ?? 30_000);
+  }
+
+  async generate(input: LlmReportInput): Promise<LlmReportOutput> {
+    if (!this.apiKey) {
+      throw new LlmProviderError(
+        'GAPGPT_API_KEY is not configured',
+        'gapgpt',
+        'authentication',
+      );
+    }
+
+    const payload = {
+      model: this.model,
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You are a career-path report writer. You receive ONLY numeric scores and labels — never free text. ' +
+            'Write a concise, encouraging report in Persian (fa-IR). Do NOT diagnose, do NOT guarantee success, ' +
+            'do NOT give clinical advice. Include a disclaimer.',
+        },
+        {
+          role: 'user',
+          content: JSON.stringify({
+            scores: input.scores,
+            labels: input.labels,
+            ageBand: input.ageBand,
+            locale: 'fa-IR',
+          }),
+        },
+      ],
+      temperature: 0.4,
+    };
+
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+    } catch (error) {
+      const timedOut =
+        error instanceof Error &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError');
+      throw new LlmProviderError(
+        timedOut ? 'GapGPT request timed out' : 'GapGPT network request failed',
+        'gapgpt',
+        timedOut ? 'timeout' : 'network',
+      );
+    }
+
+    if (!response.ok) {
+      let providerCode: string | undefined;
+      try {
+        const body = (await response.json()) as {
+          error?: { code?: string; type?: string };
+        };
+        providerCode = body.error?.code ?? body.error?.type;
+      } catch {
+        // Do not log or retain the provider response body; it may contain sensitive data.
+      }
+      const error = classifyProviderHttpError('gapgpt', response.status, providerCode);
+      this.logger.warn(
+        `GapGPT request failed: status=${response.status} kind=${error.kind}`,
+      );
+      throw error;
+    }
+
+    let json: {
+      model?: string;
+      choices?: Array<{ message?: { content?: string } }>;
+      usage?: { total_tokens?: number };
+    };
+    try {
+      json = (await response.json()) as typeof json;
+    } catch {
+      throw new LlmProviderError(
+        'GapGPT returned an unreadable response',
+        'gapgpt',
+        'invalid_response',
+        response.status,
+      );
+    }
+
+    const text = json.choices?.[0]?.message?.content ?? '';
+    if (!text) {
+      throw new LlmProviderError(
+        'GapGPT returned empty content',
+        'gapgpt',
+        'invalid_response',
+        response.status,
+      );
+    }
+
+    return {
+      text,
+      model: json.model ?? this.model,
+      tokensUsed: json.usage?.total_tokens ?? 0,
+    };
+  }
+}
