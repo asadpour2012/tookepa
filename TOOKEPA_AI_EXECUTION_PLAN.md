@@ -353,3 +353,7 @@ Benchmark باید با داده‌های نماینده محصول و بازب�
 | 1.2 | 2026-12-25 | الزام عملیاتی‌شدن چهار ستون در نسخه نخست؛ بازچینی فازها، Release 1 Gate و آزمون‌های یکپارچه |
 | 1.1 | 2026-12-25 | افزودن تفکیک Model Catalog، credential health و route availability؛ ثبت آزمون‌های مسیر ناسالم و جداسازی رخدادهای ابزار توسعه از Runtime محصول |
 | 1.0 | 2026-12-25 | ایجاد برنامه اجرایی برای معماری Hybrid و Multimodal بر اساس تصمیم بنیان‌گذار |
+
+## 12. تصمیم دو Provider اولیه
+
+AvalAI به‌عنوان Primary و GapGPT به‌عنوان Secondary/Backup انتخاب شده‌اند. قرارداد config، مدل اولیه مورد ارزیابی، error taxonomy، سیاست Failover، quality gate، مهاجرت سازگار Report و مراحل اتصال Assistant/Discovery در `docs/ai-engine/AI-DUAL-PROVIDER-DECISION-2026-12-26.md` ثبت شده‌اند. این تصمیم جایگزین Gateway عمومی موجود در طرح نیست و انتخاب Provider را از Specialist Routing مستقل نگه می‌دارد. پیاده‌سازی و فعال‌سازی عملیاتی باید مرحله‌ای، با تست و بدون ثبت Secret در Git انجام شود.
