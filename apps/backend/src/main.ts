@@ -18,7 +18,7 @@ async function bootstrap() {
     ],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'X-Assistant-Attachment-Token', 'X-Assistant-Conversation-Id'],
   });
 
   await app.listen(process.env.PORT ?? 3000);

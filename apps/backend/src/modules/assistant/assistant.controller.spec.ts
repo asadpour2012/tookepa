@@ -18,15 +18,16 @@ function createController() {
   const executeTurn = vi.fn(async (_input, handler) => handler({ conversation: null }));
   const mediaGet = vi.fn().mockResolvedValue({ attachment: {
     id: '11111111-1111-4111-8111-111111111111', name: 'file.txt', mimeType: 'text/plain', size: 4, kind: 'file', url: '/assistant/attachments/11111111-1111-4111-8111-111111111111',
-  } });
+  }, path: '/tmp/fake-attachment' });
   const mediaSave = vi.fn();
+  const mediaRevoke = vi.fn();
   const controller = new AssistantController(
     { route } as never,
-    { get: mediaGet, save: mediaSave } as never,
+    { get: mediaGet, save: mediaSave, revoke: mediaRevoke } as never,
     { executeTurn } as never,
     { execute: vi.fn() } as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaSave };
+  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke };
 }
 
 describe('AssistantController', () => {
@@ -52,15 +53,56 @@ describe('AssistantController', () => {
       message: 'Please review this', conversationId: 'guest-conversation',
       attachmentIds: [id], attachmentTokens: { [id]: 'A'.repeat(43) },
     }, {});
-    expect(mediaGet).toHaveBeenCalledWith(id, 'A'.repeat(43), 'guest:guest-conversation');
+    expect(mediaGet).toHaveBeenCalledWith(id, 'A'.repeat(43), 'guest:guest-conversation', 'guest-conversation');
   });
 
   it('requires a conversation capability for guest uploads', async () => {
     const { controller, mediaSave } = createController();
     const file = { buffer: Buffer.from('file'), originalname: 'file.txt', mimetype: 'text/plain', size: 4 };
-    expect(() => controller.upload(file, {}, undefined)).toThrow('ASSISTANT_ATTACHMENT_OWNER_REQUIRED');
+    expect(() => controller.upload(file, {}, undefined)).toThrow('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     await controller.upload(file, {}, 'guest-conversation');
-    expect(mediaSave).toHaveBeenCalledWith(file, 'guest:guest-conversation');
+    expect(mediaSave).toHaveBeenCalledWith(file, 'guest:guest-conversation', 'guest-conversation');
+  });
+
+  it('requires conversation scope for authenticated uploads too', async () => {
+    const { controller, mediaSave } = createController();
+    const file = { buffer: Buffer.from('file'), originalname: 'file.txt', mimetype: 'text/plain', size: 4 };
+    expect(() => controller.upload(file, { user: { userId: 'account-1' } }, undefined))
+      .toThrow('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
+    await controller.upload(file, { user: { userId: 'account-1' } }, 'account-conversation');
+    expect(mediaSave).toHaveBeenCalledWith(file, 'account-1', 'account-conversation');
+  });
+
+  it('downloads attachments using capability and conversation headers, not query tokens', async () => {
+    const { controller, mediaGet } = createController();
+    await controller.download(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-conversation',
+      { user: { userId: 'account-1' } },
+    );
+    expect(mediaGet).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-1',
+      'account-conversation',
+    );
+  });
+
+  it('revokes an attachment with the same owner and conversation headers', async () => {
+    const { controller, mediaRevoke } = createController();
+    await expect(controller.revoke(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-conversation',
+      { user: { userId: 'account-1' } },
+    )).resolves.toEqual({ revoked: true });
+    expect(mediaRevoke).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-1',
+      'account-conversation',
+    );
   });
 
   it('rejects an actor identity supplied in the request body', async () => {

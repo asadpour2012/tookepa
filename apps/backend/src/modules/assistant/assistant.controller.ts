@@ -3,13 +3,13 @@ import {
   Body,
   ConflictException,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   Headers,
   HttpCode,
   Param,
   Post,
-  Query,
   Req,
   StreamableFile,
   UploadedFile,
@@ -141,7 +141,7 @@ export class AssistantController {
 
     const attachments = await Promise.all(
       (attachmentIds as string[]).map(async (id) => {
-        const stored = await this.media.get(id, (attachmentTokens as Record<string, string>)[id], actorId);
+        const stored = await this.media.get(id, (attachmentTokens as Record<string, string>)[id], actorId, conversationId);
         return stored.attachment;
       }),
     );
@@ -238,24 +238,43 @@ export class AssistantController {
     @Body('conversationId') conversationId?: string,
   ) {
     if (!file) throw new BadRequestException('ASSISTANT_FILE_REQUIRED');
-    if (!request.user?.userId && (typeof conversationId !== 'string' || !conversationId.trim() || conversationId.length > 128)) {
-      throw new BadRequestException('ASSISTANT_ATTACHMENT_OWNER_REQUIRED');
+    if (typeof conversationId !== 'string' || !conversationId.trim() || conversationId.length > 128) {
+      throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     }
     const ownerId = request.user?.userId || `guest:${conversationId}`;
-    return this.media.save(file, ownerId);
+    return this.media.save(file, ownerId, conversationId);
   }
 
   @Get('attachments/:id')
   @UseGuards(OptionalJwtAuthGuard)
   async download(
     @Param('id') id: string,
-    @Query('token') token: string | undefined,
+    @Headers('x-assistant-attachment-token') token: string | undefined,
+    @Headers('x-assistant-conversation-id') conversationId: string | undefined,
     @Req() request: AssistantRequest,
   ) {
-    const stored = await this.media.get(id, token || '', request.user?.userId);
+    if (!conversationId?.trim() || conversationId.length > 128) {
+      throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
+    }
+    const stored = await this.media.get(id, token || '', request.user?.userId, conversationId);
     return new StreamableFile(createReadStream(stored.path), {
       type: stored.attachment.mimeType,
       disposition: `attachment; filename*=UTF-8''${encodeURIComponent(stored.attachment.name)}`,
     });
+  }
+
+  @Delete('attachments/:id')
+  @UseGuards(OptionalJwtAuthGuard)
+  async revoke(
+    @Param('id') id: string,
+    @Headers('x-assistant-attachment-token') token: string | undefined,
+    @Headers('x-assistant-conversation-id') conversationId: string | undefined,
+    @Req() request: AssistantRequest,
+  ) {
+    if (!conversationId?.trim() || conversationId.length > 128) {
+      throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
+    }
+    await this.media.revoke(id, token || '', request.user?.userId, conversationId);
+    return { revoked: true };
   }
 }
