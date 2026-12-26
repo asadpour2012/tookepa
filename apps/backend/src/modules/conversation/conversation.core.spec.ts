@@ -1,0 +1,101 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ConversationCore } from './conversation.core.js';
+import { InMemoryConversationStore } from './in-memory-conversation.store.js';
+
+function setup() {
+  const store = new InMemoryConversationStore();
+  const core = new ConversationCore(store);
+  const input = {
+    conversationId: 'conversation-1',
+    commandId: 'command-1',
+    actorId: 'actor-1',
+    locale: 'fa',
+    userMessage: 'سلام',
+    attachments: [],
+    messageRole: 'USER' as const,
+    specialistId: 'general',
+  };
+  const handler = vi.fn().mockResolvedValue({
+    conversationId: 'conversation-1',
+    assistantMessage: 'سلام، خوش آمدی',
+    route: 'GENERAL',
+  });
+  return { core, store, input, handler };
+}
+
+describe('ConversationCore', () => {
+  it('executes a turn and commits both messages with a receipt', async () => {
+    const { core, store, input, handler } = setup();
+    const result = await core.executeTurn(input, handler);
+    const aggregate = await store.get(input.conversationId);
+    const receipt = await store.getReceipt(input.conversationId, input.commandId);
+
+    expect(result.assistantMessage).toBe('سلام، خوش آمدی');
+    expect(aggregate?.messages.map((message) => message.role)).toEqual(['USER', 'ASSISTANT']);
+    expect(aggregate?.version).toBe(1);
+    expect(receipt?.result).toEqual(result);
+  });
+
+  it('replays an identical command without executing the handler again', async () => {
+    const { core, input, handler } = setup();
+    const first = await core.executeTurn(input, handler);
+    const second = await core.executeTurn(input, handler);
+    expect(second).toEqual(first);
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it('rejects reuse of an idempotency key with a different payload', async () => {
+    const { core, input, handler } = setup();
+    await core.executeTurn(input, handler);
+    await expect(core.executeTurn({ ...input, userMessage: 'متن متفاوت' }, handler))
+      .rejects.toThrow('CONVERSATION_COMMAND_ID_CONFLICT');
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it('denies access when another actor tries to use the conversation', async () => {
+    const { core, input, handler } = setup();
+    await core.executeTurn(input, handler);
+    await expect(core.executeTurn({ ...input, commandId: 'command-2', actorId: 'actor-2' }, handler))
+      .rejects.toThrow('CONVERSATION_ACCESS_DENIED');
+  });
+
+  it('does not commit a turn when the handler fails', async () => {
+    const { core, store, input } = setup();
+    const handler = vi.fn().mockRejectedValue(new Error('DOMAIN_EXECUTION_FAILED'));
+    await expect(core.executeTurn(input, handler)).rejects.toThrow('DOMAIN_EXECUTION_FAILED');
+    expect(await store.get(input.conversationId)).toBeNull();
+    expect(await store.getReceipt(input.conversationId, input.commandId)).toBeNull();
+  });
+
+  it('serializes concurrent commands for the same conversation', async () => {
+    const { core, store, input } = setup();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const firstHandler = vi.fn(async () => {
+      await gate;
+      return { conversationId: input.conversationId, assistantMessage: 'first' };
+    });
+    const secondHandler = vi.fn(async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'second',
+    }));
+
+    const first = core.executeTurn(input, firstHandler);
+    const second = core.executeTurn({ ...input, commandId: 'command-2' }, secondHandler);
+    await Promise.resolve();
+    expect(secondHandler).not.toHaveBeenCalled();
+    release();
+    await Promise.all([first, second]);
+
+    const aggregate = await store.get(input.conversationId);
+    expect(aggregate?.version).toBe(2);
+    expect(aggregate?.messages).toHaveLength(4);
+  });
+
+  it('rejects an empty actor identity before invoking the handler', async () => {
+    const { core, input, handler } = setup();
+    await expect(core.executeTurn({ ...input, actorId: '' }, handler))
+      .rejects.toThrow('CONVERSATION_ACTOR_REQUIRED');
+    expect(handler).not.toHaveBeenCalled();
+  });
+});
