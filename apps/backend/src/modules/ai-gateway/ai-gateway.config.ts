@@ -92,6 +92,8 @@ export function loadAiGatewayConfiguration(): AiGatewayConfiguration {
     requestTimeoutMs: timeout,
     circuitFailureThreshold: positiveInteger('AI_PROVIDER_CIRCUIT_FAILURE_THRESHOLD', 3, 20),
     circuitResetMs: positiveInteger('AI_PROVIDER_CIRCUIT_RESET_MS', 30_000, 600_000),
+    maxConcurrentRequests: positiveInteger('AI_PROVIDER_MAX_CONCURRENT_REQUESTS', 5, 100),
+    maxRequestsPerMinute: positiveInteger('AI_PROVIDER_MAX_REQUESTS_PER_MINUTE', 60, 10_000),
     providers: {
       avalai: {
         baseUrl: baseUrl('AVALAI_BASE_URL', 'https://api.avalai.ir/v1'),
