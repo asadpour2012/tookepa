@@ -6,7 +6,6 @@ export interface ConversationAttachment {
   name?: string;
   mimeType?: string;
   size?: number;
-  [key: string]: unknown;
 }
 
 export interface ConversationMessage {
