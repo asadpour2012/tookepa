@@ -21,6 +21,14 @@ function optionalNonNegativeNumber(name: string): number | undefined {
   return value;
 }
 
+function enabled(name: string): boolean {
+  const value = (process.env[name] ?? 'false').trim().toLowerCase();
+  if (value !== 'true' && value !== 'false') {
+    throw new Error(`${name} must be true or false`);
+  }
+  return value === 'true';
+}
+
 function providerId(name: string, fallback: AiProviderId): AiProviderId {
   const value = (process.env[name] ?? fallback).trim().toLowerCase();
   if (value !== 'avalai' && value !== 'gapgpt') {
@@ -37,7 +45,10 @@ function baseUrl(name: string, fallback: string): string {
   } catch {
     throw new Error(`${name} must be a valid URL`);
   }
-  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(parsed.hostname))) {
+  if (
+    parsed.protocol !== 'https:' &&
+    !(parsed.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(parsed.hostname))
+  ) {
     throw new Error(`${name} must use HTTPS (HTTP is allowed only for localhost)`);
   }
   return value.replace(/\/$/, '');
@@ -45,20 +56,38 @@ function baseUrl(name: string, fallback: string): string {
 
 export function loadAiGatewayConfiguration(): AiGatewayConfiguration {
   const primary = providerId('AI_PROVIDER_PRIMARY', 'avalai');
-  const secondary = providerId('AI_PROVIDER_SECONDARY', primary === 'avalai' ? 'gapgpt' : 'avalai');
+  const secondary = providerId(
+    'AI_PROVIDER_SECONDARY',
+    primary === 'avalai' ? 'gapgpt' : 'avalai',
+  );
   if (primary === secondary) {
     throw new Error('AI_PROVIDER_PRIMARY and AI_PROVIDER_SECONDARY must differ');
   }
 
+  const gatewayEnabled = enabled('AI_GATEWAY_ENABLED');
+  const avalaiApproved = enabled('AI_PROVIDER_AVALAI_TEXT_APPROVED');
+  const gapgptApproved = enabled('AI_PROVIDER_GAPGPT_TEXT_APPROVED');
+  const avalaiApiKey = process.env.AVALAI_API_KEY ?? '';
+  const gapgptApiKey = process.env.GAPGPT_API_KEY ?? '';
+
+  if (avalaiApproved && !avalaiApiKey) {
+    throw new Error('AVALAI_API_KEY is required when AvalAI text capability is approved');
+  }
+  if (gapgptApproved && !gapgptApiKey) {
+    throw new Error('GAPGPT_API_KEY is required when GapGPT text capability is approved');
+  }
+  if (gatewayEnabled && !((avalaiApproved && avalaiApiKey) || (gapgptApproved && gapgptApiKey))) {
+    throw new Error('AI_GATEWAY_ENABLED requires at least one credentialed, quality-approved text provider');
+  }
+
   const maxAttempts = positiveInteger('AI_PROVIDER_MAX_ATTEMPTS', 2, 2) as 1 | 2;
   const timeout = positiveInteger('AI_PROVIDER_REQUEST_TIMEOUT_MS', 30_000, 120_000);
-  const failoverEnabled = (process.env.AI_PROVIDER_FAILOVER_ENABLED ?? 'true').trim().toLowerCase() === 'true';
 
   return {
-    enabled: (process.env.AI_GATEWAY_ENABLED ?? 'false').trim().toLowerCase() === 'true',
+    enabled: gatewayEnabled,
     primary,
     secondary,
-    failoverEnabled,
+    failoverEnabled: enabled('AI_PROVIDER_FAILOVER_ENABLED'),
     maxAttempts,
     requestTimeoutMs: timeout,
     circuitFailureThreshold: positiveInteger('AI_PROVIDER_CIRCUIT_FAILURE_THRESHOLD', 3, 20),
@@ -66,19 +95,19 @@ export function loadAiGatewayConfiguration(): AiGatewayConfiguration {
     providers: {
       avalai: {
         baseUrl: baseUrl('AVALAI_BASE_URL', 'https://api.avalai.ir/v1'),
-        apiKey: process.env.AVALAI_API_KEY ?? '',
+        apiKey: avalaiApiKey,
         model: process.env.AVALAI_MODEL ?? 'gpt-6.1-terra',
         inputCostUsdPer1k: optionalNonNegativeNumber('AVALAI_INPUT_COST_USD_PER_1K'),
         outputCostUsdPer1k: optionalNonNegativeNumber('AVALAI_OUTPUT_COST_USD_PER_1K'),
-        textCapabilityApproved: (process.env.AI_PROVIDER_AVALAI_TEXT_APPROVED ?? 'false').trim().toLowerCase() === 'true',
+        textCapabilityApproved: avalaiApproved,
       },
       gapgpt: {
         baseUrl: baseUrl('GAPGPT_BASE_URL', 'https://api.gapgpt.ir/v1'),
-        apiKey: process.env.GAPGPT_API_KEY ?? '',
+        apiKey: gapgptApiKey,
         model: process.env.GAPGPT_MODEL ?? 'gpt-6.1-terra',
         inputCostUsdPer1k: optionalNonNegativeNumber('GAPGPT_INPUT_COST_USD_PER_1K'),
         outputCostUsdPer1k: optionalNonNegativeNumber('GAPGPT_OUTPUT_COST_USD_PER_1K'),
-        textCapabilityApproved: (process.env.AI_PROVIDER_GAPGPT_TEXT_APPROVED ?? 'false').trim().toLowerCase() === 'true',
+        textCapabilityApproved: gapgptApproved,
       },
     },
   };
