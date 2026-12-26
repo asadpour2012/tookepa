@@ -1,34 +1,35 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { LlmProvider, LlmReportInput, LlmReportOutput } from './llm.provider.js';
+import { classifyProviderHttpError, LlmProviderError } from './llm-provider.error.js';
 
-/**
- * AvalAI LLM provider — تصمیم ۱۹ (واسط AvalAI با لایه انتزاعی قابل سوئیچ)
- * تصمیم ۲۰ (مدل میان‌رده برای تولید + قوی‌تر فقط برای بازبینی)
- * تصمیم ۲۱ (فقط نمرات عددی و برچسب‌ها — هرگز متن آزاد کودک)
- *
- * این کلاس هیچ‌گاه نباید مستقیم import شود — فقط از طریق LLM_PROVIDER token.
- */
 @Injectable()
 export class AvalAiLlmProvider implements LlmProvider {
   private readonly logger = new Logger(AvalAiLlmProvider.name);
   private readonly baseUrl: string;
   private readonly apiKey: string;
   private readonly model: string;
+  private readonly timeoutMs: number;
 
   constructor() {
     this.baseUrl = process.env.AVALAI_BASE_URL ?? 'https://api.avalai.ir/v1';
     this.apiKey = process.env.AVALAI_API_KEY ?? '';
-    this.model = process.env.AVALAI_MODEL ?? 'gpt-4o-mini';
-
-    if (!this.apiKey) {
-      this.logger.warn(
-        'AVALAI_API_KEY is empty — AvalAiLlmProvider will fail on generate(). Set it in .env (L111: .env hand-made, not via run.py).',
-      );
-    }
+    this.model = process.env.AVALAI_MODEL ?? 'gpt-6.1-terra';
+    const configuredTimeout = Number(process.env.AI_PROVIDER_REQUEST_TIMEOUT_MS ?? 30_000);
+    this.timeoutMs =
+      Number.isFinite(configuredTimeout) && configuredTimeout > 0
+        ? configuredTimeout
+        : 30_000;
   }
 
   async generate(input: LlmReportInput): Promise<LlmReportOutput> {
-    // تصمیم ۲۱: فقط نمرات و برچسب‌ها — متن آزاد کودک هرگز
+    if (!this.apiKey) {
+      throw new LlmProviderError(
+        'AVALAI_API_KEY is not configured',
+        'avalai',
+        'authentication',
+      );
+    }
+
     const payload = {
       model: this.model,
       messages: [
@@ -52,34 +53,74 @@ export class AvalAiLlmProvider implements LlmProvider {
       temperature: 0.4,
     };
 
-    const res = await fetch(`${this.baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${this.apiKey}`,
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      const body = await res.text();
-      this.logger.error(`AvalAI failed: ${res.status} — ${body.slice(0, 200)}`);
-      throw new Error(`AvalAI LLM error: ${res.status}`);
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.apiKey}`,
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+    } catch (error) {
+      const timedOut =
+        error instanceof Error &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError');
+      throw new LlmProviderError(
+        timedOut ? 'AvalAI request timed out' : 'AvalAI network request failed',
+        'avalai',
+        timedOut ? 'timeout' : 'network',
+      );
     }
 
-    const json = (await res.json()) as {
+    if (!response.ok) {
+      let providerCode: string | undefined;
+      try {
+        const body = (await response.json()) as {
+          error?: { code?: string; type?: string };
+        };
+        providerCode = body.error?.code ?? body.error?.type;
+      } catch {
+        // Never log provider response bodies; they may contain sensitive content.
+      }
+      const error = classifyProviderHttpError('avalai', response.status, providerCode);
+      this.logger.warn(
+        `AvalAI request failed: status=${response.status} kind=${error.kind}`,
+      );
+      throw error;
+    }
+
+    let json: {
+      model?: string;
       choices?: Array<{ message?: { content?: string } }>;
       usage?: { total_tokens?: number };
     };
+    try {
+      json = (await response.json()) as typeof json;
+    } catch {
+      throw new LlmProviderError(
+        'AvalAI returned an unreadable response',
+        'avalai',
+        'invalid_response',
+        response.status,
+      );
+    }
 
     const text = json.choices?.[0]?.message?.content ?? '';
     if (!text) {
-      throw new Error('AvalAI returned empty content');
+      throw new LlmProviderError(
+        'AvalAI returned empty content',
+        'avalai',
+        'invalid_response',
+        response.status,
+      );
     }
 
     return {
       text,
-      model: this.model,
+      model: json.model ?? this.model,
       tokensUsed: json.usage?.total_tokens ?? 0,
     };
   }

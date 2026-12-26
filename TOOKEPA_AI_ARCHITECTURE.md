@@ -653,3 +653,7 @@ backend/
 | 1.2 | 2026-12-25 | تصویب معماری Hybrid و Multimodal؛ افزودن AI Gateway، capability routing، Provider adapters، quality gate، failover/failback، سیاست replay امن و تفکیک وضعیت واقعی پیاده‌سازی از معماری هدف |
 | 1.1 | 2026-12-23 | تثبیت موتور داخلی Tookepa، دستیار مکالمه یکپارچه، مسیریابی کارشناس عمومی و Discovery؛ این نسخه به‌اشتباه API خارجی را غیرپیش‌فرض می‌دانست و در 1.2 اصلاح شد |
 | 1.0 | 2026-12-23 | تدوین مبنای معماری موتور هوش مصنوعی، مکالمه و توسعه چندمدلی توکپا |
+
+## 3.10. Provider pair منتخب: AvalAI + GapGPT
+
+تصمیم مصوب جزئیات Providerهای اولیه، ترتیب و Gate فعال‌سازی در سند `docs/ai-engine/AI-DUAL-PROVIDER-DECISION-2026-12-26.md` ثبت شده است: AvalAI مسیر Primary و GapGPT مسیر Secondary/Backup است. این انتخاب معماری به معنی تأیید سلامت زنده، کیفیت برابر یا فعال‌بودن failover در production نیست. هر دو Adapter، مدل `gpt-6.1-terra` و قابلیت‌های هر route باید مستقل با داده synthetic و benchmark تأیید شوند. کلیدها فقط در secret manager یا محیط محلی خارج از Git قرار می‌گیرند.
