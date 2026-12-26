@@ -2,12 +2,12 @@
 ## Hybrid Routing, Controlled Failover & Multimodal Conversation
 
 - شناسه: TKP-AI-PLAN-001
-- نسخه: 1.2
-- تاریخ: 2026-12-25
+- نسخه: 1.3
+- تاریخ: 2026-12-26
 - وضعیت: برنامه اجرایی مبتنی بر تصمیم معماری تأییدشده
 - مرجع معماری: `TOOKEPA_AI_ARCHITECTURE.md`
 - مرجع تصمیمات کلان: `PROJECT_CONTEXT.md`، Section 37
-- دامنه: موتور مکالمه، Context و Memory، AI Gateway، Providerها، مسیریابی، Failover، پردازش متن/صوت/فایل، ایمنی و ارزیابی
+- دامنه: موتور مکالمه، Context و Memory، AI Gateway، Providerها، مسیریابی، Failover، پردازش متن/صوت/فایل، ایمنی و ارزیابی؛ به‌همراه اتصال معماری هفت ماژول محصول و برنامه رشد ۹۰ روزه طبق سند مکمل
 
 > این سند برنامه و معیارهای طراحی/پذیرش را مشخص می‌کند. به‌تنهایی مجوز تغییر کد، API، قرارداد Prisma، Migration، دیتابیس، نصب SDK یا خرید سرویس نیست.
 
@@ -41,6 +41,14 @@ Tookepa از معماری **Hybrid** استفاده می‌کند:
 | Provider Adapter | ترجمه قرارداد داخلی به SDK/API و نرمال‌سازی خطا | تغییر State یا Profile |
 | Multimodal Pipeline | ingest، STT/TTS، OCR، document/vision processing | تبدیل خروجی خام به fact پذیرفته‌شده |
 | Safety & Validation | permission، consent، schema و semantic/business validation | واگذاری تصمیم نهایی به LLM |
+
+### 2.1. مرز موتور AI با موتور هوشمندی محصول
+
+هفت ماژول User Intelligence، Goal Engine، Planning Engine، Task Manager، Progress Intelligence، Adaptive Coach و Conversation Manager منطق محصولی Tookepa هستند؛ AI Gateway، Context/Memory، Specialist Routing، Multimodal و Safety اجزای افقی مشترک‌اند و نباید با این هفت ماژول خلط شوند. قرارداد مسئولیت و چرخه برنامه ۹۰ روزه در سند TOOKEPA_INTELLIGENCE_ENGINE.md تعریف شده است.
+
+**مرز فناوری:** هسته و قواعد دامنه در Backend فعلی Node.js/TypeScript پیاده می‌شوند. مدل‌های AI وظایف زبانی و تولید پیشنهاد را انجام می‌دهند، اما fact پذیرفته‌شده، ظرفیت قطعی، مجوز و اثر جانبی را تعیین نمی‌کنند. Python از ابتدا لازم نیست؛ استفاده از آن فقط برای workload اثبات‌شده، پس از benchmark مقایسه‌ای و ADR مستقل قابل بررسی است. هیچ منطق دامنه‌ای نباید به‌صورت موازی در دو runtime مالکیت پیدا کند.
+
+**چرخه برنامه ۹۰ روزه:** هدف تأییدشده به برنامه نسخه‌دار ماهانه/هفتگی/روزانه تبدیل می‌شود؛ Backend امکان‌پذیری، ظرفیت، effort و dependency را اعتبارسنجی می‌کند؛ Task Manager اجرا را ثبت می‌کند؛ Progress Intelligence عملکرد را می‌سنجد؛ Adaptive Coach پیشنهاد اصلاح می‌دهد و Planning Engine نسخه جدید را کنترل می‌کند. جزئیات اجرایی و معیارهای پذیرش در سند موتور هوشمندی است.
 
 ## 3. شواهد snapshot مخزن و وضعیت موجود
 
@@ -340,6 +348,7 @@ Benchmark باید با داده‌های نماینده محصول و بازب�
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
+| 1.4 | 2026-12-26 | افزودن مرز هفت ماژول محصول، چرخه برنامه ۹۰ روزه و سیاست Node.js/TypeScript با Python مشروط؛ ارجاع به سند موتور هوشمندی |
 | 1.3 | 2026-12-25 | ارجاع به ممیزی پیاده‌سازی مستقل و اصلاح snapshot شواهد به commit bfcecbb؛ تصریح محدودیت‌های ممیزی ایستا |
 | 1.2 | 2026-12-25 | الزام عملیاتی‌شدن چهار ستون در نسخه نخست؛ بازچینی فازها، Release 1 Gate و آزمون‌های یکپارچه |
 | 1.1 | 2026-12-25 | افزودن تفکیک Model Catalog، credential health و route availability؛ ثبت آزمون‌های مسیر ناسالم و جداسازی رخدادهای ابزار توسعه از Runtime محصول |
