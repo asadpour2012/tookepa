@@ -499,7 +499,32 @@ export function FloatingAssistant() {
     return copy[expert.nameKey];
   };
 
-  const attachmentUrl = (attachment: Attachment) => `${API_URL}${attachment.url}?token=${encodeURIComponent(attachment.accessToken)}`;
+  async function openAttachment(attachment: Attachment) {
+    const popup = window.open('about:blank', '_blank');
+    if (!popup) {
+      setError(copy.fileError);
+      return;
+    }
+
+    try {
+      const headers: Record<string, string> = {
+        'X-Assistant-Attachment-Token': attachment.accessToken,
+        'X-Assistant-Conversation-Id': conversationId ?? '',
+      };
+      const authToken = getToken();
+      if (authToken) headers.Authorization = `Bearer ${authToken}`;
+
+      const response = await fetch(`${API_URL}${attachment.url}`, { headers });
+      if (!response.ok) throw new Error('ASSISTANT_ATTACHMENT_DOWNLOAD_FAILED');
+
+      const objectUrl = URL.createObjectURL(await response.blob());
+      popup.location.href = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch {
+      popup.close();
+      setError(copy.fileError);
+    }
+  }
 
   return (
     <div className="tk-ai-assistant" dir={direction}>
@@ -602,17 +627,16 @@ export function FloatingAssistant() {
                     )}
                     {message.content && <p>{message.content}</p>}
                     {message.attachments?.map((attachment) => (
-                      <a
+                      <button
+                        type="button"
                         key={attachment.id}
                         className="tk-ai-assistant__attachment"
-                        href={attachmentUrl(attachment)}
-                        target="_blank"
-                        rel="noreferrer"
+                        onClick={() => void openAttachment(attachment)}
                       >
                         <ChatIcon type="attach" />
                         <span>{attachment.name}</span>
                         <small>{attachment.kind === 'audio' ? copy.audio : copy.file}</small>
-                      </a>
+                      </button>
                     ))}
                     {message.role === 'user' && (
                       <span className="tk-ai-assistant__message-meta">{copy.you}</span>
