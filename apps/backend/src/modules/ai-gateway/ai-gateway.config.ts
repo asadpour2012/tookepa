@@ -1,0 +1,83 @@
+import type {
+  AiGatewayConfiguration,
+  AiProviderId,
+} from './ai-gateway.contracts.js';
+
+function positiveInteger(name: string, fallback: number, max: number): number {
+  const value = Number(process.env[name] ?? fallback);
+  if (!Number.isInteger(value) || value < 1 || value > max) {
+    throw new Error(`${name} must be an integer between 1 and ${max}`);
+  }
+  return value;
+}
+
+function optionalNonNegativeNumber(name: string): number | undefined {
+  const raw = process.env[name];
+  if (raw === undefined || raw.trim() === '') return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0) {
+    throw new Error(`${name} must be a non-negative number`);
+  }
+  return value;
+}
+
+function providerId(name: string, fallback: AiProviderId): AiProviderId {
+  const value = (process.env[name] ?? fallback).trim().toLowerCase();
+  if (value !== 'avalai' && value !== 'gapgpt') {
+    throw new Error(`${name} must be avalai or gapgpt`);
+  }
+  return value;
+}
+
+function baseUrl(name: string, fallback: string): string {
+  const value = (process.env[name] ?? fallback).trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error(`${name} must be a valid URL`);
+  }
+  if (parsed.protocol !== 'https:' && !(parsed.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(parsed.hostname))) {
+    throw new Error(`${name} must use HTTPS (HTTP is allowed only for localhost)`);
+  }
+  return value.replace(/\/$/, '');
+}
+
+export function loadAiGatewayConfiguration(): AiGatewayConfiguration {
+  const primary = providerId('AI_PROVIDER_PRIMARY', 'avalai');
+  const secondary = providerId('AI_PROVIDER_SECONDARY', primary === 'avalai' ? 'gapgpt' : 'avalai');
+  if (primary === secondary) {
+    throw new Error('AI_PROVIDER_PRIMARY and AI_PROVIDER_SECONDARY must differ');
+  }
+
+  const maxAttempts = positiveInteger('AI_PROVIDER_MAX_ATTEMPTS', 2, 2) as 1 | 2;
+  const timeout = positiveInteger('AI_PROVIDER_REQUEST_TIMEOUT_MS', 30_000, 120_000);
+  const failoverEnabled = (process.env.AI_PROVIDER_FAILOVER_ENABLED ?? 'true').trim().toLowerCase() === 'true';
+
+  return {
+    enabled: (process.env.AI_GATEWAY_ENABLED ?? 'false').trim().toLowerCase() === 'true',
+    primary,
+    secondary,
+    failoverEnabled,
+    maxAttempts,
+    requestTimeoutMs: timeout,
+    circuitFailureThreshold: positiveInteger('AI_PROVIDER_CIRCUIT_FAILURE_THRESHOLD', 3, 20),
+    circuitResetMs: positiveInteger('AI_PROVIDER_CIRCUIT_RESET_MS', 30_000, 600_000),
+    providers: {
+      avalai: {
+        baseUrl: baseUrl('AVALAI_BASE_URL', 'https://api.avalai.ir/v1'),
+        apiKey: process.env.AVALAI_API_KEY ?? '',
+        model: process.env.AVALAI_MODEL ?? 'gpt-6.1-terra',
+        inputCostUsdPer1k: optionalNonNegativeNumber('AVALAI_INPUT_COST_USD_PER_1K'),
+        outputCostUsdPer1k: optionalNonNegativeNumber('AVALAI_OUTPUT_COST_USD_PER_1K'),
+      },
+      gapgpt: {
+        baseUrl: baseUrl('GAPGPT_BASE_URL', 'https://api.gapgpt.ir/v1'),
+        apiKey: process.env.GAPGPT_API_KEY ?? '',
+        model: process.env.GAPGPT_MODEL ?? 'gpt-6.1-terra',
+        inputCostUsdPer1k: optionalNonNegativeNumber('GAPGPT_INPUT_COST_USD_PER_1K'),
+        outputCostUsdPer1k: optionalNonNegativeNumber('GAPGPT_OUTPUT_COST_USD_PER_1K'),
+      },
+    },
+  };
+}
