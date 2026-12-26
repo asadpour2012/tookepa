@@ -54,6 +54,7 @@ describe('AiGatewayService', () => {
       provider: 'gapgpt',
       model: 'gpt-6.1-terra',
       usage: { inputTokens: 4, outputTokens: 5, totalTokens: 9 },
+      usageReported: true,
     }));
     const result = await createGateway(primary, secondary).generateText(request);
     expect(result.provider).toBe('gapgpt');
