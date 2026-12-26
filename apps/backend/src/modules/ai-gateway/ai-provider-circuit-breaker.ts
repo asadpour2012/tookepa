@@ -30,6 +30,12 @@ export class AiProviderCircuitBreaker {
     return true;
   }
 
+  // Releases a half-open probe reservation when no network request was started.
+  cancelProbe(provider: AiProviderId): void {
+    const record = this.get(provider);
+    if (record.state === 'half-open') record.probeInFlight = false;
+  }
+
   recordSuccess(provider: AiProviderId): void {
     const record = this.get(provider);
     record.state = 'closed';

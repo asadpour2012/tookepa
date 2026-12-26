@@ -21,4 +21,12 @@ describe('AiProviderCircuitBreaker', () => {
     circuit.recordFailure('gapgpt', 152);
     expect(circuit.snapshot('gapgpt').state).toBe('open');
   });
+
+  it('releases a half-open probe reservation when no upstream call was made', () => {
+    const circuit = new AiProviderCircuitBreaker(1, 50);
+    circuit.recordFailure('avalai', 100);
+    expect(circuit.canRequest('avalai', 151)).toBe(true);
+    circuit.cancelProbe('avalai');
+    expect(circuit.canRequest('avalai', 152)).toBe(true);
+  });
 });
