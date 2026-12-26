@@ -66,6 +66,9 @@ function resolveProvider(name: string, providers: Record<string, LlmProvider>): 
         if (secondaryName === primaryName) {
           throw new Error('AI_PROVIDER_SECONDARY must differ from AI_PROVIDER_PRIMARY');
         }
+        if (secondaryName === 'mock') {
+          throw new Error('MockLlmProvider cannot be configured as a production failover provider');
+        }
 
         const secondary = resolveProvider(secondaryName, providers);
         logger.log(`Using ${primaryName} with ${secondaryName} as failover provider`);
