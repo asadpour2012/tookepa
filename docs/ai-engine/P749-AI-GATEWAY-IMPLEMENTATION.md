@@ -32,7 +32,9 @@ P749 نخستین مرز عمومی و قابل تزریق AI Gateway را در 
 - `ai-capability.router.ts`: eligibility و ترتیب route.
 - `ai-gateway.errors.ts`: خطاهای نرمال‌شده و policy errors.
 - `ai-provider-circuit-breaker.ts`: مدار مستقل process-local برای هر Provider.
-- `ai-gateway.service.ts`: اجرای route، deadline، failover، usage، cost estimate و telemetry.
+- `ai-provider.registry.ts`: ثبت و بازیابی Adapterها با شناسه پایدار.
+- `ai-provider-rate-limiter.ts`: محدودیت هم‌زمانی و تعداد درخواست در پنجره یک‌دقیقه‌ای، مستقل برای هر Provider و در همان process.
+- `ai-gateway.service.ts`: اجرای route، deadline، rate limit، failover، usage، cost estimate و telemetry.
 - `ai-gateway.module.ts`: ثبت و export سرویس Gateway.
 
 اتصال Report در `apps/backend/src/modules/report/llm/report-ai-gateway.adapter.ts` انجام شده است. `LlmModule` در صورت فعال‌بودن صریح Gateway از این adapter استفاده می‌کند؛ در غیر این صورت رفتار قبلی حفظ می‌شود.
@@ -62,6 +64,8 @@ AI_PROVIDER_MAX_ATTEMPTS=2
 AI_PROVIDER_REQUEST_TIMEOUT_MS=30000
 AI_PROVIDER_CIRCUIT_FAILURE_THRESHOLD=3
 AI_PROVIDER_CIRCUIT_RESET_MS=30000
+AI_PROVIDER_MAX_CONCURRENT_REQUESTS=5
+AI_PROVIDER_MAX_REQUESTS_PER_MINUTE=60
 
 AVALAI_BASE_URL=https://api.avalai.ir/v1
 AVALAI_API_KEY=
@@ -95,6 +99,7 @@ GAPGPT_OUTPUT_COST_USD_PER_1K=
 - timeout/deadline کل درخواست محدود است.
 - خطاهای شبکه، timeout، 5xx و 429 موقت می‌توانند failover را فعال کنند.
 - error codeهای quota/billing، 401/403، درخواست نامعتبر، پاسخ نامعتبر و خطاهای ناشناخته failover نمی‌شوند.
+- محدودیت محلی هم‌زمانی و تعداد درخواست در هر Provider اعمال می‌شود؛ عبور از سقف باعث skip آن Provider و بررسی candidate بعدی می‌شود.
 - circuit breaker پس از تعداد شکست‌های موقت پیکربندی‌شده باز می‌شود و پس از cooldown تنها یک probe نیمه‌باز می‌پذیرد.
 - circuit state در حافظه همان process است؛ هنوز بین چند instance مشترک نیست.
 - پاسخ Provider دوم جایگزین نتیجه اول می‌شود؛ streaming و partial output در این مرحله پشتیبانی نمی‌شود.
