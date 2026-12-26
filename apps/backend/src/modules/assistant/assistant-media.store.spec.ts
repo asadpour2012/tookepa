@@ -22,16 +22,31 @@ describe('AssistantMediaStore ownership and capabilities', () => {
   });
   it('returns a one-time capability and verifies both owner and token', async () => {
     const store = new AssistantMediaStore();
-    const uploaded = await store.save(file(), 'guest:conversation-1');
+    const uploaded = await store.save(file(), 'guest:conversation-1', 'conversation-1');
     expect(uploaded.accessToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    const fetched = await store.get(uploaded.id, uploaded.accessToken, 'guest:conversation-1');
+    const fetched = await store.get(uploaded.id, uploaded.accessToken, 'guest:conversation-1', 'conversation-1');
     expect(fetched.attachment).toMatchObject({ id: uploaded.id, name: 'notes.txt', mimeType: 'text/plain' });
     expect(fetched.attachment).not.toHaveProperty('accessToken');
   });
   it('denies a different owner and an invalid capability without revealing existence', async () => {
     const store = new AssistantMediaStore();
-    const uploaded = await store.save(file(), 'account-1');
-    await expect(store.get(uploaded.id, uploaded.accessToken, 'account-2')).rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
-    await expect(store.get(uploaded.id, 'A'.repeat(43), 'account-1')).rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    await expect(store.get(uploaded.id, uploaded.accessToken, 'account-2', 'conversation-1')).rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+    await expect(store.get(uploaded.id, 'A'.repeat(43), 'account-1', 'conversation-1')).rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+  });
+
+  it('denies access from a different conversation even for the same account', async () => {
+    const store = new AssistantMediaStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    await expect(store.get(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-2'))
+      .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+  });
+
+  it('revokes an attachment capability and removes its stored files', async () => {
+    const store = new AssistantMediaStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    await store.revoke(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-1');
+    await expect(store.get(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-1'))
+      .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
   });
 });
