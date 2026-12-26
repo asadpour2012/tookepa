@@ -18,7 +18,7 @@ function createController() {
   const executeTurn = vi.fn(async (_input, handler) => handler({ conversation: null }));
   const mediaGet = vi.fn().mockResolvedValue({ attachment: {
     id: '11111111-1111-4111-8111-111111111111', name: 'file.txt', mimeType: 'text/plain', size: 4, kind: 'file', url: '/assistant/attachments/11111111-1111-4111-8111-111111111111',
-  } });
+  }, path: '/tmp/fake-attachment' });
   const mediaSave = vi.fn();
   const controller = new AssistantController(
     { route } as never,
