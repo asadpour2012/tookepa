@@ -49,8 +49,16 @@ function resolveProvider(name: string, providers: Record<string, LlmProvider>): 
           (configuredPrimary ? (primaryName === 'avalai' ? 'gapgpt' : 'avalai') : '');
         const failoverEnabled =
           (process.env.AI_PROVIDER_FAILOVER_ENABLED ?? 'true').trim().toLowerCase() === 'true';
+        const configuredAttempts = Number(process.env.AI_PROVIDER_MAX_ATTEMPTS ?? 2);
+        if (
+          !Number.isInteger(configuredAttempts) ||
+          configuredAttempts < 1 ||
+          configuredAttempts > 2
+        ) {
+          throw new Error('AI_PROVIDER_MAX_ATTEMPTS must be either 1 or 2');
+        }
 
-        if (!failoverEnabled || !secondaryName) {
+        if (!failoverEnabled || configuredAttempts < 2 || !secondaryName) {
           logger.log(`Using ${primaryName} without secondary failover`);
           return primary;
         }
