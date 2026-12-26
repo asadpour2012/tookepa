@@ -225,7 +225,7 @@ export class AssistantDiscoveryBridge {
   }
 
   private command(commandId: string, suffix: string): string {
-    return \`${commandId}:${suffix}\`;
+    return commandId + ':' + suffix;
   }
 
   private matches(
