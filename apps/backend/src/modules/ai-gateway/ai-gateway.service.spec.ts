@@ -23,7 +23,7 @@ const config = {
   failoverEnabled: true,
   maxAttempts: 2,
   requestTimeoutMs: 1000,
-  circuitFailureThreshold: 2,
+  circuitFailureThreshold: 1,
   circuitResetMs: 100,
   maxConcurrentRequests: 5,
   maxRequestsPerMinute: 60,
@@ -121,7 +121,7 @@ describe('AiGatewayService', () => {
     const gateway = createGateway(provider('avalai', primaryGenerate), provider('gapgpt', secondaryGenerate));
     await gateway.generateText(request);
     await gateway.generateText(request);
-    expect(primaryGenerate).toHaveBeenCalledTimes(2);
+    expect(primaryGenerate).toHaveBeenCalledTimes(1);
     expect(secondaryGenerate).toHaveBeenCalledTimes(2);
   });
 

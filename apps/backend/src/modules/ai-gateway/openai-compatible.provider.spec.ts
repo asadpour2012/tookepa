@@ -10,6 +10,14 @@ const config = {
   textCapabilityApproved: true,
 } as AiGatewayConfiguration['providers']['avalai'];
 
+const request = {
+  task: 'report.generate' as const,
+  capability: 'text.generate' as const,
+  locale: 'fa',
+  dataClassification: 'internal' as const,
+  messages: [{ role: 'user' as const, content: 'synthetic' }],
+};
+
 describe('OpenAiCompatibleProvider', () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -25,13 +33,7 @@ describe('OpenAiCompatibleProvider', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
     const provider = new OpenAiCompatibleProvider('avalai', config, 1000);
-    const result = await provider.generateText({
-      task: 'report.generate',
-      capability: 'text.generate',
-      locale: 'fa',
-      dataClassification: 'internal',
-      messages: [{ role: 'user', content: 'synthetic' }],
-    }, 500);
+    const result = await provider.generateText(request, 500);
 
     expect(result.usage).toEqual({ inputTokens: 7, outputTokens: 11, totalTokens: 18 });
     expect(fetchMock).toHaveBeenCalledWith(
@@ -42,7 +44,18 @@ describe('OpenAiCompatibleProvider', () => {
     );
   });
 
+  it('maps abort timeout failures to the timeout error category', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new DOMException('synthetic timeout', 'TimeoutError'));
+    vi.stubGlobal('fetch', fetchMock);
+    const provider = new OpenAiCompatibleProvider('avalai', config, 1000);
+    await expect(provider.generateText(request, 100)).rejects.toMatchObject({
+      kind: 'timeout',
+      provider: 'avalai',
+    });
+  });
+
   it('does not expose provider response bodies for HTTP errors', async () => {
+    const warn = vi.spyOn((await import('@nestjs/common')).Logger.prototype, 'warn').mockImplementation(() => undefined);
     const fetchMock = vi.fn().mockResolvedValue({
       ok: false,
       status: 401,
@@ -50,12 +63,8 @@ describe('OpenAiCompatibleProvider', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
     const provider = new OpenAiCompatibleProvider('avalai', config, 1000);
-    await expect(provider.generateText({
-      task: 'report.generate',
-      capability: 'text.generate',
-      locale: 'fa',
-      dataClassification: 'internal',
-      messages: [{ role: 'user', content: 'synthetic' }],
-    }, 500)).rejects.toBeInstanceOf(AiProviderError);
+    await expect(provider.generateText(request, 500)).rejects.toBeInstanceOf(AiProviderError);
+    expect(warn.mock.calls.flat().join(' ')).not.toContain('must-not-leak');
+    warn.mockRestore();
   });
 });
