@@ -1908,3 +1908,17 @@
 **مرجع جزئیات:** TOOKEPA_INTELLIGENCE_ENGINE.md سند مکمل مرجع این تصمیم است؛ TOOKEPA_AI_ARCHITECTURE.md نسخه 1.6 و TOOKEPA_AI_EXECUTION_PLAN.md نسخه 1.4 با آن هم‌راستا شده‌اند.
 
 **محدودیت مجوز:** این ثبت مستنداتی مجوز تغییر کد اجرایی، API، قرارداد Prisma، Migration، دیتابیس، dependency، Provider، خرید سرویس یا ارسال داده کاربران نیست. هر یک نیازمند بررسی و تأیید مستقل است.
+
+### 37-19. اجرای P749 — زیرساخت اولیه AI Gateway دو Provider — 2026-12-26
+
+- کاربر اجرای Gateway عمومی و capability routing را در Git تأیید کرد؛ مبنای اجرا `dev` در commit `43a9c3d` بود.
+- شاخه اجرا: `feature/P749-ai-gateway-runtime`.
+- پیاده‌سازی اولیه شامل قرارداد Task/Capability، Adapter مشترک OpenAI-compatible برای AvalAI و GapGPT، route eligibility، error taxonomy، timeout/deadline، failover محدود به حداکثر یک تلاش برای هر Provider، circuit breaker process-local، token usage، cost estimate اختیاری و telemetry بدون محتوای prompt/response است.
+- Report با adapter سازگار و به‌صورت opt-in به Gateway متصل شده است. مقدار پیش‌فرض `AI_GATEWAY_ENABLED=false` است؛ approval هر Provider نیز پیش‌فرض false است و برای approval وجود API key الزامی است.
+- در این milestone فقط `report.generate` با `text.generate` و locale `fa` قابل approval است. Report adapter فقط scores، labels و ageBand را ارسال می‌کند و assessmentId یا متن آزاد را نمی‌فرستد.
+- Assistant و Discovery هنوز به Gateway متصل نیستند؛ اتصال آن‌ها نیازمند مرحله جداگانه privacy، consent، context minimization، provenance، safety/semantic validation و quality gate است.
+- Vision، document extraction، audio STT/TTS/realtime، streaming، tools، live health probe، distributed circuit breaker، backoff/jitter و failback تدریجی در P749 ادعا یا پیاده‌سازی نشده‌اند.
+- Cost فقط با نرخ معتبر ورودی/خروجی که از environment پیکربندی شده باشد تخمین زده می‌شود؛ در غیر این صورت unknown است. هیچ نرخ ساختگی ثبت نشده است.
+- سند جزئیات: `docs/ai-engine/P749-AI-GATEWAY-IMPLEMENTATION.md`.
+- هیچ Prisma contract، schema، migration، database یا dependency جدیدی در این scope تغییر نکرده؛ هیچ Secret یا درخواست زنده Provider در Git/CI استفاده نشده است.
+- این وضعیت تا تکمیل CI، sync محلی و اجرای تست/build محلی، «پیاده‌سازی در شاخه و منتظر اعتبارسنجی» محسوب می‌شود؛ نه Release production.
