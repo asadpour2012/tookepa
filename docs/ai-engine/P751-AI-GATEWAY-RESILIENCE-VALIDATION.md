@@ -39,7 +39,7 @@ P751 رفتار مسیر اصلی و failover Gateway را پیش از هرگو�
 ## اجرای محلی پس از Sync
 
 ```powershell
-npm test --workspace=apps/backend -- ai-gateway
+npm test --workspace=apps/backend -- src/modules/ai-gateway
 npm run build --workspace=apps/backend
 ```
 
