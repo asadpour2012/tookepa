@@ -212,3 +212,9 @@ GapGPT به‌عنوان Provider پشتیبان در معماری ثبت می�
 | نسخه | تاریخ | شرح |
 |---|---|---|
 | 1.0 | 2026-12-26 | ثبت AvalAI به‌عنوان Primary و GapGPT به‌عنوان Secondary، قرارداد config، مرز Gateway، سیاست Failover، quality gate و مهاجرت مرحله‌ای |
+
+## 12.1. وضعیت پیاده‌سازی پس از P749
+
+شاخه `feature/P749-ai-gateway-runtime` نخستین Gateway عمومی و Adapter مشترک Chat Completions برای AvalAI و GapGPT را اضافه می‌کند. Report از طریق adapter سازگار و با `AI_GATEWAY_ENABLED` opt-in به آن متصل می‌شود. Gateway و approval هر دو Provider به‌صورت پیش‌فرض خاموش هستند. Task فعلی محدود به `report.generate`، capability متنی و زبان فارسی است؛ Assistant/Discovery و modalityهای دیگر تا عبور از quality/privacy/consent gate فعال نیستند.
+
+این implementation هنوز آزمون زنده یا benchmark کیفیت انجام نداده و هیچ‌یک از دو Provider را برای ترافیک واقعی approved تلقی نمی‌کند. مرجع اجرایی: `docs/ai-engine/P749-AI-GATEWAY-IMPLEMENTATION.md`.
