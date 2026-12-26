@@ -281,3 +281,11 @@ P748 برای این موارد تصمیم‌های معماری پیشنهاد�
 - Failover عملیاتی تا تکمیل Adapterها، contract tests، آزمون زنده synthetic و quality/policy gate تأییدشده محسوب نمی‌شود.
 
 مرجع جزئیات و مراحل اجرا: `docs/ai-engine/AI-DUAL-PROVIDER-DECISION-2026-12-26.md`.
+
+## 10. وضعیت پس از P749 — Gateway دو Provider
+
+در شاخه `feature/P749-ai-gateway-runtime` نخستین AI Gateway عمومی در Backend پیاده‌سازی شده است: قرارداد Task/Capability، دو Adapter متنی AvalAI/GapGPT، route eligibility، error normalization، timeout/deadline، failover محدود، Provider Registry، rate limiter و circuit breaker process-local، token usage و cost estimate اختیاری. Report به‌صورت opt-in به Gateway متصل شده؛ default خاموش و approval Providerها نیز fail-closed است.
+
+این milestone فقط مسیر `report.generate` / `text.generate` / فارسی را در صورت approval مستقل مجاز می‌کند. Assistant و Discovery هنوز به LLM/Gateway متصل نیستند. multimodal، RAG، حافظه پایدار، health probe زنده، distributed resilience و benchmark کیفیت Provider همچنان جزو کارهای بعدی‌اند. اجرای CI و آزمون محلی پس از sync باید پیش از اعلام تکمیل P749 بررسی شود.
+
+مرجع جزئیات: `docs/ai-engine/P749-AI-GATEWAY-IMPLEMENTATION.md`.

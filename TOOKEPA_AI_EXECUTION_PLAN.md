@@ -348,6 +348,7 @@ Benchmark باید با داده‌های نماینده محصول و بازب�
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
+| 1.5 | 2026-12-26 | ثبت وضعیت اجرایی P749، Gateway مشترک دو Provider، route eligibility، rate limiting process-local، اتصال opt-in Report و گیت‌های باز |
 | 1.4 | 2026-12-26 | افزودن مرز هفت ماژول محصول، چرخه برنامه ۹۰ روزه و سیاست Node.js/TypeScript با Python مشروط؛ ارجاع به سند موتور هوشمندی |
 | 1.3 | 2026-12-25 | ارجاع به ممیزی پیاده‌سازی مستقل و اصلاح snapshot شواهد به commit bfcecbb؛ تصریح محدودیت‌های ممیزی ایستا |
 | 1.2 | 2026-12-25 | الزام عملیاتی‌شدن چهار ستون در نسخه نخست؛ بازچینی فازها، Release 1 Gate و آزمون‌های یکپارچه |
@@ -357,3 +358,21 @@ Benchmark باید با داده‌های نماینده محصول و بازب�
 ## 12. تصمیم دو Provider اولیه
 
 AvalAI به‌عنوان Primary و GapGPT به‌عنوان Secondary/Backup انتخاب شده‌اند. قرارداد config، مدل اولیه مورد ارزیابی، error taxonomy، سیاست Failover، quality gate، مهاجرت سازگار Report و مراحل اتصال Assistant/Discovery در `docs/ai-engine/AI-DUAL-PROVIDER-DECISION-2026-12-26.md` ثبت شده‌اند. این تصمیم جایگزین Gateway عمومی موجود در طرح نیست و انتخاب Provider را از Specialist Routing مستقل نگه می‌دارد. پیاده‌سازی و فعال‌سازی عملیاتی باید مرحله‌ای، با تست و بدون ثبت Secret در Git انجام شود.
+
+## 15. وضعیت اجرایی P749 — AI Gateway دو Provider
+
+P749 نخستین implementation slice برای Gateway عمومی است و در شاخه `feature/P749-ai-gateway-runtime` انجام شده است:
+
+- قرارداد عمومی Task/Capability و Text Generation؛
+- Adapter مشترک OpenAI-compatible برای AvalAI و GapGPT؛
+- route eligibility با بررسی credential، approval، task، capability و locale؛
+- timeout/deadline و سقف دو تلاش (یک بار برای هر Provider)؛
+- error normalization، failover فقط برای خطاهای موقت و circuit breaker process-local؛
+- token usage، cost estimate اختیاری با نرخ environment و telemetry redacted؛
+- اتصال سازگار Report به Gateway با opt-in؛ پیش‌فرض Gateway خاموش و Provider approval خاموش است.
+
+**محدوده واقعی فعلی:** فقط `report.generate` با `text.generate` و locale فارسی `fa` قابلیت approval دارد. Assistant/Discovery هنوز مصرف‌کننده Gateway نیستند و صرف ثبت Task در قرارداد، اجازه route به آن‌ها نمی‌دهد. قبل از اتصال آن‌ها باید privacy، consent، context minimization، provenance، safety/semantic validation و quality gate مخصوص همان task پیاده و آزموده شود.
+
+**محدودیت‌های باز:** آزمون زنده Provider، benchmark کیفیت، health probe واقعی، rate limiting سراسری، circuit breaker توزیع‌شده، backoff/jitter، failback تدریجی، streaming/tools و modalityهای vision/document/audio در این مرحله پیاده‌سازی نشده‌اند. Token usage ثبت می‌شود؛ cost فقط با نرخ معتبر و پیکربندی‌شده تخمین زده می‌شود و در غیر این صورت unknown است.
+
+جزئیات فایل‌ها، env vars، رفتار fail-closed، تست‌ها و گام‌های بعدی در `docs/ai-engine/P749-AI-GATEWAY-IMPLEMENTATION.md` آمده است. فعال‌سازی live منوط به چرخش کلیدهای افشاشده و آزمون synthetic مستقل است.

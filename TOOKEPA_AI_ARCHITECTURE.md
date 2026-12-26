@@ -646,6 +646,7 @@ backend/
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
+| 1.7 | 2026-12-26 | ثبت وضعیت پیاده‌سازی P749: Gateway مشترک، Provider Registry، Capability Router، دو Adapter، rate limiter و circuit breaker محلی؛ اتصال opt-in Report و محدودیت‌های فعال‌سازی |
 | 1.6 | 2026-12-26 | افزودن مرزبندی هفت ماژول محصول و برنامه ۹۰ روزه؛ شفاف‌سازی Node.js/TypeScript به‌عنوان هسته و Python به‌عنوان قابلیت تخصصی مشروط؛ ارجاع به سند مستقل موتور هوشمندی |
 | 1.5 | 2026-12-25 | ارجاع به ممیزی پیاده‌سازی، تثبیت snapshot شواهد در bfcecbb و ثبت محدودیت‌های بررسی ایستا |
 | 1.4 | 2026-12-25 | الزام چهار ستون اجرایی در نسخه نخست، تفکیک مرحله ممیزی از ساخت هسته یکپارچه و بازنویسی دروازه پذیرش |
@@ -657,3 +658,11 @@ backend/
 ## 3.10. Provider pair منتخب: AvalAI + GapGPT
 
 تصمیم مصوب جزئیات Providerهای اولیه، ترتیب و Gate فعال‌سازی در سند `docs/ai-engine/AI-DUAL-PROVIDER-DECISION-2026-12-26.md` ثبت شده است: AvalAI مسیر Primary و GapGPT مسیر Secondary/Backup است. این انتخاب معماری به معنی تأیید سلامت زنده، کیفیت برابر یا فعال‌بودن failover در production نیست. هر دو Adapter، مدل `gpt-6.1-terra` و قابلیت‌های هر route باید مستقل با داده synthetic و benchmark تأیید شوند. کلیدها فقط در secret manager یا محیط محلی خارج از Git قرار می‌گیرند.
+
+### 3.11. وضعیت پیاده‌سازی P749 — Gateway مشترک دو Provider
+
+در شاخه `feature/P749-ai-gateway-runtime`، نخستین پیاده‌سازی اجرایی Gateway عمومی در `apps/backend/src/modules/ai-gateway/` ایجاد شده است. این مرحله شامل قراردادهای Task/Capability، Adapter مشترک Chat Completions برای AvalAI و GapGPT، route eligibility، خطاهای نرمال‌شده، timeout/deadline، Failover حداکثر دو تلاش، Provider Registry، rate limiter و Circuit Breaker process-local، token usage، cost estimate اختیاری و telemetry بدون محتوای prompt/response است.
+
+اتصال Report به Gateway opt-in است و با `AI_GATEWAY_ENABLED=false` به‌صورت پیش‌فرض خاموش می‌ماند. approval هر Provider نیز به‌صورت مستقل و پیش‌فرض خاموش است؛ Task مجاز فعلی فقط `report.generate` و locale فعلی فقط `fa` است. Report adapter فقط scores، labels و ageBand را ارسال می‌کند و assessmentId یا متن آزاد را منتقل نمی‌کند.
+
+Assistant و Discovery هنوز به Gateway متصل نشده‌اند؛ Taskهای آن‌ها در route registry تا عبور از دروازه‌های مستقل privacy، consent، context minimization، safety و quality مسدودند. همچنین P749 ادعای پشتیبانی multimodal، streaming، live health probe، distributed circuit breaker، backoff/jitter یا کیفیت تأییدشده Providerها ندارد. جزئیات و env contract در `docs/ai-engine/P749-AI-GATEWAY-IMPLEMENTATION.md` ثبت شده است.
