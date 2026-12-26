@@ -12,6 +12,8 @@ describe('ReportAiGatewayAdapter', () => {
       latencyMs: 120,
       attempts: 1,
       failoverUsed: false,
+      failoverReason: null,
+      usageReported: true,
       correlationId: 'synthetic-correlation',
       estimatedCostUsd: null,
     });
