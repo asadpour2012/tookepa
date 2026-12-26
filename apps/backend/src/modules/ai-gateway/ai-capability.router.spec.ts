@@ -45,7 +45,7 @@ describe('AiCapabilityRouter', () => {
 
   it('rejects task and capability mismatches', () => {
     const router = new AiCapabilityRouter(config);
-    expect(() => router.route('report.generate', 'vision.analyze', {
+    expect(() => router.route('report.generate', 'vision.analyze', 'fa', {
       avalai: adapter('avalai'),
       gapgpt: adapter('gapgpt'),
     })).toThrow(AiGatewayPolicyError);
