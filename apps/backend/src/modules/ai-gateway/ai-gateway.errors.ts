@@ -42,6 +42,7 @@ export function classifyAiProviderHttpError(
 ): AiProviderError {
   const code = providerCode?.toLowerCase() ?? '';
   if (
+    status === 402 ||
     code.includes('quota') ||
     code.includes('billing') ||
     code.includes('insufficient_funds') ||

@@ -59,15 +59,21 @@ export class AiGatewayService {
       }
 
       const remainingMs = deadline - Date.now();
-      if (remainingMs <= 0) break;
-      attempts += 1;
+      if (remainingMs <= 0) {
+        this.circuit.cancelProbe(providerId);
+        break;
+      }
       const provider = this.providers[providerId];
       const release = this.rateLimiter.acquire(providerId);
       if (!release) {
+        this.circuit.cancelProbe(providerId);
         this.logger.warn(`provider_skipped provider=${providerId} reason=local_rate_limit task=${request.task}`);
         failoverReason = failoverReason ?? 'local_rate_limit';
         continue;
       }
+
+      // Count only actual adapter invocations, not circuit/rate-limit skips.
+      attempts += 1;
       const attemptStartedAt = Date.now();
 
       try {
@@ -103,7 +109,7 @@ export class AiGatewayService {
         errors.push(normalized);
         failoverReason = normalized.kind;
         if (normalized.failoverEligible) this.circuit.recordFailure(providerId);
-        else this.circuit.recordSuccess(providerId);
+        // Permanent/policy/unknown failures do not count as circuit success or failure.
 
         this.logger.warn(
           `generation_failed correlationId=${correlationId} task=${request.task} provider=${providerId} kind=${normalized.kind} status=${normalized.status ?? 'none'}`,
