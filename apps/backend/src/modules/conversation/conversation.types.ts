@@ -41,6 +41,7 @@ export interface ConversationTurnInput {
   actorId: string | null;
   locale: string;
   userMessage: string;
+  messageRole?: ConversationMessageRole;
   attachments: ConversationAttachment[];
   specialistId?: string;
   metadata?: Record<string, unknown>;
