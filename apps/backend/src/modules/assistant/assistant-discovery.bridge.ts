@@ -90,10 +90,19 @@ export class AssistantDiscoveryBridge {
     private readonly sessions: DiscoverySessionStore,
   ) {}
 
-  async execute(
-    input: AssistantDiscoveryTurnInput,
-    baseTurn: AssistantTurn,
-  ): Promise<AssistantTurn> {
+  async execute(input: AssistantDiscoveryTurnInput, baseTurn: AssistantTurn): Promise<AssistantTurn> {
+    const fingerprint = JSON.stringify({ input, baseTurn });
+    const previous = this.sessions.getReceipt<AssistantTurn>(input.conversationId, input.commandId);
+    if (previous) {
+      if (previous.fingerprint !== fingerprint) throw new Error('DISCOVERY_BRIDGE_COMMAND_ID_CONFLICT');
+      return structuredClone(previous.result);
+    }
+    const result = await this.executeOnce(input, baseTurn);
+    this.sessions.saveReceipt(input.conversationId, { commandId: input.commandId, fingerprint, result: structuredClone(result) });
+    return result;
+  }
+
+  private async executeOnce(input: AssistantDiscoveryTurnInput, baseTurn: AssistantTurn): Promise<AssistantTurn> {
     const normalized = input.message.trim().toLocaleLowerCase();
     const existing = this.sessions.get(input.conversationId);
 

@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { apiFetch } from '@/lib/api';
+import { getToken } from '@/lib/auth';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type ExpertId = 'general' | 'discovery-male' | 'discovery-female';
@@ -21,6 +22,7 @@ interface Attachment {
   size: number;
   kind: 'image' | 'audio' | 'file';
   url: string;
+  accessToken: string;
 }
 
 interface ChatMessage {
@@ -38,7 +40,7 @@ interface AssistantResponse {
   expert: string;
   assistantMessage: string;
   availableExperts?: ExpertId[];
-  attachments: Attachment[];
+  attachments: Array<Omit<Attachment, 'accessToken'>>;
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
@@ -345,12 +347,15 @@ export function FloatingAssistant() {
     setView('experts');
   }
 
-  async function uploadFile(file: File): Promise<Attachment> {
+  async function uploadFile(file: File, uploadConversationId: string): Promise<Attachment> {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('conversationId', uploadConversationId);
 
+    const token = getToken();
     const response = await fetch(`${API_URL}/assistant/attachments`, {
       method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: formData,
     });
 
@@ -370,10 +375,10 @@ export function FloatingAssistant() {
     setAvailableExperts([]);
 
     try {
+      const turnConversationId = conversationId ?? (files.length ? makeId() : null);
+      if (files.length && turnConversationId) setConversationId(turnConversationId);
       const attachments: Attachment[] = [];
-      for (const file of files) {
-        attachments.push(await uploadFile(file));
-      }
+      for (const file of files) attachments.push(await uploadFile(file, turnConversationId!));
 
       setMessages((current) => [
         ...current,
@@ -395,8 +400,9 @@ export function FloatingAssistant() {
           message,
           locale,
           expertId: selectedExpertId,
-          ...(conversationId ? { conversationId } : {}),
+          ...(turnConversationId ? { conversationId: turnConversationId } : {}),
           attachmentIds: attachments.map((attachment) => attachment.id),
+          attachmentTokens: Object.fromEntries(attachments.map((attachment) => [attachment.id, attachment.accessToken])),
         }),
       });
 
@@ -493,7 +499,7 @@ export function FloatingAssistant() {
     return copy[expert.nameKey];
   };
 
-  const attachmentUrl = (url: string) => `${API_URL}${url}`;
+  const attachmentUrl = (attachment: Attachment) => `${API_URL}${attachment.url}?token=${encodeURIComponent(attachment.accessToken)}`;
 
   return (
     <div className="tk-ai-assistant" dir={direction}>
@@ -599,7 +605,7 @@ export function FloatingAssistant() {
                       <a
                         key={attachment.id}
                         className="tk-ai-assistant__attachment"
-                        href={attachmentUrl(attachment.url)}
+                        href={attachmentUrl(attachment)}
                         target="_blank"
                         rel="noreferrer"
                       >

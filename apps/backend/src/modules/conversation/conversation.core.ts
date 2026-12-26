@@ -9,6 +9,19 @@ import type {
   ConversationTurnResponse,
 } from './conversation.types.js';
 
+function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    return Object.fromEntries(Object.keys(record).sort().map((key) => [key, canonicalize(record[key])]));
+  }
+  return value;
+}
+
+/**
+ * Process-local turn coordinator. Its lock and default store do not coordinate
+ * across workers/instances and are not durable across process restarts.
+ */
 @Injectable()
 export class ConversationCore {
   private readonly locks = new Map<string, Promise<void>>();
@@ -28,14 +41,15 @@ export class ConversationCore {
     }
 
     return this.withLock(input.conversationId, async () => {
-      const fingerprint = JSON.stringify({
+      const fingerprint = JSON.stringify(canonicalize({
         actorId,
         locale: input.locale,
         userMessage: input.userMessage,
+        messageRole: input.messageRole ?? 'USER',
         attachments: input.attachments,
         specialistId: input.specialistId ?? null,
         metadata: input.metadata ?? null,
-      });
+      }));
       const previous = await this.store.getReceipt<TResult>(
         input.conversationId,
         input.commandId,
@@ -55,7 +69,9 @@ export class ConversationCore {
         throw new Error('CONVERSATION_NOT_ACTIVE');
       }
 
-      const result = await handler();
+      // Discovery has its own command receipts. Other external side effects are
+      // not atomic with this store commit; durable orchestration needs an outbox.
+      const result = await handler({ conversation: current ? structuredClone(current) : null });
       if (!result || typeof result.assistantMessage !== 'string') {
         throw new Error('CONVERSATION_INVALID_TURN_RESULT');
       }
