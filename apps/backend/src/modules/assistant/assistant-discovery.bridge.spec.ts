@@ -5,6 +5,7 @@ import { DiscoverySessionStore } from '../discovery/domain/discovery-session.sto
 import type { AssistantTurn } from './assistant-routing.service.js';
 
 function setup(session: any = null) {
+  const receipts = new Map<string, any>();
   const execute = vi.fn(async (command: any) => ({
     state: {
       sessionId: 'conversation-1',
@@ -26,7 +27,11 @@ function setup(session: any = null) {
   }));
   const bridge = new AssistantDiscoveryBridge(
     { execute } as unknown as DiscoveryConversationEngine,
-    { get: vi.fn().mockReturnValue(session) } as unknown as DiscoverySessionStore,
+    {
+      get: vi.fn().mockReturnValue(session),
+      getReceipt: vi.fn((sessionId: string, commandId: string) => receipts.get(JSON.stringify([sessionId, commandId])) ?? null),
+      saveReceipt: vi.fn((sessionId: string, receipt: any) => receipts.set(JSON.stringify([sessionId, receipt.commandId]), structuredClone(receipt))),
+    } as unknown as DiscoverySessionStore,
   );
   const input = {
     conversationId: 'conversation-1',
@@ -59,6 +64,20 @@ describe('AssistantDiscoveryBridge', () => {
     expect(execute.mock.calls[0][0].type).toBe('START');
     expect(execute.mock.calls[0][0].actorId).toBe('actor-1');
     expect(result.assistantMessage).toBe('سلام');
+  });
+
+  it('replays the complete bridge turn when the outer conversation commit is retried', async () => {
+    const { bridge, execute, input, baseTurn } = setup();
+    const first = await bridge.execute(input, baseTurn);
+    const replay = await bridge.execute(input, baseTurn);
+    expect(replay).toEqual(first);
+    expect(execute).toHaveBeenCalledOnce();
+  });
+
+  it('rejects a bridge command ID reused with a different message', async () => {
+    const { bridge, input, baseTurn } = setup();
+    await bridge.execute(input, baseTurn);
+    await expect(bridge.execute({ ...input, message: 'متن متفاوت' }, baseTurn)).rejects.toThrow('DISCOVERY_BRIDGE_COMMAND_ID_CONFLICT');
   });
 
   it('records a non-greeting first message as the initial intent answer', async () => {

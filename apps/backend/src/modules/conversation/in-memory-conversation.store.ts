@@ -40,6 +40,6 @@ export class InMemoryConversationStore extends ConversationStore {
   }
 
   private key(conversationId: string, commandId: string): string {
-    return `${conversationId}:${commandId}`;
+    return JSON.stringify([conversationId, commandId]);
   }
 }
