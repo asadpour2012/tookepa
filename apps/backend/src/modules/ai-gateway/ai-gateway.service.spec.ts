@@ -3,6 +3,8 @@ import type { AiGatewayConfiguration, AiProviderAdapter, AiProviderId, AiTextGen
 import { AiCapabilityRouter } from './ai-capability.router.js';
 import { AiGatewayService } from './ai-gateway.service.js';
 import { AiProviderCircuitBreaker } from './ai-provider-circuit-breaker.js';
+import { AiProviderRegistry } from './ai-provider.registry.js';
+import { AiProviderRateLimiter } from './ai-provider-rate-limiter.js';
 import { AiGatewayPolicyError, AiProviderError } from './ai-gateway.errors.js';
 
 const request: AiTextGenerationRequest = {
@@ -39,8 +41,8 @@ function createGateway(primary: AiProviderAdapter, secondary: AiProviderAdapter,
     cfg,
     new AiCapabilityRouter(cfg),
     new AiProviderCircuitBreaker(cfg.circuitFailureThreshold, cfg.circuitResetMs),
-    primary,
-    secondary,
+    new AiProviderRegistry(primary, secondary),
+    new AiProviderRateLimiter(cfg.maxConcurrentRequests, cfg.maxRequestsPerMinute),
   );
 }
 
