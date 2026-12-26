@@ -30,7 +30,7 @@ function selectedProviders() {
   const index = process.argv.indexOf('--provider');
   const selected = index >= 0 ? process.argv[index + 1] : 'both';
   if (selected === 'both') return Object.keys(PROVIDERS);
-  if (selected in PROVIDERS) return [selected];
+  if (Object.hasOwn(PROVIDERS, selected)) return [selected];
   throw new Error('Usage: npm run ai:smoke -- [--provider avalai|gapgpt|both]');
 }
 
@@ -41,6 +41,9 @@ function resolveBaseUrl(raw, fallback, envName) {
     parsed = new URL(value);
   } catch {
     throw new Error(envName + '_INVALID_URL');
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error(envName + '_URL_CONTAINS_UNSUPPORTED_COMPONENTS');
   }
   if (
     parsed.protocol !== 'https:' &&
@@ -53,7 +56,7 @@ function resolveBaseUrl(raw, fallback, envName) {
 
 async function smokeTest(providerId) {
   const config = PROVIDERS[providerId];
-  const apiKey = process.env[config.key];
+  const apiKey = process.env[config.key]?.trim();
   if (!apiKey) {
     return { provider: providerId, ok: false, reason: 'MISSING_API_KEY' };
   }
