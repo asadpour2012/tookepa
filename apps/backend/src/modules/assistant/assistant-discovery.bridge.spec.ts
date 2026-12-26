@@ -31,6 +31,7 @@ function setup(session: any = null) {
       get: vi.fn().mockReturnValue(session),
       getReceipt: vi.fn((sessionId: string, commandId: string) => receipts.get(JSON.stringify([sessionId, commandId])) ?? null),
       saveReceipt: vi.fn((sessionId: string, receipt: any) => receipts.set(JSON.stringify([sessionId, receipt.commandId]), structuredClone(receipt))),
+      withTransaction: vi.fn(async (_sessionId: string, operation: () => Promise<unknown>) => operation()),
     } as unknown as DiscoverySessionStore,
   );
   const input = {

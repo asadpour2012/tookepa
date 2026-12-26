@@ -91,15 +91,24 @@ export class AssistantDiscoveryBridge {
   ) {}
 
   async execute(input: AssistantDiscoveryTurnInput, baseTurn: AssistantTurn): Promise<AssistantTurn> {
-    const fingerprint = JSON.stringify({ input, baseTurn });
-    const previous = this.sessions.getReceipt<AssistantTurn>(input.conversationId, input.commandId);
-    if (previous) {
-      if (previous.fingerprint !== fingerprint) throw new Error('DISCOVERY_BRIDGE_COMMAND_ID_CONFLICT');
-      return structuredClone(previous.result);
-    }
-    const result = await this.executeOnce(input, baseTurn);
-    this.sessions.saveReceipt(input.conversationId, { commandId: input.commandId, fingerprint, result: structuredClone(result) });
-    return result;
+    // A bridge turn may issue multiple Discovery commands. Keep the whole
+    // sequence and its bridge receipt inside one isolated session transaction.
+    return this.sessions.withTransaction(input.conversationId, async () => {
+      const fingerprint = JSON.stringify({ input, baseTurn });
+      const previous = this.sessions.getReceipt<AssistantTurn>(input.conversationId, input.commandId);
+      if (previous) {
+        if (previous.fingerprint !== fingerprint) throw new Error('DISCOVERY_BRIDGE_COMMAND_ID_CONFLICT');
+        return structuredClone(previous.result);
+      }
+
+      const result = await this.executeOnce(input, baseTurn);
+      this.sessions.saveReceipt(input.conversationId, {
+        commandId: input.commandId,
+        fingerprint,
+        result: structuredClone(result),
+      });
+      return result;
+    });
   }
 
   private async executeOnce(input: AssistantDiscoveryTurnInput, baseTurn: AssistantTurn): Promise<AssistantTurn> {
@@ -216,7 +225,7 @@ export class AssistantDiscoveryBridge {
   }
 
   private command(commandId: string, suffix: string): string {
-    return `${commandId}:${suffix}`;
+    return commandId + ':' + suffix;
   }
 
   private matches(
