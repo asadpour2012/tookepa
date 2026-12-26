@@ -10,6 +10,8 @@ Design proposal only. This document records the current implementation, target b
 - Upload uses Nest FileInterceptor and receives the complete file as a Buffer before writing it. The current per-file limit is 12 MiB.
 - Metadata contains the attachment ID, sanitized display name, declared MIME type, size, kind, extension, owner ID, conversation ID, SHA-256 hash of the bearer capability, and a fixed 24-hour expiry.
 - Download and chat attachment resolution validate the capability, owner scope, conversation scope, expiry, and metadata shape. The capability is sent in headers for download, not in the URL query.
+- The upload controller validates that conversationId is present but does not currently ask ConversationCore to authorize that actor for the conversation before writing the attachment. An authenticated user can therefore create an attachment bound to an arbitrary conversation ID; a later chat turn should reject a mismatched actor, leaving an orphaned attachment until expiry/revocation.
+- The download route uses OptionalJwtAuthGuard. When no JWT is present, the controller passes ownerId as undefined and the store skips the owner comparison; possession of the capability and conversation ID is therefore sufficient even when metadata ownerId belongs to an authenticated account. This may be an intentional bearer-capability policy, but it is not equivalent to mandatory account-owner authentication and must be explicitly decided before production rollout.
 - Revocation removes the data and metadata files after the same checks.
 - The accepted MIME type is selected from an allowlist supplied by the upload request. The current store does not inspect file magic bytes or run malware scanning.
 - Expired attachments are denied, but there is no scheduled physical cleanup for expired files. Revocation is the only explicit immediate file deletion path.
@@ -90,6 +92,8 @@ Database and object storage do not share an atomic transaction. The implementati
 
 - Resolve attachment IDs through the metadata repository and verify owner, conversation, capability hash, expiry, revocation state, and AVAILABLE/scan state on every use.
 - For authenticated requests, derive owner identity only from the verified JWT. For guests, use a high-entropy guest-session identity/capability rather than treating a client-chosen conversation ID as a secret.
+- Before rollout, explicitly decide whether account-owned attachments require a valid JWT on every download/revoke request or whether the capability alone is intentionally sufficient. If JWT is required for account-owned records, reject unauthenticated access based on the persisted owner type; do not infer guest ownership from a missing JWT.
+- Authorize the actor against the authoritative conversation record before accepting an upload, not only later when the chat turn is executed. Persist and enforce the owner/conversation relation consistently across upload, chat use, download, and revocation.
 - Keep capability material out of URLs, logs, analytics, exception messages, and model prompts.
 - Stream the private object only after authorization. Define and test the behavior of an already-started download when revocation occurs.
 
