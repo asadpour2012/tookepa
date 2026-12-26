@@ -1905,6 +1905,6 @@
 
 **مرز اجزا:** AI Orchestrator، Context/Memory، Capability/Provider Router، Specialist Router، Multimodal Pipeline، Knowledge/Retrieval، Safety/Validation و Evaluation اجزای افقی مشترک‌اند و جایگزین هفت ماژول محصول نیستند. Capability Routing از Specialist Routing مستقل باقی می‌ماند.
 
-**مرجع جزئیات:** TOOKEPA_INTELLIGENCE_ENGINE.md سند مکمل مرجع این تصمیم است؛ TOOKEPA_AI_ARCHITECTURE.md نسخه 1.5 و TOOKEPA_AI_EXECUTION_PLAN.md نسخه 1.3 با آن هم‌راستا شده‌اند.
+**مرجع جزئیات:** TOOKEPA_INTELLIGENCE_ENGINE.md سند مکمل مرجع این تصمیم است؛ TOOKEPA_AI_ARCHITECTURE.md نسخه 1.6 و TOOKEPA_AI_EXECUTION_PLAN.md نسخه 1.3 با آن هم‌راستا شده‌اند.
 
 **محدودیت مجوز:** این ثبت مستنداتی مجوز تغییر کد اجرایی، API، قرارداد Prisma، Migration، دیتابیس، dependency، Provider، خرید سرویس یا ارسال داده کاربران نیست. هر یک نیازمند بررسی و تأیید مستقل است.
