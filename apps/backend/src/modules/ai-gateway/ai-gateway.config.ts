@@ -21,8 +21,8 @@ function optionalNonNegativeNumber(name: string): number | undefined {
   return value;
 }
 
-function enabled(name: string): boolean {
-  const value = (process.env[name] ?? 'false').trim().toLowerCase();
+function enabled(name: string, fallback = false): boolean {
+  const value = (process.env[name] ?? String(fallback)).trim().toLowerCase();
   if (value !== 'true' && value !== 'false') {
     throw new Error(`${name} must be true or false`);
   }
@@ -87,7 +87,7 @@ export function loadAiGatewayConfiguration(): AiGatewayConfiguration {
     enabled: gatewayEnabled,
     primary,
     secondary,
-    failoverEnabled: enabled('AI_PROVIDER_FAILOVER_ENABLED'),
+    failoverEnabled: enabled('AI_PROVIDER_FAILOVER_ENABLED', true),
     maxAttempts,
     requestTimeoutMs: timeout,
     circuitFailureThreshold: positiveInteger('AI_PROVIDER_CIRCUIT_FAILURE_THRESHOLD', 3, 20),
