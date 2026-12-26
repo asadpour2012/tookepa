@@ -1835,7 +1835,7 @@
 - `TOOKEPA_INITIAL_DISCOVERY_UX_SPECIFICATION.md`: سند مکمل طراحی تجربه کاربری و متن‌های پیشنهادی مکالمه؛ نسخه 0.2 در تاریخ 2026-12-23 با تأیید محصولی کاربر، در وضعیت `APPROVED — PRODUCT / UX SPECIFICATION` قرار دارد. این تأیید شامل جریان تجربه و متن‌های UX سند است و مجوز تغییر کد، API، Prisma، Migration یا دیتابیس نیست.
 - `TOOKEPA_INITIAL_DISCOVERY_SCENARIO_VALIDATION.md`: گزارش بازبینی G2؛ سناریوهای محصولی SV-01 تا SV-12 با تأیید بنیان‌گذار در تاریخ 2026-12-23 تصویب شدند و مبنای ورود به G3 هستند. گزارش هنوز در working tree محلی و خارج از Git tracking است و باید در چرخه ثبت Git مدیریت شود. اجرای T-01 تا T-28 همچنان انجام نشده و وضعیت آن‌ها `NOT_RUN` است؛ این تأیید محصولی، اجرای آزمون یا تأیید فنی محسوب نمی‌شود.
 - `TOOKEPA_AI_ARCHITECTURE.md`: مرجع معماری هدف موتور AI، Gateway، Hybrid Routing/Failover، Provider Adapters، چهار ستون الزامی نسخه نخست، Specialistها، حافظه و کنترل‌های ایمنی. نسخه 1.4 در 2026-12-25 با تصمیم Hybrid/Multimodal هم‌راستا شده است.
-- `TOOKEPA_AI_EXECUTION_PLAN.md`: برنامه اجرایی مکمل معماری؛ نسخه 1.3 با الزام چهار ستون عملیاتی در نسخه نخست، مرز هفت ماژول محصول، چرخه برنامه ۹۰ روزه، شواهد وضعیت فعلی، شکاف‌ها، معیارهای پذیرش، آزمون‌ها و دروازه‌های Go/No-Go. این سند مجوز تغییر کد/API/Prisma/Migration/DB نیست.
+- `TOOKEPA_AI_EXECUTION_PLAN.md`: برنامه اجرایی مکمل معماری؛ نسخه 1.4 با الزام چهار ستون عملیاتی در نسخه نخست، مرز هفت ماژول محصول، چرخه برنامه ۹۰ روزه، شواهد وضعیت فعلی، شکاف‌ها، معیارهای پذیرش، آزمون‌ها و دروازه‌های Go/No-Go. این سند مجوز تغییر کد/API/Prisma/Migration/DB نیست.
 - `TOOKEPA_INTELLIGENCE_ENGINE.md`: مرجع مکمل هفت ماژول محصولی User Intelligence، Goal Engine، Planning Engine، Task Manager، Progress Intelligence، Adaptive Coach و Conversation Manager؛ شامل مرزبندی با AI Gateway و اجزای افقی، مالکیت Node.js/TypeScript، جایگاه مشروط Python، جریان برنامه رشد ۹۰ روزه، قراردادهای مفهومی و معیارهای پذیرش. این سند مجوز تغییر کد/API/Prisma/Migration/DB نیست.
 
 سند گفت‌وگوی آغازین، جزئیات اجرایی تجربه را نگهداری می‌کند و Section 37 مرجع تصمیم‌های کلان باقی می‌ماند. پیشنهادهای تأییدنشده این سند نباید به‌عنوان الزام قطعی یا مجوز تغییر کد، API، Prisma، Migration یا دیتابیس تلقی شوند.
@@ -1905,6 +1905,6 @@
 
 **مرز اجزا:** AI Orchestrator، Context/Memory، Capability/Provider Router، Specialist Router، Multimodal Pipeline، Knowledge/Retrieval، Safety/Validation و Evaluation اجزای افقی مشترک‌اند و جایگزین هفت ماژول محصول نیستند. Capability Routing از Specialist Routing مستقل باقی می‌ماند.
 
-**مرجع جزئیات:** TOOKEPA_INTELLIGENCE_ENGINE.md سند مکمل مرجع این تصمیم است؛ TOOKEPA_AI_ARCHITECTURE.md نسخه 1.6 و TOOKEPA_AI_EXECUTION_PLAN.md نسخه 1.3 با آن هم‌راستا شده‌اند.
+**مرجع جزئیات:** TOOKEPA_INTELLIGENCE_ENGINE.md سند مکمل مرجع این تصمیم است؛ TOOKEPA_AI_ARCHITECTURE.md نسخه 1.6 و TOOKEPA_AI_EXECUTION_PLAN.md نسخه 1.4 با آن هم‌راستا شده‌اند.
 
 **محدودیت مجوز:** این ثبت مستنداتی مجوز تغییر کد اجرایی، API، قرارداد Prisma، Migration، دیتابیس، dependency، Provider، خرید سرویس یا ارسال داده کاربران نیست. هر یک نیازمند بررسی و تأیید مستقل است.

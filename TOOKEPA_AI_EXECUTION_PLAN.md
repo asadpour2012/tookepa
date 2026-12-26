@@ -2,7 +2,7 @@
 ## Hybrid Routing, Controlled Failover & Multimodal Conversation
 
 - شناسه: TKP-AI-PLAN-001
-- نسخه: 1.3
+- نسخه: 1.4
 - تاریخ: 2026-12-26
 - وضعیت: برنامه اجرایی مبتنی بر تصمیم معماری تأییدشده
 - مرجع معماری: `TOOKEPA_AI_ARCHITECTURE.md`
