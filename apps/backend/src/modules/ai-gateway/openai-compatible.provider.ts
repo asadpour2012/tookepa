@@ -22,10 +22,11 @@ export class OpenAiCompatibleProvider implements AiProviderAdapter {
   readonly model: string;
   readonly capabilities = {
     capabilities: ['text.generate', 'text.chat'] as const,
-    locales: ['fa', 'en', 'ar', 'zh'] as const,
-    // Both endpoints are configured as text candidates only. Other modalities
-    // require independent provider/model acceptance tests before registration.
-    approved: config.textCapabilityApproved,
+    locales: ['fa'] as const,
+    // Current quality approval is intentionally limited to the Report task.
+    // Assistant/Discovery remain blocked until their own privacy and quality gates pass.
+    approved: this.config.textCapabilityApproved,
+    approvedTasks: ['report.generate'] as const,
   };
 
   constructor(
@@ -35,6 +36,7 @@ export class OpenAiCompatibleProvider implements AiProviderAdapter {
   ) {
     this.logger = new Logger(`AiProvider:${id}`);
     this.model = config.model;
+    this.configured = Boolean(config.apiKey);
   }
 
   async generateText(request: AiTextGenerationRequest, timeoutMs: number) {
