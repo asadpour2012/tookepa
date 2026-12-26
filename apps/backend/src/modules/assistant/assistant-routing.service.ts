@@ -8,6 +8,11 @@ export type AssistantExpertId =
   | 'discovery-female';
 export type AssistantRoute = 'GENERAL' | 'DISCOVERY' | 'CLARIFY';
 
+export interface AssistantConversationContext {
+  specialistId: string | null;
+  recentMessages: Array<{ role: 'USER' | 'ASSISTANT'; content: string }>;
+}
+
 export interface AssistantTurn {
   conversationId: string;
   conversationKind: 'EXPERT';
@@ -113,6 +118,7 @@ export class AssistantRoutingService {
     conversationId: string,
     selectedExpertId: AssistantExpertId,
     attachments: StoredAssistantAttachment[] = [],
+    context?: AssistantConversationContext,
   ): AssistantTurn {
     const normalized = message.trim().toLocaleLowerCase();
 
@@ -123,9 +129,18 @@ export class AssistantRoutingService {
     const discoveryMatch = DISCOVERY_TERMS[locale].some((term) =>
       normalized.includes(term.toLocaleLowerCase()),
     );
-    const generalMatch = GENERAL_TERMS[locale].some((term) =>
-      normalized.includes(term.toLocaleLowerCase()),
-    );
+    const generalMatch = GENERAL_TERMS[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
+    const followUps: Record<AssistantLocale, string[]> = {
+      fa: ['بیشتر بگو', 'ادامه بده', 'چرا', 'چطور', 'مثال بزن', 'منظورت', 'این موضوع', 'همین', 'بله', 'آره'],
+      en: ['tell me more', 'continue', 'why', 'how', 'give an example', 'what do you mean', 'that topic', 'yes'],
+      ar: ['أخبرني المزيد', 'تابع', 'لماذا', 'كيف', 'أعطني مثالاً', 'ماذا تقصد', 'نعم'],
+      zh: ['继续说', '多说一点', '为什么', '怎么做', '举个例子', '你的意思', '是的'],
+    };
+    const contextualFollowUp =
+      context !== undefined &&
+      (context.specialistId === 'discovery-male' || context.specialistId === 'discovery-female') &&
+      context.recentMessages.some((item) => item.role === 'ASSISTANT') &&
+      followUps[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
 
     const ambiguous = discoveryMatch && generalMatch;
     const needsSpecialistChoice =
@@ -140,6 +155,9 @@ export class AssistantRoutingService {
     } else if (generalMatch) {
       route = 'GENERAL';
       expertId = 'general';
+    } else if (discoveryMatch || contextualFollowUp) {
+      route = 'DISCOVERY';
+      expertId = contextualFollowUp && context ? context.specialistId as AssistantExpertId : selectedExpertId;
     } else if (selectedExpertId !== 'general') {
       route = 'DISCOVERY';
       expertId = selectedExpertId;

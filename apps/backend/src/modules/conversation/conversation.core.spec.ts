@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ConversationCore } from './conversation.core.js';
 import { InMemoryConversationStore } from './in-memory-conversation.store.js';
+import type { ConversationTurnContext } from './conversation.types.js';
 
 function setup() {
   const store = new InMemoryConversationStore();
@@ -41,6 +42,22 @@ describe('ConversationCore', () => {
     const first = await core.executeTurn(input, handler);
     const second = await core.executeTurn(input, handler);
     expect(second).toEqual(first);
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
+  it('passes the locked conversation snapshot to the handler', async () => {
+    const { core, input, handler } = setup();
+    await core.executeTurn(input, handler);
+    const next = vi.fn(async ({ conversation }: ConversationTurnContext) => ({ conversationId: input.conversationId, assistantMessage: `version-${conversation?.version}` }));
+    const result = await core.executeTurn({ ...input, commandId: 'command-2' }, next);
+    expect(result.assistantMessage).toBe('version-1');
+  });
+
+  it('canonicalizes nested object key order for idempotency fingerprints', async () => {
+    const { core, input, handler } = setup();
+    await core.executeTurn({ ...input, metadata: { z: 1, a: { y: 2, b: 3 } } }, handler);
+    const replay = await core.executeTurn({ ...input, metadata: { a: { b: 3, y: 2 }, z: 1 } }, handler);
+    expect(replay.assistantMessage).toBe('سلام، خوش آمدی');
     expect(handler).toHaveBeenCalledOnce();
   });
 

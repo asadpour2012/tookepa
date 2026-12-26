@@ -9,6 +9,7 @@ import {
   HttpCode,
   Param,
   Post,
+  Query,
   Req,
   StreamableFile,
   UploadedFile,
@@ -72,6 +73,7 @@ export class AssistantController {
       'conversationId',
       'expertId',
       'attachmentIds',
+      'attachmentTokens',
     ];
 
     if (Object.keys(input).some((key) => !allowed.includes(key))) {
@@ -127,9 +129,19 @@ export class AssistantController {
       throw new BadRequestException('ASSISTANT_INVALID_ATTACHMENTS');
     }
 
+    // Establish the trusted actor before resolving user-owned attachments.
+    const actorId = request.user?.userId || `guest:${conversationId}`;
+    const attachmentTokens = input.attachmentTokens ?? {};
+    if (
+      !attachmentTokens || typeof attachmentTokens !== 'object' || Array.isArray(attachmentTokens) ||
+      Object.keys(attachmentTokens).length !== (attachmentIds as string[]).length ||
+      Object.keys(attachmentTokens).some((id) => !(attachmentIds as string[]).includes(id)) ||
+      (attachmentIds as string[]).some((id) => typeof (attachmentTokens as Record<string, unknown>)[id] !== 'string')
+    ) throw new BadRequestException('ASSISTANT_INVALID_ATTACHMENT_TOKENS');
+
     const attachments = await Promise.all(
       (attachmentIds as string[]).map(async (id) => {
-        const stored = await this.media.get(id);
+        const stored = await this.media.get(id, (attachmentTokens as Record<string, string>)[id], actorId);
         return stored.attachment;
       }),
     );
@@ -149,12 +161,6 @@ export class AssistantController {
 
     const commandId = idempotencyKey?.trim() || randomUUID();
 
-    // Authenticated actors are identified only by the validated JWT.
-    // For guests, the unguessable conversation ID acts as a per-conversation
-    // capability; no identity is accepted from the request body.
-    const actorId =
-      request.user?.userId || `guest:${conversationId}`;
-
     try {
       return await this.conversation.executeTurn<AssistantTurn>(
         {
@@ -167,13 +173,17 @@ export class AssistantController {
           messageRole: 'USER',
           attachments,
         },
-        async () => {
+        async ({ conversation }) => {
           const routed = this.routing.route(
             message,
             locale as AssistantLocale,
             conversationId,
             expertId as AssistantExpertId,
             attachments,
+            conversation ? {
+              specialistId: conversation.specialistId,
+              recentMessages: conversation.messages.slice(-12).map(({ role, content }) => ({ role, content })),
+            } : undefined,
           );
 
           if (routed.route === 'DISCOVERY' && request.user?.userId) {
@@ -203,7 +213,9 @@ export class AssistantController {
 
       if (
         error.message === 'CONVERSATION_NOT_ACTIVE' ||
-        error.message === 'CONVERSATION_COMMAND_ID_CONFLICT'
+        error.message === 'CONVERSATION_COMMAND_ID_CONFLICT' ||
+        error.message === 'CONVERSATION_VERSION_CONFLICT' ||
+        error.message === 'DISCOVERY_BRIDGE_COMMAND_ID_CONFLICT'
       ) {
         throw new ConflictException(error.message);
       }
@@ -219,18 +231,28 @@ export class AssistantController {
       limits: { fileSize: 12 * 1024 * 1024 },
     }),
   )
+  @UseGuards(OptionalJwtAuthGuard)
   upload(
     @UploadedFile() file: AssistantUploadFile | undefined,
+    @Req() request: AssistantRequest,
+    @Body('conversationId') conversationId?: string,
   ) {
-    if (!file) {
-      throw new BadRequestException('ASSISTANT_FILE_REQUIRED');
+    if (!file) throw new BadRequestException('ASSISTANT_FILE_REQUIRED');
+    if (!request.user?.userId && (typeof conversationId !== 'string' || !conversationId.trim() || conversationId.length > 128)) {
+      throw new BadRequestException('ASSISTANT_ATTACHMENT_OWNER_REQUIRED');
     }
-    return this.media.save(file);
+    const ownerId = request.user?.userId || `guest:${conversationId}`;
+    return this.media.save(file, ownerId);
   }
 
   @Get('attachments/:id')
-  async download(@Param('id') id: string) {
-    const stored = await this.media.get(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  async download(
+    @Param('id') id: string,
+    @Query('token') token: string | undefined,
+    @Req() request: AssistantRequest,
+  ) {
+    const stored = await this.media.get(id, token || '', request.user?.userId);
     return new StreamableFile(createReadStream(stored.path), {
       type: stored.attachment.mimeType,
       disposition: `attachment; filename*=UTF-8''${encodeURIComponent(stored.attachment.name)}`,

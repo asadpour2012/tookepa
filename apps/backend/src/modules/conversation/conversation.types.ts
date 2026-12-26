@@ -30,6 +30,11 @@ export interface ConversationAggregate {
   updatedAt: string;
 }
 
+export interface ConversationTurnContext {
+  /** Snapshot read while this turn owns the conversation lock. */
+  conversation: ConversationAggregate | null;
+}
+
 export interface ConversationReceipt<T = unknown> {
   commandId: string;
   fingerprint: string;
@@ -54,4 +59,4 @@ export interface ConversationTurnResponse {
 }
 
 export type ConversationTurnHandler<TResult extends ConversationTurnResponse> =
-  () => Promise<TResult> | TResult;
+  (context: ConversationTurnContext) => Promise<TResult> | TResult;

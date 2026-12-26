@@ -59,7 +59,7 @@ export class DiscoverySessionRepository extends DiscoverySessionStore {
   }
 
   private receiptKey(sessionId: string, commandId: string): string {
-    return `${sessionId}:${commandId}`;
+    return JSON.stringify([sessionId, commandId]);
   }
 
   private cloneAggregate(
