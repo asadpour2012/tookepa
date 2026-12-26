@@ -20,6 +20,7 @@ function createController() {
     { route } as never,
     { get: vi.fn(), save: vi.fn() } as never,
     { executeTurn } as never,
+    { execute: vi.fn() } as never,
   );
   return { controller, route, executeTurn };
 }
