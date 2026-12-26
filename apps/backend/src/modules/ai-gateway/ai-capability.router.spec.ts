@@ -14,7 +14,8 @@ function adapter(id: AiProviderId, approved = true, capabilities: readonly ('tex
   return {
     id,
     model: 'gpt-6.1-terra',
-    capabilities: { approved, capabilities, locales: ['fa', 'en'] },
+    configured: true,
+    capabilities: { approved, capabilities, locales: ['fa', 'en'], approvedTasks: ['report.generate'] },
     generateText: async () => ({
       text: 'ok',
       provider: id,
@@ -27,7 +28,7 @@ function adapter(id: AiProviderId, approved = true, capabilities: readonly ('tex
 describe('AiCapabilityRouter', () => {
   it('orders approved primary and secondary providers', () => {
     const router = new AiCapabilityRouter(config);
-    expect(router.route('report.generate', 'text.generate', {
+    expect(router.route('report.generate', 'text.generate', 'fa', {
       avalai: adapter('avalai'),
       gapgpt: adapter('gapgpt'),
     })).toEqual(['avalai', 'gapgpt']);
