@@ -144,9 +144,26 @@ function createHarness() {
 
       return wallet;
     }),
+    where(filter: Record<string, unknown>) {
+      const builder = {
+        forUpdate: vi.fn(() => builder),
+        first: vi.fn(async () =>
+          state.wallets.find((row) => matches(row, filter)) ?? null,
+        ),
+      };
+
+      return builder;
+    },
   };
 
   const walletTransactionCollection = {
+    where(filter: Record<string, unknown>) {
+      return {
+        first: vi.fn(async () =>
+          state.walletTransactions.find((row) => matches(row, filter)) ?? null,
+        ),
+      };
+    },
     create: vi.fn(async (data: {
       walletId: string;
       type: 'CREDIT';
