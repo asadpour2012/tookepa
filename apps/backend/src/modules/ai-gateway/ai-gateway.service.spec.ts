@@ -24,6 +24,8 @@ const config = {
   requestTimeoutMs: 1000,
   circuitFailureThreshold: 2,
   circuitResetMs: 100,
+  maxConcurrentRequests: 5,
+  maxRequestsPerMinute: 60,
 } as AiGatewayConfiguration;
 
 function provider(id: AiProviderId, generateText: AiProviderAdapter['generateText']): AiProviderAdapter {
