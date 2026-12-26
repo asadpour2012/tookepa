@@ -22,13 +22,14 @@ export class ConversationCore {
     if (!input.conversationId?.trim() || !input.commandId?.trim()) {
       throw new Error('CONVERSATION_COMMAND_IDENTITY_REQUIRED');
     }
-    if (!input.actorId?.trim()) {
+    const actorId = input.actorId;
+    if (!actorId?.trim()) {
       throw new Error('CONVERSATION_ACTOR_REQUIRED');
     }
 
     return this.withLock(input.conversationId, async () => {
       const fingerprint = JSON.stringify({
-        actorId: input.actorId,
+        actorId,
         locale: input.locale,
         userMessage: input.userMessage,
         attachments: input.attachments,
@@ -76,7 +77,7 @@ export class ConversationCore {
       };
       const aggregate: ConversationAggregate = {
         conversationId: input.conversationId,
-        actorId: input.actorId,
+        actorId,
         status: 'ACTIVE',
         version: (current?.version ?? 0) + 1,
         locale: input.locale,
