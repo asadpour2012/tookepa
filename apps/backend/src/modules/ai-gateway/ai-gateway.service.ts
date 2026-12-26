@@ -46,11 +46,13 @@ export class AiGatewayService {
     const candidates = this.router.route(request.task, request.capability, request.locale, this.providers);
     const errors: AiProviderError[] = [];
     let attempts = 0;
+    let failoverReason: string | null = null;
 
     for (const providerId of candidates) {
       if (attempts >= this.config.maxAttempts) break;
       if (!this.circuit.canRequest(providerId)) {
         this.logger.warn(`provider_skipped provider=${providerId} reason=circuit_open task=${request.task}`);
+        failoverReason = failoverReason ?? 'circuit_open';
         continue;
       }
 
@@ -64,17 +66,20 @@ export class AiGatewayService {
         const output = await provider.generateText(request, remainingMs);
         this.circuit.recordSuccess(providerId);
         const latencyMs = Date.now() - attemptStartedAt;
-        const cost = 'estimateCost' in provider && typeof provider.estimateCost === 'function'
+        const cost = output.usageReported &&
+          'estimateCost' in provider &&
+          typeof provider.estimateCost === 'function'
           ? provider.estimateCost(output.usage.inputTokens, output.usage.outputTokens)
           : null;
         const failoverUsed = providerId !== this.config.primary;
 
         this.logger.log(
-          `generation_succeeded correlationId=${correlationId} task=${request.task} capability=${request.capability} provider=${providerId} model=${output.model} latencyMs=${latencyMs} attempts=${attempts} totalTokens=${output.usage.totalTokens} failover=${failoverUsed} estimatedCostUsd=${cost ?? 'unknown'}`,
+          `generation_succeeded correlationId=${correlationId} task=${request.task} capability=${request.capability} provider=${providerId} model=${output.model} latencyMs=${latencyMs} attempts=${attempts} totalTokens=${output.usage.totalTokens} usageReported=${output.usageReported} failover=${failoverUsed} failoverReason=${failoverReason ?? 'none'} estimatedCostUsd=${cost ?? 'unknown'}`,
         );
 
         return {
           ...output,
+          failoverReason,
           latencyMs,
           attempts,
           failoverUsed,
@@ -86,6 +91,7 @@ export class AiGatewayService {
           ? error
           : new AiProviderError('Provider failed with an unclassified error', providerId, 'unknown');
         errors.push(normalized);
+        failoverReason = normalized.kind;
         if (normalized.failoverEligible) this.circuit.recordFailure(providerId);
         else this.circuit.recordSuccess(providerId);
 
@@ -106,7 +112,7 @@ export class AiGatewayService {
         last.providerCode,
       );
     }
-    throw new AiGatewayPolicyError('AI_NO_PROVIDER_AVAILABLE_WITHIN_DEADLINE');
+    throw new AiGatewayPolicyError('AI_NO_PROVIDER_AVAILABLE');
   }
 
   // This is local configuration/circuit state, not an upstream health probe.
