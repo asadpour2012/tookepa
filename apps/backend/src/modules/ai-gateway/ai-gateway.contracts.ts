@@ -46,9 +46,11 @@ export interface AiTextGenerationResult {
   provider: AiProviderId;
   model: string;
   usage: AiUsage;
+  usageReported: boolean;
   latencyMs: number;
   attempts: number;
   failoverUsed: boolean;
+  failoverReason: string | null;
   correlationId: string;
   estimatedCostUsd: number | null;
 }
