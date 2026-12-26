@@ -271,3 +271,13 @@ P748 برای این موارد تصمیم‌های معماری پیشنهاد�
 | نسخه | تاریخ | شرح |
 |---|---|---|
 | 1.0 | 2026-12-26 | ثبت وضعیت اولیه هشت مرحله، تفکیک دو مسیر، شواهد P742–P748 و برنامه ممیزی جامع جاری |
+
+## 9. تصمیم Providerهای اولیه
+
+- Provider اصلی منتخب: AvalAI.
+- Provider پشتیبان منتخب: GapGPT.
+- مدل اولیه برای آزمون هر دو: `gpt-6.1-terra`؛ پشتیبانی و کیفیت آن هنوز باید در هر حساب/route تأیید شود.
+- وضعیت فعلی کد در ممیزی: AvalAI/Mock فقط در Report-specific module؛ Adapter مربوط به GapGPT و Gateway عمومی در snapshot ممیزی‌شده مشاهده نشد.
+- Failover عملیاتی تا تکمیل Adapterها، contract tests، آزمون زنده synthetic و quality/policy gate تأییدشده محسوب نمی‌شود.
+
+مرجع جزئیات و مراحل اجرا: `docs/ai-engine/AI-DUAL-PROVIDER-DECISION-2026-12-26.md`.
