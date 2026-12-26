@@ -43,7 +43,7 @@ export class AiGatewayService {
       request.deadlineMs ?? this.config.requestTimeoutMs,
       this.config.requestTimeoutMs,
     );
-    const candidates = this.router.route(request.task, request.capability, this.providers);
+    const candidates = this.router.route(request.task, request.capability, request.locale, this.providers);
     const errors: AiProviderError[] = [];
     let attempts = 0;
 
@@ -113,11 +113,11 @@ export class AiGatewayService {
     return {
       avalai: {
         ...this.circuit.snapshot('avalai'),
-        configured: Boolean(this.providers.avalai),
+        configured: this.providers.avalai.configured,
       },
       gapgpt: {
         ...this.circuit.snapshot('gapgpt'),
-        configured: Boolean(this.providers.gapgpt),
+        configured: this.providers.gapgpt.configured,
       },
     };
   }
