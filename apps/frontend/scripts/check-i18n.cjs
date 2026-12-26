@@ -171,8 +171,11 @@ for (const [section, node] of properties(fa) || []) {
 }
 const warningBaselineFile = path.join(__dirname, 'i18n-warning-baseline.json');
 const updateWarningBaseline = process.argv.includes('--update-warning-baseline');
+const pruneWarningBaseline = process.argv.includes('--prune-warning-baseline');
 
-if (updateWarningBaseline) {
+if (updateWarningBaseline && pruneWarningBaseline) {
+  report(errors, warningBaselineFile, 'choose either --update-warning-baseline or --prune-warning-baseline, not both');
+} else if (updateWarningBaseline) {
   if (errors.length === 0) {
     fs.writeFileSync(
       warningBaselineFile,
@@ -193,10 +196,21 @@ if (updateWarningBaseline) {
     }
 
     const knownWarnings = new Set(baseline);
-    const newWarnings = [...new Set(warnings)].filter((warning) => !knownWarnings.has(warning));
+    const currentWarnings = new Set(warnings);
+    const newWarnings = [...currentWarnings].filter((warning) => !knownWarnings.has(warning));
 
     for (const warning of newWarnings) {
       report(errors, warningBaselineFile, 'new localization warning: ' + warning);
+    }
+
+    if (pruneWarningBaseline && errors.length === 0) {
+      const retainedWarnings = [...knownWarnings].filter((warning) => currentWarnings.has(warning)).sort();
+      const removedCount = knownWarnings.size - retainedWarnings.length;
+      fs.writeFileSync(warningBaselineFile, JSON.stringify(retainedWarnings, null, 2) + '\n', 'utf8');
+      console.log(
+        'i18n warning baseline pruned: ' + removedCount +
+        ' stale signature(s) removed; ' + retainedWarnings.length + ' existing warning signature(s) retained'
+      );
     }
   } catch (error) {
     report(errors, warningBaselineFile, 'invalid warning baseline: ' + error.message);
