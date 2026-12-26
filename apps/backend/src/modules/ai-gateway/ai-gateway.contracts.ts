@@ -84,6 +84,7 @@ export interface AiGatewayConfiguration {
     model: string;
     inputCostUsdPer1k?: number;
     outputCostUsdPer1k?: number;
+    textCapabilityApproved: boolean;
   }>;
 }
 
