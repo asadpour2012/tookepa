@@ -52,7 +52,7 @@ describe('AssistantController', () => {
       message: 'Please review this', conversationId: 'guest-conversation',
       attachmentIds: [id], attachmentTokens: { [id]: 'A'.repeat(43) },
     }, {});
-    expect(mediaGet).toHaveBeenCalledWith(id, 'A'.repeat(43), 'guest:guest-conversation');
+    expect(mediaGet).toHaveBeenCalledWith(id, 'A'.repeat(43), 'guest:guest-conversation', 'guest-conversation');
   });
 
   it('requires a conversation capability for guest uploads', async () => {
@@ -60,7 +60,32 @@ describe('AssistantController', () => {
     const file = { buffer: Buffer.from('file'), originalname: 'file.txt', mimetype: 'text/plain', size: 4 };
     expect(() => controller.upload(file, {}, undefined)).toThrow('ASSISTANT_ATTACHMENT_OWNER_REQUIRED');
     await controller.upload(file, {}, 'guest-conversation');
-    expect(mediaSave).toHaveBeenCalledWith(file, 'guest:guest-conversation');
+    expect(mediaSave).toHaveBeenCalledWith(file, 'guest:guest-conversation', 'guest-conversation');
+  });
+
+  it('requires conversation scope for authenticated uploads too', async () => {
+    const { controller, mediaSave } = createController();
+    const file = { buffer: Buffer.from('file'), originalname: 'file.txt', mimetype: 'text/plain', size: 4 };
+    expect(() => controller.upload(file, { user: { userId: 'account-1' } }, undefined))
+      .toThrow('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
+    await controller.upload(file, { user: { userId: 'account-1' } }, 'account-conversation');
+    expect(mediaSave).toHaveBeenCalledWith(file, 'account-1', 'account-conversation');
+  });
+
+  it('downloads attachments using capability and conversation headers, not query tokens', async () => {
+    const { controller, mediaGet } = createController();
+    await controller.download(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-conversation',
+      { user: { userId: 'account-1' } },
+    );
+    expect(mediaGet).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      'A'.repeat(43),
+      'account-1',
+      'account-conversation',
+    );
   });
 
   it('rejects an actor identity supplied in the request body', async () => {
