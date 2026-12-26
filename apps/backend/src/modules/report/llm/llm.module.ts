@@ -1,31 +1,75 @@
-import { Module, Logger } from '@nestjs/common';
+import { Logger, Module } from '@nestjs/common';
 import { MockLlmProvider } from './mock-llm.provider.js';
 import { AvalAiLlmProvider } from './avalai-llm.provider.js';
+import { GapGptLlmProvider } from './gapgpt-llm.provider.js';
+import { FailoverLlmProvider } from './failover-llm.provider.js';
 import { LLM_PROVIDER } from './llm.provider.js';
 import type { LlmProvider } from './llm.provider.js';
 
-/**
- * انتخاب provider بر اساس env (تصمیم ۱۹ — لایه انتزاعی قابل سوئیچ).
- * پیش‌فرض: mock (dev). production: avalai.
- * هرگز کد را به یک واسط گره نزن (خط قرمز ۲۱).
- */
+function resolveProvider(name: string, providers: Record<string, LlmProvider>): LlmProvider {
+  const provider = providers[name];
+  if (!provider) {
+    throw new Error(`Unsupported AI provider "${name}"`);
+  }
+  return provider;
+}
+
 @Module({
   providers: [
     MockLlmProvider,
     AvalAiLlmProvider,
+    GapGptLlmProvider,
     {
       provide: LLM_PROVIDER,
-      useFactory: (mock: MockLlmProvider, avalai: AvalAiLlmProvider): LlmProvider => {
-        const choice = (process.env.LLM_PROVIDER ?? 'mock').toLowerCase();
+      useFactory: (
+        mock: MockLlmProvider,
+        avalai: AvalAiLlmProvider,
+        gapgpt: GapGptLlmProvider,
+      ): LlmProvider => {
         const logger = new Logger('LlmModule');
-        if (choice === 'avalai') {
-          logger.log('LLM_PROVIDER=avalai — using AvalAiLlmProvider');
-          return avalai;
+        const configuredPrimary = process.env.AI_PROVIDER_PRIMARY?.trim().toLowerCase();
+        const legacyChoice = process.env.LLM_PROVIDER?.trim().toLowerCase();
+        const primaryName = configuredPrimary || legacyChoice || 'mock';
+
+        const providers: Record<string, LlmProvider> = {
+          avalai,
+          gapgpt,
+          mock,
+        };
+
+        if (primaryName === 'mock') {
+          logger.log('Using MockLlmProvider');
+          return mock;
         }
-        logger.log('LLM_PROVIDER=mock — using MockLlmProvider (dev)');
-        return mock;
+
+        const primary = resolveProvider(primaryName, providers);
+        const configuredSecondary = process.env.AI_PROVIDER_SECONDARY?.trim().toLowerCase();
+        const secondaryName =
+          configuredSecondary ||
+          (configuredPrimary ? (primaryName === 'avalai' ? 'gapgpt' : 'avalai') : '');
+        const failoverEnabled =
+          (process.env.AI_PROVIDER_FAILOVER_ENABLED ?? 'true').trim().toLowerCase() === 'true';
+
+        if (!failoverEnabled || !secondaryName) {
+          logger.log(`Using ${primaryName} without secondary failover`);
+          return primary;
+        }
+
+        if (secondaryName === primaryName) {
+          throw new Error('AI_PROVIDER_SECONDARY must differ from AI_PROVIDER_PRIMARY');
+        }
+
+        const secondary = resolveProvider(secondaryName, providers);
+        logger.log(`Using ${primaryName} with ${secondaryName} as failover provider`);
+        return new FailoverLlmProvider(
+          primaryName,
+          primary,
+          secondaryName,
+          secondary,
+          true,
+        );
       },
-      inject: [MockLlmProvider, AvalAiLlmProvider],
+      inject: [MockLlmProvider, AvalAiLlmProvider, GapGptLlmProvider],
     },
   ],
   exports: [LLM_PROVIDER],
