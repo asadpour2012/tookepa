@@ -660,7 +660,7 @@ backend/
 
 ### 3.11. وضعیت پیاده‌سازی P749 — Gateway مشترک دو Provider
 
-در شاخه `feature/P749-ai-gateway-runtime`، نخستین پیاده‌سازی اجرایی Gateway عمومی در `apps/backend/src/modules/ai-gateway/` ایجاد شده است. این مرحله شامل قراردادهای Task/Capability، Adapter مشترک Chat Completions برای AvalAI و GapGPT، route eligibility، خطاهای نرمال‌شده، timeout/deadline، Failover حداکثر دو تلاش، Circuit Breaker process-local، token usage، cost estimate اختیاری و telemetry بدون محتوای prompt/response است.
+در شاخه `feature/P749-ai-gateway-runtime`، نخستین پیاده‌سازی اجرایی Gateway عمومی در `apps/backend/src/modules/ai-gateway/` ایجاد شده است. این مرحله شامل قراردادهای Task/Capability، Adapter مشترک Chat Completions برای AvalAI و GapGPT، route eligibility، خطاهای نرمال‌شده، timeout/deadline، Failover حداکثر دو تلاش، Provider Registry، rate limiter و Circuit Breaker process-local، token usage، cost estimate اختیاری و telemetry بدون محتوای prompt/response است.
 
 اتصال Report به Gateway opt-in است و با `AI_GATEWAY_ENABLED=false` به‌صورت پیش‌فرض خاموش می‌ماند. approval هر Provider نیز به‌صورت مستقل و پیش‌فرض خاموش است؛ Task مجاز فعلی فقط `report.generate` و locale فعلی فقط `fa` است. Report adapter فقط scores، labels و ageBand را ارسال می‌کند و assessmentId یا متن آزاد را منتقل نمی‌کند.
 
