@@ -49,7 +49,6 @@ export interface ConversationTurnInput {
 export interface ConversationTurnResponse {
   conversationId: string;
   assistantMessage: string;
-  [key: string]: unknown;
 }
 
 export type ConversationTurnHandler<TResult extends ConversationTurnResponse> =
