@@ -2,6 +2,7 @@ import { Logger } from '@nestjs/common';
 import type {
   AiGatewayConfiguration,
   AiProviderAdapter,
+  AiProviderCapabilities,
   AiProviderId,
   AiTextGenerationRequest,
 } from './ai-gateway.contracts.js';
@@ -20,14 +21,8 @@ interface ChatCompletionResponse {
 export class OpenAiCompatibleProvider implements AiProviderAdapter {
   private readonly logger: Logger;
   readonly model: string;
-  readonly capabilities = {
-    capabilities: ['text.generate', 'text.chat'] as const,
-    locales: ['fa'] as const,
-    // Current quality approval is intentionally limited to the Report task.
-    // Assistant/Discovery remain blocked until their own privacy and quality gates pass.
-    approved: this.config.textCapabilityApproved,
-    approvedTasks: ['report.generate'] as const,
-  };
+  readonly configured: boolean;
+  readonly capabilities: AiProviderCapabilities;
 
   constructor(
     readonly id: AiProviderId,
@@ -37,6 +32,14 @@ export class OpenAiCompatibleProvider implements AiProviderAdapter {
     this.logger = new Logger(`AiProvider:${id}`);
     this.model = config.model;
     this.configured = Boolean(config.apiKey);
+    this.capabilities = {
+      capabilities: ['text.generate', 'text.chat'],
+      locales: ['fa'],
+      // Current quality approval is intentionally limited to the Report task.
+      // Assistant/Discovery remain blocked until their own privacy and quality gates pass.
+      approved: config.textCapabilityApproved,
+      approvedTasks: ['report.generate'],
+    };
   }
 
   async generateText(request: AiTextGenerationRequest, timeoutMs: number) {
