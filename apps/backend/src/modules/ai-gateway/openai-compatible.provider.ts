@@ -111,6 +111,9 @@ export class OpenAiCompatibleProvider implements AiProviderAdapter {
         outputTokens,
         totalTokens: body.usage?.total_tokens ?? inputTokens + outputTokens,
       },
+      usageReported:
+        body.usage?.prompt_tokens !== undefined &&
+        body.usage?.completion_tokens !== undefined,
     };
   }
 
