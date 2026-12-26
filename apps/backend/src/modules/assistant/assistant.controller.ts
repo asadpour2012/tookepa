@@ -30,6 +30,7 @@ import {
 import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard.js';
 import { ConversationCore } from '../conversation/conversation.core.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
+import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
 
 interface AssistantRequest {
   user?: {
@@ -53,6 +54,7 @@ export class AssistantController {
     private readonly routing: AssistantRoutingService,
     private readonly media: AssistantMediaStore,
     private readonly conversation: ConversationCore,
+    private readonly discoveryBridge: AssistantDiscoveryBridge,
   ) {}
 
   @Post('chat')
@@ -165,14 +167,30 @@ export class AssistantController {
           messageRole: 'USER',
           attachments,
         },
-        () =>
-          this.routing.route(
+        async () => {
+          const routed = this.routing.route(
             message,
             locale as AssistantLocale,
             conversationId,
             expertId as AssistantExpertId,
             attachments,
-          ),
+          );
+
+          if (routed.route === 'DISCOVERY' && request.user?.userId) {
+            return this.discoveryBridge.execute(
+              {
+                conversationId,
+                commandId,
+                actorId: request.user.userId,
+                locale: locale as AssistantLocale,
+                message,
+              },
+              routed,
+            );
+          }
+
+          return routed;
+        },
       );
     } catch (error) {
       if (!(error instanceof Error)) {
