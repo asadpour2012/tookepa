@@ -1,0 +1,124 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type {
+  AiGatewayConfiguration,
+  AiProviderAdapter,
+  AiProviderId,
+  AiTextGenerationRequest,
+  AiTextGenerationResult,
+} from './ai-gateway.contracts.js';
+import { AiCapabilityRouter } from './ai-capability.router.js';
+import { AiGatewayPolicyError, AiProviderError } from './ai-gateway.errors.js';
+import { AiProviderCircuitBreaker } from './ai-provider-circuit-breaker.js';
+
+@Injectable()
+export class AiGatewayService {
+  private readonly logger = new Logger(AiGatewayService.name);
+  private readonly providers: Record<AiProviderId, AiProviderAdapter>;
+
+  constructor(
+    private readonly config: AiGatewayConfiguration,
+    private readonly router: AiCapabilityRouter,
+    private readonly circuit: AiProviderCircuitBreaker,
+    avalai: AiProviderAdapter,
+    gapgpt: AiProviderAdapter,
+  ) {
+    this.providers = { avalai, gapgpt };
+  }
+
+  async generateText(request: AiTextGenerationRequest): Promise<AiTextGenerationResult> {
+    if (!this.config.enabled) {
+      throw new AiGatewayPolicyError('AI_GATEWAY_DISABLED');
+    }
+    if (!['public', 'internal'].includes(request.dataClassification)) {
+      throw new AiGatewayPolicyError('AI_EXTERNAL_DATA_CLASSIFICATION_BLOCKED');
+    }
+    if (!request.messages.length || request.messages.some((message) => !message.content.trim())) {
+      throw new AiGatewayPolicyError('AI_INVALID_MESSAGES');
+    }
+
+    const correlationId = request.correlationId ?? randomUUID();
+    const startedAt = Date.now();
+    const deadline = startedAt + Math.min(
+      request.deadlineMs ?? this.config.requestTimeoutMs,
+      this.config.requestTimeoutMs,
+    );
+    const candidates = this.router.route(request.task, request.capability, this.providers);
+    const errors: AiProviderError[] = [];
+    let attempts = 0;
+
+    for (const providerId of candidates) {
+      if (attempts >= this.config.maxAttempts) break;
+      if (!this.circuit.canRequest(providerId)) {
+        this.logger.warn(`provider_skipped provider=${providerId} reason=circuit_open task=${request.task}`);
+        continue;
+      }
+
+      const remainingMs = deadline - Date.now();
+      if (remainingMs <= 0) break;
+      attempts += 1;
+      const provider = this.providers[providerId];
+      const attemptStartedAt = Date.now();
+
+      try {
+        const output = await provider.generateText(request, remainingMs);
+        this.circuit.recordSuccess(providerId);
+        const latencyMs = Date.now() - attemptStartedAt;
+        const cost = 'estimateCost' in provider && typeof provider.estimateCost === 'function'
+          ? provider.estimateCost(output.usage.inputTokens, output.usage.outputTokens)
+          : null;
+        const failoverUsed = providerId !== this.config.primary;
+
+        this.logger.log(
+          `generation_succeeded correlationId=${correlationId} task=${request.task} capability=${request.capability} provider=${providerId} model=${output.model} latencyMs=${latencyMs} attempts=${attempts} totalTokens=${output.usage.totalTokens} failover=${failoverUsed} estimatedCostUsd=${cost ?? 'unknown'}`,
+        );
+
+        return {
+          ...output,
+          latencyMs,
+          attempts,
+          failoverUsed,
+          correlationId,
+          estimatedCostUsd: cost,
+        };
+      } catch (error) {
+        const normalized = error instanceof AiProviderError
+          ? error
+          : new AiProviderError('Provider failed with an unclassified error', providerId, 'unknown');
+        errors.push(normalized);
+        if (normalized.failoverEligible) this.circuit.recordFailure(providerId);
+        else this.circuit.recordSuccess(providerId);
+
+        this.logger.warn(
+          `generation_failed correlationId=${correlationId} task=${request.task} provider=${providerId} kind=${normalized.kind} status=${normalized.status ?? 'none'}`,
+        );
+        if (!normalized.failoverEligible) throw normalized;
+      }
+    }
+
+    if (errors.length > 0) {
+      const last = errors[errors.length - 1];
+      throw new AiProviderError(
+        'All eligible AI providers failed or were unavailable',
+        last.provider,
+        last.kind,
+        last.status,
+        last.providerCode,
+      );
+    }
+    throw new AiGatewayPolicyError('AI_NO_PROVIDER_AVAILABLE_WITHIN_DEADLINE');
+  }
+
+  getProviderHealth(): Record<AiProviderId, { state: string; failures: number; configured: boolean }> {
+    return {
+      avalai: {
+        ...this.circuit.snapshot('avalai'),
+        configured: Boolean(this.providers.avalai),
+      },
+      gapgpt: {
+        ...this.circuit.snapshot('gapgpt'),
+        configured: Boolean(this.providers.gapgpt),
+      },
+    };
+  }
+}
