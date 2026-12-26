@@ -39,11 +39,13 @@ describe('AvalAiLlmProvider', () => {
       tokensUsed: 19,
     });
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock.mock.calls[0][0]).toBe(
+    expect(fetchMock).toHaveBeenCalledWith(
       'https://api.avalai.ir/v1/chat/completions',
-    );
-    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe(
-      'Bearer synthetic-test-key',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer synthetic-test-key',
+        }),
+      }),
     );
   });
 });
