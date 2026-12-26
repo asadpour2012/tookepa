@@ -60,6 +60,49 @@ describe('AssistantRoutingService', () => {
     }
   });
 
+  it('routes a contextual follow-up to the specialist from the prior assistant turn', () => {
+    const result = service.route(
+      'بیشتر بگو',
+      'fa',
+      'conversation-follow-up',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'می‌خواهم علایقم را بررسی کنم' },
+          { role: 'ASSISTANT', content: 'از علایقت شروع کنیم.' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('DISCOVERY');
+    expect(result.expertId).toBe('discovery-female');
+    expect(result.recipient).toEqual({
+      type: 'EXPERT',
+      id: 'discovery-female',
+    });
+  });
+
+  it('does not infer a contextual follow-up without a prior assistant message', () => {
+    const result = service.route(
+      'بیشتر بگو',
+      'fa',
+      'conversation-no-assistant-context',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'می‌خواهم علایقم را بررسی کنم' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('GENERAL');
+    expect(result.expertId).toBe('general');
+  });
+
   it('keeps messaging participants separate from Discovery state', () => {
     const result = service.route(
       'می‌خواهم توانمندی‌هایم را بشناسم',
