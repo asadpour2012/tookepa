@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { AssistantController } from './assistant.controller.js';
 
 function createController() {
-  const route = vi.fn((_message, _locale, conversationId, expertId, attachments) => ({
+  const route = vi.fn((_message, _locale, conversationId, expertId, attachments, _context?) => ({
     conversationId,
     conversationKind: 'EXPERT',
     route: 'GENERAL',
@@ -81,5 +81,55 @@ describe('AssistantController', () => {
       '   ',
     )).rejects.toThrow('ASSISTANT_INVALID_IDEMPOTENCY_KEY');
     expect(executeTurn).not.toHaveBeenCalled();
+  });
+
+  it('passes the locked conversation history to routing as bounded context', async () => {
+    const { controller, route, executeTurn } = createController();
+    const previousMessages = Array.from({ length: 14 }, (_, index) => ({
+      id: `message-${index}`,
+      role: index % 2 === 0 ? 'USER' as const : 'ASSISTANT' as const,
+      content: `message-${index}`,
+      attachments: [],
+      createdAt: '2026-12-26T00:00:00.000Z',
+    }));
+    const snapshot = {
+      conversationId: 'conversation-context',
+      actorId: 'account-1',
+      status: 'ACTIVE' as const,
+      version: 7,
+      locale: 'fa',
+      specialistId: 'discovery-female',
+      messages: previousMessages,
+      createdAt: '2026-12-26T00:00:00.000Z',
+      updatedAt: '2026-12-26T00:01:00.000Z',
+    };
+
+    executeTurn.mockImplementationOnce(async (_input, handler) =>
+      handler({ conversation: snapshot }),
+    );
+
+    await controller.chat(
+      {
+        message: 'بیشتر بگو',
+        conversationId: 'conversation-context',
+        expertId: 'discovery-female',
+      },
+      { user: { userId: 'account-1' } },
+    );
+
+    expect(route).toHaveBeenCalledWith(
+      'بیشتر بگو',
+      'fa',
+      'conversation-context',
+      'discovery-female',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: previousMessages.slice(-12).map(({ role, content }) => ({
+          role,
+          content,
+        })),
+      },
+    );
   });
 });
