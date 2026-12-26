@@ -36,7 +36,7 @@ describe('AiCapabilityRouter', () => {
 
   it('does not route to a provider whose capability has not passed approval', () => {
     const router = new AiCapabilityRouter(config);
-    expect(router.route('report.generate', 'text.generate', {
+    expect(router.route('report.generate', 'text.generate', 'fa', {
       avalai: adapter('avalai', false),
       gapgpt: adapter('gapgpt'),
     })).toEqual(['gapgpt']);
