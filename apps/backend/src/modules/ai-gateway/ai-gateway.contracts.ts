@@ -82,6 +82,8 @@ export interface AiGatewayConfiguration {
   requestTimeoutMs: number;
   circuitFailureThreshold: number;
   circuitResetMs: number;
+  maxConcurrentRequests: number;
+  maxRequestsPerMinute: number;
   providers: Record<AiProviderId, {
     baseUrl: string;
     apiKey: string;
