@@ -57,11 +57,13 @@ export interface AiProviderCapabilities {
   capabilities: readonly AiCapability[];
   locales: readonly string[];
   approved: boolean;
+  approvedTasks: readonly AiTask[];
 }
 
 export interface AiProviderAdapter {
   readonly id: AiProviderId;
   readonly model: string;
+  readonly configured: boolean;
   readonly capabilities: AiProviderCapabilities;
   generateText(
     request: AiTextGenerationRequest,
