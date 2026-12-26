@@ -3,6 +3,8 @@
 model User {
   id            String         @id @onCreate(cuid(2))
   phone         String         @unique
+  firstName     String?
+  lastName      String?
   role          Role           @default(STUDENT)
   createdAt     DateTime       @default(now())
   updatedAt     temporal.UpdatedAt

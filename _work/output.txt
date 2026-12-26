@@ -1,15 +1,15 @@
-# MSG-SEED: 160ddf59
+# MSG-SEED: 6a2f0198
 [APPLY]
 
-# PATCH_ID: 692
+# PATCH_ID: 693
 
-[P692] [EDIT] apps/backend/src/main.ts
+[P693] [EDIT] apps/backend/src/prisma/contract.prisma
   [OK]   [1/1] applied
 
 ============================================================
-PATCH_ID: 692  |  OK: 1  |  SKIP: 0  |  FAIL: 0
+PATCH_ID: 693  |  OK: 1  |  SKIP: 0  |  FAIL: 0
 
-[ARCH] _work\applied\P0692-20261226-115930.txt
+[ARCH] _work\applied\P0693-20261226-212743.txt
        input.txt emptied - ready for next patch
 
 [GIT] commit skipped - opt-in policy; add #@COMMIT_IF: always to commit explicitly
@@ -21,12 +21,11 @@ AUTO STATUS
 ============================================================
 PROJECT: tookepa
 LAST TAG: v0.1.10
-MODIFIED: 6 files
+MODIFIED: 5 files
   .idea/workspace.xml
   PROJECT_CONTEXT.md
-  _work/.patch_id
-  _work/output.txt
-  apps/backend/src/main.ts
+  apps/backend/src/prisma/contract.prisma
   apps/backend/tsconfig.build.tsbuildinfo
-TOTAL FILES: 301
-LAST: P692  OK:1  SKIP:0  FAIL:0
+  apps/frontend/tsconfig.tsbuildinfo
+TOTAL FILES: 342
+LAST: P693  OK:1  SKIP:0  FAIL:0
