@@ -7,6 +7,7 @@ import type {
 } from '../discovery/domain/discovery-orchestrator.js';
 import type { DiscoveryLocale } from '../discovery/domain/tookepa-ai.runtime.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
+import { resolveDiscoverySubjectIntent } from './discovery-subject-intent.js';
 
 export interface AssistantDiscoveryTurnInput {
   conversationId: string;
@@ -22,13 +23,6 @@ const GREETINGS: Record<DiscoveryLocale, string[]> = {
   en: ['hi', 'hello', 'hey', 'good morning', 'good afternoon'],
   ar: ['مرحبا', 'السلام عليكم', 'أهلا'],
   zh: ['你好', '您好', '嗨'],
-};
-
-const SELF_SUBJECT: Record<DiscoveryLocale, string[]> = {
-  fa: ['خودم', 'برای خودم', 'شناخت خودم', 'می‌خواهم خودم را بشناسم'],
-  en: ['myself', 'for myself', 'about myself', 'i want to understand myself'],
-  ar: ['نفسي', 'عن نفسي', 'أريد فهم نفسي'],
-  zh: ['我自己', '了解我自己', '关于我自己'],
 };
 
 const PAUSE: Record<DiscoveryLocale, string[]> = {
@@ -186,7 +180,7 @@ export class AssistantDiscoveryBridge {
     }
 
     if (existing.state.stage === 'S2') {
-      if (!this.matches(input.locale, SELF_SUBJECT, normalized)) {
+      if (resolveDiscoverySubjectIntent(input.locale, input.message) !== 'SELF') {
         return { ...baseTurn, route: 'DISCOVERY', assistantMessage: MESSAGES[input.locale].subject };
       }
       const result = await this.engine.execute(
