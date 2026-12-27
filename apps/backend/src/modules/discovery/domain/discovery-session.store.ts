@@ -11,7 +11,9 @@ import type {
  * and migration strategy receive separate approval.
  */
 export abstract class DiscoverySessionStore {
+  /** Synchronous access is restricted to the active withTransaction scope. */
   abstract get(sessionId: string): DiscoverySessionAggregate | null;
+  abstract load(sessionId: string): Promise<DiscoverySessionAggregate | null>;
   abstract create(aggregate: DiscoverySessionAggregate): void;
   abstract save(aggregate: DiscoverySessionAggregate): void;
   abstract getReceipt<T = unknown>(
@@ -31,5 +33,6 @@ export abstract class DiscoverySessionStore {
   abstract withTransaction<T>(
     sessionId: string,
     operation: () => Promise<T> | T,
+    locale?: string,
   ): Promise<T>;
 }
