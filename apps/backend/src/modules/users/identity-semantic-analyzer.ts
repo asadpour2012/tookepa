@@ -153,6 +153,7 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
       /^(سلام|درود|خداحافظ|بدرود)$/u,
       /^سلام و احوالی پرسی$/u,
       /^(hi|hello|hey|good morning|good afternoon|good evening|good night|bye|goodbye|صبح بخیر|عصر بخیر)$/u,
+      /^(hi|hello|hey)( there| everyone| all)?$/iu,
       /^(مرحبا|أهلا|اهلا|السلام عليكم|وعليكم السلام|مع السلامة)$/u,
       /^(你好|您好|早上好|晚上好|再见)$/u,
     ];
@@ -160,9 +161,13 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
 
     const thanks = [
       /^(ممنون|ممنونم|متشکرم|سپاس|مرسی|متشکرم از شما)$/u,
+      /^(خیلی )?(ممنون|متشکرم|مرسی|سپاس)( از شما)?$/u,
       /^(thanks|thank you|thx|much appreciated)$/u,
+      /^(thanks|thank you)( so much| very much| a lot)?$/iu,
       /^(شكرا|شكرًا|شكرا لك|أشكرك)$/u,
+      /^(شكرا|شكرًا)( جزيلا| جزيلًا| لك جدا)?$/u,
       /^(谢谢|多谢|非常感谢)$/u,
+      /^(谢谢|多谢)(你|大家)?$/u,
     ];
     if (thanks.some((pattern) => pattern.test(text))) return 'thanks';
 
