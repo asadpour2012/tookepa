@@ -127,7 +127,8 @@ export class AssistantRoutingService {
     context?: AssistantConversationContext,
   ): Promise<AssistantTurn> {
     const fallback = this.route(message, locale, conversationId, selectedExpertId, attachments, context);
-    const { availableExperts: _availableExperts, ...fallbackWithoutExperts } = fallback;
+    const fallbackWithoutExperts: AssistantTurn = { ...fallback };
+    delete fallbackWithoutExperts.availableExperts;
     if (!this.localModel.isEnabled() || attachments.length > 0) return fallback;
 
     const history = (context?.recentMessages ?? []).slice(-8).map((item) => ({
@@ -201,7 +202,6 @@ export class AssistantRoutingService {
           expert,
           assistantMessage: COPY[locale].discovery,
           recipient: { type: 'EXPERT', id: activeSpecialist },
-          availableExperts: undefined,
         };
       }
     } catch {
