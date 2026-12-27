@@ -540,6 +540,7 @@ export function MessagesWorkspace() {
       setShowArchived(false);
       setShowExperts(false);
       setDraft('');
+      setExternalAiConsent(false);
       setError('');
       return;
     }
