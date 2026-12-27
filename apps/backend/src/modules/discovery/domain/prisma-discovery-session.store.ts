@@ -171,18 +171,33 @@ export class PrismaDiscoverySessionStore extends DiscoverySessionStore {
     const database = transaction.tx.orm.public;
 
     if (!transaction.respondentId) {
-      await database.Conversation.create({
-        id: sessionId,
-        ownerId: respondentId,
-        locale,
-        status: state.status === 'PAUSED' ? 'PAUSED' : state.status === 'ACTIVE' ? 'ACTIVE' : 'CLOSED',
-        version: 0,
-        specialistId: 'discovery',
-        activeDiscoverySpecialistId: null,
-        createdAt: now,
-        updatedAt: now,
-        archivedAt: null,
-      });
+      const existingConversation = await database.Conversation
+        .where({ id: sessionId })
+        .first();
+      if (existingConversation) {
+        if (existingConversation.ownerId !== respondentId) {
+          throw new Error('DISCOVERY_SESSION_OWNER_IMMUTABLE');
+        }
+        await database.Conversation.where({ id: sessionId }).update({
+          locale,
+          status: state.status === 'PAUSED' ? 'PAUSED' : state.status === 'ACTIVE' ? 'ACTIVE' : 'CLOSED',
+          specialistId: 'discovery',
+          updatedAt: now,
+        });
+      } else {
+        await database.Conversation.create({
+          id: sessionId,
+          ownerId: respondentId,
+          locale,
+          status: state.status === 'PAUSED' ? 'PAUSED' : state.status === 'ACTIVE' ? 'ACTIVE' : 'CLOSED',
+          version: 0,
+          specialistId: 'discovery',
+          activeDiscoverySpecialistId: null,
+          createdAt: now,
+          updatedAt: now,
+          archivedAt: null,
+        });
+      }
       await database.DiscoverySession.create({
         id: sessionId,
         conversationId: sessionId,
