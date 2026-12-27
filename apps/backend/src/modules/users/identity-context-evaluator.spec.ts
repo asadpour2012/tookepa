@@ -28,6 +28,7 @@ describe('IdentityContextEvaluator', () => {
 
   it.each([
     'برای پسرم می‌پرسم، اسمش اشکانه',
+    'اسم دوستم اشکان است',
     'My son is called Ashkan',
     'أريد السؤال عن اسم ابني أحمد',
     '我想问我儿子的名字叫小明',
