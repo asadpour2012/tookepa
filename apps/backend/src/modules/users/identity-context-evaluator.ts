@@ -173,7 +173,7 @@ export class IdentityContextEvaluator {
 
 
   private extractConversationalSelfName(value: string): string | null {
-    const match = value.match(/^([\\p{L}\\p{M}‌-]{2,40}?)\\s+(?:هستم|ام)$/u);
+    const match = value.match(/^([\p{L}\p{M}‌-]{2,40}?)\s+(?:هستم|ام)$/u);
     if (!match?.[1]) return null;
     const candidate = match[1];
     const nonNames = new Set([
