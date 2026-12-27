@@ -272,7 +272,7 @@ describe('AssistantRoutingService', () => {
       isEnabled: () => true,
       generate: async () => ({ text: '{"route":"DISCOVERY"}', model: 'local-test' }),
     };
-    const routed = await new AssistantRoutingService(localModel as any).routeWithLocalModel(
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'I have an answer to the previous question.',
       'en',
       'conversation-return-discovery',
@@ -296,7 +296,7 @@ describe('AssistantRoutingService', () => {
       isEnabled: () => true,
       generate: async () => ({ text: '{"route":"DISCOVERY"}', model: 'local-test' }),
     };
-    const routed = await new AssistantRoutingService(localModel as any).routeWithLocalModel(
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'I want to understand my own strengths.',
       'en',
       'conversation-discovery-choice',
@@ -312,7 +312,7 @@ describe('AssistantRoutingService', () => {
       isEnabled: () => true,
       generate: async () => ({ text: 'not-json', model: 'local-test' }),
     };
-    const routed = await new AssistantRoutingService(localModel as any).routeWithLocalModel(
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'قیمت خدمات توکپا چقدر است؟',
       'fa',
       'conversation-invalid-route',
