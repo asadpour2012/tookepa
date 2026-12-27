@@ -463,7 +463,7 @@ model ConversationOutbox {
   conversation   Conversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   commandId      String
   eventType      String
-  payload        Json               @default("{}")
+  payload        Json               @default(json`{}`)
   status         ConversationOutboxStatus @default(PENDING)
   attempts       Int                @default(0)
   availableAt    DateTime           @default(now())
