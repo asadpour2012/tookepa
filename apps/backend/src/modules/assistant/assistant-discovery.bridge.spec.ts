@@ -129,6 +129,19 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('فقط مسیر شناخت خودت');
   });
 
+  it('accepts a natural self-subject reply instead of requiring an exact phrase', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    const result = await bridge.execute({ ...input, message: 'در مورد خودم هست' }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({
+      type: 'SET_SUBJECT',
+      subjectId: 'actor-1',
+    });
+    expect(result.assistantMessage).toContain('دوست داری');
+  });
+
   it('rejects a session owned by another actor', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'another-actor', stage: 'S4', status: 'ACTIVE' },
