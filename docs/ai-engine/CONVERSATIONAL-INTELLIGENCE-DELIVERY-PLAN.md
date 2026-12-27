@@ -289,3 +289,9 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - commitهای بعدی fallback قطعی برای بازگشت صریح به متخصص معلق را نیز اضافه کرده‌اند؛ CI آن‌ها در run #515 در انتظار/در حال اجراست و تا پایان run تأییدشده محسوب نمی‌شوند.
 
 این اصلاح هنوز جایگزین persistence پایدار نیست؛ وضعیت متخصص معلق فعلاً در aggregate process-local نگهداری می‌شود و با restart از بین می‌رود. تکمیل durable Conversation همچنان به تأیید مستقل Prisma/schema/migration نیاز دارد.
+### Workstream B — انتخاب متخصص و fallback مکالمه (2026-12-27)
+- در مسیریابی قطعی، درخواست صریح بازگشت به Discovery با شناسه متخصص معلق بازیابی می‌شود؛ follow-up عمومی پس از یک نوبت General همچنان در مسیر General می‌ماند.
+- اگر کاربر در UI متخصص Discovery دیگری را صریحاً انتخاب کند، انتخاب جدید بر متخصص معلق قبلی اولویت دارد.
+- ConversationCore انتخاب صریح جدید را حتی وقتی محتوای همان نوبت به General route می‌شود در activeDiscoverySpecialistId حفظ می‌کند؛ specialistId همچنان کارشناس پاسخ‌دهنده به نوبت جاری را نگه می‌دارد.
+- Backend validation run #519 (run ID: 52141095205) موفق: 43 فایل تست passed، 1 skipped؛ 401 تست passed، 9 skipped؛ identity benchmark، syntax check و build موفق.
+- regression test برای انتخاب صریح متخصص جدید و حفظ آن در نوبت General اضافه شده است؛ CI نهایی روی head بعدی در run #522 در حال اجراست.
