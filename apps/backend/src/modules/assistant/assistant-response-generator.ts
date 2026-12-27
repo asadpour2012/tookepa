@@ -12,7 +12,8 @@ export interface AssistantResponseInput {
   attachmentsCount: number;
   externalAiConsent: boolean;
   accountEligibleForExternalAi: boolean;
-  memoryContext?: Array<{ category: string; content: string }>;
+  consentAuditAvailable?: boolean;
+  memoryContext?: Array<{ category: string; content: string }>
 }
 
 const SYSTEM_PROMPTS: Record<AssistantLocale, string> = {
@@ -27,6 +28,13 @@ const POLICY_MESSAGES: Record<AssistantLocale, string> = {
   en: 'To protect privacy, this message was not sent externally. External model processing is limited to eligible adult account types and requires explicit consent.',
   ar: 'حفاظاً على الخصوصية، لم تُرسل هذه الرسالة أو مرفقاتها إلى خدمة ذكاء اصطناعي خارجية. يرجى إعادة صياغة السؤال دون معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً.',
   zh: '为保护隐私，此消息未发送至外部服务。外部模型处理仅对符合条件的成人账户开放，并需要明确同意。',
+};
+
+const CONSENT_AUDIT_MESSAGES: Record<AssistantLocale, string> = {
+  fa: 'ثبت رضایت برای پردازش بیرونی در حال حاضر در دسترس نیست؛ بنابراین این پیام به هیچ ارائه‌دهنده بیرونی ارسال نشد.',
+  en: 'The consent audit is currently unavailable, so this message was not sent to any external provider.',
+  ar: 'سجل تدقيق الموافقة غير متاح حالياً، لذلك لم تُرسل هذه الرسالة إلى أي مزوّد خارجي.',
+  zh: '当前无法记录同意审计，因此此消息未发送给任何外部服务提供商。',
 };
 
 const CONSENT_MESSAGES: Record<AssistantLocale, string> = {
@@ -99,6 +107,9 @@ export class AssistantResponseGenerator {
     }
     if (!input.accountEligibleForExternalAi) {
       return { ...turn, generationMode: 'policy-fallback', assistantMessage: POLICY_MESSAGES[locale] };
+    }
+    if (input.consentAuditAvailable === false) {
+      return { ...turn, generationMode: 'policy-fallback', assistantMessage: CONSENT_AUDIT_MESSAGES[locale] };
     }
     if (!externalAiConsent) {
       return { ...turn, generationMode: 'consent-required', assistantMessage: CONSENT_MESSAGES[locale] };
