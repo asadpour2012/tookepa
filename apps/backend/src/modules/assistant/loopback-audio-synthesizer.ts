@@ -6,7 +6,7 @@ export interface SynthesizedAssistantAudio {
 }
 
 const SUPPORTED_LOCALES = ['fa', 'en', 'ar', 'zh'] as const;
-const MAX_TEXT_CHARS = 4_000;
+const MAX_TEXT_CHARS = 5_000;
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 const ALLOWED_AUDIO_TYPES = new Set([
   'audio/mpeg',
@@ -110,7 +110,10 @@ export class LoopbackAudioSynthesizer {
       }
       if (totalBytes === 0) throw new ServiceUnavailableException('ASSISTANT_TTS_INVALID_AUDIO_SIZE');
       const bytes = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)), totalBytes);
-      return { buffer: bytes, mimeType: mimeType === 'audio/mp3' ? 'audio/mpeg' : mimeType };
+      return {
+        buffer: bytes,
+        mimeType: mimeType === 'audio/mp3' || mimeType === 'application/octet-stream' ? 'audio/mpeg' : mimeType,
+      };
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
       throw new ServiceUnavailableException('ASSISTANT_TTS_PROVIDER_UNAVAILABLE');
