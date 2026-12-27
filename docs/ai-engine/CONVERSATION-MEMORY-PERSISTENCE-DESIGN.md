@@ -162,3 +162,13 @@
 - این migration صرفاً روی شاخه Feature ثبت شده و برای اجرا روی dev/staging/production نیازمند مجوز جداگانه است.
 - Backend validation #554 (run ID: 52142900460) روی head `f82b13b9e8888842d3a5a727ec34da7d8f67bc11` موفق شد: 43 فایل تست passed، 1 skipped؛ 405 تست passed، 9 skipped؛ identity benchmark، syntax checks و backend build موفق.
 - Prisma migration planning workflow #5 (run ID: 52142649510) نیز موفق شد؛ 62 operation تولید شد و migration check همه integrity checks را گذراند.
+## 11. پیاده‌سازی لایهٔ رمزنگاری و Conversation store (2026-12-27)
+- `ConversationEncryptionService` با AES-256-GCM، nonce تصادفی 96-bit، authentication tag و AAD وابسته به owner/conversation/record پیاده‌سازی شد.
+- keyring از `CONVERSATION_ENCRYPTION_KEYS` (JSON شامل نسخه→کلید Base64 با طول دقیق 32 بایت) و `CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION` خوانده می‌شود. نبود کلید، نسخه ناشناخته یا قالب نامعتبر fail-closed است؛ هیچ کلیدی در کد یا DB قرار ندارد.
+- decrypt نسخهٔ ذخیره‌شده را انتخاب می‌کند تا rotation تدریجی ممکن باشد؛ کلیدهای قدیمی تا پایان re-encryption/retention باید در secret manager نگهداری شوند.
+- آزمون‌های رمزنگاری، دستکاری ciphertext، AAD/مالک اشتباه، nonce مستقل، key rotation و fail-closed افزوده شدند.
+- `PrismaConversationStore` اضافه شد: ذخیرهٔ پیام‌ها، attachment metadata و receipt به‌صورت ciphertext؛ خواندن/رمزگشایی با AAD؛ transaction اتمی برای Conversation row، دو پیام و idempotency receipt؛ row lock و version check.
+- خواندن receipt اکنون actorId را نیز کنترل می‌کند تا مسیر replay پیش از بررسی مالکیت نتواند پاسخ مکالمهٔ کاربر دیگر را افشا کند.
+- adapter و encryption service در `ConversationModule` ثبت شده‌اند، اما `ConversationStore` همچنان به `InMemoryConversationStore` متصل است. هیچ cutover یا فعال‌سازی runtime رخ نداده است.
+- `DiscoverySessionRepository` همچنان synchronous و process-local است؛ durable Discovery adapter نیازمند تبدیل پورت و کل orchestrator/engine به async transaction-aware contract است و در این مرحله هنوز انجام نشده.
+- key variables فقط در `.env.example` به‌صورت خالی مستند شده‌اند؛ هیچ secret واقعی ایجاد یا ثبت نشده است.
