@@ -25,7 +25,12 @@ export class UsersController {
 
   @Get('me')
   async getMe(@Req() request: AuthenticatedRequest) {
-    return { user: await this.usersService.findOne(request.user.userId) };
+    const userId = request.user.userId;
+    const [user, identityStatus] = await Promise.all([
+      this.usersService.findOne(userId),
+      this.usersService.getIdentityStatus(userId),
+    ]);
+    return { user, identityStatus };
   }
 
   @Patch('me')
