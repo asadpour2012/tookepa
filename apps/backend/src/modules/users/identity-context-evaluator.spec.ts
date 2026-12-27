@@ -113,4 +113,27 @@ describe('IdentityContextEvaluator', () => {
     expect(falseAcceptanceRate).toBe(0);
     expect(recall).toBeGreaterThanOrEqual(0.8);
   });
+
+  it('rejects untrusted local-model suggestions without evidence in the current answer', async () => {
+    const localModel = {
+      suggest: async () => ({
+        intent: 'identity_answer' as const,
+        subjectOwner: 'account_owner' as const,
+        fields: { firstName: 'Ashkan' },
+        confidence: 'high' as const,
+        evidence: ['Ashkan'],
+        abstain: false,
+      }),
+    };
+    const withModel = new IdentityContextEvaluator(new IdentitySemanticAnalyzer(), localModel);
+    const result = await withModel.evaluate(
+      'the same person I mentioned before',
+      'firstName',
+      ['firstName'],
+      { locale: 'en', turns: [{ role: 'assistant', content: 'What is your first name?' }] },
+    );
+    expect(result.abstain).toBe(true);
+    expect(result.fields).toEqual({});
+  });
+
 });
