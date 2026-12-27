@@ -251,9 +251,7 @@ export class AssistantRoutingService {
       expertId = 'general';
     } else if (discoveryMatch || hasActiveDiscoveryContext) {
       route = 'DISCOVERY';
-      expertId = hasActiveDiscoveryContext
-        ? activeDiscoverySpecialist
-        : selectedExpertId;
+      expertId = activeDiscoverySpecialist ?? selectedExpertId;
     } else if (selectedExpertId !== 'general') {
       route = 'DISCOVERY';
       expertId = selectedExpertId;
