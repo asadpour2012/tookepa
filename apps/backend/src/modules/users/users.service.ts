@@ -102,9 +102,12 @@ export class UsersService {
       throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
     }
 
+    const update: { firstName?: string; lastName?: string } = {};
+    update[currentField] = answer;
+
     await this.prisma.client.orm.public.User
       .where({ id })
-      .update({ [currentField]: answer });
+      .update(update);
 
     const user = await this.findOne(id);
     const updatedStatus = await this.getIdentityStatus(id);
