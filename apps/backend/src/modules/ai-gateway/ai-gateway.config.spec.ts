@@ -18,6 +18,29 @@ describe('loadAiGatewayConfiguration', () => {
     expect(config.providers.gapgpt.textCapabilityApproved).toBe(false);
   });
 
+  it('keeps Assistant and Discovery task approvals disabled unless independently configured', () => {
+    vi.stubEnv('AI_GATEWAY_ENABLED', 'false');
+    vi.stubEnv('AI_PROVIDER_AVALAI_ASSISTANT_APPROVED', 'false');
+    vi.stubEnv('AI_PROVIDER_AVALAI_DISCOVERY_APPROVED', 'false');
+    vi.stubEnv('AI_PROVIDER_AVALAI_CONVERSATION_LOCALES', '');
+    vi.stubEnv('AI_PROVIDER_GAPGPT_ASSISTANT_APPROVED', 'false');
+    vi.stubEnv('AI_PROVIDER_GAPGPT_DISCOVERY_APPROVED', 'false');
+    vi.stubEnv('AI_PROVIDER_GAPGPT_CONVERSATION_LOCALES', '');
+    const config = loadAiGatewayConfiguration();
+    expect(config.providers.avalai.assistantCapabilityApproved).toBe(false);
+    expect(config.providers.avalai.discoveryCapabilityApproved).toBe(false);
+    expect(config.providers.avalai.conversationLocales).toEqual([]);
+  });
+
+  it('requires credentials and at least one approved locale for conversation tasks', () => {
+    vi.stubEnv('AI_PROVIDER_AVALAI_ASSISTANT_APPROVED', 'true');
+    vi.stubEnv('AVALAI_API_KEY', 'synthetic-test-key');
+    vi.stubEnv('AI_PROVIDER_AVALAI_CONVERSATION_LOCALES', '');
+    expect(() => loadAiGatewayConfiguration()).toThrow(
+      'AvalAI conversation approval requires AVALAI_API_KEY and AI_PROVIDER_AVALAI_CONVERSATION_LOCALES',
+    );
+  });
+
   it('requires credentials before approving a provider capability', () => {
     vi.stubEnv('AI_PROVIDER_AVALAI_TEXT_APPROVED', 'true');
     vi.stubEnv('AVALAI_API_KEY', '');
