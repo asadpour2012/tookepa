@@ -167,7 +167,7 @@ describe('AssistantResponseGenerator', () => {
     const { turn } = setup();
     const generator = new AssistantResponseGenerator({
       generateText: vi.fn().mockRejectedValue(new Error('AI_CAPABILITY_ROUTE_UNAVAILABLE')),
-    } as never);
+    } as never, { isEnabled: () => false, generate: vi.fn() } as never);
     const result = await generator.generate({
       turn: turn as never,
       locale: 'fa',
