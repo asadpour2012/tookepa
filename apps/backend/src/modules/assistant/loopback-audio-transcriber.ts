@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { readFile } from 'node:fs/promises';
 
 function isLoopbackUrl(value: string): URL | null {
   try {
@@ -27,7 +26,7 @@ export class LoopbackAudioTranscriber {
   }
 
   async transcribe(
-    path: string,
+    buffer: Buffer,
     fileName: string,
     mimeType: string,
   ): Promise<string | null> {
@@ -37,14 +36,7 @@ export class LoopbackAudioTranscriber {
       process.env.ASSISTANT_LOCAL_ASR_BASE_URL?.trim() || 'http://127.0.0.1:9000',
     );
     if (!base) return null;
-
-    let buffer: Buffer;
-    try {
-      buffer = await readFile(path);
-    } catch {
-      return null;
-    }
-    if (buffer.length === 0 || buffer.length > 12 * 1024 * 1024) return null;
+    if (!Buffer.isBuffer(buffer) || buffer.length === 0 || buffer.length > 12 * 1024 * 1024) return null;
 
     const form = new FormData();
     form.append('model', model);
