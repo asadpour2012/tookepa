@@ -234,3 +234,22 @@
 5. E2E با حساب synthetic برای اثبات اینکه حافظه فقط به loopback می‌رود و هر درخواست Provider همچنان consent صریح همان نوبت را لازم دارد.
 
 **مرز ادعا:** backend lifecycle و endpointها در شاخه Feature پیاده شده‌اند؛ تا اعمال migration، فعال‌سازی flagها و PostgreSQL/E2E validation، حافظه یا audit پایدار را نباید در محیط عملیاتی فعال‌شده معرفی کرد.
+
+
+## 15. الحاقیه اجرایی: heartbeat، dispatcher و consent enforcement (2026-12-27)
+
+- lease فرمان/turn-lock اکنون با heartbeat هر ۱۰۰ ثانیه و lease پیش‌فرض پنج‌دقیقه‌ای تمدید می‌شود. شکست renewal به‌صورت fail-closed مدیریت می‌شود؛ commit بدون مالکیت معتبر مجاز نیست.
+- `ConversationOutboxDispatcher` به شکل pull-based ثبت شده است. `PrismaConversationStore` رویدادهای committed را با lease/token claim می‌کند؛ شکست publisher با exponential backoff و سقف retry مدیریت می‌شود و پس از رسیدن به سقف به FAILED/dead-letter می‌رود. token claim از payload عمومی حذف می‌شود.
+- Dispatcher به publisher مشخص نیاز دارد و queue/webhook یا worker خودکار به‌صورت ضمنی فعال نشده است. eventها تا زمانی که publisher مجاز inject و dispatch اجرا نکند در Outbox باقی می‌مانند.
+- ثبت consent اکنون بخشی از preflight مسیر Provider است: پیام باید non-sensitive/eligible باشد، کاربر همان نوبت checkbox را فعال کرده باشد، نقش حساب مجاز باشد و ثبت موفق GRANTED در AiConsentEvent انجام شود. در صورت خاموش بودن audit یا شکست DB write، Provider اصلاً فراخوانی نمی‌شود. `AI_CONSENT_AUDIT_ENABLED=false` پیش‌فرض است.
+- Memory UI در MessagesWorkspace برای fa/en/ar/zh افزوده شده است. UI و API هر دو feature flag مستقل دارند؛ فعال‌سازی فقط پس از migration apply و keyring provisioning مجاز است.
+- Backend CI در head `60c4aebaa33c5f9f380f22636f8ed04778724960` موفق شد: 51 test files passed، 1 skipped؛ 464 tests passed، 9 skipped؛ build موفق. Frontend i18n/type-check/build نیز موفق شد.
+
+### Release Gateهای باقی‌مانده
+
+1. PostgreSQL integration چند worker برای lock/heartbeat/outbox/dispatcher و بازیابی restart؛ unit/mock کافی نیست.
+2. worker زمان‌بندی‌شده و publisher/consumer واقعی برای committed events.
+3. UI مدیریت consent و status، همراه با تست revoke و policy version.
+4. فعال‌سازی feature flagهای Memory/Consent و Prisma drivers پس از migration apply و آزمون محیط هدف.
+5. پردازش واقعی PDF/Office، OCR/Vision و ASR/TTS محلی.
+6. live provider smoke/quality، failover، safety/red-team و E2E کامل.
