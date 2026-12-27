@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { apiFetch, ApiError } from '@/lib/api';
+import { apiFetch, apiFetchBlob, ApiError } from '@/lib/api';
 import { getToken, getUser, saveUser, type AuthUser } from '@/lib/auth';
 import { UserMemoryPanel, memoryButtonLabel } from './UserMemoryPanel';
 
@@ -72,6 +72,7 @@ interface IdentityAnswerResponse {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
 const USER_MEMORY_UI_ENABLED = process.env.NEXT_PUBLIC_USER_MEMORY_ENABLED === 'true';
+const ASSISTANT_TTS_UI_ENABLED = process.env.NEXT_PUBLIC_ASSISTANT_TTS_ENABLED === 'true';
 
 const COPY = {
   fa: {
@@ -104,6 +105,9 @@ const COPY = {
     seconds: 'ثانیه',
     brandMark: 'T',
     typing: 'در حال نوشتن...',
+    listen: 'شنیدن پاسخ',
+    stopSpeech: 'توقف پخش',
+    speechUnavailable: 'پخش صوتی پاسخ در دسترس نیست.',
     you: 'شما',
     archive: 'انتقال به بایگانی',
     restore: 'بازگرداندن از بایگانی',
@@ -149,6 +153,9 @@ const COPY = {
     seconds: 'sec',
     brandMark: 'T',
     typing: 'Typing...',
+    listen: 'Listen to answer',
+    stopSpeech: 'Stop playback',
+    speechUnavailable: 'Audio playback is unavailable.',
     you: 'You',
     archive: 'Archive conversation',
     restore: 'Restore conversation',
@@ -194,6 +201,9 @@ const COPY = {
     seconds: 'ثانية',
     brandMark: 'T',
     typing: 'يكتب الآن...',
+    listen: 'استمع إلى الإجابة',
+    stopSpeech: 'إيقاف التشغيل',
+    speechUnavailable: 'التشغيل الصوتي غير متاح.',
     you: 'أنت',
     archive: 'نقل إلى الأرشيف',
     restore: 'استعادة من الأرشيف',
@@ -239,6 +249,9 @@ const COPY = {
     seconds: '秒',
     brandMark: 'T',
     typing: '正在输入...',
+    listen: '收听回答',
+    stopSpeech: '停止播放',
+    speechUnavailable: '语音播放暂不可用。',
     you: '你',
     archive: '归档对话',
     restore: '恢复对话',
@@ -358,11 +371,15 @@ export function MessagesWorkspace() {
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [error, setError] = useState('');
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [identityField, setIdentityField] = useState<IdentityField | null>(null);
   const [identityChecking, setIdentityChecking] = useState(false);
   const [identityReady, setIdentityReady] = useState(false);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const speechAudioRef = useRef<HTMLAudioElement | null>(null);
+  const speechUrlRef = useRef<string | null>(null);
+  const speechRequestRef = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -393,6 +410,14 @@ export function MessagesWorkspace() {
 
     return Array.from(uniqueContacts.values()).slice(0, 3);
   }, [threads, showArchived, search, copy]);
+
+  useEffect(() => () => {
+    speechRequestRef.current += 1;
+    speechAudioRef.current?.pause();
+    speechAudioRef.current = null;
+    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+    speechUrlRef.current = null;
+  }, []);
 
   useEffect(() => {
     const user = getUser();
@@ -635,6 +660,58 @@ export function MessagesWorkspace() {
       return;
     }
     void openAttachment(attachment, conversationId);
+  }
+
+  async function playAssistantSpeech(message: Message) {
+    if (!ASSISTANT_TTS_UI_ENABLED || message.role !== 'assistant' || !message.content.trim()) return;
+    if (speakingMessageId === message.id && speechAudioRef.current) {
+      speechAudioRef.current.pause();
+      speechAudioRef.current = null;
+      if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+      speechUrlRef.current = null;
+      speechRequestRef.current += 1;
+      setSpeakingMessageId(null);
+      return;
+    }
+
+    speechAudioRef.current?.pause();
+    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+    speechAudioRef.current = null;
+    speechUrlRef.current = null;
+    const requestId = ++speechRequestRef.current;
+    setSpeakingMessageId(message.id);
+    setError('');
+
+    try {
+      const blob = await apiFetchBlob('/assistant/speech', {
+        method: 'POST',
+        body: JSON.stringify({ text: message.content, locale }),
+      });
+      if (requestId !== speechRequestRef.current) return;
+      const objectUrl = URL.createObjectURL(blob);
+      speechUrlRef.current = objectUrl;
+      const audio = new Audio(objectUrl);
+      speechAudioRef.current = audio;
+      audio.onended = () => {
+        if (speechUrlRef.current === objectUrl) URL.revokeObjectURL(objectUrl);
+        if (speechUrlRef.current === objectUrl) speechUrlRef.current = null;
+        if (speechAudioRef.current === audio) speechAudioRef.current = null;
+        setSpeakingMessageId(null);
+      };
+      audio.onerror = () => {
+        if (speechUrlRef.current === objectUrl) URL.revokeObjectURL(objectUrl);
+        if (speechUrlRef.current === objectUrl) speechUrlRef.current = null;
+        if (speechAudioRef.current === audio) speechAudioRef.current = null;
+        setSpeakingMessageId(null);
+        setError(copy.speechUnavailable);
+      };
+      await audio.play();
+    } catch {
+      if (requestId === speechRequestRef.current) {
+        setSpeakingMessageId(null);
+        setError(copy.speechUnavailable);
+      }
+    }
   }
 
   function appendAssistantMessage(
@@ -1024,6 +1101,16 @@ export function MessagesWorkspace() {
               {activeThread.messages.map((message) => (
                 <article key={message.id} className={`tk-inbox__bubble tk-inbox__bubble--${message.role}`}>
                   {message.content && <p>{message.content}</p>}
+                  {message.role === 'assistant' && message.content && ASSISTANT_TTS_UI_ENABLED && (
+                    <button
+                      type="button"
+                      className="tk-inbox__attachment"
+                      aria-label={speakingMessageId === message.id ? copy.stopSpeech : copy.listen}
+                      onClick={() => void playAssistantSpeech(message)}
+                    >
+                      {speakingMessageId === message.id ? copy.stopSpeech : copy.listen}
+                    </button>
+                  )}
                   {message.attachments?.map((attachment) => (
                     <button
                       key={attachment.id}
