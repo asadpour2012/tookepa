@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c096509b16e4b1569f6a53d5a21217435377b76a1768f261660eaa718362da92'>;
+  StorageHashBase<'b8c4117b4d085e4e80a9699e823077e79774b5a7594593780c66de0072f8b31a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'7d411175954fe0a06c64316dbe136ff7fe24acc7542665d17b2d883bbbbbdfe3'>;
+  ExecutionHashBase<'14d2b9ed281dd9a9f2a3ce4a91477fcddcfeaaa59362ca5126188e2ce6a8f1bf'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -353,6 +353,22 @@ type FieldTypeOverrides = {
           readonly input: 'PENDING' | 'CONFIRMED' | 'REJECTED';
         };
       };
+      readonly ExpertKnowledgeDocument: {
+        readonly minimumRole: {
+          readonly output: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
+          readonly input: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
+        };
+        readonly sourceType: {
+          readonly output:
+            'INTERNAL_CONTENT' | 'LICENSED_DOCUMENT' | 'OFFICIAL_WEB_SOURCE' | 'CURATED_REFERENCE';
+          readonly input:
+            'INTERNAL_CONTENT' | 'LICENSED_DOCUMENT' | 'OFFICIAL_WEB_SOURCE' | 'CURATED_REFERENCE';
+        };
+        readonly status: {
+          readonly output: 'DRAFT' | 'ACTIVE' | 'REVOKED' | 'ARCHIVED';
+          readonly input: 'DRAFT' | 'ACTIVE' | 'REVOKED' | 'ARCHIVED';
+        };
+      };
       readonly Invite: {
         readonly role: {
           readonly output: 'PARENT' | 'SCHOOL';
@@ -487,6 +503,22 @@ type ColumnTypeOverrides = {
       readonly summaryReview: {
         readonly output: 'PENDING' | 'CONFIRMED' | 'REJECTED';
         readonly input: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+      };
+    };
+    readonly ExpertKnowledgeDocument: {
+      readonly minimumRole: {
+        readonly output: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
+        readonly input: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
+      };
+      readonly sourceType: {
+        readonly output:
+          'INTERNAL_CONTENT' | 'LICENSED_DOCUMENT' | 'OFFICIAL_WEB_SOURCE' | 'CURATED_REFERENCE';
+        readonly input:
+          'INTERNAL_CONTENT' | 'LICENSED_DOCUMENT' | 'OFFICIAL_WEB_SOURCE' | 'CURATED_REFERENCE';
+      };
+      readonly status: {
+        readonly output: 'DRAFT' | 'ACTIVE' | 'REVOKED' | 'ARCHIVED';
+        readonly input: 'DRAFT' | 'ACTIVE' | 'REVOKED' | 'ARCHIVED';
       };
     };
     readonly Invite: {
@@ -698,6 +730,49 @@ export namespace Models {
     subject: public_User;
     readonly [RelationKeys]?: 'answers' | 'conversation' | 'receipts' | 'respondent' | 'subject';
   };
+  export type public_ExpertKnowledgeChunk = {
+    contentHash: FieldOutputTypes['public']['ExpertKnowledgeChunk']['contentHash'];
+    createdAt: FieldOutputTypes['public']['ExpertKnowledgeChunk']['createdAt'];
+    documentId: FieldOutputTypes['public']['ExpertKnowledgeChunk']['documentId'];
+    encryptedContent: FieldOutputTypes['public']['ExpertKnowledgeChunk']['encryptedContent'];
+    encryptionKeyVersion: FieldOutputTypes['public']['ExpertKnowledgeChunk']['encryptionKeyVersion'];
+    id: FieldOutputTypes['public']['ExpertKnowledgeChunk']['id'];
+    metadata: FieldOutputTypes['public']['ExpertKnowledgeChunk']['metadata'];
+    ordinal: FieldOutputTypes['public']['ExpertKnowledgeChunk']['ordinal'];
+    sourceLocator: FieldOutputTypes['public']['ExpertKnowledgeChunk']['sourceLocator'];
+    tokenCount: FieldOutputTypes['public']['ExpertKnowledgeChunk']['tokenCount'];
+    document: public_ExpertKnowledgeDocument;
+    readonly [RelationKeys]?: 'document';
+  };
+  export type public_ExpertKnowledgeDocument = {
+    approvedAt: FieldOutputTypes['public']['ExpertKnowledgeDocument']['approvedAt'];
+    approvedById: FieldOutputTypes['public']['ExpertKnowledgeDocument']['approvedById'];
+    contentHash: FieldOutputTypes['public']['ExpertKnowledgeDocument']['contentHash'];
+    createdAt: FieldOutputTypes['public']['ExpertKnowledgeDocument']['createdAt'];
+    createdById: FieldOutputTypes['public']['ExpertKnowledgeDocument']['createdById'];
+    id: FieldOutputTypes['public']['ExpertKnowledgeDocument']['id'];
+    language: FieldOutputTypes['public']['ExpertKnowledgeDocument']['language'];
+    license: FieldOutputTypes['public']['ExpertKnowledgeDocument']['license'];
+    minimumRole: FieldOutputTypes['public']['ExpertKnowledgeDocument']['minimumRole'];
+    sourceAccessedAt: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceAccessedAt'];
+    sourceKey: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceKey'];
+    sourceTitle: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceTitle'];
+    sourceType: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceType'];
+    sourceUri: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceUri'];
+    sourceVersion: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceVersion'];
+    specialistId: FieldOutputTypes['public']['ExpertKnowledgeDocument']['specialistId'];
+    status: FieldOutputTypes['public']['ExpertKnowledgeDocument']['status'];
+    summary: FieldOutputTypes['public']['ExpertKnowledgeDocument']['summary'];
+    title: FieldOutputTypes['public']['ExpertKnowledgeDocument']['title'];
+    updatedAt: FieldOutputTypes['public']['ExpertKnowledgeDocument']['updatedAt'];
+    validFrom: FieldOutputTypes['public']['ExpertKnowledgeDocument']['validFrom'];
+    validUntil: FieldOutputTypes['public']['ExpertKnowledgeDocument']['validUntil'];
+    version: FieldOutputTypes['public']['ExpertKnowledgeDocument']['version'];
+    approver: public_User | null;
+    chunks: public_ExpertKnowledgeChunk[];
+    creator: public_User;
+    readonly [RelationKeys]?: 'approver' | 'chunks' | 'creator';
+  };
   export type public_Invite = {
     createdAt: FieldOutputTypes['public']['Invite']['createdAt'];
     id: FieldOutputTypes['public']['Invite']['id'];
@@ -816,6 +891,8 @@ export namespace Models {
     discoveryRespondentSessions: public_DiscoverySession[];
     discoverySubjectAnswers: public_DiscoveryAnswer[];
     discoverySubjectSessions: public_DiscoverySession[];
+    knowledgeDocumentsApproved: public_ExpertKnowledgeDocument[];
+    knowledgeDocumentsCreated: public_ExpertKnowledgeDocument[];
     memoryItems: public_UserMemoryItem[];
     reports: public_Report[];
     subscriptions: public_Subscription[];
@@ -830,6 +907,8 @@ export namespace Models {
       | 'discoveryRespondentSessions'
       | 'discoverySubjectAnswers'
       | 'discoverySubjectSessions'
+      | 'knowledgeDocumentsApproved'
+      | 'knowledgeDocumentsCreated'
       | 'memoryItems'
       | 'reports'
       | 'subscriptions'
@@ -889,6 +968,8 @@ export declare const models: {
     DiscoveryAnswer: Models.public_DiscoveryAnswer;
     DiscoveryCommandReceipt: Models.public_DiscoveryCommandReceipt;
     DiscoverySession: Models.public_DiscoverySession;
+    ExpertKnowledgeChunk: Models.public_ExpertKnowledgeChunk;
+    ExpertKnowledgeDocument: Models.public_ExpertKnowledgeDocument;
     Invite: Models.public_Invite;
     Job: Models.public_Job;
     MemoryEvidence: Models.public_MemoryEvidence;
@@ -2088,6 +2169,327 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly ExpertKnowledgeChunk: {
+              columns: {
+                readonly contentHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly documentId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly encryptedContent: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly encryptionKeyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly metadata: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/json@1', {}>;
+                  };
+                  readonly many: false;
+                };
+                readonly ordinal: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceLocator: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tokenCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['documentId', 'ordinal'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ExpertKnowledgeChunk_documentId_contentHash_idx_02dc377e';
+                  readonly prefix: 'ExpertKnowledgeChunk_documentId_contentHash_idx';
+                  readonly columns: readonly ['documentId', 'contentHash'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExpertKnowledgeChunk_documentId_idx_825ef746';
+                  readonly prefix: 'ExpertKnowledgeChunk_documentId_idx';
+                  readonly columns: readonly ['documentId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ExpertKnowledgeChunk';
+                    readonly columns: readonly ['documentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ExpertKnowledgeDocument';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ExpertKnowledgeDocument: {
+              columns: {
+                readonly approvedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly approvedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly contentHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly license: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly minimumRole: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'STUDENT'>;
+                  };
+                  readonly many: false;
+                };
+                readonly sourceAccessedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly sourceKey: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceTitle: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceUri: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly sourceVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly specialistId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'DRAFT'>;
+                  };
+                  readonly many: false;
+                };
+                readonly summary: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly validFrom: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly validUntil: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['sourceKey', 'version'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ExpertKnowledgeDocument_approvedById_idx_01ef8410';
+                  readonly prefix: 'ExpertKnowledgeDocument_approvedById_idx';
+                  readonly columns: readonly ['approvedById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExpertKnowledgeDocument_createdById_idx_8bf640ed';
+                  readonly prefix: 'ExpertKnowledgeDocument_createdById_idx';
+                  readonly columns: readonly ['createdById'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExpertKnowledgeDocument_createdById_status_idx_6f29b1b6';
+                  readonly prefix: 'ExpertKnowledgeDocument_createdById_status_idx';
+                  readonly columns: readonly ['createdById', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExpertKnowledgeDocument_status_specialistId_idx_13073b77';
+                  readonly prefix: 'ExpertKnowledgeDocument_status_specialistId_idx';
+                  readonly columns: readonly ['status', 'specialistId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ExpertKnowledgeDocument_validFrom_validUntil_idx_377b4d1d';
+                  readonly prefix: 'ExpertKnowledgeDocument_validFrom_validUntil_idx';
+                  readonly columns: readonly ['validFrom', 'validUntil'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ExpertKnowledgeDocument';
+                    readonly columns: readonly ['approvedById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ExpertKnowledgeDocument';
+                    readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Invite: {
               columns: {
                 readonly createdAt: {
@@ -3155,6 +3557,19 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'CONFIRMED', 'REJECTED'];
             };
+            readonly ExpertKnowledgeDocumentStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['DRAFT', 'ACTIVE', 'REVOKED', 'ARCHIVED'];
+            };
+            readonly ExpertKnowledgeSourceType: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'INTERNAL_CONTENT',
+                'LICENSED_DOCUMENT',
+                'OFFICIAL_WEB_SOURCE',
+                'CURATED_REFERENCE',
+              ];
+            };
             readonly InviteRole: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PARENT', 'SCHOOL'];
@@ -3239,6 +3654,14 @@ type ContractBase = Omit<
     readonly DiscoverySession: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DiscoverySession';
+    };
+    readonly ExpertKnowledgeChunk: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ExpertKnowledgeChunk';
+    };
+    readonly ExpertKnowledgeDocument: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ExpertKnowledgeDocument';
     };
     readonly Invite: { readonly namespace: 'public' & NamespaceId; readonly model: 'Invite' };
     readonly Job: { readonly namespace: 'public' & NamespaceId; readonly model: 'Job' };
@@ -4266,6 +4689,264 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly ExpertKnowledgeChunk: {
+            readonly fields: {
+              readonly contentHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly documentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly encryptedContent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly encryptionKeyVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metadata: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly ordinal: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sourceLocator: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly tokenCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly document: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ExpertKnowledgeDocument';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['documentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ExpertKnowledgeChunk';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly contentHash: { readonly column: 'contentHash' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly documentId: { readonly column: 'documentId' };
+                readonly encryptedContent: { readonly column: 'encryptedContent' };
+                readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
+                readonly id: { readonly column: 'id' };
+                readonly metadata: { readonly column: 'metadata' };
+                readonly ordinal: { readonly column: 'ordinal' };
+                readonly sourceLocator: { readonly column: 'sourceLocator' };
+                readonly tokenCount: { readonly column: 'tokenCount' };
+              };
+            };
+          };
+          readonly ExpertKnowledgeDocument: {
+            readonly fields: {
+              readonly approvedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly approvedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly contentHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdById: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly license: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly minimumRole: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceAccessedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly sourceKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceTitle: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceUri: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly specialistId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly summary: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly validFrom: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly validUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly approver: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['approvedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly chunks: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ExpertKnowledgeChunk';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['documentId'];
+                };
+              };
+              readonly creator: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['createdById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ExpertKnowledgeDocument';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly approvedAt: { readonly column: 'approvedAt' };
+                readonly approvedById: { readonly column: 'approvedById' };
+                readonly contentHash: { readonly column: 'contentHash' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdById: { readonly column: 'createdById' };
+                readonly id: { readonly column: 'id' };
+                readonly language: { readonly column: 'language' };
+                readonly license: { readonly column: 'license' };
+                readonly minimumRole: { readonly column: 'minimumRole' };
+                readonly sourceAccessedAt: { readonly column: 'sourceAccessedAt' };
+                readonly sourceKey: { readonly column: 'sourceKey' };
+                readonly sourceTitle: { readonly column: 'sourceTitle' };
+                readonly sourceType: { readonly column: 'sourceType' };
+                readonly sourceUri: { readonly column: 'sourceUri' };
+                readonly sourceVersion: { readonly column: 'sourceVersion' };
+                readonly specialistId: { readonly column: 'specialistId' };
+                readonly status: { readonly column: 'status' };
+                readonly summary: { readonly column: 'summary' };
+                readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly validFrom: { readonly column: 'validFrom' };
+                readonly validUntil: { readonly column: 'validUntil' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
           readonly Invite: {
             readonly fields: {
               readonly createdAt: {
@@ -4984,6 +5665,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['subjectId'];
                 };
               };
+              readonly knowledgeDocumentsApproved: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ExpertKnowledgeDocument';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['approvedById'];
+                };
+              };
+              readonly knowledgeDocumentsCreated: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ExpertKnowledgeDocument';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['createdById'];
+                };
+              };
               readonly memoryItems: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -5404,6 +6107,24 @@ type ContractBase = Omit<
               { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
             ];
           };
+          readonly ExpertKnowledgeDocumentStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'REVOKED'; readonly value: 'REVOKED' },
+              { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
+            ];
+          };
+          readonly ExpertKnowledgeSourceType: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'INTERNAL_CONTENT'; readonly value: 'INTERNAL_CONTENT' },
+              { readonly name: 'LICENSED_DOCUMENT'; readonly value: 'LICENSED_DOCUMENT' },
+              { readonly name: 'OFFICIAL_WEB_SOURCE'; readonly value: 'OFFICIAL_WEB_SOURCE' },
+              { readonly name: 'CURATED_REFERENCE'; readonly value: 'CURATED_REFERENCE' },
+            ];
+          };
           readonly InviteRole: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -5536,6 +6257,18 @@ type ContractBase = Omit<
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
             { readonly name: 'CONFIRMED'; readonly value: 'CONFIRMED' },
             { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+          ];
+          readonly ExpertKnowledgeDocumentStatus: readonly [
+            { readonly name: 'DRAFT'; readonly value: 'DRAFT' },
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'REVOKED'; readonly value: 'REVOKED' },
+            { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
+          ];
+          readonly ExpertKnowledgeSourceType: readonly [
+            { readonly name: 'INTERNAL_CONTENT'; readonly value: 'INTERNAL_CONTENT' },
+            { readonly name: 'LICENSED_DOCUMENT'; readonly value: 'LICENSED_DOCUMENT' },
+            { readonly name: 'OFFICIAL_WEB_SOURCE'; readonly value: 'OFFICIAL_WEB_SOURCE' },
+            { readonly name: 'CURATED_REFERENCE'; readonly value: 'CURATED_REFERENCE' },
           ];
           readonly InviteRole: readonly [
             { readonly name: 'PARENT'; readonly value: 'PARENT' },
@@ -5733,6 +6466,39 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'DiscoverySession';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExpertKnowledgeChunk';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ExpertKnowledgeDocument';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ExpertKnowledgeDocument';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
