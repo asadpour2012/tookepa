@@ -79,12 +79,16 @@ export class PrismaConversationStore extends ConversationStore {
   async getReceipt<T = unknown>(
     conversationId: string,
     commandId: string,
+    actorId?: string,
   ): Promise<ConversationReceipt<T> | null> {
     const client = this.client();
     const conversation = await client.orm.public.Conversation
       .where({ id: conversationId })
       .first();
     if (!conversation) return null;
+    if (!actorId || conversation.ownerId !== actorId) {
+      throw new Error('CONVERSATION_ACCESS_DENIED');
+    }
 
     const row = await client.orm.public.ConversationTurnReceipt
       .where({ conversationId, commandId })
