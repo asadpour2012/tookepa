@@ -100,7 +100,19 @@ function normalize(value: string): string {
 }
 
 function tokens(value: string): string[] {
-  return normalize(value).match(/[\p{L}\p{N}]{2,}/gu) ?? [];
+  const segments = normalize(value).match(/[\p{Script=Han}]+|[\p{L}\p{N}]+/gu) ?? [];
+  return segments.flatMap((segment) => {
+    if (!/\p{Script=Han}/u.test(segment)) {
+      return segment.match(/[\p{L}\p{N}]{2,}/gu) ?? [];
+    }
+    const grams: string[] = [];
+    for (let size = 2; size <= Math.min(3, segment.length); size += 1) {
+      for (let index = 0; index + size <= segment.length; index += 1) {
+        grams.push(segment.slice(index, index + size));
+      }
+    }
+    return grams.length > 0 ? grams : [segment];
+  });
 }
 
 function splitIntoChunks(content: string): string[] {
@@ -213,6 +225,13 @@ export class ExpertKnowledgeService {
       if (row.status !== 'DRAFT') throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_APPROVABLE');
       const chunks = await database.ExpertKnowledgeChunk.where({ documentId }).all();
       if (chunks.length === 0) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_EMPTY');
+      const sourceVersions = await database.ExpertKnowledgeDocument.where({ sourceKey: row.sourceKey }).all();
+      if (sourceVersions.some((item) => item.id !== documentId && item.status === 'ACTIVE')) {
+        throw new Error('EXPERT_KNOWLEDGE_PREVIOUS_VERSION_ACTIVE');
+      }
+      if (sourceVersions.some((item) => item.id !== documentId && Number(item.version) > Number(row.version))) {
+        throw new Error('EXPERT_KNOWLEDGE_VERSION_NOT_MONOTONIC');
+      }
       const now = new Date();
       await database.ExpertKnowledgeDocument.where({ id: documentId, status: 'DRAFT' }).update({
         status: 'ACTIVE',
@@ -223,7 +242,7 @@ export class ExpertKnowledgeService {
     });
   }
 
-  async revoke(documentId: string): Promise<void> {
+  async revoke(documentId: string, actorId: string): Promise<void> {
     this.assertEnabled();
     await this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
@@ -233,9 +252,12 @@ export class ExpertKnowledgeService {
         .first();
       if (!row) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_FOUND');
       if (row.status === 'ARCHIVED') throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_ARCHIVED');
+      const now = new Date();
       await database.ExpertKnowledgeDocument.where({ id: documentId }).update({
         status: 'REVOKED',
-        updatedAt: new Date(),
+        revokedById: actorId,
+        revokedAt: now,
+        updatedAt: now,
       });
     });
   }
@@ -260,6 +282,7 @@ export class ExpertKnowledgeService {
         contentHash: row.contentHash,
         createdAt: new Date(row.createdAt).toISOString(),
         approvedAt: row.approvedAt ? new Date(row.approvedAt).toISOString() : null,
+        revokedAt: row.revokedAt ? new Date(row.revokedAt).toISOString() : null,
       }));
   }
 
@@ -273,7 +296,10 @@ export class ExpertKnowledgeService {
     if (!this.isEnabled()) return [];
     this.encryption.assertConfigured();
 
-    const queryTerms = [...new Set(tokens(input.query))];
+    if (typeof input.query !== 'string' || input.query.length > 5000) {
+      throw new Error('EXPERT_KNOWLEDGE_QUERY_INVALID');
+    }
+    const queryTerms = [...new Set(tokens(input.query))].slice(0, 80);
     if (queryTerms.length === 0) return [];
     const now = Date.now();
     const documents = await this.client().orm.public.ExpertKnowledgeDocument
