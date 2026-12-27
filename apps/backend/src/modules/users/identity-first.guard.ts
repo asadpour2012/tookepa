@@ -10,6 +10,7 @@ import { UsersService } from './users.service.js';
 
 interface IdentityFirstRequest {
   user?: { userId?: string } | null;
+  identityProfile?: { firstName: string | null; lastName: string | null };
 }
 
 @Injectable()
@@ -24,16 +25,21 @@ export class IdentityFirstGuard implements CanActivate {
       throw new UnauthorizedException('ASSISTANT_AUTHENTICATION_REQUIRED');
     }
 
-    const { missingFields } = await this.users.getIdentityStatus(userId);
-    if (missingFields.length > 0) {
+    const identity = await this.users.getIdentityStatus(userId);
+    if (identity.missingFields.length > 0) {
       throw new HttpException(
         {
           code: 'IDENTITY_PROFILE_INCOMPLETE',
-          missingFields,
+          missingFields: identity.missingFields,
         },
         HttpStatus.PRECONDITION_REQUIRED,
       );
     }
+
+    request.identityProfile = {
+      firstName: identity.firstName,
+      lastName: identity.lastName,
+    };
 
     return true;
   }
