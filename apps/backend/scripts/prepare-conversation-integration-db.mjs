@@ -17,7 +17,7 @@ if (
 
 const migrationOpsPath = resolve(
   process.cwd(),
-  'apps/backend/migrations/app/20261227T1723_add_conversation_memory_persistence/ops.json',
+  'apps/backend/migrations/app/20261227T1844_add_conversation_memory_persistence/ops.json',
 );
 const operations = JSON.parse(await readFile(migrationOpsPath, 'utf8'));
 const pool = new Pool({ connectionString });
@@ -45,6 +45,8 @@ try {
     'AiConsentEvent',
     'UserMemoryItem',
     'MemoryEvidence',
+    'ExpertKnowledgeDocument',
+    'ExpertKnowledgeChunk',
   ];
   const result = await client.query(
     'SELECT tablename FROM pg_tables WHERE schemaname = $1 AND tablename = ANY($2::text[])',
