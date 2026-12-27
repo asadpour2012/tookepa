@@ -39,7 +39,7 @@ jobs:
         working-directory: apps/backend
         run: |
           CONTRACT_HASH=$(grep -m1 -oE "StorageHashBase<'[0-9a-f]{64}'>" src/prisma/contract.d.ts | sed -E "s/.*'([0-9a-f]{64})'.*/\\1/")
-          if grep -R -q "\\"to\\": \\"$CONTRACT_HASH\\"" migrations/app/*/migration.json; then
+          if grep -R -q '"to": "'"$CONTRACT_HASH"'" migrations/app/*/migration.json; then
             echo "A planned migration already targets contract $CONTRACT_HASH."
           else
             npx prisma migration plan --name add_conversation_memory_persistence
