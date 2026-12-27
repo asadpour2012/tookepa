@@ -92,9 +92,30 @@ export class ConversationCore {
           throw new Error('CONVERSATION_NOT_ACTIVE');
         }
 
-        const result = await handler({
-          conversation: current ? structuredClone(current) : null,
-        });
+        let result = await this.store.getPreparedResult<TResult>(
+          input.conversationId,
+          input.commandId,
+          actorId,
+          fingerprint,
+        );
+        if (!result) {
+          result = await handler({
+            conversation: current ? structuredClone(current) : null,
+          });
+          if (!result || typeof result.assistantMessage !== 'string') {
+            throw new Error('CONVERSATION_INVALID_TURN_RESULT');
+          }
+          // Checkpoint the encrypted/durable result before the transcript commit.
+          // If the process stops after this write, a retry can skip model execution.
+          await this.store.savePreparedResult(
+            input.conversationId,
+            input.commandId,
+            actorId,
+            fingerprint,
+            result,
+            reservation.token,
+          );
+        }
         if (!result || typeof result.assistantMessage !== 'string') {
           throw new Error('CONVERSATION_INVALID_TURN_RESULT');
         }
