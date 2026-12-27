@@ -532,7 +532,7 @@ model ExpertKnowledgeDocument {
   chunks            ExpertKnowledgeChunk[]
 
   @@unique([sourceKey, version])
-  @@index([status, specialistId, language])
+  @@index([status, specialistId])
   @@index([validFrom, validUntil])
   @@index([createdById, status])
 }
