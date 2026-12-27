@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 import { DiscoveryConversationEngine } from '../discovery/domain/discovery-conversation.engine.js';
 import { DiscoverySessionStore } from '../discovery/domain/discovery-session.store.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
@@ -38,6 +39,7 @@ function setup(session: any = null) {
       withTransaction: vi.fn(async (_sessionId: string, operation: () => Promise<unknown>) => operation()),
     } as unknown as DiscoverySessionStore,
     localModel as any,
+    new AssistantDialogueManager(localModel as any),
   );
   const input = {
     conversationId: 'conversation-1',
