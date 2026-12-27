@@ -295,3 +295,7 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - ConversationCore انتخاب صریح جدید را حتی وقتی محتوای همان نوبت به General route می‌شود در activeDiscoverySpecialistId حفظ می‌کند؛ specialistId همچنان کارشناس پاسخ‌دهنده به نوبت جاری را نگه می‌دارد.
 - Backend validation run #519 (run ID: 52141095205) موفق: 43 فایل تست passed، 1 skipped؛ 401 تست passed، 9 skipped؛ identity benchmark، syntax check و build موفق.
 - regression test برای انتخاب صریح متخصص جدید و حفظ آن در نوبت General اضافه شده است؛ CI نهایی روی head بعدی در run #522 در حال اجراست.
+### CI نهایی این بسته (2026-12-27)
+- Backend validation run #522 (run ID: 52141178869) روی کد انتخاب متخصص صریح موفق شد: 43 فایل تست passed، 1 skipped؛ 402 تست passed، 9 skipped؛ identity benchmark، syntax check و backend build موفق.
+- این نتیجه، اصلاح activeDiscoverySpecialistId، بازگشت از General به Discovery، fallback قطعی و اولویت انتخاب صریح کاربر را پوشش می‌دهد.
+- head مستندسازی پس از این CI شامل commit f3524d989e8e8aee19cd69134bac58fc62805b2a است؛ تغییرات آن صرفاً مستندات‌اند و کد تأییدشده در commit cf12e014ca7a1e7b5f6c12aa3537dc8f7ae811d1 قرار دارد.
