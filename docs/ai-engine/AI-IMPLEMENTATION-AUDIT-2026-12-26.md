@@ -548,3 +548,9 @@ E2E، امنیت/حریم خصوصی، کیفیت فارسی و زبان‌ها�
 |---|---|---|
 | 1.0 | 2026-12-26 | ممیزی ایستای snapshot 097906d؛ ثبت 17 یافته، وضعیت هشت مرحله، شکاف‌های امنیتی و ترتیب اصلاحات |
 | 1.1 | 2026-12-26 | ثبت وضعیت واقعی فیلدهای نام حساب پس از b4fa39b و افزودن Identity-First Conversation به Gate 1 |
+
+## 14. الحاقیه Runtime Identity-First — 2026-12-27
+
+وضعیت بخش 12 این ممیزی مربوط به قبل از پیاده‌سازی Runtime است. در شاخه مستقل `feat/identity-first-assistant-gate`، گیت مشترک هویت، احراز هویت اجباری، خواندن و ذخیره DB-backed نام‌ها، API پروفایل، رابط سراسری چهارزبانه، retry پس از ذخیره موفق و استفاده غیرتکراری از نام کوچک در پاسخ نخست اضافه شده است. Assistant و endpointهای مستقیم Discovery به سیاست مشترک متصل شده‌اند و مسیر مهمان حذف شده است.
+
+تست‌های Guard، UsersService، AssistantController و AssistantRoutingService افزوده یا به‌روزرسانی شده‌اند. این ممیزی از راه دور اجرای تست، Build، Type-check یا آزمون واقعی PostgreSQL را انجام نداده است؛ بنابراین وضعیت این تغییر **IMPLEMENTED IN BRANCH / VALIDATION PENDING** است، نه تأیید نهایی Runtime یا Production. سند اجرایی: `IDENTITY-FIRST-RUNTIME-IMPLEMENTATION-2026-12-27.md`.
