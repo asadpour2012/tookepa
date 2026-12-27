@@ -1,12 +1,10 @@
 import { Module } from '@nestjs/common';
 import { UsersModule } from '../users/users.module.js';
+import { ConversationEncryptionService } from '../conversation/conversation-encryption.service.js';
 import { DiscoveryController } from './discovery.controller.js';
 import { DiscoveryStateMachine } from './domain/discovery-state-machine.js';
 import { DiscoverySessionRepository } from './domain/discovery-session.repository.js';
 import { PrismaDiscoverySessionStore } from './domain/prisma-discovery-session.store.js';
-import { ConversationEncryptionService } from '../conversation/conversation-encryption.service.js';
-import { PrismaDiscoverySessionStore } from './domain/prisma-discovery-session.store.js';
-import { ConversationEncryptionService } from '../conversation/conversation-encryption.service.js';
 import { DiscoveryDialogueManager } from './domain/discovery-dialogue-manager.js';
 import { DiscoveryContextManager } from './domain/discovery-context-manager.js';
 import { DiscoveryOrchestrator } from './domain/discovery-orchestrator.js';
@@ -25,7 +23,6 @@ import { DiscoveryConversationEngine } from './domain/discovery-conversation.eng
     DiscoverySessionRepository,
     PrismaDiscoverySessionStore,
     ConversationEncryptionService,
-    PrismaDiscoverySessionStore,
     DiscoveryDialogueManager,
     DiscoveryContextManager,
     DiscoveryOrchestrator,
@@ -48,7 +45,6 @@ import { DiscoveryConversationEngine } from './domain/discovery-conversation.eng
     DiscoveryAttributionResolver,
     DiscoveryAccessPolicy,
     DiscoverySessionStore,
-    PrismaDiscoverySessionStore,
     PrismaDiscoverySessionStore,
     TookepaAiRuntime,
     DiscoveryConversationEngine,
