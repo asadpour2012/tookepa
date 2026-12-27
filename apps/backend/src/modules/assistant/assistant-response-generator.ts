@@ -40,7 +40,10 @@ export class AssistantResponseGenerator {
 
   async generate(input: AssistantResponseInput): Promise<AssistantTurn> {
     const { turn, locale, message, recentMessages, attachmentsCount, externalAiConsent } = input;
-    if (!input.accountEligibleForExternalAi) {\n      return { ...turn, generationMode: 'policy-fallback', assistantMessage: POLICY_MESSAGES[locale] };\n    }\n    if (!externalAiConsent) {
+    if (!input.accountEligibleForExternalAi) {
+      return { ...turn, generationMode: 'policy-fallback', assistantMessage: POLICY_MESSAGES[locale] };
+    }
+    if (!externalAiConsent) {
       return { ...turn, generationMode: 'consent-required', assistantMessage: CONSENT_MESSAGES[locale] };
     }
 
