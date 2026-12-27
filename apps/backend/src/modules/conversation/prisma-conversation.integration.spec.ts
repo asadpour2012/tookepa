@@ -12,24 +12,28 @@ let StoreConstructor: typeof import('./prisma-conversation.store.js').PrismaConv
 let DiscoveryStoreConstructor: typeof import('../discovery/domain/prisma-discovery-session.store.js').PrismaDiscoverySessionStore | undefined;
 let EncryptionConstructor: typeof import('./conversation-encryption.service.js').ConversationEncryptionService | undefined;
 let ConsentServiceConstructor: typeof import('../assistant/ai-consent.service.js').AiConsentService | undefined;
+let MemoryServiceConstructor: typeof import('../assistant/user-memory.service.js').UserMemoryService | undefined;
 let pool: Pool | undefined;
 const originalConsentAudit = process.env.AI_CONSENT_AUDIT_ENABLED;
+const originalMemoryEnabled = process.env.USER_MEMORY_ENABLED;
 
 if (enabled) {
   if (!process.env.TEST_DATABASE_URL) throw new Error('TEST_DATABASE_URL_REQUIRED');
   process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
-  const [runtime, storeModule, discoveryStoreModule, encryptionModule] = await Promise.all([
+  const [runtime, storeModule, discoveryStoreModule, encryptionModule, consentModule, memoryModule] = await Promise.all([
     import('../../prisma/db.js'),
     import('./prisma-conversation.store.js'),
     import('../discovery/domain/prisma-discovery-session.store.js'),
     import('./conversation-encryption.service.js'),
     import('../assistant/ai-consent.service.js'),
+    import('../assistant/user-memory.service.js'),
   ]);
   database = runtime.default;
   StoreConstructor = storeModule.PrismaConversationStore;
   DiscoveryStoreConstructor = discoveryStoreModule.PrismaDiscoverySessionStore;
   EncryptionConstructor = encryptionModule.ConversationEncryptionService;
-  ConsentServiceConstructor = (await import('../assistant/ai-consent.service.js')).AiConsentService;
+  ConsentServiceConstructor = consentModule.AiConsentService;
+  MemoryServiceConstructor = memoryModule.UserMemoryService;
 }
 
 function createStore(): StoreType {
@@ -48,6 +52,16 @@ async function createOwner(): Promise<string> {
 function createConsentService() {
   if (!ConsentServiceConstructor) throw new Error('POSTGRES_INTEGRATION_NOT_ENABLED');
   return new ConsentServiceConstructor({ client: database } as never);
+}
+
+function createMemoryService() {
+  if (!MemoryServiceConstructor || !EncryptionConstructor) {
+    throw new Error('POSTGRES_INTEGRATION_NOT_ENABLED');
+  }
+  return new MemoryServiceConstructor(
+    { client: database } as never,
+    new EncryptionConstructor(),
+  );
 }
 
 function createDiscoveryStore(): DiscoveryStoreType {
@@ -182,6 +196,8 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
   afterAll(async () => {
     if (originalConsentAudit === undefined) delete process.env.AI_CONSENT_AUDIT_ENABLED;
     else process.env.AI_CONSENT_AUDIT_ENABLED = originalConsentAudit;
+    if (originalMemoryEnabled === undefined) delete process.env.USER_MEMORY_ENABLED;
+    else process.env.USER_MEMORY_ENABLED = originalMemoryEnabled;
     await pool?.end();
     const runtime = database as Record<string, unknown> | null;
     if (runtime) {
