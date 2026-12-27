@@ -2,6 +2,33 @@ import { describe, expect, it, vi } from 'vitest';
 import { UsersController } from './users.controller.js';
 
 describe('UsersController conversational identity endpoint', () => {
+  it('returns semantic identity completeness for chat startup', async () => {
+    const findOne = vi.fn().mockResolvedValue({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: 'سلام',
+      lastName: 'سلام و احوالی پرسی',
+    });
+    const getIdentityStatus = vi.fn().mockResolvedValue({
+      complete: false,
+      missingFields: ['firstName', 'lastName'],
+      firstName: 'سلام',
+      lastName: 'سلام و احوالی پرسی',
+    });
+    const controller = new UsersController({
+      findOne,
+      getIdentityStatus,
+    } as never);
+
+    const result = await controller.getMe({
+      user: { userId: 'account-1' },
+    } as never);
+
+    expect(getIdentityStatus).toHaveBeenCalledWith('account-1');
+    expect(result.identityStatus.missingFields).toEqual(['firstName', 'lastName']);
+  });
+
   it('uses the authenticated account and forwards only the conversational answer', async () => {
     const submitIdentityAnswer = vi.fn().mockResolvedValue({
       user: {
