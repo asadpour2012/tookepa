@@ -172,10 +172,19 @@ describe('PrismaConversationStore', () => {
     process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
     const { store } = makeStore();
     const reservation = await reserve(store);
+    const result = { conversationId: 'conversation-1', assistantMessage: 'reply' };
+    await store.savePreparedResult(
+      'conversation-1',
+      'command-1',
+      'owner-1',
+      'fingerprint-secret',
+      result,
+      reservation.token,
+    );
     await store.commitTurn(aggregate, {
       commandId: 'command-1',
       fingerprint: 'fingerprint-secret',
-      result: { conversationId: 'conversation-1', assistantMessage: 'reply' },
+      result,
     }, 0, reservation.token);
 
     await expect(store.getReceipt('conversation-1', 'command-1', 'other-user'))
