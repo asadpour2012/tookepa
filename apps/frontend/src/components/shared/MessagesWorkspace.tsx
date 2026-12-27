@@ -111,6 +111,7 @@ const COPY = {
     temporary: 'گفتگوها در همین مرورگر ذخیره می‌شوند.',
     collapse: 'جمع کردن پنل گفتگو',
     expand: 'باز کردن پنل گفتگو',
+    externalAiConsent: 'می‌پذیرم پیام متنی غیرحساس برای پاسخ‌گویی به ارائه‌دهنده بیرونی هوش مصنوعی ارسال شود. اطلاعات هویتی، حساس، مربوط به افراد زیر ۱۸ سال و پیوست‌ها نباید ارسال شوند.',
   },
   en: {
 
@@ -155,6 +156,7 @@ const COPY = {
     temporary: 'Conversations are saved in this browser.',
     collapse: 'Collapse chat panel',
     expand: 'Expand chat panel',
+    externalAiConsent: 'I consent to sending eligible non-sensitive text to an external AI provider. Do not include identifying, sensitive, under-18-related information, or attachments.',
   },
   ar: {
 
@@ -199,6 +201,7 @@ const COPY = {
     temporary: 'يتم حفظ المحادثات في هذا المتصفح.',
     collapse: 'طي لوحة المحادثات',
     expand: 'فتح لوحة المحادثات',
+    externalAiConsent: 'أوافق على إرسال النصوص غير الحساسة المؤهلة إلى مزوّد ذكاء اصطناعي خارجي. يُرجى عدم تضمين معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً أو مرفقات.',
   },
   zh: {
 
@@ -243,6 +246,7 @@ const COPY = {
     temporary: '对话记录保存在当前浏览器中。',
     collapse: '收起聊天面板',
     expand: '展开聊天面板',
+    externalAiConsent: '我同意将符合条件的非敏感文本发送给外部 AI 服务商。请勿包含身份信息、敏感信息、未满 18 岁者的信息或附件。',
   },
 } as const;
 
@@ -342,6 +346,7 @@ export function MessagesWorkspace() {
   const [storageKey, setStorageKey] = useState<string | null>(null);
   const [historyReady, setHistoryReady] = useState(false);
   const [draft, setDraft] = useState('');
+  const [externalAiConsent, setExternalAiConsent] = useState(false);
   const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -553,6 +558,7 @@ export function MessagesWorkspace() {
     setShowArchived(false);
     setShowExperts(false);
     setDraft('');
+    setExternalAiConsent(false);
     setError('');
   }
 
@@ -724,6 +730,7 @@ export function MessagesWorkspace() {
           expertId: thread.selectedExpertId,
           ...(thread.conversationId ? { conversationId: thread.conversationId } : {}),
           attachmentIds: attachments.map((attachment) => attachment.id),
+          externalAiConsent,
         }),
       });
 
@@ -984,6 +991,15 @@ export function MessagesWorkspace() {
             </div>
 
             <form className="tk-inbox__composer" onSubmit={submit}>
+              <label className="tk-inbox__consent">
+                <input
+                  type="checkbox"
+                  checked={externalAiConsent}
+                  onChange={(event) => setExternalAiConsent(event.target.checked)}
+                  disabled={sending || recording || identityChecking || Boolean(identityField)}
+                />
+                <span>{copy.externalAiConsent}</span>
+              </label>
               <input ref={fileRef} type="file" hidden multiple accept=".pdf,.txt,.csv,.docx,.xlsx,.jpg,.jpeg,.png,.webp,audio/*" onChange={selectFiles} />
               <button type="button" aria-label={copy.attach} title={copy.attach} disabled={sending || recording || identityChecking || !identityReady || Boolean(identityField)} onClick={() => fileRef.current?.click()}>＋</button>
               <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={identityField === 'firstName' ? copy.identityFirstNameInput : identityField === 'lastName' ? copy.identityLastNameInput : copy.placeholder} aria-label={copy.placeholder} rows={1} maxLength={5000} disabled={sending || recording || identityChecking || !identityReady} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
