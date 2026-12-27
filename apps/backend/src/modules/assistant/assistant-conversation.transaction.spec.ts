@@ -13,6 +13,7 @@ import { DiscoverySessionRepository } from '../discovery/domain/discovery-sessio
 import { DiscoveryStateMachine } from '../discovery/domain/discovery-state-machine.js';
 import { TookepaAiRuntime } from '../discovery/domain/tookepa-ai.runtime.js';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
 
 class FailOnceConversationStore extends InMemoryConversationStore {
@@ -45,7 +46,7 @@ function createDiscovery() {
   const runtime = new TookepaAiRuntime();
   const engine = new DiscoveryConversationEngine(orchestrator, runtime, sessions);
   const localModel = { isEnabled: () => false, generate: async () => null };
-  const bridge = new AssistantDiscoveryBridge(engine, sessions, localModel as any);
+  const bridge = new AssistantDiscoveryBridge(engine, sessions, localModel as any, new AssistantDialogueManager(localModel as any));
   return { sessions, orchestrator, runtime, bridge };
 }
 
