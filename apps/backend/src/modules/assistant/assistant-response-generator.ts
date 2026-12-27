@@ -13,7 +13,7 @@ export interface AssistantResponseInput {
   recentMessages: Array<{ role: 'USER' | 'ASSISTANT'; content: string }>;
   attachmentsCount: number;
   attachments?: ConversationAttachment[];
-  attachmentPaths?: string[];
+  attachmentBuffers?: Buffer[];
   externalAiConsent: boolean;
   accountEligibleForExternalAi: boolean;
   consentAuditAvailable?: boolean;
@@ -61,7 +61,7 @@ export class AssistantResponseGenerator {
 
     if (this.localModel.isEnabled()) {
       const processed = attachmentsCount > 0
-        ? await this.attachmentProcessor.process(input.attachments ?? [], input.attachmentPaths ?? [])
+        ? await this.attachmentProcessor.process(input.attachments ?? [], input.attachmentBuffers ?? [])
         : { text: [] as string[], images: [] as string[], unsupported: false };
       if (processed.unsupported) {
         return {
