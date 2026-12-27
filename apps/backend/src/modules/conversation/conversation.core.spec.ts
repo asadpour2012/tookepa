@@ -124,6 +124,16 @@ describe('ConversationCore', () => {
     expect(handler).toHaveBeenCalledOnce();
   });
 
+  it('denies receipt replay when another actor does not own the conversation', async () => {
+    const { core, input, handler } = setup();
+    await core.executeTurn(input, handler);
+    await expect(core.executeTurn({
+      ...input,
+      actorId: 'actor-2',
+    }, handler)).rejects.toThrow('CONVERSATION_ACCESS_DENIED');
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('denies access when another actor tries to use the conversation', async () => {
     const { core, input, handler } = setup();
     await core.executeTurn(input, handler);
