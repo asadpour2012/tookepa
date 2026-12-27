@@ -42,6 +42,8 @@ type DatabaseClient = TransactionClient & {
 };
 
 const RESERVATION_EVENT = 'conversation.command.reservation.v1';
+const TURN_LOCK_EVENT = 'conversation.turn.lock.v1';
+const TURN_LOCK_COMMAND_ID = '__conversation_turn_lock__';
 const COMMITTED_EVENT = 'conversation.turn.committed.v1';
 const DEFAULT_LEASE_MS = 300_000;
 
@@ -198,8 +200,63 @@ export class PrismaConversationStore extends ConversationStore {
             .first();
           const fingerprintHash = sha256(input.fingerprint);
 
+          if (command) {
+            const commandPayload = payloadOf(command.payload);
+            if (commandPayload.fingerprintHash !== fingerprintHash) {
+              throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
+            }
+            if (command.status === 'COMPLETED') return null;
+          }
+
+          // One active turn per conversation prevents different command IDs
+          // from running model handlers against the same stale version.
+          const lock = await database.ConversationOutbox
+            .where({
+              conversationId: input.conversationId,
+              commandId: TURN_LOCK_COMMAND_ID,
+              eventType: TURN_LOCK_EVENT,
+            })
+            .forUpdate()
+            .first();
+          const token = randomUUID();
+
+          if (!lock) {
+            await database.ConversationOutbox.create({
+              conversationId: input.conversationId,
+              commandId: TURN_LOCK_COMMAND_ID,
+              eventType: TURN_LOCK_EVENT,
+              payload: {
+                commandId: input.commandId,
+                tokenHash: sha256(token),
+              },
+              status: 'PROCESSING',
+              attempts: 1,
+              availableAt: leaseUntil,
+              createdAt: now,
+              updatedAt: now,
+              processedAt: null,
+            });
+          } else {
+            if (
+              lock.status === 'PROCESSING' &&
+              new Date(lock.availableAt).getTime() > now.getTime()
+            ) {
+              throw new Error('CONVERSATION_COMMAND_IN_PROGRESS');
+            }
+            await database.ConversationOutbox.where({ id: lock.id }).update({
+              payload: {
+                commandId: input.commandId,
+                tokenHash: sha256(token),
+              },
+              status: 'PROCESSING',
+              attempts: Number(lock.attempts ?? 0) + 1,
+              availableAt: leaseUntil,
+              updatedAt: now,
+              processedAt: null,
+            });
+          }
+
           if (!command) {
-            const token = randomUUID();
             await database.ConversationOutbox.create({
               conversationId: input.conversationId,
               commandId: input.commandId,
@@ -212,30 +269,17 @@ export class PrismaConversationStore extends ConversationStore {
               updatedAt: now,
               processedAt: null,
             });
-            return { token };
+          } else {
+            await database.ConversationOutbox.where({ id: command.id }).update({
+              payload: { fingerprintHash, tokenHash: sha256(token) },
+              status: 'PROCESSING',
+              attempts: Number(command.attempts ?? 0) + 1,
+              availableAt: leaseUntil,
+              updatedAt: now,
+              processedAt: null,
+            });
           }
 
-          const payload = payloadOf(command.payload);
-          if (payload.fingerprintHash !== fingerprintHash) {
-            throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
-          }
-          if (command.status === 'COMPLETED') return null;
-          if (
-            command.status === 'PROCESSING' &&
-            new Date(command.availableAt).getTime() > now.getTime()
-          ) {
-            throw new Error('CONVERSATION_COMMAND_IN_PROGRESS');
-          }
-
-          const token = randomUUID();
-          await database.ConversationOutbox.where({ id: command.id }).update({
-            payload: { fingerprintHash, tokenHash: sha256(token) },
-            status: 'PROCESSING',
-            attempts: Number(command.attempts ?? 0) + 1,
-            availableAt: leaseUntil,
-            updatedAt: now,
-            processedAt: null,
-          });
           return { token };
         });
       } catch (error) {
@@ -254,7 +298,8 @@ export class PrismaConversationStore extends ConversationStore {
     const client = this.client();
     await client.transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
-      const row = await database.ConversationOutbox
+      const now = new Date();
+      const reservation = await database.ConversationOutbox
         .where({
           conversationId,
           commandId,
@@ -262,19 +307,37 @@ export class PrismaConversationStore extends ConversationStore {
         })
         .forUpdate()
         .first();
-      if (!row || row.status !== 'PROCESSING') return;
-      const payload = payloadOf(row.payload);
-      if (payload.tokenHash !== sha256(reservationToken)) return;
-      const now = new Date();
-      await database.ConversationOutbox.where({ id: row.id }).update({
-        payload: {
-          fingerprintHash: payload.fingerprintHash,
-          tokenHash: null,
-        },
-        status: 'FAILED',
-        availableAt: now,
-        updatedAt: now,
-      });
+      if (reservation?.status === 'PROCESSING') {
+        const payload = payloadOf(reservation.payload);
+        if (payload.tokenHash === sha256(reservationToken)) {
+          await database.ConversationOutbox.where({ id: reservation.id }).update({
+            payload: { fingerprintHash: payload.fingerprintHash, tokenHash: null },
+            status: 'FAILED',
+            availableAt: now,
+            updatedAt: now,
+          });
+        }
+      }
+
+      const lock = await database.ConversationOutbox
+        .where({
+          conversationId,
+          commandId: TURN_LOCK_COMMAND_ID,
+          eventType: TURN_LOCK_EVENT,
+        })
+        .forUpdate()
+        .first();
+      if (lock?.status === 'PROCESSING') {
+        const payload = payloadOf(lock.payload);
+        if (payload.commandId === commandId && payload.tokenHash === sha256(reservationToken)) {
+          await database.ConversationOutbox.where({ id: lock.id }).update({
+            payload: { commandId: null, tokenHash: null },
+            status: 'PENDING',
+            availableAt: now,
+            updatedAt: now,
+          });
+        }
+      }
     });
   }
 
@@ -303,6 +366,24 @@ export class PrismaConversationStore extends ConversationStore {
         aggregate.version !== (expectedVersion ?? 0) + 1
       ) {
         throw new Error('CONVERSATION_VERSION_CONFLICT');
+      }
+
+      const turnLock = await database.ConversationOutbox
+        .where({
+          conversationId: aggregate.conversationId,
+          commandId: TURN_LOCK_COMMAND_ID,
+          eventType: TURN_LOCK_EVENT,
+        })
+        .forUpdate()
+        .first();
+      if (
+        !turnLock ||
+        turnLock.status !== 'PROCESSING' ||
+        payloadOf(turnLock.payload).commandId !== receipt.commandId ||
+        payloadOf(turnLock.payload).tokenHash !== sha256(reservationToken) ||
+        new Date(turnLock.availableAt).getTime() <= Date.now()
+      ) {
+        throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
       }
 
       const reservation = await database.ConversationOutbox
@@ -383,6 +464,12 @@ export class PrismaConversationStore extends ConversationStore {
         availableAt: now,
         updatedAt: now,
         processedAt: now,
+      });
+      await database.ConversationOutbox.where({ id: turnLock.id }).update({
+        payload: { commandId: null, tokenHash: null },
+        status: 'PENDING',
+        availableAt: now,
+        updatedAt: now,
       });
       await database.ConversationOutbox.create({
         conversationId: aggregate.conversationId,
