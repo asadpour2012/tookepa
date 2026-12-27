@@ -289,9 +289,16 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     expect(afterRollback?.messages).toEqual([]);
     await expect(store.getReceipt(conversationId, commandId, actorId)).resolves.toBeNull();
 
-    await commitPreparedTurn(store, {
-      conversationId, actorId, commandId, fingerprint,
-    }, reservation!.token, result);
+    await store.commitTurn(
+      makeAggregate({
+        conversationId,
+        actorId,
+        resultMessage: result.assistantMessage,
+      }),
+      { commandId, fingerprint, result },
+      0,
+      reservation!.token,
+    );
     await completePendingEvents(store);
   });
 
