@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConversationEncryptionService } from '../conversation/conversation-encryption.service.js';
 import { UserMemoryService } from './user-memory.service.js';
@@ -26,7 +27,7 @@ function makeService() {
       return query;
     },
     async create(data: Record<string, unknown>) {
-      const row = { id: crypto.randomUUID(), ...data };
+      const row = { id: randomUUID(), ...data };
       tables[name].push(row);
       return row;
     },
