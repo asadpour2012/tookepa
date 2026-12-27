@@ -228,37 +228,17 @@ export class AssistantRoutingService {
       normalized.includes(term.toLocaleLowerCase()),
     );
     const generalMatch = GENERAL_TERMS[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
-    const followUps: Record<AssistantLocale, string[]> = {
-      fa: ['بیشتر بگو', 'ادامه بده', 'چرا', 'چطور', 'مثال بزن', 'منظورت', 'این موضوع', 'همین', 'بله', 'آره'],
-      en: ['tell me more', 'continue', 'why', 'how', 'give an example', 'what do you mean', 'that topic', 'yes'],
-      ar: ['أخبرني المزيد', 'تابع', 'لماذا', 'كيف', 'أعطني مثالاً', 'ماذا تقصد', 'نعم'],
-      zh: ['继续说', '多说一点', '为什么', '怎么做', '举个例子', '你的意思', '是的'],
-    };
-    const contextualFollowUp =
-      context !== undefined &&
-      (context.specialistId === 'discovery-male' || context.specialistId === 'discovery-female') &&
-      context.recentMessages.some((item) => item.role === 'ASSISTANT') &&
-      followUps[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
-
-    const lastAssistantMessage = [...(context?.recentMessages ?? [])]
-      .reverse()
-      .find((item) => item.role === 'ASSISTANT')?.content.toLocaleLowerCase() ?? '';
-    const subjectPromptMarkers: Record<AssistantLocale, string[]> = {
-      fa: ['این گفت‌وگو درباره شناخت خودت است', 'این گفت‌وگو برای شناخت خودت است'],
-      en: [
-        'this conversation about understanding yourself',
-        'whether this conversation is about understanding yourself',
-      ],
-      ar: ['هذه المحادثة لفهم نفسك', 'المحادثة لفهم نفسك'],
-      zh: ['本次交流是为了了解你自己', '这次交流是为了了解你自己'],
-    };
-    const awaitingSubjectSelection =
-      (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female') &&
-      subjectPromptMarkers[locale].some((marker) => lastAssistantMessage.includes(marker));
+    const activeDiscoverySpecialist =
+      context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
+        ? context.specialistId
+        : null;
+    const hasActiveDiscoveryContext =
+      activeDiscoverySpecialist !== null &&
+      context.recentMessages.some((item) => item.role === 'ASSISTANT');
 
     const ambiguous = discoveryMatch && generalMatch;
     const needsSpecialistChoice =
-      discoveryMatch && selectedExpertId === 'general';
+      discoveryMatch && selectedExpertId === 'general' && !hasActiveDiscoveryContext;
 
     let route: AssistantRoute;
     let expertId: AssistantExpertId;
@@ -269,10 +249,10 @@ export class AssistantRoutingService {
     } else if (generalMatch) {
       route = 'GENERAL';
       expertId = 'general';
-    } else if (discoveryMatch || contextualFollowUp || awaitingSubjectSelection) {
+    } else if (discoveryMatch || hasActiveDiscoveryContext) {
       route = 'DISCOVERY';
-      expertId = (contextualFollowUp || awaitingSubjectSelection) && context
-        ? context.specialistId as AssistantExpertId
+      expertId = hasActiveDiscoveryContext
+        ? activeDiscoverySpecialist
         : selectedExpertId;
     } else if (selectedExpertId !== 'general') {
       route = 'DISCOVERY';
