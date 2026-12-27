@@ -854,6 +854,7 @@ export function MessagesWorkspace() {
   const mobileChatOpen = Boolean(activeThread);
 
   return (
+    <>
     <section className={`tk-inbox${isCompact ? ' tk-inbox--compact' : ''}`} dir={direction}>
       <button
         type="button"
