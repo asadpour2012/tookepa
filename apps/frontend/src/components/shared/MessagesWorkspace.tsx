@@ -245,6 +245,13 @@ const COPY = {
   },
 } as const;
 
+function identityPrompt(locale: Locale, field: IdentityField) {
+  const copy = COPY[locale] ?? COPY.fa;
+  return field === 'firstName'
+    ? copy.identityFirstNamePrompt
+    : copy.identityLastNamePrompt;
+}
+
 const EXPERTS: { id: ExpertId; name: keyof typeof COPY.fa; role: keyof typeof COPY.fa }[] = [
   { id: 'general', name: 'general', role: 'generalRole' },
   { id: 'discovery-male', name: 'male', role: 'maleRole' },
@@ -450,12 +457,6 @@ export function MessagesWorkspace() {
     }
   }, [threads, activeId]);
 
-  function identityPrompt(field: IdentityField) {
-    return field === 'firstName'
-      ? copy.identityFirstNamePrompt
-      : copy.identityLastNamePrompt;
-  }
-
   useEffect(() => {
     if (!activeId) {
       setIdentityField(null);
@@ -483,30 +484,33 @@ export function MessagesWorkspace() {
         setIdentityReady(true);
 
         if (field) {
-          updateThread(activeId, (thread) => {
-            const lastMessage = thread.messages.at(-1);
-            if (
-              lastMessage?.role === 'assistant' &&
-              lastMessage.identityField === field
-            ) {
-              return thread;
-            }
+          setThreads((currentThreads) =>
+            currentThreads.map((thread) => {
+              if (thread.id !== activeId) return thread;
+              const lastMessage = thread.messages.at(-1);
+              if (
+                lastMessage?.role === 'assistant' &&
+                lastMessage.identityField === field
+              ) {
+                return thread;
+              }
 
-            return {
-              ...thread,
-              messages: [
-                ...thread.messages,
-                {
-                  id: makeId(),
-                  role: 'assistant',
-                  content: identityPrompt(field),
-                  identityField: field,
-                  createdAt: Date.now(),
-                },
-              ],
-              updatedAt: Date.now(),
-            };
-          });
+              return {
+                ...thread,
+                messages: [
+                  ...thread.messages,
+                  {
+                    id: makeId(),
+                    role: 'assistant',
+                    content: identityPrompt(locale, field),
+                    identityField: field,
+                    createdAt: Date.now(),
+                  },
+                ],
+                updatedAt: Date.now(),
+              };
+            }),
+          );
         }
       })
       .catch(() => {
@@ -519,7 +523,7 @@ export function MessagesWorkspace() {
     return () => {
       current = false;
     };
-  }, [activeId, locale]);
+  }, [activeId, locale, copy]);
 
   function startConversation(expertId: ExpertId) {
     const merged = mergeThreadsByContact(threads);
@@ -645,7 +649,7 @@ export function MessagesWorkspace() {
         setIdentityField(nextField);
 
         if (nextField) {
-          appendAssistantMessage(thread.id, identityPrompt(nextField), nextField);
+          appendAssistantMessage(thread.id, identityPrompt(locale, nextField), nextField);
         } else {
           appendAssistantMessage(
             thread.id,
