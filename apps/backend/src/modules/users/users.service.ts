@@ -98,8 +98,7 @@ export class UsersService {
 
     const answer = answerInput.normalize('NFC').trim();
     const validName = /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(answer);
-    const wordCount = answer ? answer.split(/\s+/u).length : 0;
-    if (!answer || answer.length > 80 || wordCount > 3 || !validName) {
+    if (!answer || answer.length > 80 || !validName) {
       throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
     }
 
