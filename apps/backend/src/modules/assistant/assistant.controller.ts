@@ -32,6 +32,7 @@ import { ConversationCore } from '../conversation/conversation.core.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
 import { IdentityFirstAssistant } from '../users/identity-first-assistant.decorator.js';
+import { AssistantResponseGenerator } from './assistant-response-generator.js';
 
 interface AssistantRequest {
   user?: {
@@ -66,6 +67,7 @@ export class AssistantController {
     private readonly media: AssistantMediaStore,
     private readonly conversation: ConversationCore,
     private readonly discoveryBridge: AssistantDiscoveryBridge,
+    private readonly responseGenerator: AssistantResponseGenerator,
   ) {}
 
   @Post('chat')
@@ -84,6 +86,7 @@ export class AssistantController {
       'expertId',
       'attachmentIds',
       'attachmentTokens',
+      'externalAiConsent',
     ];
 
     if (Object.keys(input).some((key) => !allowed.includes(key))) {
@@ -106,6 +109,11 @@ export class AssistantController {
     ) {
       throw new BadRequestException('ASSISTANT_LOCALE_NOT_SUPPORTED');
     }
+
+    if (input.externalAiConsent !== undefined && typeof input.externalAiConsent !== 'boolean') {
+      throw new BadRequestException('ASSISTANT_EXTERNAL_AI_CONSENT_INVALID');
+    }
+    const externalAiConsent = input.externalAiConsent === true;
 
     const expertId = input.expertId ?? 'general';
     if (
@@ -193,6 +201,7 @@ export class AssistantController {
           userMessage: message,
           messageRole: 'USER',
           attachments,
+          metadata: { externalAiConsent },
         },
         async ({ conversation }) => {
           const routed = this.routing.route(
@@ -222,6 +231,19 @@ export class AssistantController {
               },
               routed,
             );
+          }
+
+          if (routed.route === 'GENERAL') {
+            return this.responseGenerator.generate({
+              turn: routed,
+              locale: locale as AssistantLocale,
+              message,
+              recentMessages: conversation
+                ? conversation.messages.slice(-8).map(({ role, content }) => ({ role, content }))
+                : [],
+              attachmentsCount: attachments.length,
+              externalAiConsent,
+            });
           }
 
           return routed;
