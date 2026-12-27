@@ -624,7 +624,7 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     });
     expect(results[0].content).toContain('identifying interests and strengths');
 
-    await knowledge.revoke(draft.id);
+    await knowledge.revoke(draft.id, adminId);
     await expect(knowledge.search({
       specialistId: 'career',
       language: 'en',
@@ -632,11 +632,13 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       query: 'career interests strengths',
     })).resolves.toEqual([]);
     const document = await pool!.query(
-      'SELECT "status", "contentHash" FROM "ExpertKnowledgeDocument" WHERE "id" = $1',
+      'SELECT "status", "contentHash", "revokedById", "revokedAt" FROM "ExpertKnowledgeDocument" WHERE "id" = $1',
       [draft.id],
     );
     expect(document.rows[0].status).toBe('REVOKED');
     expect(document.rows[0].contentHash).toBeTruthy();
+    expect(document.rows[0].revokedById).toBe(adminId);
+    expect(document.rows[0].revokedAt).toBeInstanceOf(Date);
   });
 
   it('persists encrypted Discovery aggregate, answers, and command receipts in PostgreSQL', async () => {
