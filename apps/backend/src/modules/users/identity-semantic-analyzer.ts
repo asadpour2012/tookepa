@@ -40,23 +40,6 @@ export class IdentitySemanticAnalyzer {
     const value = this.normalize(input);
     if (!value || value.length > 240) return this.reject('ambiguous_response');
 
-    const explicit = this.extractExplicitIdentity(value);
-    if (explicit) {
-      const fields = Object.fromEntries(
-        Object.entries(explicit).filter(([, candidate]) => this.isName(candidate)),
-      ) as Partial<Record<IdentityField, string>>;
-      if (fields[expectedField]) {
-        return {
-          intent: 'identity_answer',
-          confidence: 'high',
-          fields,
-          source: 'explicit',
-          reason: 'explicit_name',
-        };
-      }
-      return this.reject('invalid_name_shape');
-    }
-
     const intent = this.classifyConversationalIntent(value);
     if (intent) {
       return {
@@ -72,6 +55,23 @@ export class IdentitySemanticAnalyzer {
               ? 'acknowledgement'
               : 'unrelated_statement',
       };
+    }
+
+    const explicit = this.extractExplicitIdentity(value);
+    if (explicit) {
+      const fields = Object.fromEntries(
+        Object.entries(explicit).filter(([, candidate]) => this.isName(candidate)),
+      ) as Partial<Record<IdentityField, string>>;
+      if (fields[expectedField]) {
+        return {
+          intent: 'identity_answer',
+          confidence: 'high',
+          fields,
+          source: 'explicit',
+          reason: 'explicit_name',
+        };
+      }
+      return this.reject('invalid_name_shape');
     }
 
     if (this.isName(value)) {
