@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { UsersModule } from '../users/users.module.js';
-import { ConversationEncryptionService } from '../conversation/conversation-encryption.service.js';
+import { ConversationModule } from '../conversation/conversation.module.js';
 import { DiscoveryController } from './discovery.controller.js';
 import { DiscoveryStateMachine } from './domain/discovery-state-machine.js';
 import { DiscoverySessionRepository } from './domain/discovery-session.repository.js';
@@ -15,14 +15,24 @@ import { DiscoverySessionStore } from './domain/discovery-session.store.js';
 import { TookepaAiRuntime } from './domain/tookepa-ai.runtime.js';
 import { DiscoveryConversationEngine } from './domain/discovery-conversation.engine.js';
 
+export function resolveDiscoverySessionStore(
+  driver: string | undefined,
+  memory: DiscoverySessionRepository,
+  durable: PrismaDiscoverySessionStore,
+): DiscoverySessionStore {
+  const selected = driver ?? 'memory';
+  if (selected === 'memory') return memory;
+  if (selected === 'prisma') return durable;
+  throw new Error('DISCOVERY_PERSISTENCE_DRIVER_INVALID');
+}
+
 @Module({
-  imports: [UsersModule],
+  imports: [UsersModule, ConversationModule],
   controllers: [DiscoveryController],
   providers: [
     DiscoveryStateMachine,
     DiscoverySessionRepository,
     PrismaDiscoverySessionStore,
-    ConversationEncryptionService,
     DiscoveryDialogueManager,
     DiscoveryContextManager,
     DiscoveryOrchestrator,
@@ -33,7 +43,15 @@ import { DiscoveryConversationEngine } from './domain/discovery-conversation.eng
     DiscoveryConversationEngine,
     {
       provide: DiscoverySessionStore,
-      useExisting: DiscoverySessionRepository,
+      useFactory: (
+        memory: DiscoverySessionRepository,
+        durable: PrismaDiscoverySessionStore,
+      ) => resolveDiscoverySessionStore(
+        process.env.DISCOVERY_PERSISTENCE_DRIVER,
+        memory,
+        durable,
+      ),
+      inject: [DiscoverySessionRepository, PrismaDiscoverySessionStore],
     },
   ],
   exports: [
