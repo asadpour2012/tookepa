@@ -109,7 +109,7 @@ export class IdentitySemanticAnalyzer {
   private normalize(value: string): string {
     return value
       .normalize('NFC')
-      .replace(/[\u200c\u200f\u202a-\u202e]/gu, ' ')
+      .replace(/[\u200f\u202a-\u202e]/gu, ' ')
       .replace(/\s+/gu, ' ')
       .trim();
   }
@@ -136,7 +136,7 @@ export class IdentitySemanticAnalyzer {
     const greetings = [
       /^(سلام|درود|خداحافظ|بدرود)$/u,
       /^سلام و احوالی پرسی$/u,
-      /^(hi|hello|hey|good morning|good afternoon|good evening|good night|bye|goodbye)$/u,
+      /^(hi|hello|hey|good morning|good afternoon|good evening|good night|bye|goodbye|صبح بخیر|عصر بخیر)$/u,
       /^(مرحبا|أهلا|اهلا|السلام عليكم|وعليكم السلام|مع السلامة)$/u,
       /^(你好|您好|早上好|晚上好|再见)$/u,
     ];

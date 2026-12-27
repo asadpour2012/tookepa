@@ -7,6 +7,8 @@ describe('IdentitySemanticAnalyzer', () => {
   it.each([
     ['سلام', 'greeting'],
     ['سلام و احوالی پرسی', 'greeting'],
+    ['good morning', 'greeting'],
+    ['صبح بخیر', 'greeting'],
     ['ممنونم', 'thanks'],
     ['خوبم، ممنون', 'unrelated'],
     ['باشه', 'acknowledgement'],
@@ -28,11 +30,20 @@ describe('IdentitySemanticAnalyzer', () => {
     ['Ashkan', 'firstName'],
     ['王小明', 'firstName'],
     ['نور الهدى', 'lastName'],
+    ['علی‌اکبر', 'firstName'],
   ] as const)('recognizes plain name "%s" for %s', (value, field) => {
     const result = analyzer.analyze(value, field);
     expect(result.intent).toBe('identity_answer');
     expect(result.confidence).toBe('high');
     expect(result.fields[field]).toBe(value);
+  });
+
+  it('preserves Persian ZWNJ in compound names', () => {
+    const value = 'علی‌اکبر';
+    const result = analyzer.analyze(value, 'firstName');
+    expect(result.intent).toBe('identity_answer');
+    expect(result.fields.firstName).toBe(value);
+    expect(analyzer.isStoredName(value, 'firstName')).toBe(true);
   });
 
   it('extracts explicit self-introduction', () => {

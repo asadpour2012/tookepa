@@ -66,6 +66,8 @@ describe('UsersService identity semantics', () => {
   it.each([
     ['سلام', 'firstName'],
     ['سلام و احوالی پرسی', 'firstName'],
+    ['good morning', 'firstName'],
+    ['صبح بخیر', 'firstName'],
     ['ممنونم', 'firstName'],
     ['خوبم، ممنون', 'firstName'],
     ['Hello', 'firstName'],
@@ -96,6 +98,7 @@ describe('UsersService identity semantics', () => {
     ['Ashkan', 'firstName', 'Ashkan'],
     ['محمدرضا', 'firstName', 'محمدرضا'],
     ['نور الهدى', 'lastName', 'نور الهدى'],
+    ['علی‌اکبر', 'firstName', 'علی‌اکبر'],
     ['王小明', 'firstName', '王小明'],
   ] as const)('accepts a plain name answer in its current field: %s', async (answer, field, expected) => {
     const { service, update } = createService({
