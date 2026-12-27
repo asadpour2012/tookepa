@@ -1,0 +1,157 @@
+# برنامه تحویل هوش مکالمه‌ای طبیعی Tookepa
+## Natural Conversational Intelligence Delivery Plan
+
+- شناسه: TKP-AI-CONV-001
+- نسخه: 1.0
+- تاریخ: 2026-12-27
+- وضعیت: برنامه اجرایی مصوب بر اساس درخواست بنیان‌گذار؛ پیاده‌سازی مرحله‌ای در شاخه Feature
+- شاخه مبنا: `dev` در commit `41701f5b86de29e170fa63bb49517be5b79c532f`
+- شاخه اجرا: `feature/conversational-intelligence-core`
+- مراجع معماری: `TOOKEPA_AI_ARCHITECTURE.md` نسخه 1.6، `TOOKEPA_AI_EXECUTION_PLAN.md` نسخه 1.4، `TOOKEPA_INTELLIGENCE_ENGINE.md` نسخه 1.0
+- مرجع شواهد: `TOOKEPA_AI_IMPLEMENTATION_AUDIT.md` نسخه 1.0 و بررسی مجدد فایل‌های جاری در commit مبنا
+
+> این سند برنامه تحویل و معیارهای پذیرش را تثبیت می‌کند. تکمیل سند، ساخت کد یا موفقیت CI به‌تنهایی به معنی آماده‌بودن هوش مکالمه‌ای واقعی نیست. پذیرش نهایی فقط با اجرای End-to-End روی مدل واقعی و محیط کنترل‌شده انجام می‌شود.
+
+---
+
+## 1. هدف محصول و معیار موفقیت
+
+Tookepa باید یک دستیار مکالمه‌ای طبیعی و چندمرحله‌ای باشد؛ کاربر بتواند با زبان عادی و بدون حفظ عبارت‌های از پیش تعیین‌شده:
+- سؤال‌های عمومی و تخصصی، از جمله سؤال‌های پیش‌بینی‌نشده مطرح کند؛
+- به سؤال جاری با پاسخ محاوره‌ای، توضیحی، ناقص یا چندبخشی پاسخ دهد؛
+- موضوع را تغییر دهد، سؤال فرعی بپرسد و به موضوع قبلی برگردد؛
+- پاسخ قبلی را اصلاح یا تکمیل کند؛
+- به پیام‌های قبلی ارجاع دهد؛
+- در صورت نیاز تصویر، صوت و فایل ارائه کند؛
+- پاسخ روشن، مرتبط و متناسب با زمینه دریافت کند.
+
+سیستم نباید برای هر صورت‌بندی تازه به یک شرط یا واژه‌نامه جدید وابسته باشد. مدل زبانی مسئول فهم زبان طبیعی، استخراج معنا، استدلال زبانی و تولید پاسخ است؛ Backend مسئول State، مجوز، مالکیت داده، اعتبارسنجی، حافظه مرجع و اثرات جانبی باقی می‌ماند.
+
+**محدودیت علمی:** پاسخ صحیح به تمام سؤال‌های ممکن قابل تضمین نیست. رفتار مورد انتظار در نبود دانش یا اطمینان کافی، اعلام محدودیت، ارائه پاسخ محدود یا پرسیدن سؤال روشن‌کننده است؛ نه جعل پاسخ یا توقف بی‌دلیل.
+
+## 2. شواهد قطعی در نسخه مبنا
+
+ممیزی مجدد شاخه `dev` در commit `41701f5` این موارد را مستقیماً نشان داد:
+
+1. `apps/backend/src/modules/discovery/domain/tookepa-ai.runtime.ts` پاسخ‌های Discovery را از دیکشنری ثابت چهارزبانه می‌سازد و `generationMode: controlled-template` برمی‌گرداند.
+2. `apps/backend/src/modules/assistant/assistant-routing.service.ts` مسیر General/Discovery را با فهرست کلیدواژه‌ها و follow-upهای محدود انتخاب می‌کند؛ پاسخ‌هایش نیز قالب ثابت‌اند.
+3. `apps/backend/src/modules/assistant/assistant-discovery.bridge.ts` پاسخ انتخاب موضوع خود/شخص دیگر را با تطبیق دقیق رشته در `SELF_SUBJECT` کنترل می‌کند. بنابراین عبارتی مانند «در مورد خودم هست» در وضعیت فعلی الزاماً پذیرفته نمی‌شود.
+4. `apps/backend/src/modules/ai-gateway/ai-capability.router.ts` taskهای `assistant.respond` و `discovery.respond` را در قرارداد می‌شناسد، اما:
+5. `apps/backend/src/modules/ai-gateway/openai-compatible.provider.ts` تأیید عملیاتی Provider را به `report.generate` و locale فارسی محدود کرده است؛ این تصمیم آگاهانه است و نباید با تغییر ساده فهرست taskها دور زده شود.
+6. `apps/backend/src/modules/ai-gateway/ai-gateway.service.ts` داده‌های `sensitive` و `restricted` را برای ارسال بیرونی مسدود می‌کند.
+7. `apps/backend/src/modules/conversation/conversation.core.ts` و `apps/backend/src/modules/discovery/domain/discovery-session.repository.ts` در نسخه بررسی‌شده ذخیره‌سازی و قفل process-local دارند؛ برای دوام پس از restart و اجرای چند instance کافی نیستند.
+8. upload فایل در Assistant وجود دارد، اما وجود upload/MediaRecorder به معنی OCR، Vision، استخراج سند، STT یا TTS واقعی نیست.
+
+این یافته‌ها دامنه کار را مشخص می‌کنند؛ هیچ‌یک به‌تنهایی مجوز حذف کنترل‌های امنیتی یا حریم خصوصی نیست.
+
+## 3. معماری اجرایی هدف
+
+مسیر مشترک همه دستیارها:
+
+`Authenticated Request → Identity-First Gate → Conversation Core → Dialogue Manager → Context & Memory → AI Orchestrator → (Specialist Router + Capability/Provider Router) → AI Gateway → Provider Adapter`
+
+پاسخ مدل سپس از مسیر زیر عبور می‌کند:
+
+`Provider Output → Schema Validation → Safety & Semantic Validation → Domain Decision/Tool Authorization → Conversation Persistence → User Response`
+
+مرزهای مالکیت:
+- **Dialogue Manager:** تشخیص intent مکالمه، وضعیت، پاسخ به سؤال فرعی، ادامه/بازگشت، انتخاب سؤال بعدی و جلوگیری از تکرار.
+- **Context Manager:** بازیابی زمینه مرتبط با provenance، freshness، consent و authorization.
+- **AI Orchestrator:** تبدیل درخواست به task/capability و هماهنگی اجزا.
+- **Specialist Router:** انتخاب General/Discovery/متخصص؛ مستقل از مدل و Provider.
+- **Capability/Provider Router:** انتخاب مدل و Provider واجد شرایط برای task، modality، زبان، کیفیت، latency، هزینه و policy.
+- **AI Gateway:** policy، deadline، bounded retry/failover، telemetry و اجرای Adapter.
+- **Safety & Validation:** مرجع نهایی کنترل داده، schema، معنا، مجوز و side effect.
+- **Conversation Persistence:** ذخیره قابل دوام پیام‌ها، eventها، State و receipts؛ حافظه بلندمدت کاربر و دانش کارشناسان از transcript جدا هستند.
+
+Discovery باید یکی از قابلیت‌های همین موتور مشترک باشد؛ نه ربات مستقلی که پاسخ‌های دقیق از پیش تعیین‌شده را مطالبه کند. State Machine برای حفاظت از قواعد و پیشرفت فرایند باقی می‌ماند، اما زبان کاربر را محدود نمی‌کند.
+
+## 4. بسته‌های اجرایی و ترتیب تحویل
+
+### Workstream A — Natural Language & Dialogue Recovery
+- جایگزینی تطبیق دقیق عبارت در subject/respondent با intent resolution معنایی و چندزبانه.
+- حفظ fail-closed برای مالکیت نامعلوم، شخص ثالث، رضایت/اختیار نامعلوم و ورودی متناقض.
+- پاسخ به سؤال فرعی و تغییر موضوع بدون از دست دادن مرحله Discovery.
+- پشتیبانی از پاسخ طبیعی، چندبخشی، اصلاح پاسخ، skip/unknown و clarification.
+- جلوگیری از ثبت پاسخ یک سؤال در فیلد یا مرحله اشتباه.
+- افزودن regression corpus و آزمون مکالمه چندنوبتی در fa/en/ar/zh.
+
+### Workstream B — Shared Conversation Runtime
+- اتصال Assistant و Discovery به Conversation Core/Dialogue Manager مشترک.
+- حذف پاسخ‌های موفق‌نما و template-only از مسیرهایی که باید از مدل واقعی پاسخ بگیرند.
+- ثبت engine/provider/model/mode در metadata داخلی؛ عدم ادعای LLM در مسیر template/mock.
+- حفظ رفتار fallback صریح در صورت نبود Provider مجاز یا اختلال.
+- حفظ Identity-First Gate پیش از dispatch و عدم ارسال داده هویتی به Provider غیرمجاز.
+
+### Workstream C — AI Gateway & Provider Quality Gates
+- اتصال Assistant/Discovery به Gateway فقط پس از تکمیل data classification، context minimization، consent، privacy review و quality gate مخصوص همان task.
+- route eligibility مستقل برای هر task، locale و capability؛ ممنوعیت تعمیم approval گزارش به مکالمه.
+- آزمون زنده synthetic و بدون داده واقعی برای هر Provider/model/locale؛ ثبت latency، usage، خطا و کیفیت.
+- Failover فقط به Provider تأییدشده برای همان task/capability/locale/data class.
+- نبود credential یا approval باید به `route unavailable` شفاف منجر شود.
+- هیچ Secret در Git یا log قرار نگیرد. فعال‌سازی Provider و ارسال متن واقعی کاربر نیازمند مجوز صریح و تنظیم Secret در محیط کاربر است.
+
+### Workstream D — Context, Memory & Durable Conversation
+- جداسازی Conversation Context، User/Profile Memory، AI Hypotheses و Expert Knowledge.
+- نگهداری provenance، freshness، consent، authorization، اصلاح و حذف.
+- بازیابی زمینه مرتبط و محدود؛ جلوگیری از ارسال کل transcript بدون نیاز.
+- طراحی و پیاده‌سازی persistence durable و سازگار با چند instance، پس از تطبیق قرارداد Prisma، migrationهای موجود و DB واقعی.
+- حفظ idempotency، optimistic concurrency و atomicity/outbox برای side effectها.
+- هیچ migration یا تغییر فیزیکی DB پیش از بررسی schema/migration و تأیید فنی مستقل اعمال نمی‌شود.
+
+### Workstream E — Multimodal & Expert Knowledge
+- pipeline واقعی تصویر (vision/OCR)، اسناد (استخراج محتوا و source references)، صوت (STT/TTS) و متن.
+- upload موفق به‌عنوان پردازش موفق گزارش نشود.
+- مشتقات، دسترسی، retention و deletion فایل‌ها کنترل شود.
+- Expert Knowledge با ingestion، نسخه‌بندی، retrieval مجوزمحور و استناد قابل ردیابی؛ مستقل از حافظه شخصی کاربران.
+- modality و فرمت فقط پس از آزمون واقعی هر Provider/Parser فعال شوند.
+
+### Workstream F — Evaluation, Security & Release
+- benchmark مکالمه طبیعی و پیش‌بینی‌نشده با داده مصنوعی و سپس مجموعه ارزیابی کنترل‌شده.
+- آزمون intent، context, topic switch, follow-up, correction, contradiction, ambiguity, multilingual, prompt injection, privacy, authorization و refusal.
+- سنجش کیفیت پاسخ با ارزیابی انسانی/مرجع، نه فقط snapshot یا تطبیق رشته.
+- آزمون end-to-end با Provider واقعی، persistence واقعی، restart، multi-instance و خطاهای Provider.
+- ثبت route، model، latency، usage، failover و نتیجه ارزیابی بدون ذخیره prompt/PII در telemetry عادی.
+- Release Gate فقط با عبور همه معیارهای لازم و شواهد قابل بازتولید بسته می‌شود.
+
+## 5. معیارهای پذیرش نهایی
+
+1. عبارت‌های طبیعی هم‌معنی، از جمله «در مورد خودم هست»، بدون نیاز به عبارت ثابت فهمیده شوند.
+2. برای هر چهار locale، آزمون‌های چندنوبتی و صورت‌بندی‌های محاوره‌ای وجود داشته باشد.
+3. کاربر بتواند سؤال نامرتبط/فرعی بپرسد؛ سیستم پاسخ دهد یا مرز قابلیت را توضیح دهد و سپس در صورت مناسب به مرحله قبلی برگردد.
+4. کاربر بتواند پاسخ قبلی را اصلاح کند؛ داده قبلی با provenance/version حفظ و وضعیت جدید درست ثبت شود.
+5. مدل در نبود شواهد، واقعیت یا اطلاعات کافی سؤال روشن‌کننده بپرسد یا محدودیت را اعلام کند.
+6. هیچ output مدل بدون schema، semantic، privacy و domain validation باعث تغییر داده یا side effect نشود.
+7. General/Discovery/Specialist routing از Capability/Provider routing مستقل باشد.
+8. مدل/Provider واقعی در محیط آزمون برای هر مسیر مجاز اجرا شده و metadata واقعی آن ثبت شود؛ Mock/template به‌عنوان اجرای واقعی شمرده نشود.
+9. Context مکالمه پس از restart بازیابی شود و کنترل مالکیت/دسترسی در چند instance برقرار باشد.
+10. مسیرهای واقعی image/document/audio end-to-end اجرا شوند؛ صرف upload مردود است.
+11. prompt injection، شخص ثالث، عدم رضایت، revoked consent، auth failure و policy refusal نتوانند با failover یا مسیر جایگزین دور زده شوند.
+12. آزمون‌های E2E و CI سبز باشند و گزارش ارزیابی واقعی هر task/locale/modality ثبت شود.
+
+**عدم ادعای کمال:** معیار پذیرش، پاسخ‌گویی گسترده و قابل اتکا با graceful handling است؛ نه تضمین پاسخ درست به همه پرسش‌های جهان.
+
+## 6. محدودیت‌های مجوز و وابستگی
+
+- معماری Hybrid، AvalAI primary و GapGPT secondary در سطح تصمیم معماری قبلاً ثبت شده‌اند؛ این به معنی approval عملیاتی Assistant/Discovery یا اجازه ارسال داده شخصی نیست.
+- هیچ Provider برای Assistant/Discovery فعال یا approved نمی‌شود و هیچ داده مکالمه واقعی به Provider بیرونی ارسال نمی‌شود تا privacy/data-classification review و مجوز صریح ارسال داده تکمیل شود.
+- هیچ API عمومی، Prisma contract/schema، migration یا دیتابیس بدون بررسی مستقل و gate فنی تغییر نمی‌کند.
+- نصب SDK/dependency، خرید سرویس، استفاده از credential یا تغییر Secret خارج از این branch انجام نمی‌شود مگر با تأیید و آماده‌سازی محیط.
+- هیچ فایل محلی، Secret یا تنظیم شخصی به Git اضافه نمی‌شود.
+- تغییرات روی شاخه feature انجام می‌شود؛ Merge به `dev` پس از CI موفق و بازبینی تغییرات.
+
+## 7. Definition of Done
+
+این پروژه فقط زمانی «تکمیل‌شده برای Release 1» است که:
+- تمام Workstreamهای الزامی و Release 1 Gate در `TOOKEPA_AI_EXECUTION_PLAN.md` پاس شده باشند؛
+- هیچ مسیر کاربرنما صرفاً با template/mock وانمود به هوش واقعی نکند؛
+- Assistant و Discovery در یک conversation runtime و Context مشترک کار کنند؛
+- تست‌های واقعی Provider، چندوجهی، حافظه پایدار، دانش کارشناسان، امنیت و E2E شواهد موفق داشته باشند؛
+- مستندات وضعیت واقعی و محدودیت‌های هر route به‌روز باشند؛
+- کاربر بتواند نسخه feature را در محیط محلی اجرا و سناریوهای پذیرش را تأیید کند.
+
+## 8. تاریخچه
+
+| نسخه | تاریخ | شرح |
+|---|---|---|
+| 1.0 | 2026-12-27 | ایجاد برنامه تحویل متمرکز بر شکاف‌های واقعی شاخه 41701f5 و تبدیل اسناد معماری مصوب به Workstream و Release Gate اجرایی |
