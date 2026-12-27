@@ -558,6 +558,38 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     expect(evidence.rows).toHaveLength(1);
   });
 
+  it('serializes concurrent memory confirmation across independent workers', async () => {
+    process.env.USER_MEMORY_ENABLED = 'true';
+    const firstMemory = createMemoryService();
+    const secondMemory = createMemoryService();
+    const actorId = await createOwner();
+    const candidate = await firstMemory.createCandidate(
+      actorId,
+      'INTEREST',
+      'I enjoy robotics and engineering.',
+      'en',
+    );
+
+    const results = await Promise.allSettled([
+      firstMemory.confirm(actorId, candidate.id),
+      secondMemory.confirm(actorId, candidate.id),
+    ]);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const rejected = results.find((result) => result.status === 'rejected') as PromiseRejectedResult;
+    expect(rejected.reason.message).toBe('USER_MEMORY_ITEM_NOT_CONFIRMABLE');
+
+    const confirmationEvidence = await pool!.query(
+      'SELECT count(*)::int AS count FROM "MemoryEvidence" WHERE "memoryItemId" = $1 AND "provenance" = $2',
+      [candidate.id, 'USER_CONFIRMED'],
+    );
+    expect(confirmationEvidence.rows[0].count).toBe(1);
+    const item = await pool!.query(
+      'SELECT "status" FROM "UserMemoryItem" WHERE "id" = $1 AND "userId" = $2',
+      [candidate.id, actorId],
+    );
+    expect(item.rows[0].status).toBe('CONFIRMED');
+  });
+
   it('stores, approves, retrieves, and revokes encrypted expert knowledge with role and specialist scope', async () => {
     process.env.EXPERT_KNOWLEDGE_ENABLED = 'true';
     const knowledge = createKnowledgeService();
