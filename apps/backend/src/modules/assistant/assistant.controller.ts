@@ -343,7 +343,7 @@ export class AssistantController {
     }
     const text = input.text;
     const locale = input.locale ?? 'fa';
-    if (typeof text !== 'string' || !text.trim() || text.length > 4_000) {
+    if (typeof text !== 'string' || !text.trim() || text.length > 5_000) {
       throw new BadRequestException('ASSISTANT_TTS_INVALID_TEXT');
     }
     if (
