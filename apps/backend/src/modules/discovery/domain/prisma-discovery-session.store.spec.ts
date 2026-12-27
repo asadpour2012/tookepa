@@ -147,6 +147,40 @@ describe('PrismaDiscoverySessionStore', () => {
     }, 'fa');
   });
 
+  it('does not increment the durable session version for a read-only transaction', async () => {
+    configureKeys();
+    const { store, tables } = makeStore();
+    await store.withTransaction('session-1', async () => {
+      store.create(aggregate);
+    }, 'fa');
+    expect(tables.DiscoverySession[0].version).toBe(1);
+
+    await store.withTransaction('session-1', async () => {
+      expect(store.get('session-1')).toEqual(aggregate);
+    }, 'fa');
+
+    expect(tables.DiscoverySession[0].version).toBe(1);
+  });
+
+  it('persists a new command receipt without rewriting an unchanged aggregate', async () => {
+    configureKeys();
+    const { store, tables } = makeStore();
+    await store.withTransaction('session-1', async () => {
+      store.create(aggregate);
+    }, 'fa');
+
+    await store.withTransaction('session-1', async () => {
+      store.saveReceipt('session-1', {
+        commandId: 'command-2',
+        fingerprint: 'fingerprint-2',
+        result: { assistantMessage: 'replayed later' },
+      });
+    }, 'fa');
+
+    expect(tables.DiscoverySession[0].version).toBe(1);
+    expect(tables.DiscoveryCommandReceipt).toHaveLength(1);
+  });
+
   it('reuses the Conversation row reserved by the outer turn coordinator', async () => {
     configureKeys();
     const { store, tables } = makeStore();
