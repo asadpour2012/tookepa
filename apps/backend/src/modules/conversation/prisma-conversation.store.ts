@@ -291,6 +291,53 @@ export class PrismaConversationStore extends ConversationStore {
     throw new Error('CONVERSATION_COMMAND_RESERVATION_FAILED');
   }
 
+  async renewTurn(
+    conversationId: string,
+    commandId: string,
+    reservationToken: string,
+    leaseMs = DEFAULT_LEASE_MS,
+  ): Promise<void> {
+    await this.client().transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      const now = new Date();
+      const command = await database.ConversationOutbox
+        .where({ conversationId, commandId, eventType: RESERVATION_EVENT })
+        .forUpdate()
+        .first();
+      const lock = await database.ConversationOutbox
+        .where({
+          conversationId,
+          commandId: TURN_LOCK_COMMAND_ID,
+          eventType: TURN_LOCK_EVENT,
+        })
+        .forUpdate()
+        .first();
+      const expectedTokenHash = sha256(reservationToken);
+      if (
+        !command ||
+        !lock ||
+        command.status !== 'PROCESSING' ||
+        lock.status !== 'PROCESSING' ||
+        new Date(command.availableAt).getTime() <= now.getTime() ||
+        new Date(lock.availableAt).getTime() <= now.getTime() ||
+        payloadOf(command.payload).tokenHash !== expectedTokenHash ||
+        payloadOf(lock.payload).tokenHash !== expectedTokenHash ||
+        payloadOf(lock.payload).commandId !== commandId
+      ) {
+        throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
+      }
+      const leaseUntil = new Date(now.getTime() + leaseMs);
+      await database.ConversationOutbox.where({ id: command.id }).update({
+        availableAt: leaseUntil,
+        updatedAt: now,
+      });
+      await database.ConversationOutbox.where({ id: lock.id }).update({
+        availableAt: leaseUntil,
+        updatedAt: now,
+      });
+    });
+  }
+
   async getPreparedResult<T = unknown>(
     conversationId: string,
     commandId: string,
