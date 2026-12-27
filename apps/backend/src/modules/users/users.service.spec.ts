@@ -208,4 +208,89 @@ describe('UsersService identity semantics', () => {
     expect(result.missingFields).toEqual(['firstName', 'lastName']);
     expect(update).not.toHaveBeenCalled();
   });
+
+  it('extracts a self-introduction after greetings and thanks', async () => {
+    const { service, update } = createService({
+      id: 'account-1', phone: '09120000000', role: 'STUDENT',
+      firstName: null, lastName: null,
+    });
+    const result = await service.submitIdentityAnswer(
+      'account-1', 'firstName', 'سلام، ممنون. اشکان هستم',
+    );
+    expect(result.accepted).toBe(true);
+    expect(result.user.firstName).toBe('اشکان');
+    expect(update).toHaveBeenCalledWith({ firstName: 'اشکان' });
+  });
+
+  it('extracts a corrected self-name without accepting the correction preamble', async () => {
+    const { service } = createService({
+      id: 'account-1', phone: '09120000000', role: 'STUDENT',
+      firstName: null, lastName: null,
+    });
+    const result = await service.submitIdentityAnswer(
+      'account-1', 'firstName', 'اسمم رو اشتباه نوشتی؛ اشکان هستم',
+    );
+    expect(result.accepted).toBe(true);
+    expect(result.user.firstName).toBe('اشکان');
+  });
+
+  it('never stores a third-party name as the authenticated account owner', async () => {
+    const { service, update } = createService({
+      id: 'account-1', phone: '09120000000', role: 'STUDENT',
+      firstName: null, lastName: null,
+    });
+    await expect(
+      service.submitIdentityAnswer(
+        'account-1', 'firstName', 'برای پسرم می‌پرسم، اسمش اشکانه',
+      ),
+    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('does not infer a missing surname from a promise to provide it later', async () => {
+    const { service, update } = createService({
+      id: 'account-1', phone: '09120000000', role: 'STUDENT',
+      firstName: 'Ashkan', lastName: null,
+    });
+    await expect(
+      service.submitIdentityAnswer('account-1', 'lastName', 'فامیلیم رو بعداً می‌گم'),
+    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('resolves a first-person reference only against matching prior identity turns', async () => {
+    const { service, update } = createService({
+      id: 'account-1', phone: '09120000000', role: 'STUDENT',
+      firstName: null, lastName: null,
+    });
+    const result = await service.submitIdentityAnswer(
+      'account-1',
+      'firstName',
+      'من همون اشکانم که قبلاً گفتم',
+      {
+        locale: 'fa',
+        turns: [
+          { role: 'assistant', content: 'لطفاً نام کوچک‌تان را بفرمایید.' },
+          { role: 'user', content: 'اسمم اشکان است' },
+        ],
+      },
+    );
+    expect(result.accepted).toBe(true);
+    expect(result.user.firstName).toBe('اشکان');
+    expect(update).toHaveBeenCalledWith({ firstName: 'اشکان' });
+  });
+
+  it('abstains when the user points to an unavailable profile value', async () => {
+    const { service, update } = createService({
+      id: 'account-1', phone: '09120000000', role: 'STUDENT',
+      firstName: null, lastName: null,
+    });
+    await expect(
+      service.submitIdentityAnswer(
+        'account-1', 'firstName', 'اسم من همونیه که توی پروفایلمه',
+      ),
+    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
+    expect(update).not.toHaveBeenCalled();
+  });
+
 });
