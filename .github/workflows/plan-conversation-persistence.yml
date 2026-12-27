@@ -49,5 +49,16 @@ jobs:
             echo "No generated Prisma artifacts changed."
           else
             git commit -m "chore(prisma): plan conversation persistence migration"
-            git push origin HEAD:feature/conversational-intelligence-core
+            # GitHub API edits may land while Prisma generates the migration.
+            # Rebase the generated artifacts onto the latest feature head before
+            # pushing, rather than losing the migration to a non-fast-forward.
+            for attempt in 1 2 3; do
+              git fetch origin feature/conversational-intelligence-core
+              git rebase origin/feature/conversational-intelligence-core
+              if git push origin HEAD:feature/conversational-intelligence-core; then
+                exit 0
+              fi
+              sleep $((attempt * 2))
+            done
+            exit 1
           fi
