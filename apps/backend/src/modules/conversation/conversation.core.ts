@@ -95,13 +95,21 @@ export class ConversationCore {
         'expertId' in result && typeof result.expertId === 'string'
           ? result.expertId
           : null;
+      const currentExpertId = resultExpertId ?? input.specialistId ?? current?.specialistId ?? null;
+      const isDiscoverySpecialist = (value: string | null): value is 'discovery-male' | 'discovery-female' =>
+        value === 'discovery-male' || value === 'discovery-female';
+      const activeDiscoverySpecialistId = isDiscoverySpecialist(currentExpertId)
+        ? currentExpertId
+        : current?.activeDiscoverySpecialistId ??
+          (isDiscoverySpecialist(current?.specialistId ?? null) ? current!.specialistId : null);
       const aggregate: ConversationAggregate = {
         conversationId: input.conversationId,
         actorId,
         status: 'ACTIVE',
         version: (current?.version ?? 0) + 1,
         locale: input.locale,
-        specialistId: resultExpertId ?? input.specialistId ?? current?.specialistId ?? null,
+        specialistId: currentExpertId,
+        activeDiscoverySpecialistId,
         messages: [...(current?.messages ?? []), userMessage, assistantMessage],
         createdAt: current?.createdAt ?? now,
         updatedAt: now,
