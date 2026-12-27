@@ -84,7 +84,7 @@ describe('AssistantAttachmentProcessor', () => {
     )).resolves.toEqual({ text: [], images: [], unsupported: true });
   });
 
-  it('rejects path-count mismatches and oversized payloads', async () => {
+  it('rejects path-count mismatches', async () => {
     const processor = new AssistantAttachmentProcessor({ transcribe: vi.fn() } as never);
     await expect(processor.process(
       [{ id: 'text-1', name: 'notes.txt', mimeType: 'text/plain', kind: 'file' }],
