@@ -127,7 +127,7 @@ export class IdentitySemanticAnalyzer {
   private isName(value: string): boolean {
     return value.length > 0 &&
       value.length <= 80 &&
-      /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+){0,3}$/u.test(value);
+      /^[\p{L}\p{M}]+(?:\u200c[\p{L}\p{M}]+|[ '\u2019-][\p{L}\p{M}]+){0,3}$/u.test(value);
   }
 
   private classifyConversationalIntent(value: string): IdentityIntent | null {
