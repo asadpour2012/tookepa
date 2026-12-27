@@ -358,3 +358,26 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 4. پیاده‌سازی dispatcher برای رویدادهای PENDING با claim اتمیک، backoff، سقف retry، dead-letter و observability؛ فعلاً رویداد commit durable است اما مصرف‌کننده عمومی آن هنوز ساخته نشده.
 5. ارزیابی idempotency Provider یا ذخیره امن نتیجه generation برای کاهش احتمال درخواست تکراری پس از crash.
 6. تکمیل User Memory lifecycle، consent audit/revocation، multimodal pipeline، specialist knowledge و E2Eهای کامل همچنان باقی است.
+
+
+## Workstream D — چرخهٔ حافظهٔ کاربر و ممیزی رضایت (2026-12-27)
+
+- `UserMemoryService` برای حافظهٔ صریح و تحت کنترل کاربر اضافه شد: ساخت candidate، فهرست/خروجی، تأیید، اصلاح، رد، حذف تکی، حذف همه، انقضا و provenance.
+- candidateها به‌صورت پیش‌فرض پس از ۷ روز منقضی می‌شوند؛ مورد تأییدشده پس از ۱۸۰ روز منقضی می‌شود. اصلاح، مورد را دوباره به CANDIDATE برمی‌گرداند و نیازمند تأیید مجدد است.
+- محتوای حافظه با AES-256-GCM و AAD مالک/آیتم رمز می‌شود. Evidence فقط نوع منشأ و timestamp را نگه می‌دارد؛ متن خام در جدول evidence ثبت نمی‌شود. رد/حذف/انقضا ciphertext محتوا را با متن خالی جایگزین و رویداد provenance ایجاد می‌کند. حذف همه در یک transaction انجام می‌شود.
+- دسته‌های مجاز به علاقه، توانمندی، هدف، ترجیح، زمینه یادگیری و رشد محدودند. الگوهای آشکار هویت، داده حساس و محتوای مرتبط با کودک در ورودی candidate رد می‌شوند؛ این فیلتر نیز heuristic است و تضمین کامل تشخیص داده حساس نیست.
+- APIهای احراز هویت‌شده برای list/create/confirm/correct/reject/delete/delete-all اضافه شده‌اند. هویت فقط از JWT گرفته می‌شود؛ شناسه کاربر از body پذیرفته نمی‌شود.
+- فقط حافظه‌های CONFIRMED در context قرار می‌گیرند. این context فقط به مدل loopback/local در مسیر عمومی داده می‌شود و به AvalAI/GapGPT یا Discovery ارسال نمی‌شود. حافظه خودکار از transcript استخراج نمی‌شود؛ کاربر باید candidate را صریحاً بسازد و تأیید کند.
+- `USER_MEMORY_ENABLED=false` پیش‌فرض است؛ فعال‌سازی نیازمند migration اعمال‌شده، keyring معتبر و آزمون محیط هدف است. فعلاً API/Backend آماده شده و UI مدیریت حافظه هنوز Release Gate است.
+- `AiConsentService` برای ثبت eventهای GRANTED per-turn و REVOKED به `AiConsentEvent` اضافه شد. فقط رضایت صریح نوبت جاری و حساب واجد شرایط ثبت می‌شود؛ هیچ رضایت دائمی/پیش‌فرض ایجاد نمی‌شود. endpoint ثبت رویداد revoke اضافه شده است.
+- `AI_CONSENT_AUDIT_ENABLED=false` پیش‌فرض است؛ در صورت فعال‌سازی بدون جدول/DB آماده، عملیات fail-closed می‌شود. checkbox رضایت هر نوبت همچنان الزامی است و event log جایگزین آن نیست.
+- unit/mock tests برای encryption، confirmation، correction، rejection، deletion، delete-all، expiry، ownership، context isolation و consent eventها اضافه شده‌اند. نتیجه CI روی آخرین head باید جداگانه بررسی شود.
+
+### Release Gateهای باقی‌مانده در Workstream D
+
+1. اعمال migration فقط پس از مجوز مستقل؛ سپس PostgreSQL integration برای Memory CRUD، transaction، key rotation، expiry، deletion و owner isolation.
+2. ساخت UI مدیریت حافظه برای مشاهده candidateها، تأیید، اصلاح، رد و حذف همه.
+3. worker زمان‌بندی‌شده برای expiry و retention؛ فعلاً expiry هنگام list/context sweep می‌شود و worker مستقل نداریم.
+4. طراحی حذف کامل داده و evidence در تمام مشتقات، export قابل‌حمل و سیاست retention کلیدها.
+5. consent policy-version history، status/read API و اتصال به تنظیمات کاربر؛ فعلاً audit eventها per-turn هستند و consent هر نوبت مستقل باقی می‌ماند.
+6. آزمون E2E با حساب مصنوعی و اثبات اینکه هیچ memory context به Provider بیرونی ارسال نمی‌شود.
