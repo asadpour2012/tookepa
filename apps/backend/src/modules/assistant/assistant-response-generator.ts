@@ -45,6 +45,16 @@ export class AssistantResponseGenerator {
   async generate(input: AssistantResponseInput): Promise<AssistantTurn> {
     const { turn, locale, message, recentMessages, attachmentsCount, externalAiConsent } = input;
 
+    if (attachmentsCount > 0) {
+      const attachmentNotice: Record<AssistantLocale, string> = {
+        fa: 'پردازش واقعی پیوست‌ها هنوز در این مسیر فعال نیست؛ فایل ارسال‌شده تحلیل نشد. لطفاً فعلاً سؤال را به‌صورت متن و بدون اطلاعات حساس مطرح کن.',
+        en: 'Attachment processing is not enabled on this route yet; the file was not analyzed. Please ask in text without sensitive information.',
+        ar: 'معالجة المرفقات غير مفعّلة في هذا المسار بعد؛ لم يتم تحليل الملف. يرجى طرح السؤال نصياً دون معلومات حساسة.',
+        zh: '此路径尚未启用附件处理；文件未被分析。请暂时以文本提问，并避免敏感信息。',
+      };
+      return { ...turn, generationMode: 'policy-fallback', assistantMessage: attachmentNotice[locale] };
+    }
+
     if (this.localModel.isEnabled()) {
       const localHistory = recentMessages.slice(-8).map((item) => ({
         role: item.role === 'USER' ? 'user' as const : 'assistant' as const,
