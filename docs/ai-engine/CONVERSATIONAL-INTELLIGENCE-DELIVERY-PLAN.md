@@ -313,3 +313,5 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - `contract emit`، `migration plan` و `migration check` موفق شدند؛ خروجی check: `All checks passed`.
 - هیچ migration روی دیتابیس اجرا نشده؛ `migrations/app/refs/db.json` دست‌نخورده است و workflow از placeholder connection string استفاده می‌کند و دستورهای `db migrate`، `db init` یا `db update` ندارد.
 - هنوز هیچ durable adapter به runtime متصل نشده است؛ Conversation و Discovery در runtime فعلی process-local باقی می‌مانند. رمزنگاری واقعی، transaction/optimistic concurrency، adapterهای Prisma، migration apply و cutover در مراحل بعدی هستند.
+- Backend validation #554 (run ID: 52142900460) روی کد فعلی موفق شد: 43 فایل تست passed، 1 skipped؛ 405 تست passed، 9 skipped؛ identity benchmark، syntax check و backend build موفق.
+- Prisma planning workflow #5 (run ID: 52142649510) با موفقیت contract emit، migration plan و migration check را اجرا کرد؛ 62 عملیات migration افزایشی ثبت شده‌اند.
