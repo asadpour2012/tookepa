@@ -19,7 +19,6 @@ describe('Discovery HTTP integration', () => {
   let accountOneToken: string;
   let accountTwoToken: string;
   let incompleteToken: string;
-  let executeDiscovery: ReturnType<typeof vi.spyOn>;
 
   beforeAll(async () => {
     process.env.JWT_SECRET = TEST_SECRET;
@@ -72,10 +71,6 @@ describe('Discovery HTTP integration', () => {
       phone: '09120000003',
       role: 'USER',
     });
-    executeDiscovery = vi.spyOn(
-      moduleRef.get(DiscoveryConversationEngine),
-      'execute',
-    );
   });
 
   afterAll(async () => {
@@ -96,6 +91,10 @@ describe('Discovery HTTP integration', () => {
   });
 
   it('blocks an incomplete profile before Discovery session creation', async () => {
+    const executeDiscovery = vi.spyOn(
+      app.get(DiscoveryConversationEngine),
+      'execute',
+    );
     const response = await request(app.getHttpServer())
       .post('/discovery/sessions')
       .set('Authorization', `Bearer ${incompleteToken}`)
@@ -105,6 +104,7 @@ describe('Discovery HTTP integration', () => {
     expect(response.body.code).toBe('IDENTITY_PROFILE_INCOMPLETE');
     expect(response.body.missingFields).toEqual(['lastName']);
     expect(executeDiscovery).not.toHaveBeenCalled();
+    executeDiscovery.mockRestore();
   });
 
   it('runs the authenticated conversation through the first discovery questions', async () => {
