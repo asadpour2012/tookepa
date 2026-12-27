@@ -142,7 +142,7 @@ describe('AssistantDiscoveryBridge', () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
     });
-    await bridge.execute({ ...input, message: 'میخوام مکث کنم' }, baseTurn);
+    await bridge.execute({ ...input, message: 'می‌خوام مکث کنم!' }, baseTurn);
     expect(execute).toHaveBeenCalledOnce();
     expect(execute.mock.calls[0][0].event.type).toBe('PAUSE');
   });
