@@ -11,6 +11,7 @@ import {
 } from './conversation.store.js';
 
 interface InMemoryReservation extends ConversationTurnReservation {
+  actorId: string;
   fingerprint: string;
   expiresAt: number;
   completed: boolean;
@@ -18,6 +19,7 @@ interface InMemoryReservation extends ConversationTurnReservation {
 
 @Injectable()
 export class InMemoryConversationStore extends ConversationStore {
+  private readonly preparedResults = new Map<string, { actorId: string; fingerprint: string; result: unknown }>();
   private readonly conversations = new Map<string, ConversationAggregate>();
   private readonly receipts = new Map<string, ConversationReceipt>();
   private readonly reservations = new Map<string, InMemoryReservation>();
@@ -75,11 +77,61 @@ export class InMemoryConversationStore extends ConversationStore {
     });
     this.reservations.set(key, {
       token,
+      actorId: input.actorId,
       fingerprint: input.fingerprint,
       expiresAt,
       completed: false,
     });
     return { token };
+  }
+
+  async getPreparedResult<T = unknown>(
+    conversationId: string,
+    commandId: string,
+    actorId: string,
+    fingerprint: string,
+  ): Promise<T | null> {
+    const key = this.key(conversationId, commandId);
+    const prepared = this.preparedResults.get(key);
+    if (!prepared) return null;
+    if (prepared.actorId !== actorId) throw new Error('CONVERSATION_ACCESS_DENIED');
+    if (prepared.fingerprint !== fingerprint) {
+      throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
+    }
+    return structuredClone(prepared.result) as T;
+  }
+
+  async savePreparedResult<T = unknown>(
+    conversationId: string,
+    commandId: string,
+    actorId: string,
+    fingerprint: string,
+    result: T,
+    reservationToken: string,
+  ): Promise<void> {
+    const key = this.key(conversationId, commandId);
+    const reservation = this.reservations.get(key);
+    const lock = this.turnLocks.get(conversationId);
+    if (
+      !reservation ||
+      reservation.actorId !== actorId ||
+      reservation.fingerprint !== fingerprint ||
+      reservation.token !== reservationToken ||
+      reservation.expiresAt <= Date.now() ||
+      lock?.commandId !== commandId ||
+      lock.token !== reservationToken
+    ) {
+      throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
+    }
+    const existing = this.preparedResults.get(key);
+    if (existing && (existing.actorId !== actorId || existing.fingerprint !== fingerprint)) {
+      throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
+    }
+    this.preparedResults.set(key, {
+      actorId,
+      fingerprint,
+      result: structuredClone(result),
+    });
   }
 
   async releaseTurn(
@@ -124,6 +176,7 @@ export class InMemoryConversationStore extends ConversationStore {
     }
     this.conversations.set(aggregate.conversationId, structuredClone(aggregate));
     this.receipts.set(key, structuredClone(receipt));
+    this.preparedResults.delete(key);
     reservation.completed = true;
     this.turnLocks.delete(aggregate.conversationId);
   }
