@@ -33,6 +33,10 @@ describe('resolveDiscoverySubjectIntent', () => {
     expect(resolveDiscoverySubjectIntent(locale, message)).not.toBe('SELF');
   });
 
+  it('keeps mixed self and third-party references unresolved', () => {
+    expect(resolveDiscoverySubjectIntent('fa', 'شاید درباره خودم یا دوستم باشد')).toBe('UNKNOWN');
+  });
+
   it.each([
     ['fa', 'بله'],
     ['en', 'yes'],
