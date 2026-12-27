@@ -1,0 +1,52 @@
+name: Plan conversation persistence migration
+
+on:
+  push:
+    branches:
+      - feature/conversational-intelligence-core
+    paths:
+      - apps/backend/src/prisma/contract.prisma
+      - .github/workflows/plan-conversation-persistence.yml
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      # Prisma config requires a syntactically valid URL. The planning commands
+      # are contract-only and must never connect to this placeholder endpoint.
+      DATABASE_URL: postgresql://planner:planner@127.0.0.1:5432/planning_only
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/conversational-intelligence-core
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Emit Prisma contract
+        working-directory: apps/backend
+        run: npx prisma contract emit
+      - name: Plan additive migration (no database connection)
+        working-directory: apps/backend
+        run: npx prisma migration plan --name add_conversation_memory_persistence
+      - name: Verify migration graph integrity
+        working-directory: apps/backend
+        run: npx prisma migration check
+      - name: Commit generated contract and migration artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/backend/src/prisma/contract.json apps/backend/src/prisma/contract.d.ts apps/backend/migrations
+          if git diff --cached --quiet; then
+            echo "No generated Prisma artifacts changed."
+          else
+            git commit -m "chore(prisma): plan conversation persistence migration"
+            git push origin HEAD:feature/conversational-intelligence-core
+          fi
