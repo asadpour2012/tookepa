@@ -4,9 +4,11 @@ import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DiscoveryModule } from './discovery.module.js';
 import { JwtStrategy } from '../auth/jwt.strategy.js';
+import { UsersService } from '../users/users.service.js';
+import { DiscoveryConversationEngine } from './domain/discovery-conversation.engine.js';
 
 const TEST_SECRET = 'p683-integration-test-secret-32-characters-minimum';
 const ORIGINAL_SECRET = process.env.JWT_SECRET;
@@ -16,6 +18,8 @@ describe('Discovery HTTP integration', () => {
   let jwt: JwtService;
   let accountOneToken: string;
   let accountTwoToken: string;
+  let incompleteToken: string;
+  let executeDiscovery: ReturnType<typeof vi.spyOn>;
 
   beforeAll(async () => {
     process.env.JWT_SECRET = TEST_SECRET;
@@ -27,7 +31,27 @@ describe('Discovery HTTP integration', () => {
         DiscoveryModule,
       ],
       providers: [JwtStrategy],
-    }).compile();
+    })
+      .overrideProvider(UsersService)
+      .useValue({
+        getIdentityStatus: vi.fn(async (id: string) => {
+          if (id === 'p683-incomplete') {
+            return {
+              complete: false,
+              missingFields: ['lastName'],
+              firstName: 'Incomplete',
+              lastName: null,
+            };
+          }
+          return {
+            complete: true,
+            missingFields: [],
+            firstName: id === 'p683-account-1' ? 'Account One' : 'Account Two',
+            lastName: 'Tester',
+          };
+        }),
+      })
+      .compile();
 
     app = moduleRef.createNestApplication();
     await app.init();
@@ -43,6 +67,15 @@ describe('Discovery HTTP integration', () => {
       phone: '09120000002',
       role: 'USER',
     });
+    incompleteToken = jwt.sign({
+      sub: 'p683-incomplete',
+      phone: '09120000003',
+      role: 'USER',
+    });
+    executeDiscovery = vi.spyOn(
+      moduleRef.get(DiscoveryConversationEngine),
+      'execute',
+    );
   });
 
   afterAll(async () => {
@@ -60,6 +93,18 @@ describe('Discovery HTTP integration', () => {
       .post('/discovery/sessions')
       .send({ commandId: 'p683-unauthenticated' })
       .expect(401);
+  });
+
+  it('blocks an incomplete profile before Discovery session creation', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/discovery/sessions')
+      .set('Authorization', `Bearer ${incompleteToken}`)
+      .send({ commandId: 'p683-incomplete-profile', locale: 'fa' })
+      .expect(428);
+
+    expect(response.body.code).toBe('IDENTITY_PROFILE_INCOMPLETE');
+    expect(response.body.missingFields).toEqual(['lastName']);
+    expect(executeDiscovery).not.toHaveBeenCalled();
   });
 
   it('runs the authenticated conversation through the first discovery questions', async () => {
