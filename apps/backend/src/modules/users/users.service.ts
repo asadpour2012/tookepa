@@ -46,10 +46,10 @@ export class UsersService {
     const user = await this.findOne(id);
     const missingFields: IdentityStatus['missingFields'] = [];
 
-    if (typeof user.firstName !== 'string' || !user.firstName.trim()) {
+    if (!this.isCompleteName(user.firstName)) {
       missingFields.push('firstName');
     }
-    if (typeof user.lastName !== 'string' || !user.lastName.trim()) {
+    if (!this.isCompleteName(user.lastName)) {
       missingFields.push('lastName');
     }
 
@@ -59,6 +59,13 @@ export class UsersService {
       firstName: user.firstName,
       lastName: user.lastName,
     };
+  }
+
+  private isCompleteName(value: string | null): boolean {
+    return typeof value === 'string' &&
+      value.trim().length > 0 &&
+      value.trim().length <= 80 &&
+      !/[\\u0000-\\u001f\\u007f]/u.test(value);
   }
 
   async updateProfile(
