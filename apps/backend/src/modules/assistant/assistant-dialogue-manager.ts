@@ -41,7 +41,7 @@ export class AssistantDialogueManager {
       locale: input.locale,
       systemPrompt: [
         'You are Tookepa local dialogue intent router.',
-        'Classify only the next conversational route. Return exactly JSON: {"route":"GENERAL"}, {"route":"DISCOVERY"}, or {"route":"CLARIFY"}.',
+        'Classify only the next conversational route. Return exactly JSON with route and confidence: {"route":"GENERAL|DISCOVERY|CLARIFY","confidence":0.0}. Confidence must reflect certainty from the full supplied context.',
         'GENERAL means answer a general question or a side question unrelated to the active self-discovery task.',
         'DISCOVERY means continue the active self-discovery task, answer its current question, or return to it after a side question.',
         'CLARIFY means the user wants self-discovery but no discovery specialist is selected and no active discovery specialist exists.',
@@ -54,10 +54,15 @@ export class AssistantDialogueManager {
     if (!result) return null;
 
     try {
-      const parsed = JSON.parse(result.text) as { route?: unknown };
-      return parsed.route === 'GENERAL' || parsed.route === 'DISCOVERY' || parsed.route === 'CLARIFY'
-        ? parsed.route
-        : null;
+      const parsed = JSON.parse(result.text) as { route?: unknown; confidence?: unknown };
+      if (
+        (parsed.route !== 'GENERAL' && parsed.route !== 'DISCOVERY' && parsed.route !== 'CLARIFY') ||
+        typeof parsed.confidence !== 'number' ||
+        !Number.isFinite(parsed.confidence) ||
+        parsed.confidence < 0.9 ||
+        parsed.confidence > 1
+      ) return null;
+      return parsed.route;
     } catch {
       return null;
     }
