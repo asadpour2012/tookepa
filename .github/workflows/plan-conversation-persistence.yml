@@ -17,6 +17,7 @@ jobs:
     env:
       # Prisma config requires a syntactically valid URL. The planning commands
       # are contract-only and must never connect to this placeholder endpoint.
+      # The branch's db ref is intentionally unchanged until a separate apply approval.
       DATABASE_URL: postgresql://planner:planner@127.0.0.1:5432/planning_only
     steps:
       - name: Checkout feature branch
