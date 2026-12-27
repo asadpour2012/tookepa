@@ -71,6 +71,24 @@ describe('AssistantResponseGenerator', () => {
     expect(result.aiProvider).toBe('local');
   });
 
+  it('does not claim to process attachments through text-only local or external routes', async () => {
+    const { generator, generateText, turn, localModel } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'این فایل را بررسی کن',
+      recentMessages: [],
+      attachmentsCount: 1,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
+    });
+    expect(localModel.generate).not.toHaveBeenCalled();
+    expect(generateText).not.toHaveBeenCalled();
+    expect(result.generationMode).toBe('policy-fallback');
+    expect(result.assistantMessage).toContain('تحلیل نشد');
+  });
+
   it('blocks student or unknown account roles even when consent is asserted', async () => {
     const { generator, generateText, turn } = setup();
     const result = await generator.generate({
