@@ -37,6 +37,25 @@ describe('AssistantMediaStore ownership, encryption, and capabilities', () => {
     expect(fetched.buffer).toEqual(file().buffer);
   });
 
+  it('supports authenticated owner-scoped retrieval without a persisted bearer token', async () => {
+    const store = createStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    const fetched = await store.getOwned(uploaded.id, 'account-1', 'conversation-1');
+    expect(fetched.buffer).toEqual(file().buffer);
+    await expect(store.getOwned(uploaded.id, 'account-2', 'conversation-1'))
+      .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+    await expect(store.getOwned(uploaded.id, 'account-1', 'conversation-2'))
+      .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+  });
+
+  it('allows authenticated owner-scoped revocation without the one-time token', async () => {
+    const store = createStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    await expect(store.revokeOwned(uploaded.id, 'account-1', 'conversation-1')).resolves.toBeUndefined();
+    await expect(store.getOwned(uploaded.id, 'account-1', 'conversation-1'))
+      .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+  });
+
   it('stores ciphertext rather than plaintext file bytes', async () => {
     const store = createStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
