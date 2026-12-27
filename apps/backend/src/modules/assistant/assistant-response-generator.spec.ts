@@ -16,7 +16,8 @@ function setup() {
     estimatedCostUsd: null,
   });
   const localModel = { isEnabled: vi.fn().mockReturnValue(false), generate: vi.fn() };
-  const generator = new AssistantResponseGenerator({ generateText } as never, localModel as never);
+  const attachmentProcessor = { process: vi.fn().mockResolvedValue({ text: [], images: [], unsupported: false }) };
+  const generator = new AssistantResponseGenerator({ generateText } as never, localModel as never, attachmentProcessor as never);
   const turn = {
     conversationId: 'conversation-1',
     conversationKind: 'EXPERT',
@@ -30,7 +31,7 @@ function setup() {
     engine: 'tookepa',
     generationMode: 'controlled-template',
   } as const;
-  return { generator, generateText, turn, localModel };
+  return { generator, generateText, turn, localModel, attachmentProcessor };
 }
 
 describe('AssistantResponseGenerator', () => {
@@ -93,22 +94,79 @@ describe('AssistantResponseGenerator', () => {
     expect(result.aiProvider).toBe('local');
   });
 
-  it('does not claim to process attachments through text-only local or external routes', async () => {
-    const { generator, generateText, turn, localModel } = setup();
+  it('passes image bytes only to the loopback vision model', async () => {
+    const { generator, generateText, turn, localModel, attachmentProcessor } = setup();
     localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: 'تصویر یک منظره است.', model: 'llava-test' });
+    attachmentProcessor.process.mockResolvedValue({
+      text: [],
+      images: ['aW1hZ2UtYnl0ZXM='],
+      unsupported: false,
+    });
+
     const result = await generator.generate({
       turn: turn as never,
       locale: 'fa',
-      message: 'این فایل را بررسی کن',
+      message: 'این تصویر چیست؟',
       recentMessages: [],
       attachmentsCount: 1,
+      attachments: [{ id: 'image-1', name: 'scene.png', mimeType: 'image/png', kind: 'image' }],
+      attachmentPaths: ['/trusted/uploads/image-1.png'],
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
+    });
+
+    expect(attachmentProcessor.process).toHaveBeenCalledOnce();
+    expect(localModel.generate.mock.calls[0][0].messages.at(-1).images).toEqual(['aW1hZ2UtYnl0ZXM=']);
+    expect(generateText).not.toHaveBeenCalled();
+    expect(result.generationMode).toBe('local-model');
+  });
+
+  it('includes locally extracted text files in the local model prompt', async () => {
+    const { generator, turn, localModel, attachmentProcessor, generateText } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: 'خلاصه فایل', model: 'local-test' });
+    attachmentProcessor.process.mockResolvedValue({
+      text: ['[File: notes.txt]\\nProject planning notes'],
+      images: [],
+      unsupported: false,
+    });
+
+    await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'این فایل را خلاصه کن',
+      recentMessages: [],
+      attachmentsCount: 1,
+      attachments: [{ id: 'text-1', name: 'notes.txt', mimeType: 'text/plain', kind: 'file' }],
+      attachmentPaths: ['/trusted/uploads/text-1.txt'],
+      externalAiConsent: false,
+      accountEligibleForExternalAi: false,
+    });
+
+    expect(localModel.generate.mock.calls[0][0].messages.at(-1).content).toContain('Project planning notes');
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it('refuses unsupported attachments without sending them to any external provider', async () => {
+    const { generator, generateText, turn, localModel, attachmentProcessor } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    attachmentProcessor.process.mockResolvedValue({ text: [], images: [], unsupported: true });
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'این PDF را بررسی کن',
+      recentMessages: [],
+      attachmentsCount: 1,
+      attachments: [{ id: 'pdf-1', name: 'report.pdf', mimeType: 'application/pdf', kind: 'file' }],
+      attachmentPaths: ['/trusted/uploads/report.pdf'],
       externalAiConsent: true,
       accountEligibleForExternalAi: true,
     });
     expect(localModel.generate).not.toHaveBeenCalled();
     expect(generateText).not.toHaveBeenCalled();
     expect(result.generationMode).toBe('policy-fallback');
-    expect(result.assistantMessage).toContain('تحلیل نشد');
+    expect(result.assistantMessage).toContain('نوع پیوست');
   });
 
   it('blocks student or unknown account roles even when consent is asserted', async () => {
