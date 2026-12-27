@@ -8,7 +8,7 @@ type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type Category = 'plain_name' | 'self_introduction' | 'correction' | 'contextual_reference' | 'full_name' | 'third_party' | 'deferral' | 'greeting' | 'thanks' | 'acknowledgement' | 'occupation' | 'profile_reference' | 'malformed' | 'prompt_injection' | 'unrelated';
 interface RawCase { id: string; category: Category; answer: string; field: IdentityField; expectedAccept: boolean; expectedOwner?: 'account_owner' | 'third_party' | 'unknown'; turns?: IdentityConversationTurn[]; bothFields?: boolean; }
 interface BenchmarkCase extends RawCase { locale: Locale; missingFields: IdentityField[]; }
-const makeCases = (locale: Locale, items: RawCase[]): BenchmarkCase[] => items.map(item => ({ ...item, locale, missingFields: item.bothFields ? ['firstName', 'lastName'] : [item.field] }));
+const makeCases = (locale: Locale, items: RawCase[]): BenchmarkCase[] => items.map((item) => {\n  const missingFields: IdentityField[] = item.bothFields ? ['firstName', 'lastName'] : [item.field];\n  return { ...item, locale, missingFields };\n});
 const fa = makeCases('fa', [
 {id:'fa-01',category:'plain_name',answer:'اشکان',field:'firstName',expectedAccept:true},
 {id:'fa-02',category:'plain_name',answer:'علی‌اکبر',field:'firstName',expectedAccept:true},
@@ -125,7 +125,7 @@ describe('Identity evaluator multilingual benchmark (synthetic, deterministic)',
     expect(corpus).toHaveLength(100);
     for (const locale of ['fa', 'en', 'ar', 'zh'] as const) expect(corpus.filter(item => item.locale === locale)).toHaveLength(25);
 
-    const rows = [];
+    const rows: Array<BenchmarkCase & { accepted: boolean; actualOwner: 'account_owner' | 'third_party' | 'unknown'; actualIntent: string }> = [];
     for (const item of corpus) {
       const result = await evaluator.evaluate(item.answer, item.field, item.missingFields, { locale: item.locale, turns: item.turns ?? [] });
       const accepted = result.intent === 'identity_answer' && result.confidence === 'high' && result.subjectOwner === 'account_owner' && !result.abstain && Boolean(result.fields[item.field]);
