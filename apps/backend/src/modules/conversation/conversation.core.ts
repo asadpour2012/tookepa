@@ -91,13 +91,17 @@ export class ConversationCore {
         attachments: [],
         createdAt: now,
       };
+      const resultExpertId =
+        'expertId' in result && typeof result.expertId === 'string'
+          ? result.expertId
+          : null;
       const aggregate: ConversationAggregate = {
         conversationId: input.conversationId,
         actorId,
         status: 'ACTIVE',
         version: (current?.version ?? 0) + 1,
         locale: input.locale,
-        specialistId: input.specialistId ?? current?.specialistId ?? null,
+        specialistId: resultExpertId ?? input.specialistId ?? current?.specialistId ?? null,
         messages: [...(current?.messages ?? []), userMessage, assistantMessage],
         createdAt: current?.createdAt ?? now,
         updatedAt: now,
