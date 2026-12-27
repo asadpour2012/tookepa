@@ -17,7 +17,7 @@ import type { IdentityField } from './identity-semantic-analyzer.js';
 const THIRD_PARTY_PATTERNS = [
   /(?:برای|واسه)\s+(?:پسرم|دخترم|فرزندم|همسرم|دوستم|مادرم|پدرم|خواهرم|برادرم|مراجعم)/u,
   /(?:اسم|نام)\s+(?:پسرم|دخترم|فرزندم|همسرم|دوستم)\s*(?:اش|ش)?\s*(?:است|هست|ه)/u,
-  /\b(?:my son|my daughter|my child|my friend|my wife|my husband|my client)\b/iu,
+  /\b(?:my son|my daughter|my child|my friend|my wife|my husband|my client|my colleague|my brother|my sister|my mother|my father|my student|my parent)\b/iu,
   /\b(?:his name|her name|their name)\s+is\b/iu,
   /(?:اسم|اسمُ)\s+(?:ابني|ابنتي|صديقي|صديقتي|زوجي|زوجتي)/u,
   /(?:我|想)\s*(?:问|咨询)\s*(?:我)?(?:儿子|女儿|朋友)/u,
