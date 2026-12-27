@@ -444,3 +444,15 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - مسیر محلی فعلی: متن ساده و CSV، تصویرهای JPEG/PNG/WebP برای مدل vision سازگار با Ollama، و صوت با endpoint محلی Whisper-compatible. ارسال تصویر/صوت به Provider بیرونی پیاده نشده است.
 - PDF و Office همچنان به‌صورت fail-closed رد می‌شوند؛ استخراج امن، محدودسازی page/row/zip expansion و آزمون‌های parser هنوز باقی است. TTS نیز هنوز پیاده نشده است.
 - امضای باینری MIMEهای پشتیبانی‌شده در زمان upload بررسی می‌شود؛ صرف اعلام MIME از سوی client کافی نیست. metadata روی دیسک نام فایل را افشا نمی‌کند.
+
+## وضعیت تکمیلی چندوجهی — 2026-12-27
+
+این بخش وضعیت فعلی را نسبت به یادداشت‌های تاریخی قبلی همین سند به‌روزرسانی می‌کند:
+
+- **TTS محلی اکنون پیاده‌سازی شده است:** adapter سازگار با `POST /v1/audio/speech`، loopback-only، رد redirect، timeout و سقف 10 MiB برای خروجی.
+- endpoint احراز هویت‌شدهٔ `POST /assistant/speech` صوت را به‌صورت stream برمی‌گرداند؛ پخش در `MessagesWorkspace` برای fa/en/ar/zh اضافه شده است.
+- backend و UI با feature flagهای مستقل و خاموش پیش‌فرض کنترل می‌شوند: `ASSISTANT_LOCAL_TTS_ENABLED=false` و `NEXT_PUBLIC_ASSISTANT_TTS_ENABLED=false`.
+- adapter فقط به localhost/127.0.0.0/8/::1 متصل می‌شود و هیچ fallback به Provider بیرونی ندارد. صوت تولیدشده در conversation persistence ذخیره نمی‌شود.
+- TTS هنوز با یک سرویس محلی واقعی smoke-test نشده؛ بنابراین قابلیت کدنویسی‌شده است، اما فعال/تأییدشدهٔ عملیاتی نیست.
+- ASR محلی همچنان opt-in و بدون fallback بیرونی است.
+- PDF/DOCX/XLSX/PPTX، OCR عمومی، video understanding و real-time streaming audio همچنان پیاده‌سازی نشده‌اند. برای جزئیات راه‌اندازی ASR/TTS به `docs/ai-engine/LOCAL-MULTIMODAL-OPERATIONS.md` مراجعه شود.
