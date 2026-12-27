@@ -163,8 +163,11 @@ describe('ConversationCore', () => {
       specialistId: 'general',
     };
     let release!: () => void;
+    let markStarted!: () => void;
     const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
     const firstHandler = vi.fn(async () => {
+      markStarted();
       await gate;
       return { conversationId: input.conversationId, assistantMessage: 'first' };
     });
@@ -174,7 +177,7 @@ describe('ConversationCore', () => {
     }));
 
     const first = firstCore.executeTurn(input, firstHandler);
-    await Promise.resolve();
+    await started;
     await expect(secondCore.executeTurn({
       ...input,
       commandId: 'command-2',
