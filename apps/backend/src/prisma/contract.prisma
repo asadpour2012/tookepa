@@ -18,6 +18,7 @@ model User {
   memoryItems   UserMemoryItem[]
   knowledgeDocumentsCreated ExpertKnowledgeDocument[] @relation("KnowledgeDocumentCreator")
   knowledgeDocumentsApproved ExpertKnowledgeDocument[] @relation("KnowledgeDocumentApprover")
+  knowledgeDocumentsRevoked ExpertKnowledgeDocument[] @relation("KnowledgeDocumentRevoker")
   discoveryRespondentSessions DiscoverySession[] @relation("DiscoveryRespondent")
   discoverySubjectSessions DiscoverySession[] @relation("DiscoverySubject")
   discoveryActorAnswers DiscoveryAnswer[] @relation("DiscoveryAnswerActor")
@@ -527,6 +528,9 @@ model ExpertKnowledgeDocument {
   approvedById      String?
   approver          User?                        @relation("KnowledgeDocumentApprover", fields: [approvedById], references: [id], onDelete: SetNull)
   approvedAt        DateTime?
+  revokedById       String?
+  revoker           User?                        @relation("KnowledgeDocumentRevoker", fields: [revokedById], references: [id], onDelete: SetNull)
+  revokedAt         DateTime?
   createdAt         DateTime                     @default(now())
   updatedAt         temporal.UpdatedAt
   chunks            ExpertKnowledgeChunk[]
