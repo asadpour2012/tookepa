@@ -7,12 +7,15 @@ import { getJwtSecret } from './auth.security.js';
 import { JwtStrategy } from './jwt.strategy.js';
 import { OtpModule } from './otp/otp.module.js';
 import { WalletModule } from '../wallet/wallet.module.js';
+import { UsersModule } from '../users/users.module.js';
 
 @Module({
   imports: [
-      OtpModule,
-      WalletModule,
-      PassportModule,    JwtModule.register({
+    OtpModule,
+    WalletModule,
+    UsersModule,
+    PassportModule,
+    JwtModule.register({
       secret: getJwtSecret(),
       signOptions: { expiresIn: '7d' },
     }),

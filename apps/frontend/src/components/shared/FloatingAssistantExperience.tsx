@@ -352,18 +352,10 @@ export function FloatingAssistant() {
     formData.append('file', file);
     formData.append('conversationId', uploadConversationId);
 
-    const token = getToken();
-    const response = await fetch(`${API_URL}/assistant/attachments`, {
+    return apiFetch<Attachment>('/assistant/attachments', {
       method: 'POST',
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       body: formData,
     });
-
-    if (!response.ok) {
-      throw new Error('ASSISTANT_UPLOAD_FAILED');
-    }
-
-    return (await response.json()) as Attachment;
   }
 
   async function sendMessage(messageText: string, files: File[] = []) {
@@ -515,6 +507,9 @@ export function FloatingAssistant() {
       if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
       const response = await fetch(`${API_URL}${attachment.url}`, { headers });
+      if (response.status === 401) {
+        window.dispatchEvent(new Event('tookepa-auth-required'));
+      }
       if (!response.ok) throw new Error('ASSISTANT_ATTACHMENT_DOWNLOAD_FAILED');
 
       const objectUrl = URL.createObjectURL(await response.blob());
@@ -759,7 +754,13 @@ export function FloatingAssistant() {
       <button
         type="button"
         className={`tk-ai-assistant__launcher${isOpen ? ' is-open' : ''}`}
-        onClick={() => setIsOpen((current) => !current)}
+        onClick={() => {
+          if (!isOpen && !getToken()) {
+            window.dispatchEvent(new Event('tookepa-auth-required'));
+            return;
+          }
+          setIsOpen((current) => !current);
+        }}
         aria-label={copy.open}
         aria-expanded={isOpen}
         aria-haspopup="dialog"

@@ -5,11 +5,19 @@ export interface AuthUser {
   id: string;
   phone: string;
   role: string;
+  firstName?: string | null;
+  lastName?: string | null;
 }
 
 export function saveToken(token: string, user: AuthUser): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+  window.dispatchEvent(new Event('tookepa-auth-change'));
+}
+
+export function saveUser(user: AuthUser): void {
+  if (typeof window === 'undefined') return;
   localStorage.setItem(USER_KEY, JSON.stringify(user));
   window.dispatchEvent(new Event('tookepa-auth-change'));
 }

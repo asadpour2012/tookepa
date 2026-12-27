@@ -420,3 +420,7 @@ P749 نخستین implementation slice برای Gateway عمومی است و د�
 **محدودیت‌های باز:** آزمون زنده Provider، benchmark کیفیت، health probe واقعی، rate limiting سراسری، circuit breaker توزیع‌شده، backoff/jitter، failback تدریجی، streaming/tools و modalityهای vision/document/audio در این مرحله پیاده‌سازی نشده‌اند. Token usage ثبت می‌شود؛ cost فقط با نرخ معتبر و پیکربندی‌شده تخمین زده می‌شود و در غیر این صورت unknown است.
 
 جزئیات فایل‌ها، env vars، رفتار fail-closed، تست‌ها و گام‌های بعدی در `docs/ai-engine/P749-AI-GATEWAY-IMPLEMENTATION.md` آمده است. فعال‌سازی live منوط به چرخش کلیدهای افشاشده و آزمون synthetic مستقل است.
+
+## 16. وضعیت اجرایی Identity-First — 2026-12-27
+
+گیت مشترک Identity-First برای Assistant و Discovery در شاخه `feat/identity-first-assistant-gate` پیاده‌سازی شده است: JWT اجباری، بررسی DB-backed فیلدهای `User.firstName` و `User.lastName`، توقف پیش از dispatch با 428، endpoint ویرایش پروفایل، فرم سراسری چهارزبانه و retry یک‌باره درخواست پس از ذخیره موفق. مسیرهای مهمان و guest actor در Assistant حذف شده‌اند. دکوراتور `@IdentityFirstAssistant()` قرارداد اجباری برای کنترلرهای دستیار آینده است. نام کوچک از پروفایل تأییدشده فقط در پاسخ نخست استفاده می‌شود و هویت صاحب حساب از Subject اشخاص ثالث جدا می‌ماند. هیچ Schema/Migration جدیدی در این بسته وجود ندارد. تست‌های واحد مرتبط افزوده شده‌اند؛ نتیجه Build/CI و آزمون HTTP/DB هنوز باید تأیید شود. سند جزئیات: `docs/ai-engine/IDENTITY-FIRST-RUNTIME-IMPLEMENTATION-2026-12-27.md`.

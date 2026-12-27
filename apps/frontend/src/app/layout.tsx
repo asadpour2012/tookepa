@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { cookies } from 'next/headers';
 import './globals.css';
 import { ScrollExperience } from '@/components/shared/ScrollExperience';
+import { IdentityFirstDialog } from '@/components/shared/IdentityFirstDialog';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
-
 
 import {
   defaultLocale,
@@ -96,6 +96,7 @@ export default async function RootLayout({
     >
       <body className="min-h-screen bg-white font-sans text-gray-900">
         <LocaleProvider initialLocale={locale}>
+          <IdentityFirstDialog />
           <ScrollExperience>{children}</ScrollExperience>
         </LocaleProvider>
       </body>

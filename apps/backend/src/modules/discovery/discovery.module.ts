@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { UsersModule } from '../users/users.module.js';
 import { DiscoveryController } from './discovery.controller.js';
 import { DiscoveryStateMachine } from './domain/discovery-state-machine.js';
 import { DiscoverySessionRepository } from './domain/discovery-session.repository.js';
@@ -13,6 +14,7 @@ import { TookepaAiRuntime } from './domain/tookepa-ai.runtime.js';
 import { DiscoveryConversationEngine } from './domain/discovery-conversation.engine.js';
 
 @Module({
+  imports: [UsersModule],
   controllers: [DiscoveryController],
   providers: [
     DiscoveryStateMachine,

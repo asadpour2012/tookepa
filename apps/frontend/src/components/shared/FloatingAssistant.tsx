@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { apiFetch } from '@/lib/api';
+import { getToken } from '@/lib/auth';
 
 type AssistantView = 'home' | 'history' | 'chat';
 type AssistantRoute = 'GENERAL' | 'DISCOVERY' | 'CLARIFY';
@@ -348,6 +349,10 @@ export function FloatingAssistant() {
         type="button"
         className={`tk-ai-assistant__launcher${isOpen ? ' is-open' : ''}`}
         onClick={() => {
+          if (!isOpen && !getToken()) {
+            window.dispatchEvent(new Event('tookepa-auth-required'));
+            return;
+          }
           setIsOpen((current) => !current);
           setView('chat');
         }}

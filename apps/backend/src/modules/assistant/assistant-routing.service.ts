@@ -11,6 +11,7 @@ export type AssistantRoute = 'GENERAL' | 'DISCOVERY' | 'CLARIFY';
 export interface AssistantConversationContext {
   specialistId: string | null;
   recentMessages: Array<{ role: 'USER' | 'ASSISTANT'; content: string }>;
+  firstName?: string | null;
 }
 
 export interface AssistantTurn {
@@ -174,7 +175,7 @@ export class AssistantRoutingService {
           ? words.femaleName
           : words.generalName;
 
-    const assistantMessage =
+    const baseMessage =
       attachments.length > 0 && !normalized
         ? words.attachment
         : route === 'DISCOVERY'
@@ -182,6 +183,20 @@ export class AssistantRoutingService {
           : route === 'CLARIFY'
             ? words.choose
             : words.general;
+
+    const firstName = context?.firstName?.trim();
+    const isFirstAssistantTurn =
+      firstName &&
+      !context?.recentMessages.some((item) => item.role === 'ASSISTANT');
+    const assistantMessage = isFirstAssistantTurn
+      ? locale === 'fa'
+        ? `سلام ${firstName}، ${baseMessage}`
+        : locale === 'en'
+          ? `Hi ${firstName}, ${baseMessage}`
+          : locale === 'ar'
+            ? `مرحباً ${firstName}، ${baseMessage}`
+            : `${firstName}，${baseMessage}`
+      : baseMessage;
 
     return {
       conversationId,
