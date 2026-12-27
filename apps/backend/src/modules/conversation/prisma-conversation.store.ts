@@ -42,6 +42,7 @@ type DatabaseClient = TransactionClient & {
 };
 
 const RESERVATION_EVENT = 'conversation.command.reservation.v1';
+const PREPARED_EVENT = 'conversation.turn.prepared.v1';
 const TURN_LOCK_EVENT = 'conversation.turn.lock.v1';
 const TURN_LOCK_COMMAND_ID = '__conversation_turn_lock__';
 const COMMITTED_EVENT = 'conversation.turn.committed.v1';
@@ -288,6 +289,125 @@ export class PrismaConversationStore extends ConversationStore {
       }
     }
     throw new Error('CONVERSATION_COMMAND_RESERVATION_FAILED');
+  }
+
+  async getPreparedResult<T = unknown>(
+    conversationId: string,
+    commandId: string,
+    actorId: string,
+    fingerprint: string,
+  ): Promise<T | null> {
+    const database = this.client().orm.public;
+    const conversation = await database.Conversation.where({ id: conversationId }).first();
+    if (!conversation) return null;
+    if (conversation.ownerId !== actorId) throw new Error('CONVERSATION_ACCESS_DENIED');
+
+    const row = await database.ConversationOutbox.where({
+      conversationId,
+      commandId,
+      eventType: PREPARED_EVENT,
+    }).first();
+    if (!row) return null;
+
+    const payload = payloadOf(row.payload);
+    if (payload.fingerprintHash !== sha256(fingerprint)) {
+      throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
+    }
+    if (
+      row.status !== 'COMPLETED' ||
+      typeof payload.resultCiphertext !== 'string' ||
+      typeof payload.encryptionKeyVersion !== 'string'
+    ) {
+      throw new Error('CONVERSATION_PREPARED_RESULT_INVALID');
+    }
+
+    const plaintext = this.encryption.decrypt(
+      payload.resultCiphertext,
+      this.preparedResultAad(actorId, conversationId, commandId),
+      payload.encryptionKeyVersion,
+    );
+    return JSON.parse(plaintext) as T;
+  }
+
+  async savePreparedResult<T = unknown>(
+    conversationId: string,
+    commandId: string,
+    actorId: string,
+    fingerprint: string,
+    result: T,
+    reservationToken: string,
+  ): Promise<void> {
+    const client = this.client();
+    await client.transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      const conversation = await database.Conversation
+        .where({ id: conversationId })
+        .forUpdate()
+        .first();
+      if (!conversation || conversation.ownerId !== actorId) {
+        throw new Error('CONVERSATION_ACCESS_DENIED');
+      }
+
+      const turnLock = await database.ConversationOutbox.where({
+        conversationId,
+        commandId: TURN_LOCK_COMMAND_ID,
+        eventType: TURN_LOCK_EVENT,
+      }).forUpdate().first();
+      const reservation = await database.ConversationOutbox.where({
+        conversationId,
+        commandId,
+        eventType: RESERVATION_EVENT,
+      }).forUpdate().first();
+      const tokenHash = sha256(reservationToken);
+      const now = new Date();
+      if (
+        !turnLock ||
+        turnLock.status !== 'PROCESSING' ||
+        payloadOf(turnLock.payload).commandId !== commandId ||
+        payloadOf(turnLock.payload).tokenHash !== tokenHash ||
+        new Date(turnLock.availableAt).getTime() <= now.getTime() ||
+        !reservation ||
+        reservation.status !== 'PROCESSING' ||
+        payloadOf(reservation.payload).fingerprintHash !== sha256(fingerprint) ||
+        payloadOf(reservation.payload).tokenHash !== tokenHash ||
+        new Date(reservation.availableAt).getTime() <= now.getTime()
+      ) {
+        throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
+      }
+
+      const existing = await database.ConversationOutbox.where({
+        conversationId,
+        commandId,
+        eventType: PREPARED_EVENT,
+      }).forUpdate().first();
+      if (existing) {
+        if (payloadOf(existing.payload).fingerprintHash !== sha256(fingerprint)) {
+          throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
+        }
+        return;
+      }
+
+      const encrypted = this.encryption.encrypt(
+        JSON.stringify(result),
+        this.preparedResultAad(actorId, conversationId, commandId),
+      );
+      await database.ConversationOutbox.create({
+        conversationId,
+        commandId,
+        eventType: PREPARED_EVENT,
+        payload: {
+          fingerprintHash: sha256(fingerprint),
+          resultCiphertext: encrypted.ciphertext,
+          encryptionKeyVersion: encrypted.keyVersion,
+        },
+        status: 'COMPLETED',
+        attempts: 1,
+        availableAt: now,
+        createdAt: now,
+        updatedAt: now,
+        processedAt: now,
+      });
+    });
   }
 
   async releaseTurn(
@@ -549,6 +669,10 @@ export class PrismaConversationStore extends ConversationStore {
 
   private receiptAad(ownerId: string, conversationId: string, commandId: string): string {
     return `conversation:${ownerId}:${conversationId}:receipt:${commandId}`;
+  }
+
+  private preparedResultAad(ownerId: string, conversationId: string, commandId: string): string {
+    return `conversation:${ownerId}:${conversationId}:prepared:${commandId}`;
   }
 
   private client(): DatabaseClient {
