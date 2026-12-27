@@ -12,6 +12,7 @@ import { AssistantRoutingService } from './assistant-routing.service.js';
 import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 import { AssistantResponseGenerator } from './assistant-response-generator.js';
 import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
+import { AiConsentService } from './ai-consent.service.js';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
     AssistantDiscoveryBridge,
     AssistantResponseGenerator,
     LoopbackAssistantLocalModel,
+    AiConsentService,
   ],
   exports: [AssistantRoutingService, AssistantMediaStore],
 })
