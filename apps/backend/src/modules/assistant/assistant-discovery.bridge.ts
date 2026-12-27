@@ -259,7 +259,10 @@ export class AssistantDiscoveryBridge {
     if (existing.state.stage === 'S2') {
       // Backward compatibility for sessions created before self became the default.
       // Only an explicit third-party reference blocks this self-discovery flow.
-      if (resolveDiscoverySubjectIntent(input.locale, input.message) === 'OTHER') {
+      if (
+        (existing.state.subjectId && existing.state.subjectId !== input.actorId) ||
+        resolveDiscoverySubjectIntent(input.locale, input.message) === 'OTHER'
+      ) {
         return {
           ...baseTurn,
           route: 'DISCOVERY',
