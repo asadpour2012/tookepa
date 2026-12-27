@@ -81,7 +81,7 @@ export class UsersService {
     const normalized = value
       .normalize('NFC')
       .toLocaleLowerCase()
-      .replace(/[\\p{P}\\p{S}]/gu, ' ')
+      .replace(/[\p{P}\p{S}]/gu, ' ')
       .replace(/\s+/gu, ' ')
       .trim();
 
