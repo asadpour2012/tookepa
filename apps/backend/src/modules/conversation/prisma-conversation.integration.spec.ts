@@ -1,0 +1,321 @@
+import { randomUUID } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Pool } from 'pg';
+import type { ConversationAggregate } from './conversation.types.js';
+import type { PrismaConversationStore as StoreType } from './prisma-conversation.store.js';
+
+const enabled = process.env.CONVERSATION_POSTGRES_INTEGRATION === 'true';
+let database: any;
+let StoreConstructor: typeof import('./prisma-conversation.store.js').PrismaConversationStore | undefined;
+let EncryptionConstructor: typeof import('./conversation-encryption.service.js').ConversationEncryptionService | undefined;
+let pool: Pool | undefined;
+
+if (enabled) {
+  if (!process.env.TEST_DATABASE_URL) throw new Error('TEST_DATABASE_URL_REQUIRED');
+  process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+  const [runtime, storeModule, encryptionModule] = await Promise.all([
+    import('../../prisma/db.js'),
+    import('./prisma-conversation.store.js'),
+    import('./conversation-encryption.service.js'),
+  ]);
+  database = runtime.default;
+  StoreConstructor = storeModule.PrismaConversationStore;
+  EncryptionConstructor = encryptionModule.ConversationEncryptionService;
+}
+
+function createStore(): StoreType {
+  if (!StoreConstructor || !EncryptionConstructor) {
+    throw new Error('POSTGRES_INTEGRATION_NOT_ENABLED');
+  }
+  return new StoreConstructor({ client: database } as never, new EncryptionConstructor());
+}
+
+async function createOwner(): Promise<string> {
+  const ownerId = randomUUID();
+  await pool!.query('INSERT INTO "User" ("id") VALUES ($1)', [ownerId]);
+  return ownerId;
+}
+
+function makeAggregate(input: {
+  conversationId: string;
+  actorId: string;
+  resultMessage: string;
+}): ConversationAggregate {
+  const now = new Date().toISOString();
+  return {
+    conversationId: input.conversationId,
+    actorId: input.actorId,
+    status: 'ACTIVE',
+    version: 1,
+    locale: 'en',
+    specialistId: 'general',
+    activeDiscoverySpecialistId: null,
+    messages: [
+      {
+        id: randomUUID(),
+        role: 'USER',
+        content: 'Please explain the topic.',
+        attachments: [],
+        createdAt: now,
+      },
+      {
+        id: randomUUID(),
+        role: 'ASSISTANT',
+        content: input.resultMessage,
+        attachments: [],
+        createdAt: now,
+      },
+    ],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+async function completePendingEvents(store: StoreType): Promise<void> {
+  const events = await store.claimCommittedOutboxEvents(100, 60_000, 8);
+  for (const event of events) {
+    await store.completeCommittedOutboxEvent(event.id, event.token);
+  }
+}
+
+async function commitPreparedTurn(
+  store: StoreType,
+  input: { conversationId: string; actorId: string; commandId: string; fingerprint: string },
+  token: string,
+  result: { conversationId: string; assistantMessage: string },
+): Promise<void> {
+  await store.savePreparedResult(
+    input.conversationId,
+    input.commandId,
+    input.actorId,
+    input.fingerprint,
+    result,
+    token,
+  );
+  await store.commitTurn(
+    makeAggregate({
+      conversationId: input.conversationId,
+      actorId: input.actorId,
+      resultMessage: result.assistantMessage,
+    }),
+    { commandId: input.commandId, fingerprint: input.fingerprint, result },
+    0,
+    token,
+  );
+}
+
+describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () => {
+  beforeAll(async () => {
+    pool = new Pool({ connectionString: process.env.TEST_DATABASE_URL });
+  });
+
+  afterAll(async () => {
+    await pool?.end();
+    const runtime = database as Record<string, unknown> | null;
+    if (runtime) {
+      for (const method of ['$disconnect', 'disconnect', 'end', 'close']) {
+        const close = runtime[method];
+        if (typeof close === 'function') {
+          await (close as () => Promise<void>).call(database);
+          break;
+        }
+      }
+    }
+  });
+
+  it('persists encrypted transcript, receipt, and outbox event atomically', async () => {
+    const store = createStore();
+    const actorId = await createOwner();
+    const conversationId = randomUUID();
+    const commandId = randomUUID();
+    const fingerprint = 'integration-fingerprint-' + randomUUID();
+    const input = { conversationId, actorId, commandId, fingerprint };
+    const result = { conversationId, assistantMessage: 'A real PostgreSQL-backed response.' };
+    const reservation = await store.reserveTurn({
+      conversationId,
+      actorId,
+      commandId,
+      locale: 'en',
+      fingerprint,
+    });
+    expect(reservation).not.toBeNull();
+
+    await commitPreparedTurn(store, input, reservation!.token, result);
+    const restored = await store.get(conversationId);
+    expect(restored?.version).toBe(1);
+    expect(restored?.messages.map((message) => message.content)).toEqual([
+      'Please explain the topic.',
+      'A real PostgreSQL-backed response.',
+    ]);
+    await expect(store.getReceipt(conversationId, commandId, actorId)).resolves.toEqual({
+      commandId,
+      fingerprint,
+      result,
+    });
+
+    const events = await store.claimCommittedOutboxEvents(10);
+    const committed = events.find((event) => event.conversationId === conversationId);
+    expect(committed).toBeDefined();
+    expect(committed?.payload).toEqual({ conversationVersion: 1, commandId });
+    await store.completeCommittedOutboxEvent(committed!.id, committed!.token);
+  });
+
+  it('serializes simultaneous first-turn reservations across independent store instances', async () => {
+    const firstStore = createStore();
+    const secondStore = createStore();
+    const actorId = await createOwner();
+    const input = {
+      conversationId: randomUUID(),
+      actorId,
+      commandId: randomUUID(),
+      locale: 'en',
+      fingerprint: 'concurrent-' + randomUUID(),
+    };
+
+    const results = await Promise.allSettled([
+      firstStore.reserveTurn(input),
+      secondStore.reserveTurn(input),
+    ]);
+    const acquired = results.filter((result) => result.status === 'fulfilled' && result.value);
+    const rejected = results.filter((result) => result.status === 'rejected');
+    expect(acquired).toHaveLength(1);
+    expect(rejected).toHaveLength(1);
+    expect((rejected[0] as PromiseRejectedResult).reason.message)
+      .toBe('CONVERSATION_COMMAND_IN_PROGRESS');
+    const reservation = (acquired[0] as PromiseFulfilledResult<{ token: string }>).value;
+    await firstStore.releaseTurn(input.conversationId, input.commandId, reservation.token);
+  });
+
+  it('recovers a prepared response after worker interruption without rerunning generation', async () => {
+    const firstStore = createStore();
+    const secondStore = createStore();
+    const actorId = await createOwner();
+    const input = {
+      conversationId: randomUUID(),
+      actorId,
+      commandId: randomUUID(),
+      locale: 'en',
+      fingerprint: 'recovery-' + randomUUID(),
+    };
+    const result = { conversationId: input.conversationId, assistantMessage: 'Prepared before interruption.' };
+    const first = await firstStore.reserveTurn(input);
+    expect(first).not.toBeNull();
+    await firstStore.savePreparedResult(
+      input.conversationId,
+      input.commandId,
+      actorId,
+      input.fingerprint,
+      result,
+      first!.token,
+    );
+    await firstStore.releaseTurn(input.conversationId, input.commandId, first!.token);
+
+    const retry = await secondStore.reserveTurn(input);
+    expect(retry).not.toBeNull();
+    await expect(secondStore.getPreparedResult(
+      input.conversationId,
+      input.commandId,
+      actorId,
+      input.fingerprint,
+    )).resolves.toEqual(result);
+    await commitPreparedTurn(secondStore, input, retry!.token, result);
+    await completePendingEvents(secondStore);
+  });
+
+  it('reclaims expired leases and rejects heartbeat from the stale worker', async () => {
+    const firstStore = createStore();
+    const secondStore = createStore();
+    const actorId = await createOwner();
+    const input = {
+      conversationId: randomUUID(),
+      actorId,
+      commandId: randomUUID(),
+      locale: 'en',
+      fingerprint: 'lease-' + randomUUID(),
+    };
+    const first = await firstStore.reserveTurn({ ...input, leaseMs: 25 });
+    expect(first).not.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    const retry = await secondStore.reserveTurn(input);
+    expect(retry).not.toBeNull();
+    expect(retry!.token).not.toBe(first!.token);
+    await expect(firstStore.renewTurn(
+      input.conversationId,
+      input.commandId,
+      first!.token,
+    )).rejects.toThrow('CONVERSATION_COMMAND_RESERVATION_LOST');
+    await secondStore.releaseTurn(input.conversationId, input.commandId, retry!.token);
+  });
+
+  it('rolls back partial transcript writes when one message violates a unique constraint', async () => {
+    const store = createStore();
+    const actorId = await createOwner();
+    const conversationId = randomUUID();
+    const commandId = randomUUID();
+    const fingerprint = 'rollback-' + randomUUID();
+    const result = { conversationId, assistantMessage: 'Atomic response.' };
+    const reservation = await store.reserveTurn({
+      conversationId,
+      actorId,
+      commandId,
+      locale: 'en',
+      fingerprint,
+    });
+    expect(reservation).not.toBeNull();
+    await store.savePreparedResult(
+      conversationId,
+      commandId,
+      actorId,
+      fingerprint,
+      result,
+      reservation!.token,
+    );
+    const aggregate = makeAggregate({
+      conversationId,
+      actorId,
+      resultMessage: result.assistantMessage,
+    });
+    aggregate.messages[1].id = aggregate.messages[0].id;
+
+    await expect(store.commitTurn(
+      aggregate,
+      { commandId, fingerprint, result },
+      0,
+      reservation!.token,
+    )).rejects.toThrow();
+
+    const afterRollback = await store.get(conversationId);
+    expect(afterRollback?.version).toBe(0);
+    expect(afterRollback?.messages).toEqual([]);
+    await expect(store.getReceipt(conversationId, commandId, actorId)).resolves.toBeNull();
+
+    await commitPreparedTurn(store, {
+      conversationId, actorId, commandId, fingerprint,
+    }, reservation!.token, result);
+    await completePendingEvents(store);
+  });
+
+  it('enforces owner isolation for persisted conversations', async () => {
+    const store = createStore();
+    const actorId = await createOwner();
+    const otherActorId = await createOwner();
+    const conversationId = randomUUID();
+    const commandId = randomUUID();
+    const fingerprint = 'owner-' + randomUUID();
+    const result = { conversationId, assistantMessage: 'Private response.' };
+    const reservation = await store.reserveTurn({
+      conversationId,
+      actorId,
+      commandId,
+      locale: 'en',
+      fingerprint,
+    });
+    await commitPreparedTurn(store, {
+      conversationId, actorId, commandId, fingerprint,
+    }, reservation!.token, result);
+
+    await expect(store.getReceipt(conversationId, commandId, otherActorId))
+      .rejects.toThrow('CONVERSATION_ACCESS_DENIED');
+    await completePendingEvents(store);
+  });
+});
