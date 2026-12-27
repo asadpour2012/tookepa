@@ -67,6 +67,25 @@ describe('UsersService', () => {
     });
   });
 
+  it.each([
+    ['سلام', null],
+    [null, 'سلام و احوالی پرسی'],
+    ['Hello', 'Asadpour'],
+    ['Ashkan', 'ممنونم'],
+  ])('treats conversational text in stored identity fields as incomplete (%s, %s)', async (firstName, lastName) => {
+    const { service } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName,
+      lastName,
+    });
+
+    const status = await service.getIdentityStatus('account-1');
+    expect(status.complete).toBe(false);
+    expect(status.missingFields.length).toBeGreaterThan(0);
+  });
+
   it('normalizes and persists only the fields submitted for the authenticated account', async () => {
     const { service, update } = createService();
 
@@ -80,6 +99,18 @@ describe('UsersService', () => {
 
     await expect(
       service.updateProfile('account-1', { lastName: '   ' }),
+    ).rejects.toThrow('USER_PROFILE_INVALID_LASTNAME');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('rejects conversational text in profile updates without writing to the database', async () => {
+    const { service, update } = createService();
+
+    await expect(
+      service.updateProfile('account-1', { firstName: 'سلام' }),
+    ).rejects.toThrow('USER_PROFILE_INVALID_FIRSTNAME');
+    await expect(
+      service.updateProfile('account-1', { lastName: 'سلام و احوالی پرسی' }),
     ).rejects.toThrow('USER_PROFILE_INVALID_LASTNAME');
     expect(update).not.toHaveBeenCalled();
   });
@@ -145,6 +176,24 @@ describe('UsersService', () => {
 
     expect(result.accepted).toBe(false);
     expect(result.missingFields).toEqual(['firstName', 'lastName']);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('rejects greetings and conversational phrases as identity answers without writing them', async () => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: null,
+      lastName: null,
+    });
+
+    await expect(
+      service.submitIdentityAnswer('account-1', 'firstName', 'سلام'),
+    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
+    await expect(
+      service.submitIdentityAnswer('account-1', 'firstName', 'سلام و احوالی پرسی'),
+    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
     expect(update).not.toHaveBeenCalled();
   });
 
