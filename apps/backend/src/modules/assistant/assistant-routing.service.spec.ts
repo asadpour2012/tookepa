@@ -103,6 +103,29 @@ describe('AssistantRoutingService', () => {
     expect(result.expertId).toBe('general');
   });
 
+  it('keeps the active Discovery route while awaiting a natural subject-selection reply', () => {
+    const result = service.route(
+      'در مورد خودم هست',
+      'fa',
+      'conversation-subject-reply',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-male',
+        recentMessages: [
+          { role: 'USER', content: 'می‌خواهم خودم را بهتر بشناسم' },
+          {
+            role: 'ASSISTANT',
+            content: 'برای ادامه، لطفاً مشخص کن این گفت‌وگو برای شناخت خودت است یا می‌خواهی درباره فرد دیگری صحبت کنی.',
+          },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('DISCOVERY');
+    expect(result.expertId).toBe('discovery-male');
+  });
+
   it('keeps messaging participants separate from Discovery state', () => {
     const result = service.route(
       'می‌خواهم توانمندی‌هایم را بشناسم',
