@@ -29,7 +29,7 @@ function createController() {
   });
   const mediaSave = vi.fn();
   const mediaRevoke = vi.fn();
-  const consentGrant = vi.fn().mockResolvedValue(false);
+  const consentGrant = vi.fn().mockResolvedValue(true);
   const consentRevoke = vi.fn().mockResolvedValue(true);
   const memory = {
     getContextIfEnabled: vi.fn().mockResolvedValue([{ category: 'INTEREST', content: 'astronomy' }]),
@@ -219,6 +219,20 @@ describe('AssistantController', () => {
       authenticated,
     );
     expect(consentGrant).toHaveBeenCalledWith('account-1', 'fa');
+  });
+
+  it('blocks external processing when the durable consent audit is unavailable', async () => {
+    const { controller, consentGrant, generate } = createController();
+    consentGrant.mockResolvedValueOnce(false);
+    await controller.chat(
+      { message: 'Explain photosynthesis', conversationId: 'consent-audit-unavailable', externalAiConsent: true },
+      authenticated,
+    );
+    expect(consentGrant).toHaveBeenCalledWith('account-1', 'fa');
+    expect(generate).toHaveBeenCalledWith(expect.objectContaining({
+      externalAiConsent: false,
+      consentAuditAvailable: false,
+    }));
   });
 
   it('does not record a grant for ineligible roles', async () => {
