@@ -17,7 +17,7 @@ if (
 
 const migrationOpsPath = resolve(
   process.cwd(),
-  'apps/backend/migrations/app/20261227T1844_add_conversation_memory_persistence/ops.json',
+  'apps/backend/migrations/app/20261227T1847_add_conversation_memory_persistence/ops.json',
 );
 const operations = JSON.parse(await readFile(migrationOpsPath, 'utf8'));
 const pool = new Pool({ connectionString });
