@@ -149,13 +149,13 @@ export class AssistantRoutingService {
       .reverse()
       .find((item) => item.role === 'ASSISTANT')?.content.toLocaleLowerCase() ?? '';
     const subjectPromptMarkers: Record<AssistantLocale, string[]> = {
-      fa: ['این گفت‌وگو برای شناخت خودت است'],
+      fa: ['این گفت‌وگو درباره شناخت خودت است', 'این گفت‌وگو برای شناخت خودت است'],
       en: [
         'this conversation about understanding yourself',
         'whether this conversation is about understanding yourself',
       ],
       ar: ['هذه المحادثة لفهم نفسك', 'المحادثة لفهم نفسك'],
-      zh: ['这次交流是为了了解你自己'],
+      zh: ['本次交流是为了了解你自己', '这次交流是为了了解你自己'],
     };
     const awaitingSubjectSelection =
       (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female') &&
