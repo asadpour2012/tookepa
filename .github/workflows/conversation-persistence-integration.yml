@@ -8,7 +8,7 @@ on:
       - "apps/backend/src/modules/discovery/**"
       - "apps/backend/src/modules/assistant/**"
       - "apps/backend/src/prisma/contract.prisma"
-      - "apps/backend/migrations/app/20261227T1723_add_conversation_memory_persistence/**"
+      - "apps/backend/migrations/app/**"
       - "apps/backend/scripts/prepare-conversation-integration-db.mjs"
       - ".github/workflows/conversation-persistence-integration.yml"
   pull_request:
@@ -16,7 +16,7 @@ on:
     paths:
       - "apps/backend/src/modules/conversation/**"
       - "apps/backend/src/prisma/contract.prisma"
-      - "apps/backend/migrations/app/20261227T1723_add_conversation_memory_persistence/**"
+      - "apps/backend/migrations/app/**"
       - "apps/backend/scripts/prepare-conversation-integration-db.mjs"
       - ".github/workflows/conversation-persistence-integration.yml"
 
