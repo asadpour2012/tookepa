@@ -6,7 +6,7 @@
 - پیاده‌سازی اولیه: `feat/identity-first-assistant-gate`، ادغام‌شده در `dev` با Commit `4b7f7befa57d31204aa52e5f7f86284f9af79708`
 - اصلاح تجربه مکالمه‌ای: `fix/identity-first-chat-conversation`
 - مبنای اصلاح: `dev` در Commit `be5c730dccb30d6482bcf236d58dd05f25500384`
-- وضعیت این نسخه: اصلاح در شاخه Git؛ CI و آزمون انتهابه‌انتها پس از PR باید تأیید شوند.
+- وضعیت این نسخه: در `dev` ادغام شده؛ CI مربوط به PR برای Backend و Frontend موفق؛ آزمون E2E محلی پس از همگام‌سازی باقی است.
 
 ## 1. الزام محصول
 
