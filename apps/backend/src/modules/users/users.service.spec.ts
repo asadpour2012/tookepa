@@ -158,7 +158,7 @@ describe('UsersService', () => {
     });
 
     await expect(
-      service.submitIdentityAnswer('account-1', 'firstName', 'I need help with math'),
+      service.submitIdentityAnswer('account-1', 'firstName', 'Ashkan123'),
     ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
     expect(update).not.toHaveBeenCalled();
   });
