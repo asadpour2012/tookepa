@@ -143,7 +143,7 @@ describe('PrismaConversationStore', () => {
     await store.commitTurn(aggregate, {
       commandId: 'command-1',
       fingerprint: 'fingerprint-secret',
-      result: { conversationId: 'conversation-1', assistantMessage: 'پاسخ خصوصی' },
+      result: preparedResult,
     }, 0, reservation.token);
 
     expect(tables.ConversationMessage).toHaveLength(2);
@@ -161,7 +161,7 @@ describe('PrismaConversationStore', () => {
     await expect(store.getReceipt('conversation-1', 'command-1', 'owner-1')).resolves.toEqual({
       commandId: 'command-1',
       fingerprint: 'fingerprint-secret',
-      result: { conversationId: 'conversation-1', assistantMessage: 'پاسخ خصوصی' },
+      result: preparedResult,
     });
   });
 
