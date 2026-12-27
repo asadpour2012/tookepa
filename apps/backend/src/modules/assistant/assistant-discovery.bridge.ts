@@ -51,6 +51,27 @@ const CANCEL: Record<DiscoveryLocale, string[]> = {
   zh: ['取消对话', '取消会话', '结束这次对话'],
 };
 
+const SKIP: Record<DiscoveryLocale, string[]> = {
+  fa: ['رد کن', 'از این سؤال بگذر', 'از این سوال بگذر', 'سؤال بعدی', 'سوال بعدی'],
+  en: ['skip', 'skip this question', 'pass this question', 'next question'],
+  ar: ['تجاوز عن هذا السؤال', 'تخطي السؤال', 'السؤال التالي'],
+  zh: ['跳过这个问题', '跳过', '下一个问题'],
+};
+
+const UNKNOWN: Record<DiscoveryLocale, string[]> = {
+  fa: ['نمی‌دانم', 'نمی دانم', 'نمی‌دونم', 'نمی دونم', 'اطلاع ندارم', 'مطمئن نیستم'],
+  en: ["i don't know", 'i do not know', 'not sure', 'i am not sure'],
+  ar: ['لا أعرف', 'لا اعرف', 'لست متأكداً', 'لست متأكدا'],
+  zh: ['我不知道', '不确定', '我不确定'],
+};
+
+const OMITTED: Record<DiscoveryLocale, string[]> = {
+  fa: ['ترجیح می‌دهم پاسخ ندهم', 'ترجیح می دهم پاسخ ندهم', 'نمی‌خواهم پاسخ بدهم', 'نمی‌خوام جواب بدم'],
+  en: ['i prefer not to answer', 'i do not want to answer', "i don't want to answer"],
+  ar: ['أفضل عدم الإجابة', 'لا أرغب في الإجابة'],
+  zh: ['我不想回答', '我选择不回答'],
+};
+
 const MESSAGES: Record<DiscoveryLocale, {
   subject: string;
   subjectOther: string;
@@ -138,7 +159,7 @@ export class AssistantDiscoveryBridge {
           input, 'continue', { type: 'CONTINUE' },
         ), input.locale);
         result = await this.engine.execute(this.event(
-          input, 'answer', { type: 'ANSWER', value: input.message.trim() },
+          input, 'answer', { ...this.answerEvent(input.locale, input.message) },
         ), input.locale);
       }
 
@@ -221,13 +242,30 @@ export class AssistantDiscoveryBridge {
     const current = this.sessions.get(input.conversationId);
     if (current?.state.stage === 'S1' || ['S3', 'S4', 'S5', 'S6'].includes(current?.state.stage ?? '')) {
       const result = await this.engine.execute(
-        this.event(input, 'answer', { type: 'ANSWER', value: input.message.trim() }),
+        this.event(input, 'answer', this.answerEvent(input.locale, input.message)),
         input.locale,
       );
       return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
     }
 
     return { ...baseTurn, route: 'DISCOVERY', assistantMessage: MESSAGES[input.locale].summary };
+  }
+
+  private answerEvent(
+    locale: DiscoveryLocale,
+    value: string,
+  ): DiscoveryOrchestratorEvent {
+    const normalized = value.trim().toLocaleLowerCase();
+    if (SKIP[locale].some((item) => item.toLocaleLowerCase() === normalized)) {
+      return { type: 'SKIP' };
+    }
+    if (UNKNOWN[locale].some((item) => item.toLocaleLowerCase() === normalized)) {
+      return { type: 'UNKNOWN' };
+    }
+    if (OMITTED[locale].some((item) => item.toLocaleLowerCase() === normalized)) {
+      return { type: 'OMITTED' };
+    }
+    return { type: 'ANSWER', value: value.trim() };
   }
 
   private async resolveSubjectIntent(
