@@ -222,6 +222,7 @@ describe('AssistantController', () => {
           role,
           content,
         })),
+        firstName: null,
       },
     );
   });
