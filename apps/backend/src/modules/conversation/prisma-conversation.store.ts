@@ -682,6 +682,150 @@ export class PrismaConversationStore extends ConversationStore {
     });
   }
 
+  async claimCommittedOutboxEvents(
+    limit = 10,
+    leaseMs = 60_000,
+    maxAttempts = 8,
+  ): Promise<Array<{
+    id: string;
+    conversationId: string;
+    commandId: string;
+    eventType: string;
+    payload: Record<string, unknown>;
+    token: string;
+    attempts: number;
+  }>> {
+    return this.client().transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      const now = new Date();
+      const [pending, processing] = await Promise.all([
+        database.ConversationOutbox
+          .where({ eventType: COMMITTED_EVENT, status: 'PENDING' })
+          .forUpdate()
+          .orderBy((row: any) => row.availableAt.asc())
+          .all(),
+        database.ConversationOutbox
+          .where({ eventType: COMMITTED_EVENT, status: 'PROCESSING' })
+          .forUpdate()
+          .orderBy((row: any) => row.availableAt.asc())
+          .all(),
+      ]);
+      const candidates = [...pending, ...processing]
+        .filter((row) => new Date(row.availableAt).getTime() <= now.getTime())
+        .sort((a, b) => new Date(a.availableAt).getTime() - new Date(b.availableAt).getTime())
+        .slice(0, Math.max(1, Math.min(limit, 100)));
+      const claimed: Array<{
+        id: string;
+        conversationId: string;
+        commandId: string;
+        eventType: string;
+        payload: Record<string, unknown>;
+        token: string;
+        attempts: number;
+      }> = [];
+
+      for (const row of candidates) {
+        const attempts = Number(row.attempts ?? 0);
+        if (attempts >= maxAttempts) {
+          await database.ConversationOutbox.where({ id: row.id }).update({
+            status: 'FAILED',
+            payload: { ...payloadOf(row.payload), dispatchTokenHash: null, deadLetterReason: 'MAX_ATTEMPTS' },
+            updatedAt: now,
+            processedAt: now,
+          });
+          continue;
+        }
+        const token = randomUUID();
+        const payload = payloadOf(row.payload);
+        const nextAttempts = attempts + 1;
+        await database.ConversationOutbox.where({ id: row.id }).update({
+          status: 'PROCESSING',
+          attempts: nextAttempts,
+          availableAt: new Date(now.getTime() + leaseMs),
+          payload: { ...payload, dispatchTokenHash: sha256(token) },
+          updatedAt: now,
+          processedAt: null,
+        });
+        const { dispatchTokenHash: _dispatchTokenHash, ...publicPayload } = payload;
+        claimed.push({
+          id: row.id,
+          conversationId: row.conversationId,
+          commandId: row.commandId,
+          eventType: row.eventType,
+          payload: publicPayload,
+          token,
+          attempts: nextAttempts,
+        });
+      }
+      return claimed;
+    });
+  }
+
+  async completeCommittedOutboxEvent(id: string, token: string): Promise<void> {
+    await this.client().transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      const row = await database.ConversationOutbox.where({
+        id,
+        eventType: COMMITTED_EVENT,
+      }).forUpdate().first();
+      if (
+        !row ||
+        row.status !== 'PROCESSING' ||
+        payloadOf(row.payload).dispatchTokenHash !== sha256(token) ||
+        new Date(row.availableAt).getTime() <= Date.now()
+      ) {
+        throw new Error('CONVERSATION_OUTBOX_LEASE_LOST');
+      }
+      const { dispatchTokenHash: _dispatchTokenHash, ...payload } = payloadOf(row.payload);
+      const now = new Date();
+      await database.ConversationOutbox.where({ id }).update({
+        status: 'COMPLETED',
+        payload,
+        availableAt: now,
+        updatedAt: now,
+        processedAt: now,
+      });
+    });
+  }
+
+  async failCommittedOutboxEvent(
+    id: string,
+    token: string,
+    errorCode: string,
+    maxAttempts = 8,
+  ): Promise<'PENDING' | 'FAILED'> {
+    return this.client().transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      const row = await database.ConversationOutbox.where({
+        id,
+        eventType: COMMITTED_EVENT,
+      }).forUpdate().first();
+      if (
+        !row ||
+        row.status !== 'PROCESSING' ||
+        payloadOf(row.payload).dispatchTokenHash !== sha256(token)
+      ) {
+        throw new Error('CONVERSATION_OUTBOX_LEASE_LOST');
+      }
+      const attempts = Number(row.attempts ?? 0);
+      const failed = attempts >= maxAttempts;
+      const now = new Date();
+      const backoffMs = Math.min(1_000 * (2 ** Math.max(0, attempts - 1)), 300_000);
+      const { dispatchTokenHash: _dispatchTokenHash, ...payload } = payloadOf(row.payload);
+      await database.ConversationOutbox.where({ id }).update({
+        status: failed ? 'FAILED' : 'PENDING',
+        payload: {
+          ...payload,
+          lastErrorCode: /^[A-Z0-9_]{1,64}$/.test(errorCode) ? errorCode : 'OUTBOX_PUBLISH_FAILED',
+        },
+        availableAt: new Date(now.getTime() + (failed ? 0 : backoffMs)),
+        updatedAt: now,
+        processedAt: failed ? now : null,
+      });
+      return failed ? 'FAILED' : 'PENDING';
+    });
+  }
+
   private async persistMessage(
     tx: TransactionClient,
     ownerId: string,
