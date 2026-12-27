@@ -97,11 +97,15 @@ describe('UserMemoryService', () => {
     expect(tables.MemoryEvidence).toHaveLength(1);
     expect(tables.UserMemoryItem[0].encryptedContent).not.toContain('astronomy');
     expect(tables.MemoryEvidence[0].provenance).toBe('USER_EXPLICIT_CANDIDATE');
+    await expect(service.getContextIfEnabled('user-1')).resolves.toEqual([]);
 
     const confirmed = await service.confirm('user-1', candidate.id);
     expect(confirmed.status).toBe('CONFIRMED');
     expect(confirmed.confirmedAt).not.toBeNull();
     await expect(service.getConfirmedContext('user-1')).resolves.toEqual([
+      { category: 'INTEREST', content: 'I enjoy astronomy.' },
+    ]);
+    await expect(service.getContextIfEnabled('user-1')).resolves.toEqual([
       { category: 'INTEREST', content: 'I enjoy astronomy.' },
     ]);
   });
