@@ -6,6 +6,7 @@ import {
   Delete,
   ForbiddenException,
   NotFoundException,
+  Optional,
   Get,
   Headers,
   HttpCode,
@@ -37,6 +38,7 @@ import { AssistantResponseGenerator } from './assistant-response-generator.js';
 import { AiConsentService } from './ai-consent.service.js';
 import { UserMemoryService, type UserMemoryCategory } from './user-memory.service.js';
 import { assessExternalAiEligibility } from './external-ai-data-policy.js';
+import { ExpertKnowledgeService, type ExpertKnowledgeRole } from '../knowledge/expert-knowledge.service.js';
 
 interface AssistantRequest {
   user?: {
@@ -75,6 +77,7 @@ export class AssistantController {
     private readonly responseGenerator: AssistantResponseGenerator,
     private readonly consent: AiConsentService,
     private readonly memory: UserMemoryService,
+    @Optional() private readonly knowledge?: ExpertKnowledgeService,
   ) {}
 
   @Post('chat')
@@ -270,6 +273,17 @@ export class AssistantController {
               : true;
             const effectiveExternalAiConsent = externalAiConsent && consentAuditAvailable;
             const memoryContext = await this.memory.getContextIfEnabled(actorId);
+            const actorRole = request.user?.role;
+            const knowledgeContext = this.knowledge &&
+              ['STUDENT', 'PARENT', 'SCHOOL', 'ADMIN'].includes(actorRole ?? '')
+              ? await this.knowledge.search({
+                  specialistId: 'general',
+                  language: locale as AssistantLocale,
+                  role: actorRole as ExpertKnowledgeRole,
+                  query: message,
+                  limit: 5,
+                })
+              : [];
             return this.responseGenerator.generate({
               turn: routed,
               locale: locale as AssistantLocale,
@@ -284,6 +298,7 @@ export class AssistantController {
               consentAuditAvailable,
               accountEligibleForExternalAi,
               memoryContext,
+              knowledgeContext,
             });
           }
 
