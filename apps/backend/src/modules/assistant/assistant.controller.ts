@@ -37,6 +37,7 @@ import { IdentityFirstAssistant } from '../users/identity-first-assistant.decora
 import { AssistantResponseGenerator } from './assistant-response-generator.js';
 import { AiConsentService } from './ai-consent.service.js';
 import { UserMemoryService, type UserMemoryCategory } from './user-memory.service.js';
+import { assessExternalAiEligibility } from './external-ai-data-policy.js';
 
 interface AssistantRequest {
   user?: {
@@ -244,7 +245,13 @@ export class AssistantController {
           }
 
           if (routed.route === 'GENERAL') {
-            const consentAuditAvailable = externalAiConsent && accountEligibleForExternalAi && attachments.length === 0
+            const externalEligibility = assessExternalAiEligibility(
+              locale as AssistantLocale,
+              message,
+              attachments.length,
+              externalAiConsent,
+            );
+            const consentAuditAvailable = externalEligibility.allowed && accountEligibleForExternalAi
               ? await this.consent.recordTurnGrant(actorId, locale as AssistantLocale)
               : true;
             const effectiveExternalAiConsent = externalAiConsent && consentAuditAvailable;
