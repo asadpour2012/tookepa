@@ -1,10 +1,12 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   ForbiddenException,
   Get,
   Param,
   Patch,
+  Post,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -34,6 +36,31 @@ export class UsersController {
     return {
       user: await this.usersService.updateProfile(request.user.userId, body),
     };
+  }
+
+  @Post('me/identity-answer')
+  async submitIdentityAnswer(
+    @Req() request: AuthenticatedRequest,
+    @Body() body: unknown,
+  ) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID_REQUEST');
+    }
+
+    const input = body as Record<string, unknown>;
+    if (
+      Object.keys(input).length !== 2 ||
+      !('field' in input) ||
+      !('answer' in input)
+    ) {
+      throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID_REQUEST');
+    }
+
+    return this.usersService.submitIdentityAnswer(
+      request.user.userId,
+      input.field,
+      input.answer,
+    );
   }
 
   @Get(':id')
