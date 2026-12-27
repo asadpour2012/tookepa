@@ -11,15 +11,14 @@ export interface ExternalAiDataDecision {
  */
 const SENSITIVE_PATTERNS: Record<AssistantLocale, RegExp[]> = {
   fa: [
-    /\b(?:کد ملی|شماره ملی|شماره شناسنامه|شماره کارت|شماره حساب|شماره تلفن|آدرس منزل|نشانی منزل)\b/i,
-    /\b(?:بیماری|تشخیص پزشکی|داروهای? مصرفی|رمز عبور|گذرواژه|اطلاعات بانکی)\b/i,
-    /\b(?:اسم من|نام من|من متولد|تاریخ تولدم|شماره موبایل)\b/i,
-    /(?:\+?98|0)9\d{9}/,
-    /\b\d{10}\b/,
+    /(?:کد ملی|شماره ملی|شماره شناسنامه|شماره کارت|شماره حساب|شماره تلفن|آدرس منزل|نشانی منزل|اسم من|نام من|من متولد|تاریخ تولدم|شماره موبایل|اسمم|نامم|من\s+\S+\s+(?:هستم|ام))/i,
+    /(?:بیماری|تشخیص پزشکی|داروهای? مصرفی|رمز عبور|گذرواژه|اطلاعات بانکی|مشکل روانی|درمان|حقوق ماهانه|درآمدم|بدهی)/i,
+    /(?:\+?98|0)9[0-9۰-۹٠-٩]{9}/,
+    /[0-9۰-۹٠-٩]{10}/,
   ],
   en: [
-    /\b(?:social security|national id|passport number|credit card|bank account|home address|phone number|password)\b/i,
-    /\b(?:medical diagnosis|my medication|date of birth|my full name|my phone)\b/i,
+    /\b(?:social security|national id|passport number|credit card|bank account|home address|phone number|password|my name is|i am called|date of birth|medical history|mental health|salary|my income)\b/i,
+    /\b(?:medical diagnosis|my medication|my full name|my phone)\b/i,
     /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
     /\b(?:\+?\d[\d ()-]{8,}\d)\b/,
   ],
@@ -34,7 +33,7 @@ const SENSITIVE_PATTERNS: Record<AssistantLocale, RegExp[]> = {
 };
 
 const CHILD_PATTERNS: Record<AssistantLocale, RegExp[]> = {
-  fa: [/\b(?:فرزندم|پسرم|دخترم|کودکم|دانش.?آموز|زیر\s*۱۸|زیر\s*هجده)\b/i],
+  fa: [/(?:فرزندم|پسرم|دخترم|کودکم|دانش.?آموز|زیر\s*۱۸|زیر\s*هجده)/i],
   en: [/\b(?:my child|my son|my daughter|minor|under 18|school student)\b/i],
   ar: [/(?:طفلي|ابني|ابنتي|قاصر|أقل من 18|طالب مدرسة)/i],
   zh: [/(?:我的孩子|我儿子|我女儿|未成年人|未满18岁|中小学生)/],
