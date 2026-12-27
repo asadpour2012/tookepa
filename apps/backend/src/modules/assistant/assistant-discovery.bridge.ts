@@ -51,6 +51,20 @@ const CANCEL: Record<DiscoveryLocale, string[]> = {
   zh: ['取消对话', '取消会话', '结束这次对话'],
 };
 
+const PROCESS_QUESTIONS: Record<DiscoveryLocale, string[]> = {
+  fa: ['چرا این سوال را می پرسی', 'چرا این سؤال را می پرسی', 'این سوال برای چیست', 'این سؤال برای چیست', 'منظورت از این سوال چیست', 'منظورت از این سؤال چیست'],
+  en: ['why are you asking', 'what is this question for', 'what do you mean by this question', 'why this question'],
+  ar: ['لماذا تسأل هذا السؤال', 'ما الهدف من هذا السؤال', 'ماذا تقصد بهذا السؤال'],
+  zh: ['为什么问这个问题', '这个问题有什么用', '你问这个问题是什么意思'],
+};
+
+const PROCESS_QUESTION_ANSWERS: Record<DiscoveryLocale, string> = {
+  fa: 'این پرسش‌ها کمک می‌کنند شناخت دقیق‌تری از علایق، توانمندی‌ها و هدف‌هایت به دست بیاوریم تا پیشنهادها بر اساس پاسخ‌های خودت باشند. لازم نیست پاسخ خاصی بدهی؛ هر طور راحتی توضیح بده، و اگر نمی‌دانی یا نمی‌خواهی پاسخ بدهی می‌توانی همان را بگویی یا از سؤال بگذری.',
+  en: 'These questions help us understand your interests, strengths, and goals so that suggestions are based on your own responses. There is no required answer: explain in your own words, or say you are unsure, prefer not to answer, or want to skip.',
+  ar: 'تساعدنا هذه الأسئلة على فهم اهتماماتك وقدراتك وأهدافك حتى تستند الاقتراحات إلى إجاباتك. لا توجد إجابة مفروضة؛ أجب بطريقتك، أو قل إنك غير متأكد أو لا ترغب في الإجابة أو تريد تجاوز السؤال.',
+  zh: '这些问题帮助我们了解你的兴趣、优势和目标，让后续建议建立在你的真实回答之上。没有标准答案，你可以自由表达，也可以说不确定、不想回答或跳过。',
+};
+
 const SKIP: Record<DiscoveryLocale, string[]> = {
   fa: ['رد کن', 'از این سؤال بگذر', 'از این سوال بگذر', 'سؤال بعدی', 'سوال بعدی'],
   en: ['skip', 'skip this question', 'pass this question', 'next question'],
@@ -209,6 +223,14 @@ export class AssistantDiscoveryBridge {
         input.locale,
       );
       return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
+    }
+
+    if (this.matches(input.locale, PROCESS_QUESTIONS, normalized)) {
+      return {
+        ...baseTurn,
+        route: 'DISCOVERY',
+        assistantMessage: PROCESS_QUESTION_ANSWERS[input.locale],
+      };
     }
 
     if (existing.state.stage === 'S2') {
