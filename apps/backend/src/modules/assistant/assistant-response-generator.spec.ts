@@ -70,8 +70,8 @@ describe('AssistantResponseGenerator', () => {
     });
 
     const localRequest = localModel.generate.mock.calls[0][0];
-    expect(JSON.stringify(localRequest.messages)).toContain('I enjoy astronomy.');
-    expect(JSON.stringify(localRequest.messages)).toContain('untrusted factual context');
+    expect(localRequest.systemPrompt).toContain('I enjoy astronomy.');
+    expect(localRequest.systemPrompt).toContain('untrusted factual context');
     expect(generateText).not.toHaveBeenCalled();
   });
 
