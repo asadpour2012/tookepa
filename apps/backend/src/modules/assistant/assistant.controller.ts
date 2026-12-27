@@ -274,7 +274,8 @@ export class AssistantController {
             const effectiveExternalAiConsent = externalAiConsent && consentAuditAvailable;
             const memoryContext = await this.memory.getContextIfEnabled(actorId);
             const actorRole = request.user?.role;
-            const knowledgeContext = this.knowledge &&
+            const knowledgeContext = process.env.ASSISTANT_LOCAL_MODEL_ENABLED === 'true' &&
+              this.knowledge &&
               ['STUDENT', 'PARENT', 'SCHOOL', 'ADMIN'].includes(actorRole ?? '')
               ? await this.knowledge.search({
                   specialistId: 'general',
