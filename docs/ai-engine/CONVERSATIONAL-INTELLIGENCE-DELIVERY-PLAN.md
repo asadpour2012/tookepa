@@ -249,3 +249,7 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - این سرویس فقط intent محدود برمی‌گرداند؛ تولید پاسخ، انتخاب فیلد/سؤال، تغییر State و side effect همچنان در کنترل اجزای دامنه و اعتبارسنجی Backend است.
 - `AssistantDialogueManager` به‌صورت singleton در `AssistantModule` ثبت و به هر دو مصرف‌کننده تزریق شده است؛ هر دو فقط از adapter مدل loopback استفاده می‌کنند. در نبود مدل، خطا یا خروجی نامعتبر، رفتار قطعی موجود حفظ می‌شود. هیچ مسیر remote fallback در این سرویس وجود ندارد.
 - آزمون‌های قبلی Assistant Routing و Discovery به‌عنوان regression coverage برای دو مصرف‌کننده این لایه باقی مانده‌اند؛ اجرای CI روی commit جدید شرط تأیید این بسته است.
+
+
+## پیوند ممیزی و طرح ذخیره‌سازی پایدار
+- سند `docs/ai-engine/CONVERSATION-MEMORY-PERSISTENCE-DESIGN.md` یافته‌های فعلی Conversation/Discovery و طرح پیشنهادی مدل‌های پایدار، Consent و Memory را ثبت می‌کند. این سند هیچ مجوزی برای تغییر Prisma یا دیتابیس ایجاد نمی‌کند.
