@@ -11,7 +11,9 @@ let database: any;
 let StoreConstructor: typeof import('./prisma-conversation.store.js').PrismaConversationStore | undefined;
 let DiscoveryStoreConstructor: typeof import('../discovery/domain/prisma-discovery-session.store.js').PrismaDiscoverySessionStore | undefined;
 let EncryptionConstructor: typeof import('./conversation-encryption.service.js').ConversationEncryptionService | undefined;
+let ConsentServiceConstructor: typeof import('../assistant/ai-consent.service.js').AiConsentService | undefined;
 let pool: Pool | undefined;
+const originalConsentAudit = process.env.AI_CONSENT_AUDIT_ENABLED;
 
 if (enabled) {
   if (!process.env.TEST_DATABASE_URL) throw new Error('TEST_DATABASE_URL_REQUIRED');
@@ -21,11 +23,13 @@ if (enabled) {
     import('./prisma-conversation.store.js'),
     import('../discovery/domain/prisma-discovery-session.store.js'),
     import('./conversation-encryption.service.js'),
+    import('../assistant/ai-consent.service.js'),
   ]);
   database = runtime.default;
   StoreConstructor = storeModule.PrismaConversationStore;
   DiscoveryStoreConstructor = discoveryStoreModule.PrismaDiscoverySessionStore;
   EncryptionConstructor = encryptionModule.ConversationEncryptionService;
+  ConsentServiceConstructor = (await import('../assistant/ai-consent.service.js')).AiConsentService;
 }
 
 function createStore(): StoreType {
@@ -39,6 +43,11 @@ async function createOwner(): Promise<string> {
   const ownerId = randomUUID();
   await pool!.query('INSERT INTO "User" ("id") VALUES ($1)', [ownerId]);
   return ownerId;
+}
+
+function createConsentService() {
+  if (!ConsentServiceConstructor) throw new Error('POSTGRES_INTEGRATION_NOT_ENABLED');
+  return new ConsentServiceConstructor({ client: database } as never);
 }
 
 function createDiscoveryStore(): DiscoveryStoreType {
@@ -171,6 +180,8 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
   });
 
   afterAll(async () => {
+    if (originalConsentAudit === undefined) delete process.env.AI_CONSENT_AUDIT_ENABLED;
+    else process.env.AI_CONSENT_AUDIT_ENABLED = originalConsentAudit;
     await pool?.end();
     const runtime = database as Record<string, unknown> | null;
     if (runtime) {
@@ -386,6 +397,38 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       .rejects.toThrow('CONVERSATION_ACCESS_DENIED');
     await completePendingEvents(store);
   });
+  it('requires durable consent audit before recording or authorizing external consent', async () => {
+    const service = createConsentService();
+    const actorId = await createOwner();
+    process.env.AI_CONSENT_AUDIT_ENABLED = 'false';
+    await expect(service.recordTurnGrant(actorId, 'en')).resolves.toBe(false);
+    await expect(service.recordRevocation(actorId, 'en'))
+      .rejects.toThrow('AI_CONSENT_AUDIT_NOT_ENABLED');
+    const before = await pool!.query(
+      'SELECT count(*)::int AS count FROM "AiConsentEvent" WHERE "userId" = $1',
+      [actorId],
+    );
+    expect(before.rows[0].count).toBe(0);
+
+    process.env.AI_CONSENT_AUDIT_ENABLED = 'true';
+    await expect(service.recordTurnGrant(actorId, 'en')).resolves.toBe(true);
+    await expect(service.recordRevocation(actorId, 'en')).resolves.toBe(true);
+    const events = await pool!.query(
+      'SELECT "decision", "scope", "task", "locale", "dataClass", "policyVersion" FROM "AiConsentEvent" WHERE "userId" = $1 ORDER BY "createdAt" ASC',
+      [actorId],
+    );
+    expect(events.rows).toHaveLength(2);
+    expect(events.rows.map((row) => row.decision)).toEqual(['GRANTED', 'REVOKED']);
+    expect(events.rows.every((row) =>
+      row.scope === 'assistant.external' &&
+      row.task === 'assistant.respond' &&
+      row.locale === 'en' &&
+      row.dataClass === 'PUBLIC_NON_SENSITIVE_TEXT' &&
+      row.policyVersion === 'assistant-external-ai-v1',
+    )).toBe(true);
+    expect(Object.keys(events.rows[0])).not.toContain('message');
+  });
+
   it('persists encrypted Discovery aggregate, answers, and command receipts in PostgreSQL', async () => {
     const discoveryStore = createDiscoveryStore();
     const actorId = await createOwner();
