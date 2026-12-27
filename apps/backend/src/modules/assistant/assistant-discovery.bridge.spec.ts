@@ -25,6 +25,10 @@ function setup(session: any = null) {
     aiEngine: 'tookepa',
     generationMode: 'controlled-template',
   }));
+  const localModel = {
+    isEnabled: vi.fn().mockReturnValue(false),
+    generate: vi.fn().mockResolvedValue(null),
+  };
   const bridge = new AssistantDiscoveryBridge(
     { execute } as unknown as DiscoveryConversationEngine,
     {
@@ -33,6 +37,7 @@ function setup(session: any = null) {
       saveReceipt: vi.fn((sessionId: string, receipt: any) => receipts.set(JSON.stringify([sessionId, receipt.commandId]), structuredClone(receipt))),
       withTransaction: vi.fn(async (_sessionId: string, operation: () => Promise<unknown>) => operation()),
     } as unknown as DiscoverySessionStore,
+    localModel as any,
   );
   const input = {
     conversationId: 'conversation-1',
@@ -54,7 +59,7 @@ function setup(session: any = null) {
     engine: 'tookepa' as const,
     generationMode: 'controlled-template' as const,
   } satisfies AssistantTurn;
-  return { bridge, execute, input, baseTurn };
+  return { bridge, execute, input, baseTurn, localModel };
 }
 
 describe('AssistantDiscoveryBridge', () => {
@@ -167,6 +172,47 @@ describe('AssistantDiscoveryBridge', () => {
       subjectId: 'actor-1',
     });
     expect(result.assistantMessage).toContain('دوست داری');
+  });
+
+  it('uses the loopback model to resolve natural self-subject intent when enabled', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: '{"intent":"SELF"}', model: 'local-test' });
+
+    await bridge.execute({ ...input, message: 'موضوع این ارزیابی به خودم مربوط می‌شود' }, baseTurn);
+
+    expect(localModel.generate).toHaveBeenCalledOnce();
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('SET_SUBJECT');
+  });
+
+  it('does not advance Discovery when the loopback model returns UNKNOWN', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: '{"intent":"UNKNOWN"}', model: 'local-test' });
+
+    const result = await bridge.execute({ ...input, message: 'بله' }, baseTurn);
+
+    expect(localModel.generate).toHaveBeenCalledOnce();
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('لطفاً مشخص کن');
+  });
+
+  it('falls back to the conservative local phrase resolver when model output is invalid', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: 'not-json', model: 'local-test' });
+
+    await bridge.execute({ ...input, message: 'در مورد خودم هست' }, baseTurn);
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('SET_SUBJECT');
   });
 
   it('explains the current self-only scope for a third-party subject request', async () => {
