@@ -61,6 +61,13 @@ export class IdentityContextEvaluator {
       return this.reject('ambiguous_response', 'account_owner', 'ambiguous_response');
     }
 
+    // Classify the complete answer before removing polite prefixes; otherwise
+    // the remainder of a greeting/thanks phrase can look like a multiword name.
+    const rawIntent = this.analyzer.analyze(answer, expectedField);
+    if (['greeting', 'thanks', 'acknowledgement'].includes(rawIntent.intent)) {
+      return this.reject(rawIntent.intent, 'unknown', rawIntent.reason);
+    }
+
     const modelSuggestion = this.localModel
       ? await this.localModel.suggest({
           locale,
