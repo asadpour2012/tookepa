@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Optional,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -35,7 +36,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     @Inject(IDENTITY_SEMANTIC_CLASSIFIER)
     private readonly identityAnalyzer: IdentitySemanticClassifier,
-    private readonly identityContextEvaluator: IdentityContextEvaluator,
+    @Optional() private readonly identityContextEvaluator?: IdentityContextEvaluator,
   ) {}
 
   async findOne(id: string): Promise<UserProfile> {
@@ -84,7 +85,11 @@ export class UsersService {
     user: UserProfile;
     accepted: boolean;
     missingFields: IdentityField[];
-    analysis: Pick<IdentityAnalysis, 'intent' | 'confidence' | 'reason'>;
+    analysis: Pick<IdentityAnalysis, 'intent' | 'confidence' | 'reason'> & {
+      subjectOwner: 'account_owner' | 'third_party' | 'unknown';
+      usedContext: boolean;
+      abstain: boolean;
+    };
   }> {
     if (fieldInput !== 'firstName' && fieldInput !== 'lastName') {
       throw new BadRequestException('USER_IDENTITY_FIELD_INVALID');
@@ -108,7 +113,8 @@ export class UsersService {
 
     const answer = answerInput.normalize('NFC').trim();
     const context = this.normalizeIdentityContext(contextInput);
-    const analysis = await this.identityContextEvaluator.evaluate(
+    const evaluator = this.identityContextEvaluator ?? new IdentityContextEvaluator(this.identityAnalyzer);
+    const analysis = await evaluator.evaluate(
       answer,
       currentField,
       status.missingFields,
