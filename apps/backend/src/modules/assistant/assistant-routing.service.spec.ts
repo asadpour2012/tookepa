@@ -103,28 +103,49 @@ describe('AssistantRoutingService', () => {
     expect(result.expertId).toBe('general');
   });
 
-  it('keeps the active Discovery route while awaiting a natural subject-selection reply', () => {
-    const result = service.route(
-      'در مورد خودم هست',
+  it.each([
+    [
       'fa',
-      'conversation-subject-reply',
-      'general',
-      [],
-      {
-        specialistId: 'discovery-male',
-        recentMessages: [
-          { role: 'USER', content: 'می‌خواهم خودم را بهتر بشناسم' },
-          {
-            role: 'ASSISTANT',
-            content: 'برای ادامه، لطفاً مشخص کن این گفت‌وگو برای شناخت خودت است یا می‌خواهی درباره فرد دیگری صحبت کنی.',
-          },
-        ],
-      },
-    );
+      'در مورد خودم هست',
+      'این گفت‌وگو برای شناخت خودت است یا می‌خواهی درباره فرد دیگری صحبت کنی؟',
+    ],
+    [
+      'en',
+      'This is about me',
+      'Is this conversation about understanding yourself, or would you like to talk about another person?',
+    ],
+    [
+      'ar',
+      'هذه المحادثة عن نفسي',
+      'هل هذه المحادثة لفهم نفسك أم ترغب في الحديث عن شخص آخر؟',
+    ],
+    [
+      'zh',
+      '这次是关于我自己的',
+      '这次交流是为了了解你自己，还是你想谈谈另一个人？',
+    ],
+  ] as const)(
+    'keeps the active Discovery route for a natural subject-selection reply in %s',
+    (locale, message, subjectPrompt) => {
+      const result = service.route(
+        message,
+        locale,
+        `conversation-subject-reply-${locale}`,
+        'general',
+        [],
+        {
+          specialistId: 'discovery-male',
+          recentMessages: [
+            { role: 'USER', content: 'previous discovery answer' },
+            { role: 'ASSISTANT', content: subjectPrompt },
+          ],
+        },
+      );
 
-    expect(result.route).toBe('DISCOVERY');
-    expect(result.expertId).toBe('discovery-male');
-  });
+      expect(result.route).toBe('DISCOVERY');
+      expect(result.expertId).toBe('discovery-male');
+    },
+  );
 
   it('keeps messaging participants separate from Discovery state', () => {
     const result = service.route(
