@@ -16,6 +16,8 @@ model User {
   conversations Conversation[]
   aiConsentEvents AiConsentEvent[]
   memoryItems   UserMemoryItem[]
+  knowledgeDocumentsCreated ExpertKnowledgeDocument[] @relation("KnowledgeDocumentCreator")
+  knowledgeDocumentsApproved ExpertKnowledgeDocument[] @relation("KnowledgeDocumentApprover")
   discoveryRespondentSessions DiscoverySession[] @relation("DiscoveryRespondent")
   discoverySubjectSessions DiscoverySession[] @relation("DiscoverySubject")
   discoveryActorAnswers DiscoveryAnswer[] @relation("DiscoveryAnswerActor")
@@ -500,3 +502,68 @@ enum ConversationOutboxStatus {
   FAILED
 }
 
+
+model ExpertKnowledgeDocument {
+  id                String                       @id @onCreate(cuid(2))
+  sourceKey         String
+  title             String
+  summary           String?
+  sourceType        ExpertKnowledgeSourceType
+  sourceTitle       String
+  sourceUri         String?
+  sourceVersion     String?
+  license           String?
+  language          String
+  specialistId      String
+  minimumRole       Role                         @default(STUDENT)
+  status            ExpertKnowledgeDocumentStatus @default(DRAFT)
+  version           Int                          @default(1)
+  contentHash       String
+  sourceAccessedAt  DateTime?
+  validFrom         DateTime?
+  validUntil        DateTime?
+  createdById       String
+  creator           User                         @relation("KnowledgeDocumentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedById      String?
+  approver          User?                        @relation("KnowledgeDocumentApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt        DateTime?
+  createdAt         DateTime                     @default(now())
+  updatedAt         temporal.UpdatedAt
+  chunks            ExpertKnowledgeChunk[]
+
+  @@unique([sourceKey, version])
+  @@index([status, specialistId, language])
+  @@index([validFrom, validUntil])
+  @@index([createdById, status])
+}
+
+enum ExpertKnowledgeSourceType {
+  INTERNAL_CONTENT
+  LICENSED_DOCUMENT
+  OFFICIAL_WEB_SOURCE
+  CURATED_REFERENCE
+}
+
+enum ExpertKnowledgeDocumentStatus {
+  DRAFT
+  ACTIVE
+  REVOKED
+  ARCHIVED
+}
+
+model ExpertKnowledgeChunk {
+  id                   String                  @id @onCreate(cuid(2))
+  documentId           String
+  document             ExpertKnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  ordinal              Int
+  encryptedContent     String
+  encryptionKeyVersion String
+  contentHash          String
+  sourceLocator        String?
+  tokenCount           Int
+  metadata             Json                    @default(json`{}`)
+  createdAt            DateTime                @default(now())
+
+  @@unique([documentId, ordinal])
+  @@index([documentId, contentHash])
+}
