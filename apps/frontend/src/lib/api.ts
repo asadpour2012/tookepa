@@ -85,11 +85,15 @@ async function apiFetchInternal<T>(
       res.status === 428 &&
       body?.code === 'IDENTITY_PROFILE_INCOMPLETE'
     ) {
-      await waitForIdentityCompletion({
-        missingFields: Array.isArray(body.missingFields)
-          ? body.missingFields.filter((field): field is string => typeof field === 'string')
-          : [],
-      });
+      const missingFields = Array.isArray(body.missingFields)
+        ? body.missingFields.filter((field): field is string =>
+            field === 'firstName' || field === 'lastName',
+          )
+        : [];
+      if (missingFields.length === 0) {
+        throw new ApiError(res.status, message);
+      }
+      await waitForIdentityCompletion({ missingFields });
       return apiFetchInternal<T>(path, options, false);
     }
 
