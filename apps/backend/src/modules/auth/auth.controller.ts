@@ -12,6 +12,7 @@ import type { Request } from 'express';
 import { AuthService } from './auth.service.js';
 import { RequestOtpDto } from './dto/request-otp.dto.js';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';
+import { UsersService } from '../users/users.service.js';
 
 interface AuthenticatedRequest extends Request {
   user: { userId: string; phone: string; role: string };
@@ -19,7 +20,10 @@ interface AuthenticatedRequest extends Request {
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly users: UsersService,
+  ) {}
 
   @Post('request-otp')
   @HttpCode(200)
@@ -36,13 +40,9 @@ export class AuthController {
   @Get('me')
   @UseGuards(AuthGuard('jwt'))
   @HttpCode(200)
-  me(@Req() req: AuthenticatedRequest) {
+  async me(@Req() req: AuthenticatedRequest) {
     return {
-      user: {
-        id: req.user.userId,
-        phone: req.user.phone,
-        role: req.user.role,
-      },
+      user: await this.users.findOne(req.user.userId),
     };
   }
 }
