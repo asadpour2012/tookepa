@@ -109,7 +109,7 @@ describe('AssistantDiscoveryBridge', () => {
 
     await bridge.execute({
       ...input,
-      message: 'پاسخ علاقه‌هایم را اصلاح می‌کنم: موسیقی',
+      message: 'پاسخ قبلی را اصلاح می‌کنم: موسیقی',
     }, baseTurn);
 
     expect(execute).toHaveBeenCalledOnce();
@@ -134,7 +134,7 @@ describe('AssistantDiscoveryBridge', () => {
 
     const result = await bridge.execute({
       ...input,
-      message: 'پاسخ علاقه‌هایم را اصلاح می‌کنم: موسیقی',
+      message: 'پاسخ قبلی را اصلاح می‌کنم: موسیقی',
     }, baseTurn);
 
     expect(execute).not.toHaveBeenCalled();
