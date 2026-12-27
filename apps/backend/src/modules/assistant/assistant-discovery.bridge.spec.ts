@@ -72,6 +72,17 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toBe('سلام');
   });
 
+  it('does not create a self-discovery session when the opening message explicitly concerns another person', async () => {
+    const { bridge, execute, input, baseTurn } = setup();
+    const result = await bridge.execute({
+      ...input,
+      message: 'می‌خواهم درباره یکی از نزدیکانم صحبت کنم',
+    }, baseTurn);
+
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('درباره فرد دیگری');
+  });
+
   it('replays the complete bridge turn when the outer conversation commit is retried', async () => {
     const { bridge, execute, input, baseTurn } = setup();
     const first = await bridge.execute(input, baseTurn);
