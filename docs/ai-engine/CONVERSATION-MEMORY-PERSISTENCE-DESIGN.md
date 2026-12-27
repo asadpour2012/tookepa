@@ -160,3 +160,5 @@
 - `npx prisma contract emit` موفق؛ `npx prisma migration plan` موفق؛ `npx prisma migration check` موفق (`All checks passed`).
 - workflow برنامه‌ریزی فقط contract emit، migration plan و migration check اجرا کرد و هیچ `db migrate`/`db init`/`db update` انجام نداد. `apps/backend/migrations/app/refs/db.json` دست‌نخورده باقی مانده است.
 - این migration صرفاً روی شاخه Feature ثبت شده و برای اجرا روی dev/staging/production نیازمند مجوز جداگانه است.
+- Backend validation #554 (run ID: 52142900460) روی head `f82b13b9e8888842d3a5a727ec34da7d8f67bc11` موفق شد: 43 فایل تست passed، 1 skipped؛ 405 تست passed، 9 skipped؛ identity benchmark، syntax checks و backend build موفق.
+- Prisma migration planning workflow #5 (run ID: 52142649510) نیز موفق شد؛ 62 operation تولید شد و migration check همه integrity checks را گذراند.
