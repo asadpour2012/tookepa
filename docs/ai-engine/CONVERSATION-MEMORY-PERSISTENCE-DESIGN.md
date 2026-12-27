@@ -210,3 +210,27 @@
 5. User Memory CRUD/lifecycle، consent audit/revocation/enforcement، retention و deletion/export کامل، multimodal واقعی، provider live evaluation و E2E کامل همچنان باز هستند.
 
 **مرز ادعا:** reservation و prepared-result recovery اکنون در کد وجود دارند و unit/mock CI را گذرانده‌اند؛ اما تا قبل از PostgreSQL integration، اجرای واقعی چند worker و live provider evaluation، نمی‌توان آن‌ها را در production اثبات‌شده یا exactly-once معرفی کرد.
+
+
+## 14. الحاقیه اجرایی: Memory lifecycle و Consent audit (2026-12-27)
+
+- `UserMemoryService` اکنون API lifecycle حافظهٔ رمزنگاری‌شده را پیاده می‌کند: candidate، list/export، confirm، correct، reject، delete تکی، delete-all و expiry.
+- هیچ memory از transcript به‌صورت خودکار ساخته یا تأیید نمی‌شود. candidate فقط با درخواست صریح کاربر ایجاد می‌شود؛ پس از تأیید کاربر status برابر CONFIRMED می‌شود. اصلاح، item را به CANDIDATE برمی‌گرداند تا دوباره تأیید شود.
+- دسته‌های حافظه محدود به INTEREST، STRENGTH، GOAL، PREFERENCE، LEARNING_CONTEXT و GROWTH_CONTEXT هستند. sensitivity بر اساس دسته LOW/MEDIUM تعیین می‌شود. الگوهای آشکار داده هویتی/حساس/مرتبط با کودک از ایجاد یا اصلاح candidate جلوگیری می‌کنند؛ این کنترل کامل یا تضمین کشف PII نیست.
+- محتوا با AES-256-GCM و AAD مالک/آیتم رمز می‌شود. MemoryEvidence منشأ candidate، تأیید، اصلاح، رد، حذف و انقضا را بدون متن خام ثبت می‌کند. رد/حذف/انقضا ciphertext محتوا را با متن خالی جایگزین می‌کند؛ حذف همه آیتم‌های فعال در یک transaction انجام می‌شود.
+- candidate retention برابر ۷ روز و confirmed retention برابر ۱۸۰ روز است. sweep انقضا فعلاً هنگام list یا context read اجرا می‌شود؛ worker زمان‌بندی‌شدهٔ مستقل هنوز وجود ندارد.
+- endpointهای احراز هویت‌شده در Assistant برای list/create/confirm/correct/reject/delete/delete-all اضافه شده‌اند. actor همیشه از JWT استخراج می‌شود. `USER_MEMORY_ENABLED=false` پیش‌فرض است.
+- فقط memoryهای CONFIRMED به context تبدیل می‌شوند؛ این context صرفاً در مسیر local loopback به system prompt افزوده می‌شود و در مسیر Provider بیرونی یا Discovery استفاده نمی‌شود. این جداسازی در unit test پوشش داده شده است.
+- `AiConsentService` رویداد GRANTED برای رضایت صریح هر turn و REVOKED برای ثبت درخواست لغو را در `AiConsentEvent` می‌نویسد. این رویدادها هیچ محتوای پیام را ذخیره نمی‌کنند. per-turn checkbox همچنان شرط هر درخواست خارجی است؛ رویداد GRANTED رضایت دائمی ایجاد نمی‌کند.
+- `AI_CONSENT_AUDIT_ENABLED=false` پیش‌فرض است؛ اگر روشن شود و جدول persistence آماده نباشد، write خطا می‌دهد و مسیر درخواست fail-closed می‌ماند.
+- هیچ تغییر schema یا migration برای این دو سرویس لازم نشد؛ از مدل‌های موجود در contract استفاده می‌کنند. Migration همچنان روی DB اعمال نشده و driverهای Conversation/Discovery و feature flagهای Memory/Consent در حالت امن پیش‌فرض باقی مانده‌اند.
+
+### Release Gateهای باز Memory/Consent
+
+1. PostgreSQL integration برای Memory CRUD، transaction rollback، owner isolation، key rotation، expiry، deletion و audit eventها.
+2. UI مدیریت حافظه و صفحه/تنظیمات مشاهده و ثبت revoke؛ فعلاً APIها آماده‌اند.
+3. expiry worker، retention/deletion policy برای evidence و ciphertext و حذف کامل داده از تمام مشتقات.
+4. consent status/read API و اتصال به settings؛ فعلاً فقط event writer و revoke-event endpoint وجود دارد.
+5. E2E با حساب synthetic برای اثبات اینکه حافظه فقط به loopback می‌رود و هر درخواست Provider همچنان consent صریح همان نوبت را لازم دارد.
+
+**مرز ادعا:** backend lifecycle و endpointها در شاخه Feature پیاده شده‌اند؛ تا اعمال migration، فعال‌سازی flagها و PostgreSQL/E2E validation، حافظه یا audit پایدار را نباید در محیط عملیاتی فعال‌شده معرفی کرد.
