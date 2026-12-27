@@ -78,6 +78,7 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - افزودن regression corpus و آزمون مکالمه چندنوبتی در fa/en/ar/zh.
 
 ### Workstream B — Shared Conversation Runtime
+- در Discovery، یک لایه اختیاری و صرفاً محلی برای طبیعی‌تر کردن acknowledgement پس از پاسخ کاربر اضافه می‌شود؛ سؤال بعدی canonical باید عیناً در خروجی حفظ شود. مدل محلی حق انتخاب مرحله، تغییر پاسخ ذخیره‌شده یا اجرای side effect ندارد و در صورت خاموشی/خطا/خروجی نامعتبر، متن معتبر State Machine استفاده می‌شود.
 - اتصال Assistant و Discovery به Conversation Core/Dialogue Manager مشترک.
 - حذف پاسخ‌های موفق‌نما و template-only از مسیرهایی که باید از مدل واقعی پاسخ بگیرند.
 - ثبت engine/provider/model/mode در metadata داخلی؛ عدم ادعای LLM در مسیر template/mock.

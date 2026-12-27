@@ -205,6 +205,16 @@ export class AssistantDiscoveryBridge {
         result = await this.engine.execute(this.event(
           input, 'answer', this.answerEvent(input.locale, input.message, localIntent),
         ), input.locale);
+        const naturalResponse = await this.dialogue.generateDiscoveryResponse({
+          locale: input.locale,
+          stage: result.state.stage,
+          userMessage: input.message,
+          canonicalNextPrompt: result.assistantMessage,
+          recentAnswers: result.answers.slice(-6).map(({ questionId, status, value }) => ({
+            questionId, status, value,
+          })),
+        });
+        if (naturalResponse) result = { ...result, assistantMessage: naturalResponse };
       }
 
       const firstName = input.accountFirstName?.trim();
@@ -321,7 +331,20 @@ export class AssistantDiscoveryBridge {
         this.event(input, 'answer', this.answerEvent(input.locale, input.message, localIntent)),
         input.locale,
       );
-      return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
+      const naturalResponse = await this.dialogue.generateDiscoveryResponse({
+        locale: input.locale,
+        stage: result.state.stage,
+        userMessage: input.message,
+        canonicalNextPrompt: result.assistantMessage,
+        recentAnswers: result.answers.slice(-6).map(({ questionId, status, value }) => ({
+          questionId, status, value,
+        })),
+      });
+      return {
+        ...baseTurn,
+        route: 'DISCOVERY',
+        assistantMessage: naturalResponse ?? result.assistantMessage,
+      };
     }
 
     return { ...baseTurn, route: 'DISCOVERY', assistantMessage: MESSAGES[input.locale].summary };

@@ -1,0 +1,62 @@
+import { describe, expect, it, vi } from 'vitest';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
+
+function setup(enabled = true, text: string | null = null) {
+  const localModel = {
+    isEnabled: vi.fn().mockReturnValue(enabled),
+    generate: vi.fn(async () => text ? { text, model: 'test-local' } : null),
+  };
+  return { manager: new AssistantDialogueManager(localModel as any), localModel };
+}
+
+describe('AssistantDialogueManager Discovery response wording', () => {
+  const input = {
+    locale: 'fa' as const,
+    stage: 'S4',
+    userMessage: 'به طراحی و حل مسئله علاقه دارم.',
+    canonicalNextPrompt: 'چه فعالیت‌هایی واقعاً برایت جذاب هستند؟',
+    recentAnswers: [
+      { questionId: 'Q-INTENT-01', status: 'ANSWERED', value: 'شناخت بهتر توانایی‌هایم' },
+    ],
+  };
+
+  it('does not invoke a local model when local inference is disabled', async () => {
+    const { manager, localModel } = setup(false, 'متن');
+    await expect(manager.generateDiscoveryResponse(input)).resolves.toBeNull();
+    expect(localModel.generate).not.toHaveBeenCalled();
+  });
+
+  it('accepts natural wording only when the canonical next question is preserved verbatim', async () => {
+    const { manager } = setup(
+      true,
+      'از توضیحت ممنونم؛ به نظر می‌رسد طراحی و حل مسئله برایت مهم است. چه فعالیت‌هایی واقعاً برایت جذاب هستند؟',
+    );
+    await expect(manager.generateDiscoveryResponse(input)).resolves.toContain(input.canonicalNextPrompt);
+  });
+
+  it('rejects a generated response that changes or omits the canonical next question', async () => {
+    const { manager } = setup(true, 'ممنون از توضیحت. چه چیزی را دوست داری؟');
+    await expect(manager.generateDiscoveryResponse(input)).resolves.toBeNull();
+  });
+
+  it('limits context to the six most recent answers and excludes identity fields', async () => {
+    const { manager, localModel } = setup(true, 'پاسخ. ' + input.canonicalNextPrompt);
+    const recentAnswers = Array.from({ length: 9 }, (_, index) => ({
+      questionId: 'Q-' + index,
+      status: 'ANSWERED',
+      value: 'answer-' + index,
+    }));
+    await manager.generateDiscoveryResponse({ ...input, recentAnswers });
+    const request = localModel.generate.mock.calls[0][0];
+    const payload = JSON.parse(request.messages[0].content);
+    expect(payload.recentAnswers).toHaveLength(6);
+    expect(payload.recentAnswers[0].questionId).toBe('Q-3');
+    expect(payload).not.toHaveProperty('actorId');
+    expect(payload).not.toHaveProperty('respondentId');
+  });
+
+  it('rejects oversized generated content', async () => {
+    const { manager } = setup(true, 'x'.repeat(2401) + input.canonicalNextPrompt);
+    await expect(manager.generateDiscoveryResponse(input)).resolves.toBeNull();
+  });
+});
