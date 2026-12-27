@@ -105,29 +105,13 @@ describe('AssistantRoutingService', () => {
   });
 
   it.each([
-    [
-      'fa',
-      'در مورد خودم هست',
-      'برای ادامه، لطفاً مشخص کن این گفت‌وگو درباره شناخت خودت است یا فرد دیگری. در حال حاضر فقط مسیر شناخت خودت از این گفت‌وگو پشتیبانی می‌شود.',
-    ],
-    [
-      'en',
-      'This is about me',
-      'Is this conversation about understanding yourself, or would you like to talk about another person?',
-    ],
-    [
-      'ar',
-      'هذه المحادثة عن نفسي',
-      'هل هذه المحادثة لفهم نفسك أم ترغب في الحديث عن شخص آخر؟',
-    ],
-    [
-      'zh',
-      '这次是关于我自己的',
-      '请说明本次交流是为了了解你自己还是另一个人。目前此聊天仅支持自我探索。',
-    ],
+    ['fa', 'در مورد خودم هست'],
+    ['en', 'This is about me'],
+    ['ar', 'هذه المحادثة عن نفسي'],
+    ['zh', '这次是关于我自己的'],
   ] as const)(
-    'keeps the active Discovery route for a natural subject-selection reply in %s',
-    (locale, message, subjectPrompt) => {
+    'keeps the active Discovery route for a natural reply in %s without asking who the subject is',
+    (locale, message) => {
       const result = service.route(
         message,
         locale,
@@ -138,7 +122,7 @@ describe('AssistantRoutingService', () => {
           specialistId: 'discovery-male',
           recentMessages: [
             { role: 'USER', content: 'previous discovery answer' },
-            { role: 'ASSISTANT', content: subjectPrompt },
+            { role: 'ASSISTANT', content: 'Tell me what you would like to explore.' },
           ],
         },
       );
@@ -147,6 +131,26 @@ describe('AssistantRoutingService', () => {
       expect(result.expertId).toBe('discovery-male');
     },
   );
+
+  it('continues the active Discovery route for short or ambiguous replies without a subject gate', () => {
+    const result = service.route(
+      'بله',
+      'fa',
+      'conversation-short-reply',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to understand my interests.' },
+          { role: 'ASSISTANT', content: 'What would you like to explore first?' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('DISCOVERY');
+    expect(result.expertId).toBe('discovery-female');
+  });
 
   it('keeps messaging participants separate from Discovery state', () => {
     const result = service.route(
