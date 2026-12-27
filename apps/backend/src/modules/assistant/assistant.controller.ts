@@ -201,14 +201,13 @@ export class AssistantController {
             conversationId,
             expertId as AssistantExpertId,
             attachments,
-            conversation
-              ? {
-                  specialistId: conversation.specialistId,
-                  recentMessages: conversation.messages
-                    .slice(-12)
-                    .map(({ role, content }) => ({ role, content })),
-                }
-              : undefined,
+            {
+              specialistId: conversation?.specialistId ?? null,
+              recentMessages: conversation
+                ? conversation.messages.slice(-12).map(({ role, content }) => ({ role, content }))
+                : [],
+              firstName: request.identityProfile?.firstName ?? null,
+            },
           );
 
           if (routed.route === 'DISCOVERY') {
