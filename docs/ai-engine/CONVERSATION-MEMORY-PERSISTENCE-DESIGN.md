@@ -172,3 +172,7 @@
 - adapter و encryption service در `ConversationModule` ثبت شده‌اند، اما `ConversationStore` همچنان به `InMemoryConversationStore` متصل است. هیچ cutover یا فعال‌سازی runtime رخ نداده است.
 - `DiscoverySessionRepository` همچنان synchronous و process-local است؛ durable Discovery adapter نیازمند تبدیل پورت و کل orchestrator/engine به async transaction-aware contract است و در این مرحله هنوز انجام نشده.
 - key variables فقط در `.env.example` به‌صورت خالی مستند شده‌اند؛ هیچ secret واقعی ایجاد یا ثبت نشده است.
+- `PrismaConversationStore` هنوز به token اصلی bind نشده است؛ در نبود کلید عملیاتی و تست integration با PostgreSQL، فعال کردن آن در runtime ناامن است. provider صرفاً در Nest module ثبت شده و قابل تزریق مستقیم برای آزمون/گام بعد است.
+- row lock و version check مانع lost update در commitهای هم‌زمان روی conversation موجود می‌شوند؛ با این حال دو worker ممکن است پیش از commit هر دو handler/LLM را اجرا کنند. exactly-once برای side effectهای قبل از commit هنوز تضمین نشده و به command reservation/outbox یا اجرای handler پس از claim تراکنشی نیاز دارد.
+- این سرویس فعلاً فقط ConversationMessage، attachment metadata و ConversationTurnReceipt را رمز می‌کند. رمزنگاری DiscoveryAnswer، MemoryItem، consent/audit و retention/deletion workflows هنوز پیاده‌سازی نشده‌اند.
+- `PrismaConversationStore` از transaction API و row lock مطابق الگوی موجود OTP استفاده می‌کند؛ تست‌های unit/mock جایگزین integration test با PostgreSQL و restart/multi-worker test نیستند.
