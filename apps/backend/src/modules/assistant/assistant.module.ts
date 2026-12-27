@@ -10,6 +10,7 @@ import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
 import { AssistantMediaStore } from './assistant-media.store.js';
 import { AssistantRoutingService } from './assistant-routing.service.js';
 import { AssistantResponseGenerator } from './assistant-response-generator.js';
+import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { AssistantResponseGenerator } from './assistant-response-generator.js';
     AssistantMediaStore,
     AssistantDiscoveryBridge,
     AssistantResponseGenerator,
+    LoopbackAssistantLocalModel,
   ],
   exports: [AssistantRoutingService, AssistantMediaStore],
 })
