@@ -4,7 +4,7 @@ import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 function setup(enabled = true, text: string | null = null) {
   const localModel = {
     isEnabled: vi.fn().mockReturnValue(enabled),
-    generate: vi.fn(async () => text ? { text, model: 'test-local' } : null),
+    generate: vi.fn(async (_request: any) => text ? { text, model: 'test-local' } : null),
   };
   return { manager: new AssistantDialogueManager(localModel as any), localModel };
 }
