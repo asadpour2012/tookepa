@@ -118,6 +118,27 @@ describe('PrismaConversationStore', () => {
     process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
     const { store, tables } = makeStore();
     const reservation = await reserve(store);
+    const preparedResult = {
+      conversationId: 'conversation-1',
+      assistantMessage: 'پاسخ خصوصی',
+      generationMode: 'provider',
+    };
+    await store.savePreparedResult(
+      'conversation-1',
+      'command-1',
+      'owner-1',
+      'fingerprint-secret',
+      preparedResult,
+      reservation.token,
+    );
+    await expect(store.getPreparedResult(
+      'conversation-1',
+      'command-1',
+      'owner-1',
+      'fingerprint-secret',
+    )).resolves.toEqual(preparedResult);
+    const preparedEvent = tables.ConversationOutbox.find((event) => event.eventType === 'conversation.turn.prepared.v1');
+    expect(preparedEvent.payload.resultCiphertext).not.toContain('پاسخ خصوصی');
 
     await store.commitTurn(aggregate, {
       commandId: 'command-1',
