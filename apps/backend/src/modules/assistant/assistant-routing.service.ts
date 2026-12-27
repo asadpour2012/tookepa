@@ -26,7 +26,9 @@ export interface AssistantTurn {
   recipient: { type: 'EXPERT'; id: AssistantExpertId };
   attachments: StoredAssistantAttachment[];
   engine: 'tookepa';
-  generationMode: 'controlled-template';
+  generationMode: 'controlled-template' | 'consent-required' | 'policy-fallback' | 'provider-unavailable' | 'provider';
+  aiProvider?: 'avalai' | 'gapgpt';
+  aiModel?: string;
 }
 
 const COPY = {
