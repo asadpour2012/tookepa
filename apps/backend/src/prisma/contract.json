@@ -36,6 +36,10 @@
       "model": "DiscoveryAnswer",
       "namespace": "public"
     },
+    "DiscoveryCommandReceipt": {
+      "model": "DiscoveryCommandReceipt",
+      "namespace": "public"
+    },
     "DiscoverySession": {
       "model": "DiscoverySession",
       "namespace": "public"
@@ -1795,8 +1799,116 @@
               "table": "DiscoveryAnswer"
             }
           },
+          "DiscoveryCommandReceipt": {
+            "fields": {
+              "commandId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "encryptionKeyVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requestFingerprint": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "responseCiphertext": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sessionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "session": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "sessionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "DiscoverySession",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "commandId": {
+                  "column": "commandId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "encryptionKeyVersion": {
+                  "column": "encryptionKeyVersion"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "requestFingerprint": {
+                  "column": "requestFingerprint"
+                },
+                "responseCiphertext": {
+                  "column": "responseCiphertext"
+                },
+                "sessionId": {
+                  "column": "sessionId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "DiscoveryCommandReceipt"
+            }
+          },
           "DiscoverySession": {
             "fields": {
+              "aggregateCiphertext": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "clarificationCount": {
                 "nullable": false,
                 "type": {
@@ -1831,7 +1943,21 @@
                   }
                 }
               },
+              "encryptionKeyVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "locale": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1941,6 +2067,21 @@
                   "namespace": "public"
                 }
               },
+              "receipts": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "sessionId"
+                  ]
+                },
+                "to": {
+                  "model": "DiscoveryCommandReceipt",
+                  "namespace": "public"
+                }
+              },
               "respondent": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1976,6 +2117,9 @@
             },
             "storage": {
               "fields": {
+                "aggregateCiphertext": {
+                  "column": "aggregateCiphertext"
+                },
                 "clarificationCount": {
                   "column": "clarificationCount"
                 },
@@ -1988,8 +2132,14 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "encryptionKeyVersion": {
+                  "column": "encryptionKeyVersion"
+                },
                 "id": {
                   "column": "id"
+                },
+                "locale": {
+                  "column": "locale"
                 },
                 "respondentId": {
                   "column": "respondentId"
@@ -4888,6 +5038,106 @@
               },
               "uniques": []
             },
+            "DiscoveryCommandReceipt": {
+              "columns": {
+                "commandId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "encryptionKeyVersion": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "requestFingerprint": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "responseCiphertext": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "sessionId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "DiscoveryCommandReceipt_sessionId_idx_29f415d4"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "sessionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DiscoveryCommandReceipt"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "DiscoverySession"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "sessionId",
+                    "createdAt"
+                  ],
+                  "name": "DiscoveryCommandReceipt_sessionId_createdAt_idx_9c04f880",
+                  "prefix": "DiscoveryCommandReceipt_sessionId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sessionId"
+                  ],
+                  "name": "DiscoveryCommandReceipt_sessionId_idx_29f415d4",
+                  "prefix": "DiscoveryCommandReceipt_sessionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "sessionId",
+                    "commandId"
+                  ]
+                }
+              ]
+            },
             "DiscoverySession": {
               "checks": [
                 {
@@ -4907,6 +5157,11 @@
                 }
               ],
               "columns": {
+                "aggregateCiphertext": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "clarificationCount": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -4941,9 +5196,23 @@
                     "precision": 3
                   }
                 },
+                "encryptionKeyVersion": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": false
+                },
+                "locale": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "fa"
+                  },
                   "nullable": false
                 },
                 "respondentId": {
@@ -6605,10 +6874,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0607cea851062708bf065b54fae6b9b1a84b7a09f8950cf7e3c825a8f9a7d8ab"
+    "storageHash": "c096509b16e4b1569f6a53d5a21217435377b76a1768f261660eaa718362da92"
   },
   "execution": {
-    "executionHash": "10ba20a2b2152f14fe366af3de907c1e8e9f531e44b2f5002e44987da323d013",
+    "executionHash": "7d411175954fe0a06c64316dbe136ff7fe24acc7542665d17b2d883bbbbbdfe3",
     "mutations": {
       "defaults": [
         {
@@ -6737,6 +7006,17 @@
           },
           "ref": {
             "entry": "DiscoveryAnswer",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "cuid2",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "DiscoveryCommandReceipt",
             "field": "id",
             "namespace": "public"
           }

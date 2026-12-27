@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'0607cea851062708bf065b54fae6b9b1a84b7a09f8950cf7e3c825a8f9a7d8ab'>;
+  StorageHashBase<'c096509b16e4b1569f6a53d5a21217435377b76a1768f261660eaa718362da92'>;
 export type ExecutionHash =
-  ExecutionHashBase<'10ba20a2b2152f14fe366af3de907c1e8e9f531e44b2f5002e44987da323d013'>;
+  ExecutionHashBase<'7d411175954fe0a06c64316dbe136ff7fe24acc7542665d17b2d883bbbbbdfe3'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -664,12 +664,26 @@ export namespace Models {
     readonly [RelationKeys]?:
       'actor' | 'respondent' | 'session' | 'subject' | 'supersededBy' | 'supersedes';
   };
+  export type public_DiscoveryCommandReceipt = {
+    commandId: FieldOutputTypes['public']['DiscoveryCommandReceipt']['commandId'];
+    createdAt: FieldOutputTypes['public']['DiscoveryCommandReceipt']['createdAt'];
+    encryptionKeyVersion: FieldOutputTypes['public']['DiscoveryCommandReceipt']['encryptionKeyVersion'];
+    id: FieldOutputTypes['public']['DiscoveryCommandReceipt']['id'];
+    requestFingerprint: FieldOutputTypes['public']['DiscoveryCommandReceipt']['requestFingerprint'];
+    responseCiphertext: FieldOutputTypes['public']['DiscoveryCommandReceipt']['responseCiphertext'];
+    sessionId: FieldOutputTypes['public']['DiscoveryCommandReceipt']['sessionId'];
+    session: public_DiscoverySession;
+    readonly [RelationKeys]?: 'session';
+  };
   export type public_DiscoverySession = {
+    aggregateCiphertext: FieldOutputTypes['public']['DiscoverySession']['aggregateCiphertext'];
     clarificationCount: FieldOutputTypes['public']['DiscoverySession']['clarificationCount'];
     completedAt: FieldOutputTypes['public']['DiscoverySession']['completedAt'];
     conversationId: FieldOutputTypes['public']['DiscoverySession']['conversationId'];
     createdAt: FieldOutputTypes['public']['DiscoverySession']['createdAt'];
+    encryptionKeyVersion: FieldOutputTypes['public']['DiscoverySession']['encryptionKeyVersion'];
     id: FieldOutputTypes['public']['DiscoverySession']['id'];
+    locale: FieldOutputTypes['public']['DiscoverySession']['locale'];
     respondentId: FieldOutputTypes['public']['DiscoverySession']['respondentId'];
     stage: FieldOutputTypes['public']['DiscoverySession']['stage'];
     status: FieldOutputTypes['public']['DiscoverySession']['status'];
@@ -679,9 +693,10 @@ export namespace Models {
     version: FieldOutputTypes['public']['DiscoverySession']['version'];
     answers: public_DiscoveryAnswer[];
     conversation: public_Conversation;
+    receipts: public_DiscoveryCommandReceipt[];
     respondent: public_User;
     subject: public_User;
-    readonly [RelationKeys]?: 'answers' | 'conversation' | 'respondent' | 'subject';
+    readonly [RelationKeys]?: 'answers' | 'conversation' | 'receipts' | 'respondent' | 'subject';
   };
   export type public_Invite = {
     createdAt: FieldOutputTypes['public']['Invite']['createdAt'];
@@ -872,6 +887,7 @@ export declare const models: {
     ConversationOutbox: Models.public_ConversationOutbox;
     ConversationTurnReceipt: Models.public_ConversationTurnReceipt;
     DiscoveryAnswer: Models.public_DiscoveryAnswer;
+    DiscoveryCommandReceipt: Models.public_DiscoveryCommandReceipt;
     DiscoverySession: Models.public_DiscoverySession;
     Invite: Models.public_Invite;
     Job: Models.public_Job;
@@ -1800,8 +1816,92 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly DiscoveryCommandReceipt: {
+              columns: {
+                readonly commandId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly encryptionKeyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestFingerprint: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly responseCiphertext: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sessionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['sessionId', 'commandId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'DiscoveryCommandReceipt_sessionId_createdAt_idx_9c04f880';
+                  readonly prefix: 'DiscoveryCommandReceipt_sessionId_createdAt_idx';
+                  readonly columns: readonly ['sessionId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryCommandReceipt_sessionId_idx_29f415d4';
+                  readonly prefix: 'DiscoveryCommandReceipt_sessionId_idx';
+                  readonly columns: readonly ['sessionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoveryCommandReceipt';
+                    readonly columns: readonly ['sessionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoverySession';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly DiscoverySession: {
               columns: {
+                readonly aggregateCiphertext: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly clarificationCount: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -1833,10 +1933,26 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly encryptionKeyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'fa'>;
+                  };
                   readonly many: false;
                 };
                 readonly respondentId: {
@@ -3116,6 +3232,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DiscoveryAnswer';
     };
+    readonly DiscoveryCommandReceipt: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DiscoveryCommandReceipt';
+    };
     readonly DiscoverySession: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DiscoverySession';
@@ -3932,8 +4052,75 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly DiscoveryCommandReceipt: {
+            readonly fields: {
+              readonly commandId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly encryptionKeyVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestFingerprint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly responseCiphertext: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly session: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoverySession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DiscoveryCommandReceipt';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly commandId: { readonly column: 'commandId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
+                readonly id: { readonly column: 'id' };
+                readonly requestFingerprint: { readonly column: 'requestFingerprint' };
+                readonly responseCiphertext: { readonly column: 'responseCiphertext' };
+                readonly sessionId: { readonly column: 'sessionId' };
+              };
+            };
+          };
           readonly DiscoverySession: {
             readonly fields: {
+              readonly aggregateCiphertext: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly clarificationCount: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3958,7 +4145,15 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly encryptionKeyVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -4019,6 +4214,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly receipts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoveryCommandReceipt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sessionId'];
+                };
+              };
               readonly respondent: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -4042,11 +4248,14 @@ type ContractBase = Omit<
               readonly table: 'DiscoverySession';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly aggregateCiphertext: { readonly column: 'aggregateCiphertext' };
                 readonly clarificationCount: { readonly column: 'clarificationCount' };
                 readonly completedAt: { readonly column: 'completedAt' };
                 readonly conversationId: { readonly column: 'conversationId' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
                 readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
                 readonly respondentId: { readonly column: 'respondentId' };
                 readonly stage: { readonly column: 'stage' };
                 readonly status: { readonly column: 'status' };
@@ -5491,6 +5700,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'DiscoveryAnswer';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DiscoveryCommandReceipt';
             readonly field: 'id';
             readonly namespace: 'public';
           };
