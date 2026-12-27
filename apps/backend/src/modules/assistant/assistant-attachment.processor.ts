@@ -47,7 +47,7 @@ export class AssistantAttachmentProcessor {
       if (attachment.mimeType === 'text/plain' || attachment.mimeType === 'text/csv') {
         const extracted = buffer.toString('utf8').replace(/\u0000/gu, '').slice(0, MAX_TEXT_CHARS);
         if (!extracted.trim()) return { text: [], images: [], unsupported: true };
-        text.push(\`[File: \${attachment.name ?? 'text'}]\\n\${extracted}\`);
+        text.push(`[File: ${attachment.name ?? 'text'}]\n${extracted}`);
         continue;
       }
 
@@ -70,7 +70,7 @@ export class AssistantAttachmentProcessor {
           attachment.mimeType ?? 'audio/webm',
         );
         if (!transcript) return { text: [], images: [], unsupported: true };
-        text.push(\`[Audio transcript: \${attachment.name ?? 'audio'}]\\n\${transcript}\`);
+        text.push(`[Audio transcript: ${attachment.name ?? 'audio'}]\n${transcript}`);
         continue;
       }
 
