@@ -127,6 +127,7 @@ export class AssistantRoutingService {
     context?: AssistantConversationContext,
   ): Promise<AssistantTurn> {
     const fallback = this.route(message, locale, conversationId, selectedExpertId, attachments, context);
+    const { availableExperts: _availableExperts, ...fallbackWithoutExperts } = fallback;
     if (!this.localModel.isEnabled() || attachments.length > 0) return fallback;
 
     const history = (context?.recentMessages ?? []).slice(-8).map((item) => ({
@@ -153,13 +154,12 @@ export class AssistantRoutingService {
       const parsed = JSON.parse(result.text) as { route?: unknown };
       if (parsed.route === 'GENERAL') {
         return {
-          ...fallback,
+          ...fallbackWithoutExperts,
           route: 'GENERAL',
           expertId: 'general',
           expert: COPY[locale].generalName,
           assistantMessage: COPY[locale].general,
           recipient: { type: 'EXPERT', id: 'general' },
-          availableExperts: undefined,
         };
       }
       if (parsed.route === 'CLARIFY') {
@@ -195,7 +195,7 @@ export class AssistantRoutingService {
           ? COPY[locale].maleName
           : COPY[locale].femaleName;
         return {
-          ...fallback,
+          ...fallbackWithoutExperts,
           route: 'DISCOVERY',
           expertId: activeSpecialist,
           expert,
