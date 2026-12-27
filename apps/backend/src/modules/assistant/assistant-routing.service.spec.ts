@@ -269,7 +269,7 @@ describe('AssistantRoutingService', () => {
   it('uses the local dialogue model to switch a Discovery conversation to General for a side question', async () => {
     const localModel = {
       isEnabled: () => true,
-      generate: async () => ({ text: '{"route":"GENERAL"}', model: 'local-test' }),
+      generate: async () => ({ text: '{"route":"GENERAL","confidence":0.99}', model: 'local-test' }),
     };
     const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'What is photosynthesis?',
@@ -293,7 +293,7 @@ describe('AssistantRoutingService', () => {
   it('returns to the active Discovery specialist after a local semantic route decision', async () => {
     const localModel = {
       isEnabled: () => true,
-      generate: async () => ({ text: '{"route":"DISCOVERY"}', model: 'local-test' }),
+      generate: async () => ({ text: '{"route":"DISCOVERY","confidence":0.99}', model: 'local-test' }),
     };
     const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'I have an answer to the previous question.',
@@ -365,7 +365,7 @@ describe('AssistantRoutingService', () => {
   it('honors an explicitly selected Discovery specialist over the suspended specialist', async () => {
     const localModel = {
       isEnabled: () => true,
-      generate: async () => ({ text: '{"route":"DISCOVERY"}', model: 'local-test' }),
+      generate: async () => ({ text: '{"route":"DISCOVERY","confidence":0.99}', model: 'local-test' }),
     };
     const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'I want to explore my strengths.',
@@ -390,7 +390,7 @@ describe('AssistantRoutingService', () => {
   it('requires a specialist choice when the local model routes to Discovery without an active specialist', async () => {
     const localModel = {
       isEnabled: () => true,
-      generate: async () => ({ text: '{"route":"DISCOVERY"}', model: 'local-test' }),
+      generate: async () => ({ text: '{"route":"DISCOVERY","confidence":0.99}', model: 'local-test' }),
     };
     const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'I want to understand my own strengths.',
