@@ -590,6 +590,42 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     expect(item.rows[0].status).toBe('CONFIRMED');
   });
 
+  it('serializes concurrent expert-knowledge approvals for different versions of one source', async () => {
+    process.env.EXPERT_KNOWLEDGE_ENABLED = 'true';
+    const firstKnowledge = createKnowledgeService();
+    const secondKnowledge = createKnowledgeService();
+    const adminId = await createOwner();
+    const common = {
+      sourceKey: 'career-guide-concurrent',
+      title: 'Career planning',
+      sourceType: 'CURATED_REFERENCE' as const,
+      sourceTitle: 'Tookepa Editorial Team',
+      sourceUri: 'https://example.org/career-planning',
+      license: 'CC BY 4.0',
+      language: 'en' as const,
+      specialistId: 'career' as const,
+      minimumRole: 'STUDENT' as const,
+      content: 'Career planning connects interests, strengths, learning goals, and informed exploration.',
+    };
+    const first = await firstKnowledge.createDraft({ ...common, version: 1 }, adminId);
+    const second = await secondKnowledge.createDraft({ ...common, version: 2 }, adminId);
+
+    const results = await Promise.allSettled([
+      firstKnowledge.approve(first.id, adminId),
+      secondKnowledge.approve(second.id, adminId),
+    ]);
+    expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+    const rejected = results.find((result) => result.status === 'rejected') as PromiseRejectedResult;
+    expect(rejected.reason.message).toBe('EXPERT_KNOWLEDGE_PREVIOUS_VERSION_ACTIVE');
+
+    const versions = await pool!.query(
+      'SELECT "status" FROM "ExpertKnowledgeDocument" WHERE "sourceKey" = $1',
+      [common.sourceKey],
+    );
+    expect(versions.rows.filter((row) => row.status === 'ACTIVE')).toHaveLength(1);
+    expect(versions.rows.filter((row) => row.status === 'DRAFT')).toHaveLength(1);
+  });
+
   it('stores, approves, retrieves, and revokes encrypted expert knowledge with role and specialist scope', async () => {
     process.env.EXPERT_KNOWLEDGE_ENABLED = 'true';
     const knowledge = createKnowledgeService();
