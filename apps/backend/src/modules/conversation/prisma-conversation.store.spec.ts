@@ -1,0 +1,141 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { ConversationEncryptionService } from './conversation-encryption.service.js';
+import { PrismaConversationStore } from './prisma-conversation.store.js';
+import type { ConversationAggregate } from './conversation.types.js';
+
+const originalKeys = process.env.CONVERSATION_ENCRYPTION_KEYS;
+const originalActive = process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION;
+
+function makeStore() {
+  const tables: Record<string, Record<string, any>[]> = {
+    Conversation: [],
+    ConversationMessage: [],
+    ConversationTurnReceipt: [],
+  };
+
+  const model = (name: string) => ({
+    where(filter: Record<string, unknown>) {
+      const matches = () => tables[name].filter((row) =>
+        Object.entries(filter).every(([key, value]) => row[key] === value),
+      );
+      const query: any = {
+        async first() { return matches()[0]; },
+        async all() { return matches(); },
+        orderBy() { return query; },
+        forUpdate() { return query; },
+        async update(data: Record<string, unknown>) {
+          for (const row of matches()) Object.assign(row, data);
+        },
+      };
+      return query;
+    },
+    async create(data: Record<string, unknown>) {
+      const row = { ...data };
+      tables[name].push(row);
+      return row;
+    },
+  });
+
+  const tx = {
+    orm: {
+      public: {
+        Conversation: model('Conversation'),
+        ConversationMessage: model('ConversationMessage'),
+        ConversationTurnReceipt: model('ConversationTurnReceipt'),
+      },
+    },
+  };
+  const prisma = {
+    client: {
+      ...tx,
+      async transaction<T>(operation: (transaction: unknown) => Promise<T>) {
+        return operation(tx);
+      },
+    },
+  };
+  const store = new PrismaConversationStore(
+    prisma as never,
+    new ConversationEncryptionService(),
+  );
+  return { store, tables };
+}
+
+const aggregate: ConversationAggregate = {
+  conversationId: 'conversation-1',
+  actorId: 'owner-1',
+  status: 'ACTIVE',
+  version: 1,
+  locale: 'fa',
+  specialistId: 'general',
+  activeDiscoverySpecialistId: null,
+  messages: [
+    {
+      id: 'message-1',
+      role: 'USER',
+      content: 'اطلاعات خصوصی کاربر',
+      attachments: [{ id: 'file-1', name: 'private.pdf', url: 'https://private.invalid/file' }],
+      createdAt: '2026-12-27T10:00:00.000Z',
+    },
+    {
+      id: 'message-2',
+      role: 'ASSISTANT',
+      content: 'پاسخ خصوصی',
+      attachments: [],
+      createdAt: '2026-12-27T10:00:01.000Z',
+    },
+  ],
+  createdAt: '2026-12-27T10:00:00.000Z',
+  updatedAt: '2026-12-27T10:00:01.000Z',
+};
+
+afterEach(() => {
+  if (originalKeys === undefined) delete process.env.CONVERSATION_ENCRYPTION_KEYS;
+  else process.env.CONVERSATION_ENCRYPTION_KEYS = originalKeys;
+  if (originalActive === undefined) delete process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION;
+  else process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = originalActive;
+});
+
+describe('PrismaConversationStore', () => {
+  it('stores message, attachment and receipt payloads only as authenticated ciphertext', async () => {
+    process.env.CONVERSATION_ENCRYPTION_KEYS = JSON.stringify({
+      v1: Buffer.alloc(32, 5).toString('base64'),
+    });
+    process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
+    const { store, tables } = makeStore();
+
+    await store.commitTurn(aggregate, {
+      commandId: 'command-1',
+      fingerprint: '{"message":"secret"}',
+      result: { conversationId: 'conversation-1', assistantMessage: 'پاسخ خصوصی' },
+    }, null);
+
+    expect(tables.ConversationMessage).toHaveLength(2);
+    expect(tables.ConversationMessage[0].contentCiphertext).not.toContain('اطلاعات خصوصی کاربر');
+    expect(tables.ConversationMessage[0].attachmentsCiphertext).not.toContain('private.pdf');
+    expect(tables.ConversationTurnReceipt[0].requestFingerprint).not.toContain('secret');
+    expect(tables.ConversationTurnReceipt[0].responseCiphertext).not.toContain('پاسخ خصوصی');
+
+    await expect(store.get('conversation-1')).resolves.toEqual(aggregate);
+    await expect(store.getReceipt('conversation-1', 'command-1', 'owner-1')).resolves.toEqual({
+      commandId: 'command-1',
+      fingerprint: '{"message":"secret"}',
+      result: { conversationId: 'conversation-1', assistantMessage: 'پاسخ خصوصی' },
+    });
+  });
+
+  it('rejects receipt reads by a non-owner', async () => {
+    process.env.CONVERSATION_ENCRYPTION_KEYS = JSON.stringify({
+      v1: Buffer.alloc(32, 5).toString('base64'),
+    });
+    process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
+    const { store } = makeStore();
+    await store.commitTurn(aggregate, {
+      commandId: 'command-1',
+      fingerprint: 'fingerprint',
+      result: { conversationId: 'conversation-1', assistantMessage: 'reply' },
+    }, null);
+
+    await expect(store.getReceipt('conversation-1', 'command-1', 'other-user'))
+      .rejects.toThrow('CONVERSATION_ACCESS_DENIED');
+  });
+});
