@@ -49,6 +49,25 @@ describe('ConversationCore', () => {
     expect(aggregate?.specialistId).toBe('general');
   });
 
+  it('retains the active Discovery specialist while a side question is handled by General', async () => {
+    const { core, store, input } = setup();
+    await core.executeTurn(input, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'از علایقت شروع کنیم.',
+      expertId: 'discovery-female',
+      route: 'DISCOVERY',
+    }));
+    await core.executeTurn({ ...input, commandId: 'command-2', userMessage: 'قیمت خدمات چیست؟' }, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'اطلاعات قیمت را توضیح می‌دهم.',
+      expertId: 'general',
+      route: 'GENERAL',
+    }));
+    const aggregate = await store.get(input.conversationId);
+    expect(aggregate?.specialistId).toBe('general');
+    expect(aggregate?.activeDiscoverySpecialistId).toBe('discovery-female');
+  });
+
   it('replays an identical command without executing the handler again', async () => {
     const { core, input, handler } = setup();
     const first = await core.executeTurn(input, handler);
