@@ -25,7 +25,7 @@ function createController() {
       kind: 'file',
       url: '/assistant/attachments/11111111-1111-4111-8111-111111111111',
     },
-    path: '/tmp/fake-attachment',
+    buffer: Buffer.from('file'),
   });
   const mediaSave = vi.fn();
   const mediaRevoke = vi.fn();
@@ -226,7 +226,7 @@ describe('AssistantController', () => {
     expect(generate).toHaveBeenCalledWith(expect.objectContaining({
       attachmentsCount: 1,
       attachments: [expect.objectContaining({ id, mimeType: 'text/plain' })],
-      attachmentPaths: ['/tmp/fake-attachment'],
+      attachmentBuffers: [Buffer.from('file')],
     }));
     expect(executeTurn.mock.calls[0][0].attachments[0]).not.toHaveProperty('accessToken');
     expect(executeTurn.mock.calls[0][0].attachments[0]).not.toHaveProperty('path');
