@@ -41,7 +41,7 @@ describe('AiConsentService', () => {
       client: { orm: { public: { AiConsentEvent: { create } } } },
     } as never);
 
-    await expect(service.revoke('user-1', 'en')).resolves.toBe(true);
+    await expect(service.recordRevocation('user-1', 'en')).resolves.toBe(true);
     expect(create).toHaveBeenCalledWith(expect.objectContaining({
       userId: 'user-1',
       decision: 'REVOKED',
@@ -56,7 +56,7 @@ describe('AiConsentService', () => {
       client: { orm: { public: { AiConsentEvent: { create: vi.fn() } } } },
     } as never);
 
-    await expect(service.revoke('user-1', 'fa'))
+    await expect(service.recordRevocation('user-1', 'fa'))
       .rejects.toThrow('AI_CONSENT_AUDIT_NOT_ENABLED');
   });
 
