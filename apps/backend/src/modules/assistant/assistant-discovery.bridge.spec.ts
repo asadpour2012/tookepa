@@ -142,6 +142,25 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('دوست داری');
   });
 
+  it('explains the current self-only scope for a third-party subject request', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    const result = await bridge.execute({ ...input, message: 'برای دوستم' }, baseTurn);
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('درباره فرد دیگری');
+    expect(result.assistantMessage).toContain('فقط برای خودِ صاحب حساب');
+  });
+
+  it('keeps an ambiguous subject answer unresolved without advancing Discovery', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    const result = await bridge.execute({ ...input, message: 'شاید درباره خودم یا دوستم باشد' }, baseTurn);
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('لطفاً مشخص کن');
+  });
+
   it('rejects a session owned by another actor', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'another-actor', stage: 'S4', status: 'ACTIVE' },
