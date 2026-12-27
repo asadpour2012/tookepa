@@ -96,6 +96,21 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('دوست داری');
   });
 
+  it.each([
+    ['fa', 'پاسخ قبلی را اصلاح می‌کنم'],
+    ['en', 'correct my previous answer'],
+    ['ar', 'أريد تصحيح إجابتي السابقة'],
+    ['zh', '我想修改之前的回答'],
+  ] as const)('recognizes a correction request in %s without recording it as a new answer', async (locale, message) => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'ACTIVE' },
+      answers: [{ questionId: 'Q-INTEREST-01', validity: 'CURRENT' }],
+    });
+    const result = await bridge.execute({ ...input, locale, message }, baseTurn);
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage.length).toBeGreaterThan(30);
+  });
+
   it('revises only an existing prior answer selected by the loopback model', async () => {
     const { bridge, execute, input, baseTurn, localModel } = setup({
       state: { respondentId: 'actor-1', stage: 'S5', status: 'ACTIVE' },
