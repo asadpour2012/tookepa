@@ -12,6 +12,7 @@ export type AssistantRoute = 'GENERAL' | 'DISCOVERY' | 'CLARIFY';
 
 export interface AssistantConversationContext {
   specialistId: string | null;
+  activeDiscoverySpecialistId?: string | null;
   recentMessages: Array<{ role: 'USER' | 'ASSISTANT'; content: string }>;
   firstName?: string | null;
 }
@@ -139,7 +140,8 @@ export class AssistantRoutingService {
       locale,
       message,
       selectedExpertId,
-      activeSpecialistId: context?.specialistId ?? null,
+      activeSpecialistId: context?.activeDiscoverySpecialistId ??
+        (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female' ? context.specialistId : null),
       recentMessages: context?.recentMessages ?? [],
     });
     if (!route) return fallback;
