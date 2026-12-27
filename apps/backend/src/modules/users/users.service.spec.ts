@@ -161,8 +161,10 @@ describe('UsersService identity semantics', () => {
       'lastName',
       'my full name is Newname Newfamily',
     );
-    expect(result.accepted).toBe(false);
-    expect(update).not.toHaveBeenCalled();
+    expect(result.accepted).toBe(true);
+    expect(result.user.firstName).toBe('Existing');
+    expect(result.user.lastName).toBe('Newfamily');
+    expect(update).toHaveBeenCalledWith({ lastName: 'Newfamily' });
   });
 
   it('normalizes and persists only valid profile fields', async () => {

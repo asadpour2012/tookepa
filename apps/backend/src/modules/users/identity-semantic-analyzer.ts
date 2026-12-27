@@ -109,8 +109,6 @@ export class IdentitySemanticAnalyzer {
   private normalize(value: string): string {
     return value
       .normalize('NFC')
-      .replace(/[\u064A\u0649]/gu, 'ی')
-      .replace(/\u0643/gu, 'ک')
       .replace(/[\u200c\u200f\u202a-\u202e]/gu, ' ')
       .replace(/\s+/gu, ' ')
       .trim();
@@ -118,6 +116,8 @@ export class IdentitySemanticAnalyzer {
 
   private normalizeIntent(value: string): string {
     return value
+      .replace(/[\u064A\u0649]/gu, 'ي')
+      .replace(/\u0643/gu, 'ك')
       .toLocaleLowerCase()
       .replace(/[\p{P}\p{S}]/gu, ' ')
       .replace(/\s+/gu, ' ')
@@ -160,7 +160,9 @@ export class IdentitySemanticAnalyzer {
 
     const unrelated = [
       /^(من )?(دانش.?آموز|دانشجو|معلم|پزشک|مهندس)( هستم| ام)?$/u,
-      /^(خوبم|خوب هستم|حالم خوبه|چطوری|چه خبر|احوال پرسی)$/u,
+      /^(خوبم|خوب هستم|حالم خوبه|خوبم ممنون|خوبم متشکرم|چطوری|چه خبر|احوال پرسی)$/u,
+      /^(?:ممنونم?|مرسی|سپاس|متشکرم) .+$/u,
+      /^(?:hello|hi|hey|thanks|thank you) .+$/iu,
       /^(i am|i'm) (a )?(student|teacher|doctor|engineer|fine|good)$/u,
       /^(i work as|i study|i live in) .+$/u,
       /^(أنا|انا) (طالب|طالبة|بخير|بخير الحمد لله)$/u,
