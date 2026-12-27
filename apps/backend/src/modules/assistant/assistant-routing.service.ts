@@ -234,7 +234,7 @@ export class AssistantRoutingService {
         : null;
     const hasActiveDiscoveryContext =
       activeDiscoverySpecialist !== null &&
-      context.recentMessages.some((item) => item.role === 'ASSISTANT');
+      Boolean(context?.recentMessages.some((item) => item.role === 'ASSISTANT'));
 
     const ambiguous = discoveryMatch && generalMatch;
     const needsSpecialistChoice =
