@@ -24,19 +24,14 @@ const contractTypes = await readFile(
 const contractHash = contractTypes.match(/StorageHashBase<'([0-9a-f]{64})'>/)?.[1];
 if (!contractHash) throw new Error('CURRENT_CONTRACT_HASH_NOT_FOUND');
 
-const refs = JSON.parse(await readFile(resolve(migrationRoot, 'refs/db.json'), 'utf8')) as {
-  hash?: string;
-};
+const refs = JSON.parse(await readFile(resolve(migrationRoot, 'refs/db.json'), 'utf8'));
 if (!refs.hash) throw new Error('DATABASE_BASELINE_HASH_NOT_FOUND');
 
-const matchingMigrations: Array<{ name: string; from: string; to: string }> = [];
+const matchingMigrations = [];
 for (const name of await readdir(migrationRoot)) {
   const migrationPath = resolve(migrationRoot, name, 'migration.json');
   try {
-    const migration = JSON.parse(await readFile(migrationPath, 'utf8')) as {
-      from?: string;
-      to?: string;
-    };
+    const migration = JSON.parse(await readFile(migrationPath, 'utf8'));
     if (migration.to === contractHash) {
       matchingMigrations.push({
         name,
