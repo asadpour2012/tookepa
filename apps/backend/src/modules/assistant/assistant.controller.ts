@@ -247,6 +247,7 @@ export class AssistantController {
           }
 
           if (routed.route === 'GENERAL') {
+            const memoryContext = await this.memory.getContextIfEnabled(actorId);
             return this.responseGenerator.generate({
               turn: routed,
               locale: locale as AssistantLocale,
@@ -257,6 +258,7 @@ export class AssistantController {
               attachmentsCount: attachments.length,
               externalAiConsent,
               accountEligibleForExternalAi,
+              memoryContext,
             });
           }
 
