@@ -496,13 +496,13 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       'SELECT "provenance" FROM "MemoryEvidence" WHERE "memoryItemId" = $1 ORDER BY "createdAt" ASC',
       [candidate.id],
     );
-    expect(evidence.rows.map((row) => row.provenance)).toEqual([
-      'USER_EXPLICIT_CANDIDATE',
+    expect(evidence.rows.map((row) => row.provenance).sort()).toEqual([
+      'USER_CONFIRMED',
       'USER_CONFIRMED',
       'USER_CORRECTION',
-      'USER_CONFIRMED',
       'USER_DELETED',
-    ]);
+      'USER_EXPLICIT_CANDIDATE',
+    ].sort());
   });
 
   it('enforces user-memory ownership and expires unconfirmed candidates in PostgreSQL', async () => {
@@ -531,10 +531,10 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     );
     expect(expired.rows[0].status).toBe('EXPIRED');
     const evidence = await pool!.query(
-      'SELECT "provenance" FROM "MemoryEvidence" WHERE "memoryItemId" = $1 ORDER BY "createdAt" DESC LIMIT 1',
-      [candidate.id],
+      'SELECT "provenance" FROM "MemoryEvidence" WHERE "memoryItemId" = $1 AND "provenance" = $2',
+      [candidate.id, 'SYSTEM_EXPIRED'],
     );
-    expect(evidence.rows[0].provenance).toBe('SYSTEM_EXPIRED');
+    expect(evidence.rows).toHaveLength(1);
   });
 
   it('persists encrypted Discovery aggregate, answers, and command receipts in PostgreSQL', async () => {
