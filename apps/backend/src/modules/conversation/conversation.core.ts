@@ -19,8 +19,9 @@ function canonicalize(value: unknown): unknown {
 }
 
 /**
- * Process-local turn coordinator. Its lock and default store do not coordinate
- * across workers/instances and are not durable across process restarts.
+ * Coordinates a conversation turn through a persistence-level reservation.
+ * The local lock is only an optimization; durable stores provide cross-worker
+ * command exclusion and atomic receipt/outbox completion.
  */
 @Injectable()
 export class ConversationCore {
@@ -62,74 +63,104 @@ export class ConversationCore {
         return structuredClone(previous.result);
       }
 
-      const current = await this.store.get(input.conversationId);
-      if (current && current.actorId !== input.actorId) {
-        throw new Error('CONVERSATION_ACCESS_DENIED');
-      }
-      if (current && current.status !== 'ACTIVE') {
-        throw new Error('CONVERSATION_NOT_ACTIVE');
-      }
-
-      // Discovery has its own command receipts. Other external side effects are
-      // not atomic with this store commit; durable orchestration needs an outbox.
-      const result = await handler({ conversation: current ? structuredClone(current) : null });
-      if (!result || typeof result.assistantMessage !== 'string') {
-        throw new Error('CONVERSATION_INVALID_TURN_RESULT');
-      }
-
-      const now = new Date().toISOString();
-      const userMessage: ConversationMessage = {
-        id: randomUUID(),
-        role: 'USER',
-        content: input.userMessage,
-        attachments: structuredClone(input.attachments),
-        createdAt: now,
-      };
-      const assistantMessage: ConversationMessage = {
-        id: randomUUID(),
-        role: 'ASSISTANT',
-        content: result.assistantMessage,
-        attachments: [],
-        createdAt: now,
-      };
-      const resultExpertId =
-        'expertId' in result && typeof result.expertId === 'string'
-          ? result.expertId
-          : null;
-      const currentExpertId = resultExpertId ?? input.specialistId ?? current?.specialistId ?? null;
-      const isDiscoverySpecialist = (value: string | null): value is 'discovery-male' | 'discovery-female' =>
-        value === 'discovery-male' || value === 'discovery-female';
-      const requestedDiscoverySpecialistId = isDiscoverySpecialist(input.specialistId ?? null)
-        ? input.specialistId!
-        : null;
-      const activeDiscoverySpecialistId = requestedDiscoverySpecialistId ??
-        (isDiscoverySpecialist(currentExpertId)
-          ? currentExpertId
-          : current?.activeDiscoverySpecialistId ??
-            (isDiscoverySpecialist(current?.specialistId ?? null) ? current!.specialistId : null));
-      const aggregate: ConversationAggregate = {
+      const reservation = await this.store.reserveTurn({
         conversationId: input.conversationId,
         actorId,
-        status: 'ACTIVE',
-        version: (current?.version ?? 0) + 1,
+        commandId: input.commandId,
         locale: input.locale,
-        specialistId: currentExpertId,
-        activeDiscoverySpecialistId,
-        messages: [...(current?.messages ?? []), userMessage, assistantMessage],
-        createdAt: current?.createdAt ?? now,
-        updatedAt: now,
-      };
+        fingerprint,
+        leaseMs: 300_000,
+      });
+      if (!reservation) {
+        const completed = await this.store.getReceipt<TResult>(
+          input.conversationId,
+          input.commandId,
+          actorId,
+        );
+        if (!completed || completed.fingerprint !== fingerprint) {
+          throw new Error('CONVERSATION_COMMAND_RESERVATION_STATE_INVALID');
+        }
+        return structuredClone(completed.result);
+      }
 
-      await this.store.commitTurn(
-        aggregate,
-        {
-          commandId: input.commandId,
-          fingerprint,
-          result: structuredClone(result),
-        },
-        current?.version ?? null,
-      );
-      return result;
+      try {
+        const current = await this.store.get(input.conversationId);
+        if (current && current.actorId !== input.actorId) {
+          throw new Error('CONVERSATION_ACCESS_DENIED');
+        }
+        if (current && current.status !== 'ACTIVE') {
+          throw new Error('CONVERSATION_NOT_ACTIVE');
+        }
+
+        const result = await handler({
+          conversation: current ? structuredClone(current) : null,
+        });
+        if (!result || typeof result.assistantMessage !== 'string') {
+          throw new Error('CONVERSATION_INVALID_TURN_RESULT');
+        }
+
+        const now = new Date().toISOString();
+        const userMessage: ConversationMessage = {
+          id: randomUUID(),
+          role: 'USER',
+          content: input.userMessage,
+          attachments: structuredClone(input.attachments),
+          createdAt: now,
+        };
+        const assistantMessage: ConversationMessage = {
+          id: randomUUID(),
+          role: 'ASSISTANT',
+          content: result.assistantMessage,
+          attachments: [],
+          createdAt: now,
+        };
+        const resultExpertId =
+          'expertId' in result && typeof result.expertId === 'string'
+            ? result.expertId
+            : null;
+        const currentExpertId = resultExpertId ?? input.specialistId ?? current?.specialistId ?? null;
+        const isDiscoverySpecialist = (value: string | null): value is 'discovery-male' | 'discovery-female' =>
+          value === 'discovery-male' || value === 'discovery-female';
+        const requestedDiscoverySpecialistId = isDiscoverySpecialist(input.specialistId ?? null)
+          ? input.specialistId!
+          : null;
+        const activeDiscoverySpecialistId = requestedDiscoverySpecialistId ??
+          (isDiscoverySpecialist(currentExpertId)
+            ? currentExpertId
+            : current?.activeDiscoverySpecialistId ??
+              (isDiscoverySpecialist(current?.specialistId ?? null) ? current!.specialistId : null));
+        const aggregate: ConversationAggregate = {
+          conversationId: input.conversationId,
+          actorId,
+          status: 'ACTIVE',
+          version: (current?.version ?? 0) + 1,
+          locale: input.locale,
+          specialistId: currentExpertId,
+          activeDiscoverySpecialistId,
+          messages: [...(current?.messages ?? []), userMessage, assistantMessage],
+          createdAt: current?.createdAt ?? now,
+          updatedAt: now,
+        };
+
+        await this.store.commitTurn(
+          aggregate,
+          {
+            commandId: input.commandId,
+            fingerprint,
+            result: structuredClone(result),
+          },
+          current?.version ?? null,
+          reservation.token,
+        );
+        return result;
+      } catch (error) {
+        await this.store.releaseTurn(
+          input.conversationId,
+          input.commandId,
+          reservation.token,
+        ).catch(() => undefined);
+        throw error;
+      }
     });
   }
 
