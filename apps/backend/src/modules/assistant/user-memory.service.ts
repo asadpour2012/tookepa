@@ -28,6 +28,7 @@ export interface UserMemoryItemView {
 type Query<T> = {
   first(): Promise<T | undefined>;
   all(): Promise<T[]>;
+  forUpdate(): Query<T>;
   update(data: Record<string, unknown>): Promise<unknown>;
 };
 
@@ -151,13 +152,17 @@ export class UserMemoryService {
   async confirm(userId: string, itemId: string): Promise<UserMemoryItemView> {
     this.assertEnabled();
     await this.expireDueItems(userId);
-    const row = await this.ownedItem(userId, itemId);
-    if (row.status !== 'CANDIDATE') throw new Error('USER_MEMORY_ITEM_NOT_CONFIRMABLE');
-    const now = new Date();
-    const expiresAt = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
-    await this.client().transaction(async (rawTx) => {
+    this.encryption.assertConfigured();
+    return this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
-      await database.UserMemoryItem.where({ id: itemId, userId }).update({
+      const row = await database.UserMemoryItem.where({ id: itemId, userId }).forUpdate().first();
+      if (!row || row.status === 'DELETED' || row.status === 'EXPIRED' || row.status === 'REJECTED') {
+        throw new Error('USER_MEMORY_ITEM_NOT_FOUND');
+      }
+      if (row.status !== 'CANDIDATE') throw new Error('USER_MEMORY_ITEM_NOT_CONFIRMABLE');
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
+      await database.UserMemoryItem.where({ id: itemId, userId, status: 'CANDIDATE' }).update({
         status: 'CONFIRMED',
         confirmedAt: now,
         expiresAt,
@@ -170,13 +175,13 @@ export class UserMemoryService {
         sourceTimestamp: now,
         createdAt: now,
       });
-    });
-    return this.toView(userId, {
-      ...row,
-      status: 'CONFIRMED',
-      confirmedAt: now,
-      expiresAt,
-      updatedAt: now,
+      return this.toView(userId, {
+        ...row,
+        status: 'CONFIRMED',
+        confirmedAt: now,
+        expiresAt,
+        updatedAt: now,
+      });
     });
   }
 
@@ -188,24 +193,28 @@ export class UserMemoryService {
   ): Promise<UserMemoryItemView> {
     this.assertEnabled();
     await this.expireDueItems(userId);
-    const row = await this.ownedItem(userId, itemId);
-    if (row.status !== 'CANDIDATE' && row.status !== 'CONFIRMED') {
-      throw new Error('USER_MEMORY_ITEM_NOT_CORRECTABLE');
-    }
-    this.validateInput(row.category as UserMemoryCategory, content, locale);
     this.encryption.assertConfigured();
-    const now = new Date();
-    const encrypted = this.encryption.encrypt(content.trim(), this.aad(userId, itemId));
 
-    await this.client().transaction(async (rawTx) => {
+    return this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
+      const row = await database.UserMemoryItem.where({ id: itemId, userId }).forUpdate().first();
+      if (!row || row.status === 'DELETED' || row.status === 'EXPIRED' || row.status === 'REJECTED') {
+        throw new Error('USER_MEMORY_ITEM_NOT_FOUND');
+      }
+      if (row.status !== 'CANDIDATE' && row.status !== 'CONFIRMED') {
+        throw new Error('USER_MEMORY_ITEM_NOT_CORRECTABLE');
+      }
+      this.validateInput(row.category as UserMemoryCategory, content, locale);
+      const now = new Date();
+      const expiresAt = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+      const encrypted = this.encryption.encrypt(content.trim(), this.aad(userId, itemId));
       await database.UserMemoryItem.where({ id: itemId, userId }).update({
         encryptedContent: encrypted.ciphertext,
         encryptionKeyVersion: encrypted.keyVersion,
         status: 'CANDIDATE',
         confidence: null,
         confirmedAt: null,
-        expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+        expiresAt,
         updatedAt: now,
       });
       await database.MemoryEvidence.create({
@@ -215,31 +224,28 @@ export class UserMemoryService {
         sourceTimestamp: now,
         createdAt: now,
       });
-    });
-
-    return this.toView(userId, {
-      ...row,
-      encryptedContent: encrypted.ciphertext,
-      encryptionKeyVersion: encrypted.keyVersion,
-      status: 'CANDIDATE',
-      confirmedAt: null,
-      expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
-      updatedAt: now,
+      return this.toView(userId, {
+        ...row,
+        encryptedContent: encrypted.ciphertext,
+        encryptionKeyVersion: encrypted.keyVersion,
+        status: 'CANDIDATE',
+        confirmedAt: null,
+        expiresAt,
+        updatedAt: now,
+      });
     });
   }
 
   async deleteAll(userId: string): Promise<number> {
     this.assertEnabled();
     this.encryption.assertConfigured();
-    const rows = await this.client().orm.public.UserMemoryItem.where({ userId }).all();
-    const active = rows.filter((row) =>
-      row.status !== 'DELETED' && row.status !== 'EXPIRED' && row.status !== 'REJECTED',
-    );
-    if (active.length === 0) return 0;
-
-    const now = new Date();
-    await this.client().transaction(async (rawTx) => {
+    return this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
+      const rows = await database.UserMemoryItem.where({ userId }).forUpdate().all();
+      const active = rows.filter((row) =>
+        row.status !== 'DELETED' && row.status !== 'EXPIRED' && row.status !== 'REJECTED',
+      );
+      const now = new Date();
       for (const row of active) {
         const encrypted = this.encryption.encrypt('', this.aad(userId, row.id));
         await database.UserMemoryItem.where({ id: row.id, userId }).update({
@@ -258,8 +264,8 @@ export class UserMemoryService {
           createdAt: now,
         });
       }
+      return active.length;
     });
-    return active.length;
   }
 
   async reject(userId: string, itemId: string): Promise<void> {
@@ -312,27 +318,28 @@ export class UserMemoryService {
       row.expiresAt &&
       new Date(row.expiresAt).getTime() <= now.getTime(),
     );
+    let terminalized = 0;
     for (const row of expired) {
-      await this.terminalize(userId, row.id, 'EXPIRED');
+      if (await this.terminalize(userId, row.id, 'EXPIRED')) terminalized += 1;
     }
-    return expired.length;
+    return terminalized;
   }
 
   private async terminalize(
     userId: string,
     itemId: string,
     status: 'REJECTED' | 'DELETED' | 'EXPIRED',
-  ): Promise<void> {
+  ): Promise<boolean> {
     this.assertEnabled();
-    const row = await this.ownedItem(userId, itemId);
-    if (row.status === 'DELETED' || row.status === 'EXPIRED' || row.status === 'REJECTED') {
-      return;
-    }
     this.encryption.assertConfigured();
-    const now = new Date();
-    const encrypted = this.encryption.encrypt('', this.aad(userId, itemId));
-    await this.client().transaction(async (rawTx) => {
+    return this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
+      const row = await database.UserMemoryItem.where({ id: itemId, userId }).forUpdate().first();
+      if (!row || row.status === 'DELETED' || row.status === 'EXPIRED' || row.status === 'REJECTED') {
+        return false;
+      }
+      const now = new Date();
+      const encrypted = this.encryption.encrypt('', this.aad(userId, itemId));
       await database.UserMemoryItem.where({ id: itemId, userId }).update({
         encryptedContent: encrypted.ciphertext,
         encryptionKeyVersion: encrypted.keyVersion,
@@ -352,17 +359,8 @@ export class UserMemoryService {
         sourceTimestamp: now,
         createdAt: now,
       });
+      return true;
     });
-  }
-
-  private async ownedItem(userId: string, itemId: string): Promise<Record<string, any>> {
-    const row = await this.client().orm.public.UserMemoryItem
-      .where({ id: itemId, userId })
-      .first();
-    if (!row || row.status === 'DELETED' || row.status === 'EXPIRED' || row.status === 'REJECTED') {
-      throw new Error('USER_MEMORY_ITEM_NOT_FOUND');
-    }
-    return row;
   }
 
   private validateInput(
