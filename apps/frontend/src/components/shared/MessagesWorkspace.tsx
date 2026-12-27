@@ -708,6 +708,10 @@ export function MessagesWorkspace() {
       await audio.play();
     } catch {
       if (requestId === speechRequestRef.current) {
+        speechAudioRef.current?.pause();
+        speechAudioRef.current = null;
+        if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+        speechUrlRef.current = null;
         setSpeakingMessageId(null);
         setError(copy.speechUnavailable);
       }
