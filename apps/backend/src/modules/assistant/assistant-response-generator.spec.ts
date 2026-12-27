@@ -15,7 +15,7 @@ function setup() {
     correlationId: 'correlation-1',
     estimatedCostUsd: null,
   });
-  const localModel = { isEnabled: () => false, generate: vi.fn() };
+  const localModel = { isEnabled: vi.fn().mockReturnValue(false), generate: vi.fn() };
   const generator = new AssistantResponseGenerator({ generateText } as never, localModel as never);
   const turn = {
     conversationId: 'conversation-1',
@@ -30,10 +30,47 @@ function setup() {
     engine: 'tookepa',
     generationMode: 'controlled-template',
   } as const;
-  return { generator, generateText, turn };
+  return { generator, generateText, turn, localModel };
 }
 
 describe('AssistantResponseGenerator', () => {
+  it('uses the loopback model for local processing without external consent or adult-role eligibility', async () => {
+    const { generator, generateText, turn, localModel } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: 'پاسخ محلی', model: 'ollama-test' });
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'من درباره مسیر تحصیلی خودم سؤال دارم',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: false,
+      accountEligibleForExternalAi: false,
+    });
+    expect(localModel.generate).toHaveBeenCalledOnce();
+    expect(generateText).not.toHaveBeenCalled();
+    expect(result.generationMode).toBe('local-model');
+    expect(result.aiProvider).toBe('local');
+  });
+
+  it('does not fail over from an unavailable local model to an external provider', async () => {
+    const { generator, generateText, turn, localModel } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue(null);
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'یک سؤال شخصی',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
+    });
+    expect(generateText).not.toHaveBeenCalled();
+    expect(result.generationMode).toBe('provider-unavailable');
+    expect(result.aiProvider).toBe('local');
+  });
+
   it('blocks student or unknown account roles even when consent is asserted', async () => {
     const { generator, generateText, turn } = setup();
     const result = await generator.generate({
