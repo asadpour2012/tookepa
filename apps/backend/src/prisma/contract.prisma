@@ -255,8 +255,7 @@ model ConversationMessage {
   contentCiphertext     String
   encryptionKeyVersion  String
   locale                String
-  attachments           Json                   @default(json`[]`)
-  metadata              Json                   @default(json`{}`)
+  attachmentsCiphertext String
   createdAt             DateTime               @default(now())
   deletedAt             DateTime?
   memoryEvidence        MemoryEvidence[]
