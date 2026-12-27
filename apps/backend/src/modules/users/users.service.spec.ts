@@ -14,8 +14,11 @@ function createService(user: {
   firstName: 'Ashkan',
   lastName: 'Asadpour',
 }) {
-  const first = vi.fn().mockResolvedValue(user);
-  const update = vi.fn().mockResolvedValue(undefined);
+  let currentUser = { ...user };
+  const first = vi.fn().mockImplementation(async () => ({ ...currentUser }));
+  const update = vi.fn().mockImplementation(async (patch: Partial<typeof user>) => {
+    currentUser = { ...currentUser, ...patch };
+  });
   const where = vi.fn(() => ({ first, update }));
   const prisma = {
     client: {
@@ -91,5 +94,92 @@ describe('UsersService', () => {
       }),
     ).rejects.toThrow('USER_PROFILE_INVALID_FIELDS');
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it('saves each conversational name answer immediately and asks only for the remaining field', async () => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: null,
+      lastName: null,
+    });
+
+    const firstAnswer = await service.submitIdentityAnswer(
+      'account-1',
+      'firstName',
+      '  اشکان  ',
+    );
+
+    expect(firstAnswer.accepted).toBe(true);
+    expect(firstAnswer.user.firstName).toBe('اشکان');
+    expect(firstAnswer.missingFields).toEqual(['lastName']);
+    expect(update).toHaveBeenLastCalledWith({ firstName: 'اشکان' });
+
+    const lastAnswer = await service.submitIdentityAnswer(
+      'account-1',
+      'lastName',
+      'اسدپور',
+    );
+
+    expect(lastAnswer.accepted).toBe(true);
+    expect(lastAnswer.user.lastName).toBe('اسدپور');
+    expect(lastAnswer.missingFields).toEqual([]);
+    expect(update).toHaveBeenLastCalledWith({ lastName: 'اسدپور' });
+  });
+
+  it('does not accept an answer for a field that is not currently missing first', async () => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: null,
+      lastName: null,
+    });
+
+    const result = await service.submitIdentityAnswer(
+      'account-1',
+      'lastName',
+      'Asadpour',
+    );
+
+    expect(result.accepted).toBe(false);
+    expect(result.missingFields).toEqual(['firstName', 'lastName']);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid conversational name text without writing it', async () => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: null,
+      lastName: 'Asadpour',
+    });
+
+    await expect(
+      service.submitIdentityAnswer('account-1', 'firstName', 'I need help with math'),
+    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('accepts only the one missing field when the other name is already present', async () => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: 'Ashkan',
+      lastName: null,
+    });
+
+    const result = await service.submitIdentityAnswer(
+      'account-1',
+      'lastName',
+      'Asadpour',
+    );
+
+    expect(result.accepted).toBe(true);
+    expect(result.missingFields).toEqual([]);
+    expect(update).toHaveBeenCalledWith({ lastName: 'Asadpour' });
   });
 });
