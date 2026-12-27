@@ -370,6 +370,13 @@ export class AssistantController {
     return { rejected: true };
   }
 
+  @Delete('memory')
+  async deleteAllMemory(@Req() request: AssistantRequest) {
+    const actorId = requireActor(request);
+    const deletedCount = await this.memoryOperation(() => this.memory.deleteAll(actorId));
+    return { deletedCount };
+  }
+
   @Delete('memory/:id')
   async deleteMemory(
     @Param('id') id: string,
