@@ -31,5 +31,6 @@ jobs:
       - run: node --check apps/backend/scripts/ai-provider-smoke.mjs
       - run: node --check apps/backend/scripts/ai-conversation-smoke.mjs
       - run: npm run test:identity-benchmark --workspace=apps/backend
+      - run: npm test --workspace=apps/backend -- src/modules/assistant/assistant-local-model.spec.ts src/modules/assistant/assistant-response-generator.spec.ts
       - run: npm test --workspace=apps/backend
       - run: npm run build --workspace=apps/backend
