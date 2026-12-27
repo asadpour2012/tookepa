@@ -37,6 +37,7 @@ import { AssistantResponseGenerator } from './assistant-response-generator.js';
 interface AssistantRequest {
   user?: {
     userId?: string;
+    role?: string;
   } | null;
   identityProfile?: { firstName: string | null; lastName: string | null };
 }
@@ -243,6 +244,7 @@ export class AssistantController {
                 : [],
               attachmentsCount: attachments.length,
               externalAiConsent,
+              accountEligibleForExternalAi: ['PARENT', 'SCHOOL', 'ADMIN'].includes(request.user?.role ?? ''),
             });
           }
 
