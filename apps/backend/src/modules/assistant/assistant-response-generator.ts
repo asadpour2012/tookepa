@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { AiGatewayService } from '../ai-gateway/ai-gateway.service.js';
 import type { AssistantLocale, AssistantTurn } from './assistant-routing.service.js';
 import { assessExternalAiEligibility } from './external-ai-data-policy.js';
+import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
 
 export interface AssistantResponseInput {
   turn: AssistantTurn;
@@ -36,10 +37,46 @@ const CONSENT_MESSAGES: Record<AssistantLocale, string> = {
 
 @Injectable()
 export class AssistantResponseGenerator {
-  constructor(private readonly gateway: AiGatewayService) {}
+  constructor(
+    private readonly gateway: AiGatewayService,
+    private readonly localModel: LoopbackAssistantLocalModel,
+  ) {}
 
   async generate(input: AssistantResponseInput): Promise<AssistantTurn> {
     const { turn, locale, message, recentMessages, attachmentsCount, externalAiConsent } = input;
+
+    if (this.localModel.isEnabled()) {
+      const localHistory = recentMessages.slice(-8).map((item) => ({
+        role: item.role === 'USER' ? 'user' as const : 'assistant' as const,
+        content: item.content.slice(0, 2000),
+      }));
+      const localResult = await this.localModel.generate({
+        locale,
+        systemPrompt: SYSTEM_PROMPTS[locale],
+        messages: [...localHistory, { role: 'user', content: message.slice(0, 5000) }],
+      });
+      if (!localResult) {
+        return {
+          ...turn,
+          generationMode: 'provider-unavailable',
+          aiProvider: 'local',
+          aiModel: process.env.ASSISTANT_LOCAL_MODEL?.trim() || 'unknown',
+          assistantMessage: {
+            fa: 'مدل محلی فعال است اما در دسترس نیست؛ برای حفظ حریم خصوصی، این پیام به سرویس بیرونی منتقل نشد.',
+            en: 'The local model is enabled but unavailable. To protect privacy, this message was not sent to an external provider.',
+            ar: 'النموذج المحلي مفعّل لكنه غير متاح. حفاظاً على الخصوصية، لم تُرسل الرسالة إلى مزوّد خارجي.',
+            zh: '本地模型已启用但当前不可用。为保护隐私，此消息未转发给外部服务商。',
+          }[locale],
+        };
+      }
+      return {
+        ...turn,
+        assistantMessage: localResult.text,
+        generationMode: 'local-model',
+        aiProvider: 'local',
+        aiModel: localResult.model,
+      };
+    }
     if (!input.accountEligibleForExternalAi) {
       return { ...turn, generationMode: 'policy-fallback', assistantMessage: POLICY_MESSAGES[locale] };
     }
