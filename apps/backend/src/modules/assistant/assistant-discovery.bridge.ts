@@ -26,24 +26,28 @@ const GREETINGS: Record<DiscoveryLocale, string[]> = {
 };
 
 const PAUSE: Record<DiscoveryLocale, string[]> = {
-  fa: ['توقف', 'مکث', 'فعلاً متوقف کن'],
-  en: ['pause', 'stop for now'],
-  ar: ['إيقاف مؤقت', 'توقف مؤقت'],
-  zh: ['暂停', '先暂停'],
+  fa: [
+    'توقف', 'مکث', 'فعلاً متوقف کن', 'فعلا مکث کنیم',
+    'می‌خواهم مکث کنم', 'میخوام مکث کنم', 'فعلاً ادامه نده',
+    'فعلا نمیخوام ادامه بدم', 'بذار بعداً ادامه بدیم',
+  ],
+  en: ['pause', 'stop for now', 'let us pause', "let's pause", 'i need a break', 'pause this conversation'],
+  ar: ['إيقاف مؤقت', 'توقف مؤقت', 'أريد استراحة', 'لنوقف المحادثة مؤقتاً'],
+  zh: ['暂停', '先暂停', '我们暂停一下', '我想休息一下'],
 };
 
 const RESUME: Record<DiscoveryLocale, string[]> = {
-  fa: ['ادامه', 'ادامه بده', 'از سر بگیر'],
-  en: ['resume', 'continue', 'go on'],
-  ar: ['استئناف', 'تابع'],
-  zh: ['继续', '恢复'],
+  fa: ['ادامه', 'ادامه بده', 'از سر بگیر', 'حالا ادامه بدیم', 'آماده‌ام ادامه بدم', 'می‌خوام ادامه بدیم'],
+  en: ['resume', 'continue', 'go on', "let's continue", 'i am ready to continue', 'continue the conversation'],
+  ar: ['استئناف', 'تابع', 'لنواصل الآن', 'أنا مستعد للمتابعة'],
+  zh: ['继续', '恢复', '我们继续吧', '我准备好继续了'],
 };
 
 const CANCEL: Record<DiscoveryLocale, string[]> = {
-  fa: ['لغو گفت‌وگو', 'لغو جلسه'],
-  en: ['cancel conversation', 'cancel session'],
-  ar: ['إلغاء المحادثة', 'إلغاء الجلسة'],
-  zh: ['取消对话', '取消会话'],
+  fa: ['لغو گفت‌وگو', 'لغو جلسه', 'گفت‌وگو را تمام کن', 'جلسه را لغو کن'],
+  en: ['cancel conversation', 'cancel session', 'end this conversation', 'end this session'],
+  ar: ['إلغاء المحادثة', 'إلغاء الجلسة', 'إنهاء المحادثة'],
+  zh: ['取消对话', '取消会话', '结束这次对话'],
 };
 
 const MESSAGES: Record<DiscoveryLocale, {
