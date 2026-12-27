@@ -23,6 +23,8 @@ describe('IdentitySemanticAnalyzer', () => {
     ['谢谢', 'thanks'],
     ['谢谢你', 'thanks'],
     ['من دانش‌آموز هستم', 'unrelated'],
+    ['I am an engineer', 'unrelated'],
+    ['أنا مهندس', 'unrelated'],
     ['I am a student', 'unrelated'],
   ] as const)('classifies "%s" as %s', (value, intent) => {
     expect(analyzer.analyze(value, 'firstName').intent).toBe(intent);

@@ -136,7 +136,7 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
       'و', 'که', 'توی', 'در', 'برای', 'اسم', 'نام', 'من', 'همان', 'همونیه',
       'پروفایلمه', 'بعداً', 'بعدا', 'رو', 'را', 'است', 'هست', 'هستم', 'ام',
       'my', 'name', 'is', 'the', 'same', 'profile', 'in', 'on', 'for', 'and',
-      'but', 'because', 'later', 'thanks', 'thank', 'you',
+      'but', 'because', 'later', 'thanks', 'thank', 'you',\n      'engineer', 'doctor', 'teacher', 'student', 'manager', 'designer', 'developer',\n      'lawyer', 'nurse', 'accountant', 'consultant', 'researcher', 'programmer',\n      'artist', 'driver', 'مهندس', 'طبيب', 'معلم', 'طالب', 'مدير', 'ممرض',\n      'محاسب', 'محامي', 'مصمم', 'مطور', 'باحث', 'فنان', 'سائق',
       'لك', 'في', 'من', 'هذا', 'اسم', 'الاسم', 'هو', 'هي', 'على',
     ]);
     const hanCharacters = value.match(/\p{Script=Han}/gu) ?? [];
@@ -194,7 +194,7 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
       /^(خوبم|خوب هستم|حالم خوبه|خوبم ممنون|خوبم متشکرم|چطوری|چه خبر|احوال پرسی)$/u,
       /^(?:ممنونم?|مرسی|سپاس|متشکرم) .+$/u,
       /^(?:hello|hi|hey|thanks|thank you) .+$/iu,
-      /^(i am|i'm) (a )?(student|teacher|doctor|engineer|fine|good)$/u,
+      /^(i am|i'm) (?:(?:a|an) )?(student|teacher|doctor|engineer|manager|designer|developer|lawyer|nurse|accountant|consultant|researcher|programmer|artist|driver|fine|good)$/iu,\n      /^(أنا|انا) (طالب|طالبة|مهندس|مهندسة|طبيب|طبيبة|معلم|معلمة|مدير|مديرة|ممرض|ممرضة|محاسب|محاسبة|محامي|محامية)$/u,
       /^(i work as|i study|i live in) .+$/u,
       /^(أنا|انا) (طالب|طالبة|بخير|بخير الحمد لله)$/u,
       /^(我是一名|我是)学生$/u,
