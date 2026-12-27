@@ -37,6 +37,7 @@ function createController() {
   const consentGrant = vi.fn().mockResolvedValue(true);
   const consentRevoke = vi.fn().mockResolvedValue(true);
   const knowledge = { search: vi.fn().mockResolvedValue([]) };
+  const speech = { synthesize: vi.fn().mockResolvedValue({ buffer: Buffer.from([1, 2, 3]), mimeType: 'audio/mpeg' }) };
   const memory = {
     getContextIfEnabled: vi.fn().mockResolvedValue([{ category: 'INTEREST', content: 'astronomy' }]),
     list: vi.fn().mockResolvedValue([]),
@@ -61,13 +62,29 @@ function createController() {
     { recordTurnGrant: consentGrant, recordRevocation: consentRevoke } as never,
     memory as never,
     knowledge as never,
+    speech as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory, knowledge };
+  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory, knowledge, speech };
 }
 
 const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
 
 describe('AssistantController', () => {
+  it('returns synthesized audio only through the authenticated speech endpoint', async () => {
+    const { controller, speech } = createController();
+    const result = await controller.speechResponse({ text: 'سلام', locale: 'fa' }, authenticated);
+    expect(speech.synthesize).toHaveBeenCalledWith('سلام', 'fa');
+    expect(result).toBeTruthy();
+    expect(result).toHaveProperty('options.type', 'audio/mpeg');
+  });
+
+  it('does not claim speech is available when the local TTS service is disabled', async () => {
+    const { controller, speech } = createController();
+    speech.synthesize.mockResolvedValue(null);
+    await expect(controller.speechResponse({ text: 'Hello', locale: 'en' }, authenticated))
+      .rejects.toThrow('ASSISTANT_TTS_NOT_ENABLED');
+  });
+
   it('does not decrypt expert knowledge unless the loopback model is enabled', async () => {
     const { controller, knowledge } = createController();
     const previous = process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
