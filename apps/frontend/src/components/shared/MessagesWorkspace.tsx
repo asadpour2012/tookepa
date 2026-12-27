@@ -111,7 +111,7 @@ const COPY = {
     temporary: 'گفتگوها در همین مرورگر ذخیره می‌شوند.',
     collapse: 'جمع کردن پنل گفتگو',
     expand: 'باز کردن پنل گفتگو',
-    externalAiConsent: 'می‌پذیرم پیام متنی غیرحساس برای پاسخ‌گویی به ارائه‌دهنده بیرونی هوش مصنوعی ارسال شود. اطلاعات هویتی، حساس، مربوط به افراد زیر ۱۸ سال و پیوست‌ها نباید ارسال شوند.',
+    externalAiConsent: 'با ارسال پیام فعلی و بخش محدودی از پیام‌های مرتبط اخیر همین گفت‌وگو به ارائه‌دهنده بیرونی هوش مصنوعی موافقم. این مسیر فقط برای متن‌های غیرحساسِ واجد شرایط است؛ اطلاعات هویتی، حساس، مربوط به افراد زیر ۱۸ سال یا پیوست‌ها را وارد نکن.',
   },
   en: {
 
@@ -156,7 +156,7 @@ const COPY = {
     temporary: 'Conversations are saved in this browser.',
     collapse: 'Collapse chat panel',
     expand: 'Expand chat panel',
-    externalAiConsent: 'I consent to sending eligible non-sensitive text to an external AI provider. Do not include identifying, sensitive, under-18-related information, or attachments.',
+    externalAiConsent: 'I consent to sending this message and a limited amount of relevant recent chat text to an external AI provider. This route is only for eligible non-sensitive text; do not include identifying, sensitive, under-18-related information, or attachments.',
   },
   ar: {
 
@@ -201,7 +201,7 @@ const COPY = {
     temporary: 'يتم حفظ المحادثات في هذا المتصفح.',
     collapse: 'طي لوحة المحادثات',
     expand: 'فتح لوحة المحادثات',
-    externalAiConsent: 'أوافق على إرسال النصوص غير الحساسة المؤهلة إلى مزوّد ذكاء اصطناعي خارجي. يُرجى عدم تضمين معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً أو مرفقات.',
+    externalAiConsent: 'أوافق على إرسال هذه الرسالة ومقدار محدود من النصوص الحديثة ذات الصلة من المحادثة إلى مزوّد ذكاء اصطناعي خارجي. هذا المسار مخصص للنصوص المؤهلة غير الحساسة فقط؛ يُرجى عدم تضمين معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً أو مرفقات.',
   },
   zh: {
 
@@ -246,7 +246,7 @@ const COPY = {
     temporary: '对话记录保存在当前浏览器中。',
     collapse: '收起聊天面板',
     expand: '展开聊天面板',
-    externalAiConsent: '我同意将符合条件的非敏感文本发送给外部 AI 服务商。请勿包含身份信息、敏感信息、未满 18 岁者的信息或附件。',
+    externalAiConsent: '我同意将当前消息及少量相关的近期对话文本发送给外部 AI 服务商。此路径仅适用于符合条件的非敏感文本；请勿包含身份信息、敏感信息、未满 18 岁者的信息或附件。',
   },
 } as const;
 
