@@ -164,6 +164,7 @@ export class IdentityContextEvaluator {
     if (Object.keys(fields).length > 1 && !(['firstName', 'lastName'] as IdentityField[]).every((field) => missingFields.includes(field))) {
       return null;
     }
+    if (!this.hasAccountOwnerEvidence(answer, fields)) return null;
 
     return {
       intent: 'identity_answer',
@@ -178,6 +179,23 @@ export class IdentityContextEvaluator {
     };
   }
 
+
+
+  private hasAccountOwnerEvidence(
+    answer: string,
+    fields: Partial<Record<IdentityField, string>>,
+  ): boolean {
+    const normalized = answer.normalize('NFC').trim().replace(/[.!؟?،,؛;]+$/gu, '');
+    const firstName = fields.firstName;
+    const lastName = fields.lastName;
+    const plainNameReplies = [
+      [firstName, lastName].filter(Boolean).join(' '),
+      [lastName, firstName].filter(Boolean).join(' '),
+    ].filter(Boolean);
+    if (plainNameReplies.includes(normalized)) return true;
+
+    return /(?:من|اسمم|نامم|اسم من|نام من|خودم|هستم|همونم|همانم|my name|i am|i'm|i go by|i'm the same|اسمي|أنا|انا|我叫|我的名字|我是)/iu.test(answer);
+  }
 
   private extractConversationalSelfName(value: string): string | null {
     const match = value.match(/^([\p{L}\p{M}‌-]{2,40}?)\s+(?:هستم|ام)$/u);
