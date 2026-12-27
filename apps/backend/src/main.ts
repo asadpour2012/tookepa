@@ -1,10 +1,17 @@
 import { NestFactory } from '@nestjs/core';
+import { json, urlencoded } from 'express';
 import { AppModule, ObserveInstrument } from './app.module.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
+    bodyParser: false,
   });
+
+  // Bounded JSON/form payloads allow administrator-supplied knowledge text
+  // while keeping request memory use capped.
+  app.use(json({ limit: '3mb' }));
+  app.use(urlencoded({ extended: true, limit: '3mb' }));
 
   // CORS — برای اتصال فرانت (localhost:3001) به بک‌اند (localhost:3000)
   // در production، دامنه واقعی (tookepa.ir) جایگزین می‌شود
