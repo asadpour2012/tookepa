@@ -186,7 +186,7 @@ export class IdentityContextEvaluator {
     answer: string,
     turns: IdentityConversationTurn[],
   ): string | null {
-    const match = answer.match(/(?:من\s+همون|من همان|همان|همون)\s+([\p{L}\p{M}‌-]{2,40})(?:م|\s+هستم)?(?:\s+که\s+(?:قبلاً|قبلا|پیشتر|previously|before).*)?$/iu);
+    const match = answer.match(/(?:من\s+همون|من همان|همان|همون)\s+([\p{L}\p{M}‌-]{2,40}?)(?:م|\s+هستم)?(?:\s+که\s+(?:قبلاً|قبلا|پیشتر|previously|before).*)?$/iu);
     if (!match?.[1]) return null;
     const candidate = match[1];
     if (!this.analyzer.isStoredName(candidate, 'firstName')) return null;
