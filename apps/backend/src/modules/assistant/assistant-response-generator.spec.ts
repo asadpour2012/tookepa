@@ -76,6 +76,70 @@ describe('AssistantResponseGenerator', () => {
     expect(generateText).not.toHaveBeenCalled();
   });
 
+  it('uses approved expert knowledge only in the local model context with source attribution', async () => {
+    const { generator, localModel, generateText, turn } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: 'پاسخ مستند', model: 'ollama-test' });
+
+    await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'برای برنامه‌ریزی شغلی از کجا شروع کنم؟',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: false,
+      accountEligibleForExternalAi: false,
+      knowledgeContext: [{
+        documentId: 'knowledge-1',
+        title: 'راهنمای مسیر شغلی',
+        sourceTitle: 'تیم محتوای توکپا',
+        sourceUri: 'https://example.org/career',
+        sourceVersion: '2026.1',
+        version: 1,
+        locator: 'chunk:1',
+        content: 'ابتدا علایق و توانمندی‌ها را شناسایی کنید.',
+        score: 4,
+      }],
+    });
+
+    const prompt = localModel.generate.mock.calls[0][0].systemPrompt;
+    expect(prompt).toContain('راهنمای مسیر شغلی');
+    expect(prompt).toContain('2026.1');
+    expect(prompt).toContain('chunk:1');
+    expect(prompt).toContain('ابتدا علایق');
+    expect(prompt).toContain('cite the source title and version');
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
+  it('never sends internal expert knowledge to an external provider', async () => {
+    const { generator, generateText, turn, localModel } = setup();
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'فتوسنتز چیست؟',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
+      knowledgeContext: [{
+        documentId: 'knowledge-secret',
+        title: 'Internal source title',
+        sourceTitle: 'Tookepa internal',
+        sourceUri: null,
+        sourceVersion: null,
+        version: 1,
+        locator: 'chunk:1',
+        content: 'Confidential expert content.',
+        score: 2,
+      }],
+    });
+    expect(generateText).toHaveBeenCalledOnce();
+    expect(JSON.stringify(generateText.mock.calls[0][0].messages)).not.toContain('Confidential expert content.');
+    expect(JSON.stringify(generateText.mock.calls[0][0].messages)).not.toContain('Internal source title');
+    expect(localModel.generate).not.toHaveBeenCalled();
+    expect(result.generationMode).toBe('provider');
+  });
+
   it('does not fail over from an unavailable local model to an external provider', async () => {
     const { generator, generateText, turn, localModel } = setup();
     localModel.isEnabled.mockReturnValue(true);
