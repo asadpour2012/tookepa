@@ -111,6 +111,33 @@ describe('AssistantDiscoveryBridge', () => {
     expect(execute.mock.calls[0][0].event.type).toBe('PAUSE');
   });
 
+  it('recognizes a natural Persian pause request', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    await bridge.execute({ ...input, message: 'میخوام مکث کنم' }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('PAUSE');
+  });
+
+  it('recognizes a natural Persian resume request', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'PAUSED' },
+    });
+    await bridge.execute({ ...input, message: 'آماده‌ام ادامه بدم' }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('RESUME');
+  });
+
+  it('recognizes an explicit natural cancel request', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    await bridge.execute({ ...input, message: 'گفت‌وگو را تمام کن' }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('CANCEL');
+  });
+
   it('does not resume a paused session from arbitrary free text', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S4', status: 'PAUSED' },
