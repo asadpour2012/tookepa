@@ -141,7 +141,7 @@ describe('Conversation and Discovery transaction coordination', () => {
     const result = await conversation.executeTurn(input, handler);
 
     expect(result.assistantMessage).toContain('به توکپا خوش آمدی');
-    expect(handler).toHaveBeenCalledTimes(2);
+    expect(handler).toHaveBeenCalledOnce();
     expect(execute).toHaveBeenCalledOnce();
     expect((await conversationStore.get(input.conversationId))?.version).toBe(1);
     expect(sessions.get(input.conversationId)?.state.stage).toBe('S0');
