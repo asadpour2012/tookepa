@@ -68,3 +68,41 @@ describe('OpenAiCompatibleProvider', () => {
     warn.mockRestore();
   });
 });
+
+describe('OpenAiCompatibleProvider task approvals', () => {
+  it('exposes only independently approved tasks and configured locales', () => {
+    const provider = new OpenAiCompatibleProvider('avalai', {
+      ...config,
+      textCapabilityApproved: false,
+      assistantCapabilityApproved: true,
+      discoveryCapabilityApproved: false,
+      conversationLocales: ['fa', 'en'],
+    }, 1000);
+    expect(provider.capabilities.approvedTasks).toEqual(['assistant.respond']);
+    expect(provider.capabilities.locales).toEqual(['fa', 'en']);
+    expect(provider.capabilities.approved).toBe(true);
+  });
+
+  it('does not infer Discovery approval from Assistant approval', () => {
+    const provider = new OpenAiCompatibleProvider('avalai', {
+      ...config,
+      textCapabilityApproved: false,
+      assistantCapabilityApproved: true,
+      discoveryCapabilityApproved: false,
+      conversationLocales: ['fa'],
+    }, 1000);
+    expect(provider.capabilities.approvedTasks).not.toContain('discovery.respond');
+  });
+
+  it('keeps an unapproved provider unavailable', () => {
+    const provider = new OpenAiCompatibleProvider('avalai', {
+      ...config,
+      textCapabilityApproved: false,
+      assistantCapabilityApproved: false,
+      discoveryCapabilityApproved: false,
+      conversationLocales: [],
+    }, 1000);
+    expect(provider.capabilities.approved).toBe(false);
+    expect(provider.capabilities.approvedTasks).toEqual([]);
+  });
+});
