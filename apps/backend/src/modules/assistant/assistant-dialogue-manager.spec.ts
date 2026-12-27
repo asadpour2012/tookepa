@@ -31,7 +31,7 @@ describe('AssistantDialogueManager Discovery response wording', () => {
       true,
       'از توضیحت ممنونم؛ به نظر می‌رسد طراحی و حل مسئله برایت مهم است. چه فعالیت‌هایی واقعاً برایت جذاب هستند؟',
     );
-    await expect(manager.generateDiscoveryResponse(input)).resolves.toContain(input.canonicalNextPrompt);
+    await expect(manager.generateDiscoveryResponse(input)).resolves.toMatchObject({ text: expect.stringContaining(input.canonicalNextPrompt), model: 'test-local' });
   });
 
   it('rejects a generated response that changes or omits the canonical next question', async () => {

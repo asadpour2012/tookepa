@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { AssistantLocale, AssistantExpertId } from './assistant-routing.service.js';
 import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
+import type { AssistantLocalModelResult } from './assistant-local-model.js';
 
 export type AssistantDiscoveryIntent =
   | 'PROCESS_QUESTION'
@@ -115,7 +116,7 @@ export class AssistantDialogueManager {
     userMessage: string;
     canonicalNextPrompt: string;
     recentAnswers: Array<{ questionId: string; status: string; value?: string | string[] }>;
-  }): Promise<string | null> {
+  }): Promise<AssistantLocalModelResult | null> {
     const canonicalPrompt = input.canonicalNextPrompt.trim();
     if (!this.localModel.isEnabled() || !canonicalPrompt || canonicalPrompt.length > 1200) {
       return null;
@@ -158,6 +159,6 @@ export class AssistantDialogueManager {
     if (!generated || generated.length > 2400 || !generated.includes(canonicalPrompt)) {
       return null;
     }
-    return generated;
+    return result ? { text: generated, model: result.model } : null;
   }
 }

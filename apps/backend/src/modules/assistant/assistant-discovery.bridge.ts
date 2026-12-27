@@ -214,7 +214,7 @@ export class AssistantDiscoveryBridge {
             questionId, status, value,
           })),
         });
-        if (naturalResponse) result = { ...result, assistantMessage: naturalResponse };
+        if (naturalResponse) result = { ...result, assistantMessage: naturalResponse.text };
       }
 
       const firstName = input.accountFirstName?.trim();
@@ -343,7 +343,10 @@ export class AssistantDiscoveryBridge {
       return {
         ...baseTurn,
         route: 'DISCOVERY',
-        assistantMessage: naturalResponse ?? result.assistantMessage,
+        assistantMessage: naturalResponse?.text ?? result.assistantMessage,
+        ...(naturalResponse
+          ? { generationMode: 'local-model' as const, aiProvider: 'local' as const, aiModel: naturalResponse.model }
+          : {}),
       };
     }
 
