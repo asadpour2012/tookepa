@@ -14,6 +14,7 @@ export interface AssistantDiscoveryTurnInput {
   actorId: string;
   locale: DiscoveryLocale;
   message: string;
+  accountFirstName?: string | null;
 }
 
 const GREETINGS: Record<DiscoveryLocale, string[]> = {
@@ -136,7 +137,17 @@ export class AssistantDiscoveryBridge {
         ), input.locale);
       }
 
-      return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
+      const firstName = input.accountFirstName?.trim();
+      const assistantMessage = firstName
+        ? input.locale === 'fa'
+          ? `سلام ${firstName}، ${result.assistantMessage}`
+          : input.locale === 'en'
+            ? `Hi ${firstName}, ${result.assistantMessage}`
+            : input.locale === 'ar'
+              ? `مرحباً ${firstName}، ${result.assistantMessage}`
+              : `${firstName}，${result.assistantMessage}`
+        : result.assistantMessage;
+      return { ...baseTurn, route: 'DISCOVERY', assistantMessage };
     }
 
     if (existing.state.respondentId !== input.actorId) {
