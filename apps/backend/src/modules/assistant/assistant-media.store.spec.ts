@@ -113,6 +113,23 @@ describe('AssistantMediaStore ownership, encryption, and capabilities', () => {
     await expect(readFile(join(directory, `${uploaded.id}.json`))).rejects.toThrow();
   });
 
+  it('purges expired encrypted content and orphaned ciphertext files', async () => {
+    const store = createStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    const metadataPath = join(directory, `${uploaded.id}.json`);
+    const metadata = JSON.parse(await readFile(metadataPath, 'utf8')) as { expiresAt: number };
+    metadata.expiresAt = Date.now() - 1;
+    await writeFile(metadataPath, JSON.stringify(metadata));
+    await expect(store.pruneExpired()).resolves.toBe(1);
+    await expect(readFile(join(directory, `${uploaded.id}.enc`))).rejects.toThrow();
+    await expect(readFile(metadataPath)).rejects.toThrow();
+
+    const orphanId = '123e4567-e89b-42d3-a456-426614174000';
+    await writeFile(join(directory, `${orphanId}.enc`), 'ciphertext');
+    await expect(store.pruneExpired()).resolves.toBe(1);
+    await expect(readFile(join(directory, `${orphanId}.enc`))).rejects.toThrow();
+  });
+
   it('allows revocation even when the encryption key is unavailable', async () => {
     const store = createStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
