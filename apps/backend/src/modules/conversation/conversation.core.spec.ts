@@ -149,6 +149,45 @@ describe('ConversationCore', () => {
     expect(await store.getReceipt(input.conversationId, input.commandId)).toBeNull();
   });
 
+  it('uses the store reservation to serialize different core instances', async () => {
+    const store = new InMemoryConversationStore();
+    const firstCore = new ConversationCore(store);
+    const secondCore = new ConversationCore(store);
+    const input = {
+      conversationId: 'shared-conversation',
+      commandId: 'command-1',
+      actorId: 'actor-1',
+      locale: 'fa',
+      userMessage: 'سلام',
+      attachments: [],
+      specialistId: 'general',
+    };
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const firstHandler = vi.fn(async () => {
+      await gate;
+      return { conversationId: input.conversationId, assistantMessage: 'first' };
+    });
+    const secondHandler = vi.fn(async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'second',
+    }));
+
+    const first = firstCore.executeTurn(input, firstHandler);
+    await Promise.resolve();
+    await expect(secondCore.executeTurn({
+      ...input,
+      commandId: 'command-2',
+      userMessage: 'پیام دوم',
+    }, secondHandler)).rejects.toThrow('CONVERSATION_COMMAND_IN_PROGRESS');
+    expect(secondHandler).not.toHaveBeenCalled();
+    release();
+    await first;
+    const replay = await secondCore.executeTurn(input, firstHandler);
+    expect(replay.assistantMessage).toBe('first');
+    expect(firstHandler).toHaveBeenCalledOnce();
+  });
+
   it('serializes concurrent commands for the same conversation', async () => {
     const { core, store, input } = setup();
     let release!: () => void;
