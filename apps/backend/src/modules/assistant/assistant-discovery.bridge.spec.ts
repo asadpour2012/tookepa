@@ -96,6 +96,20 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('دوست داری');
   });
 
+  it.each([
+    ['fa', 'چرا این سؤال را می‌پرسی'],
+    ['en', 'Why are you asking this question?'],
+    ['ar', 'لماذا تسأل هذا السؤال؟'],
+    ['zh', '为什么问这个问题？'],
+  ] as const)('answers a process clarification in %s without consuming the current question', async (locale, message) => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    const result = await bridge.execute({ ...input, locale, message }, baseTurn);
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage.length).toBeGreaterThan(30);
+  });
+
   it('records free text as an answer only at an answer stage', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
