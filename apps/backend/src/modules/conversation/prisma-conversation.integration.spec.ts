@@ -445,6 +445,98 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     expect(Object.keys(events.rows[0])).not.toContain('message');
   });
 
+  it('persists encrypted user memory with explicit confirmation, correction and deletion', async () => {
+    process.env.USER_MEMORY_ENABLED = 'true';
+    const memory = createMemoryService();
+    const actorId = await createOwner();
+
+    const candidate = await memory.createCandidate(
+      actorId,
+      'INTEREST',
+      'I enjoy astronomy.',
+      'en',
+    );
+    expect(candidate.status).toBe('CANDIDATE');
+    await expect(memory.getConfirmedContext(actorId)).resolves.toEqual([]);
+
+    const rawCandidate = await pool!.query(
+      'SELECT "encryptedContent", "status" FROM "UserMemoryItem" WHERE "id" = $1',
+      [candidate.id],
+    );
+    expect(rawCandidate.rows[0].encryptedContent).not.toContain('astronomy');
+    expect(rawCandidate.rows[0].status).toBe('CANDIDATE');
+
+    await memory.confirm(actorId, candidate.id);
+    await expect(memory.getConfirmedContext(actorId)).resolves.toEqual([
+      { category: 'INTEREST', content: 'I enjoy astronomy.' },
+    ]);
+
+    const corrected = await memory.correct(
+      actorId,
+      candidate.id,
+      'I enjoy astronomy and robotics.',
+      'en',
+    );
+    expect(corrected.status).toBe('CANDIDATE');
+    await expect(memory.getConfirmedContext(actorId)).resolves.toEqual([]);
+    await memory.confirm(actorId, candidate.id);
+    await expect(memory.getConfirmedContext(actorId)).resolves.toEqual([
+      { category: 'INTEREST', content: 'I enjoy astronomy and robotics.' },
+    ]);
+
+    await expect(memory.deleteAll(actorId)).resolves.toBe(1);
+    await expect(memory.getConfirmedContext(actorId)).resolves.toEqual([]);
+    const deleted = await pool!.query(
+      'SELECT "encryptedContent", "status" FROM "UserMemoryItem" WHERE "id" = $1',
+      [candidate.id],
+    );
+    expect(deleted.rows[0].status).toBe('DELETED');
+    expect(deleted.rows[0].encryptedContent).not.toContain('astronomy');
+    const evidence = await pool!.query(
+      'SELECT "provenance" FROM "MemoryEvidence" WHERE "memoryItemId" = $1 ORDER BY "createdAt" ASC',
+      [candidate.id],
+    );
+    expect(evidence.rows.map((row) => row.provenance)).toEqual([
+      'USER_EXPLICIT_CANDIDATE',
+      'USER_CONFIRMED',
+      'USER_CORRECTION',
+      'USER_CONFIRMED',
+      'USER_DELETED',
+    ]);
+  });
+
+  it('enforces user-memory ownership and expires unconfirmed candidates in PostgreSQL', async () => {
+    process.env.USER_MEMORY_ENABLED = 'true';
+    const memory = createMemoryService();
+    const actorId = await createOwner();
+    const otherActorId = await createOwner();
+    const candidate = await memory.createCandidate(
+      actorId,
+      'GOAL',
+      'I want to learn drawing.',
+      'en',
+    );
+
+    await expect(memory.confirm(otherActorId, candidate.id))
+      .rejects.toThrow('USER_MEMORY_ITEM_NOT_FOUND');
+    await pool!.query(
+      'UPDATE "UserMemoryItem" SET "expiresAt" = NOW() - INTERVAL \'1 second\' WHERE "id" = $1',
+      [candidate.id],
+    );
+    await expect(memory.expireDueItems(actorId)).resolves.toBe(1);
+    await expect(memory.list(actorId)).resolves.toEqual([]);
+    const expired = await pool!.query(
+      'SELECT "status" FROM "UserMemoryItem" WHERE "id" = $1',
+      [candidate.id],
+    );
+    expect(expired.rows[0].status).toBe('EXPIRED');
+    const evidence = await pool!.query(
+      'SELECT "provenance" FROM "MemoryEvidence" WHERE "memoryItemId" = $1 ORDER BY "createdAt" DESC LIMIT 1',
+      [candidate.id],
+    );
+    expect(evidence.rows[0].provenance).toBe('SYSTEM_EXPIRED');
+  });
+
   it('persists encrypted Discovery aggregate, answers, and command receipts in PostgreSQL', async () => {
     const discoveryStore = createDiscoveryStore();
     const actorId = await createOwner();
