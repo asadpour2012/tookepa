@@ -117,6 +117,7 @@ describe('UserMemoryService', () => {
     expect(corrected.confirmedAt).toBeNull();
     expect(tables.MemoryEvidence.map((item) => item.provenance)).toEqual([
       'USER_EXPLICIT_CANDIDATE',
+      'USER_CONFIRMED',
       'USER_CORRECTION',
     ]);
   });
@@ -137,6 +138,7 @@ describe('UserMemoryService', () => {
     await service.reject('user-1', candidate.id);
 
     expect(tables.UserMemoryItem[0].status).toBe('REJECTED');
+    expect(tables.MemoryEvidence.at(-1).provenance).toBe('USER_REJECTED');
     expect(await service.list('user-1')).toEqual([]);
     const plaintext = new ConversationEncryptionService().decrypt(
       tables.UserMemoryItem[0].encryptedContent,
@@ -154,6 +156,7 @@ describe('UserMemoryService', () => {
     await service.delete('user-1', candidate.id);
     expect(tables.UserMemoryItem[0].status).toBe('DELETED');
     expect(tables.UserMemoryItem[0].deletedAt).toBeInstanceOf(Date);
+    expect(tables.MemoryEvidence.at(-1).provenance).toBe('USER_DELETED');
   });
 
   it('expires candidates after their retention deadline', async () => {
@@ -164,6 +167,7 @@ describe('UserMemoryService', () => {
 
     await expect(service.expireDueItems('user-1')).resolves.toBe(1);
     expect(tables.UserMemoryItem[0].status).toBe('EXPIRED');
+    expect(tables.MemoryEvidence.at(-1).provenance).toBe('SYSTEM_EXPIRED');
     await expect(service.confirm('user-1', candidate.id)).rejects.toThrow('USER_MEMORY_ITEM_NOT_FOUND');
   });
 });
