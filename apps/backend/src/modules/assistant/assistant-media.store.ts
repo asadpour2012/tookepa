@@ -25,6 +25,33 @@ interface StoredMetadata extends StoredAssistantAttachment {
 const MAX_FILE_SIZE = 12 * 1024 * 1024;
 const DEFAULT_ATTACHMENT_TTL_MS = 24 * 60 * 60 * 1000;
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+
+function hasExpectedSignature(buffer: Buffer, mimeType: string): boolean {
+  const starts = (...bytes: number[]) => bytes.every((value, index) => buffer[index] === value);
+  switch (mimeType) {
+    case 'image/jpeg': return starts(0xff, 0xd8, 0xff);
+    case 'image/png': return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+    case 'image/webp': return buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+    case 'application/pdf': return buffer.toString('ascii', 0, 5) === '%PDF-';
+    case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+    case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+      return starts(0x50, 0x4b, 0x03, 0x04);
+    case 'audio/webm': return starts(0x1a, 0x45, 0xdf, 0xa3);
+    case 'audio/ogg': return buffer.toString('ascii', 0, 4) === 'OggS';
+    case 'audio/mp4': return buffer.length >= 8 && buffer.toString('ascii', 4, 8) === 'ftyp';
+    case 'audio/mpeg':
+      return buffer.toString('ascii', 0, 3) === 'ID3' ||
+        (buffer.length >= 2 && buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0);
+    case 'audio/wav':
+    case 'audio/x-wav':
+      return buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WAVE';
+    case 'text/plain':
+    case 'text/csv':
+      return !buffer.includes(0);
+    default: return false;
+  }
+}
+
 const MIME_EXTENSIONS: Record<string, string> = {
   'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp',
   'application/pdf': '.pdf', 'text/plain': '.txt', 'text/csv': '.csv',
@@ -48,6 +75,9 @@ export class AssistantMediaStore {
     if (file.size > MAX_FILE_SIZE) throw new BadRequestException('ASSISTANT_FILE_TOO_LARGE');
     const extension = MIME_EXTENSIONS[file.mimetype];
     if (!extension) throw new BadRequestException('ASSISTANT_FILE_TYPE_NOT_ALLOWED');
+    if (!hasExpectedSignature(file.buffer, file.mimetype)) {
+      throw new BadRequestException('ASSISTANT_FILE_SIGNATURE_INVALID');
+    }
 
     const id = randomUUID();
     const accessToken = randomBytes(32).toString('base64url');
@@ -55,12 +85,18 @@ export class AssistantMediaStore {
     const rawName = basename(file.originalname || 'attachment');
     const name = rawName.replace(/[^\p{L}\p{N}._ -]/gu, '_').slice(0, 120) || `attachment${extension}`;
     const kind: AssistantAttachmentKind = file.mimetype.startsWith('audio/') ? 'audio' : file.mimetype.startsWith('image/') ? 'image' : 'file';
-    const encrypted = this.encryption.encrypt(file.buffer.toString('base64'), this.aad(ownerId, conversationId, id));
-    const metadata: StoredMetadata = {
+    const metadataBase = {
       id, name, mimeType: file.mimetype, size: file.size, kind,
       url: `/assistant/attachments/${id}`, extension, ownerId, conversationId, accessTokenHash,
-      encryptionKeyVersion: encrypted.keyVersion,
       expiresAt: Date.now() + DEFAULT_ATTACHMENT_TTL_MS,
+    };
+    const encrypted = this.encryption.encrypt(
+      file.buffer.toString('base64'),
+      this.aad(metadataBase),
+    );
+    const metadata: StoredMetadata = {
+      ...metadataBase,
+      encryptionKeyVersion: encrypted.keyVersion,
     };
     const dataPath = join(this.directory, `${id}.enc`);
     const metadataPath = join(this.directory, `${id}.json`);
@@ -86,7 +122,7 @@ export class AssistantMediaStore {
       const ciphertext = await readFile(join(this.directory, `${id}.enc`), 'utf8');
       const encoded = this.encryption.decrypt(
         ciphertext,
-        this.aad(metadata.ownerId, metadata.conversationId, metadata.id),
+        this.aad(metadata),
         metadata.encryptionKeyVersion,
       );
       const buffer = Buffer.from(encoded, 'base64');
@@ -129,7 +165,11 @@ export class AssistantMediaStore {
       (ownerId !== undefined && metadata.ownerId !== ownerId) ||
       !Number.isSafeInteger(metadata.expiresAt) || metadata.expiresAt <= Date.now() ||
       !/^[a-f0-9]{64}$/.test(metadata.accessTokenHash) ||
-      !Object.values(MIME_EXTENSIONS).includes(metadata.extension) ||
+      MIME_EXTENSIONS[metadata.mimeType] !== metadata.extension ||
+      !Number.isSafeInteger(metadata.size) || metadata.size < 1 || metadata.size > MAX_FILE_SIZE ||
+      typeof metadata.name !== 'string' || !metadata.name || metadata.name.length > 120 ||
+      metadata.url !== `/assistant/attachments/${id}` ||
+      metadata.kind !== (metadata.mimeType.startsWith('audio/') ? 'audio' : metadata.mimeType.startsWith('image/') ? 'image' : 'file') ||
       typeof metadata.encryptionKeyVersion !== 'string' || !metadata.encryptionKeyVersion
     ) throw new Error('INVALID_METADATA');
     const suppliedHash = createHash('sha256').update(accessToken).digest();
@@ -138,8 +178,19 @@ export class AssistantMediaStore {
     return metadata;
   }
 
-  private aad(ownerId: string, conversationId: string, id: string): string {
-    return `assistant-attachment:${ownerId}:${conversationId}:${id}:content`;
+  private aad(metadata: Pick<StoredMetadata,
+    'ownerId' | 'conversationId' | 'id' | 'name' | 'mimeType' | 'size' | 'kind' | 'extension'
+  >): string {
+    return `assistant-attachment:${JSON.stringify({
+      ownerId: metadata.ownerId,
+      conversationId: metadata.conversationId,
+      id: metadata.id,
+      name: metadata.name,
+      mimeType: metadata.mimeType,
+      size: metadata.size,
+      kind: metadata.kind,
+      extension: metadata.extension,
+    })}`;
   }
 
   private toPublicAttachment(metadata: StoredMetadata): StoredAssistantAttachment {
