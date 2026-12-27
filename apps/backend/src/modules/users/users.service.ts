@@ -16,6 +16,8 @@ export interface UserProfile {
 export interface IdentityStatus {
   complete: boolean;
   missingFields: Array<'firstName' | 'lastName'>;
+  firstName: string | null;
+  lastName: string | null;
 }
 
 @Injectable()
@@ -54,6 +56,8 @@ export class UsersService {
     return {
       complete: missingFields.length === 0,
       missingFields,
+      firstName: user.firstName,
+      lastName: user.lastName,
     };
   }
 
