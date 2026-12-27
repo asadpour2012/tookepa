@@ -25,6 +25,59 @@ function setup() {
 }
 
 describe('ConversationCore', () => {
+  it('renews the reservation while a handler is still running', async () => {
+    const { core, store, input } = setup();
+    const renew = vi.spyOn(store, 'renewTurn').mockResolvedValue();
+    let release!: () => void;
+    let markStarted!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    vi.useFakeTimers();
+    try {
+      const pending = core.executeTurn(input, async () => {
+        markStarted();
+        await gate;
+        return { conversationId: input.conversationId, assistantMessage: 'completed after heartbeat' };
+      });
+      await started;
+      await vi.advanceTimersByTimeAsync(100_000);
+      expect(renew).toHaveBeenCalledWith(
+        input.conversationId,
+        input.commandId,
+        expect.any(String),
+        300_000,
+      );
+      release();
+      await expect(pending).resolves.toMatchObject({ assistantMessage: 'completed after heartbeat' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('fails closed if a reservation heartbeat is lost during generation', async () => {
+    const { core, store, input } = setup();
+    vi.spyOn(store, 'renewTurn').mockRejectedValue(new Error('DATABASE_UNAVAILABLE'));
+    let release!: () => void;
+    let markStarted!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    vi.useFakeTimers();
+    try {
+      const pending = core.executeTurn(input, async () => {
+        markStarted();
+        await gate;
+        return { conversationId: input.conversationId, assistantMessage: 'must not commit' };
+      });
+      await started;
+      await vi.advanceTimersByTimeAsync(100_000);
+      release();
+      await expect(pending).rejects.toThrow('CONVERSATION_COMMAND_RESERVATION_LOST');
+      expect(await store.get(input.conversationId)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('executes a turn and commits both messages with a receipt', async () => {
     const { core, store, input, handler } = setup();
     const result = await core.executeTurn(input, handler);
