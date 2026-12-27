@@ -1,5 +1,4 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import { IdentitySemanticAnalyzer } from './identity-semantic-analyzer.js';
 import type { IdentitySemanticClassifier } from './identity-semantic-analyzer.js';
 import {
   IDENTITY_LOCAL_MODEL,
