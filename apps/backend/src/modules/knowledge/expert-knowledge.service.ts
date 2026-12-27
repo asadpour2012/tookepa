@@ -252,6 +252,7 @@ export class ExpertKnowledgeService {
         .first();
       if (!row) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_FOUND');
       if (row.status === 'ARCHIVED') throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_ARCHIVED');
+      if (row.status === 'REVOKED') return;
       const now = new Date();
       await database.ExpertKnowledgeDocument.where({ id: documentId }).update({
         status: 'REVOKED',
