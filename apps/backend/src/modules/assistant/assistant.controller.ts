@@ -171,17 +171,18 @@ export class AssistantController {
 
     // Identity and account completeness are checked before attachment resolution,
     // conversation persistence, specialist routing, or any assistant dispatch.
-    const attachments = await Promise.all(
-      (attachmentIds as string[]).map(async (id) => {
-        const stored = await this.media.get(
+    const resolvedAttachments = await Promise.all(
+      (attachmentIds as string[]).map(async (id) =>
+        this.media.get(
           id,
           (attachmentTokens as Record<string, string>)[id],
           actorId,
           conversationId,
-        );
-        return stored.attachment;
-      }),
+        ),
+      ),
     );
+    const attachments = resolvedAttachments.map((stored) => stored.attachment);
+    const attachmentPaths = resolvedAttachments.map((stored) => stored.path);
 
     if (!message.trim() && attachments.length === 0) {
       throw new BadRequestException('ASSISTANT_MESSAGE_REQUIRED');
@@ -230,6 +231,19 @@ export class AssistantController {
             },
           );
 
+          if (routed.route === 'DISCOVERY' && attachments.length > 0) {
+            return {
+              ...routed,
+              generationMode: 'policy-fallback',
+              assistantMessage: {
+                fa: 'پردازش پیوست در مسیر شناخت فردی هنوز فعال نیست؛ فایل به کارشناس ارسال یا تحلیل نشد.',
+                en: 'Attachments are not yet supported in the discovery flow; the file was not sent to or analyzed by the specialist.',
+                ar: 'المرفقات غير مدعومة حالياً في مسار اكتشاف الذات؛ لم يُرسل الملف إلى الخبير ولم يتم تحليله.',
+                zh: '个人探索流程暂不支持附件；文件未发送给专家，也未进行分析。',
+              }[locale as AssistantLocale],
+            };
+          }
+
           if (routed.route === 'DISCOVERY') {
             return this.discoveryBridge.execute(
               {
@@ -264,6 +278,8 @@ export class AssistantController {
                 ? conversation.messages.slice(-8).map(({ role, content }) => ({ role, content }))
                 : [],
               attachmentsCount: attachments.length,
+              attachments,
+              attachmentPaths,
               externalAiConsent: effectiveExternalAiConsent,
               consentAuditAvailable,
               accountEligibleForExternalAi,
