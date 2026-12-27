@@ -65,7 +65,7 @@ export class UsersService {
     return typeof value === 'string' &&
       value.trim().length > 0 &&
       value.trim().length <= 80 &&
-      !/[\\u0000-\\u001f\\u007f]/u.test(value);
+      !/[\u0000-\u001f\u007f]/u.test(value);
   }
 
   async submitIdentityAnswer(
