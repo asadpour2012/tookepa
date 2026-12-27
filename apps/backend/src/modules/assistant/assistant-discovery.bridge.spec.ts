@@ -188,6 +188,45 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('لطفاً مشخص کن');
   });
 
+  it.each([
+    ['fa', 'میخوام مکث کنم'],
+    ['en', "let's pause"],
+    ['ar', 'أريد استراحة'],
+    ['zh', '我们暂停一下'],
+  ] as const)('recognizes pause requests in %s', async (locale, message) => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    await bridge.execute({ ...input, locale, message }, baseTurn);
+    expect(execute.mock.calls[0][0].event.type).toBe('PAUSE');
+  });
+
+  it.each([
+    ['fa', 'آماده‌ام ادامه بدم'],
+    ['en', 'i am ready to continue'],
+    ['ar', 'أنا مستعد للمتابعة'],
+    ['zh', '我准备好继续了'],
+  ] as const)('recognizes resume requests in %s', async (locale, message) => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'PAUSED' },
+    });
+    await bridge.execute({ ...input, locale, message }, baseTurn);
+    expect(execute.mock.calls[0][0].event.type).toBe('RESUME');
+  });
+
+  it.each([
+    ['fa', 'گفت‌وگو را تمام کن'],
+    ['en', 'end this conversation'],
+    ['ar', 'إنهاء المحادثة'],
+    ['zh', '结束这次对话'],
+  ] as const)('recognizes cancel requests in %s', async (locale, message) => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    await bridge.execute({ ...input, locale, message }, baseTurn);
+    expect(execute.mock.calls[0][0].event.type).toBe('CANCEL');
+  });
+
   it('rejects a session owned by another actor', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'another-actor', stage: 'S4', status: 'ACTIVE' },
