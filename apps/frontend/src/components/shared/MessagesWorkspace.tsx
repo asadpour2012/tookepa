@@ -1019,7 +1019,7 @@ export function MessagesWorkspace() {
                     <button
                       key={attachment.id}
                       type="button"
-                      onClick={() => void openAttachment(attachment, thread.conversationId ?? '')}
+                      onClick={() => void openAttachment(attachment, activeThread.conversationId ?? '')
                       className="tk-inbox__attachment"
                     >
                       {attachment.name}
