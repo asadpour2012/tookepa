@@ -1,42 +1,87 @@
-# Identity Semantic Understanding & Validation
+# Identity Context-Aware Semantic Evaluation
 
-Status: Implemented local privacy-preserving baseline; model-backed semantic adapter remains a future gated extension.
+Status: Context-aware local evaluator implemented; optional loopback-only model adapter is available but disabled by default. Not a legal identity verification system.
 
-## Purpose
+## Goal and architecture
 
-Identity-First collection must remain inside the ordinary assistant conversation. The backend interprets the response in the context of the field it requested, extracts only account-owner identity fields, validates the result, and persists only accepted values.
+Identity-First collection remains inside the ordinary chat composer. The backend interprets the current answer against the currently requested field and a bounded set of recent conversation turns. The evaluator is a logical backend component, not a separate process:
 
-## Processing stages
+1. **Context input:** locale, requested field, fields still missing, current answer, and at most eight recent user/assistant turns.
+2. **Subject resolution:** distinguish the authenticated account owner speaking about themself from a child, relative, friend, client, or other third party.
+3. **Semantic interpretation:** identify direct self-introduction, correction, conversational prefixes, contextual reference, deferral, unrelated response, and ambiguity.
+4. **Optional local inference:** when explicitly enabled, an Ollama-compatible model may suggest a structured interpretation through a loopback-only HTTP endpoint.
+5. **Evidence and confidence gate:** model suggestions are untrusted. A suggestion must identify the account owner, provide exact evidence copied from the current answer, use a high-confidence result, and return candidate names that pass the existing Unicode name-shape validator.
+6. **Persistence gate:** the authenticated JWT subject remains the only account key. Backend re-reads current profile state, writes only currently missing fields, and never overwrites an existing name.
+7. **Abstention:** third-party, deferred, contradictory, unsupported, or ambiguous responses are not stored. The normal chat asks for clarification.
 
-1. Normalize Unicode and common Persian/Arabic character variants.
-2. Interpret the response intent: identity answer, greeting, thanks, acknowledgement, unrelated statement, or ambiguous response.
-3. Extract explicitly introduced first/last names where the user supplies them in one conversational answer.
-4. Validate extracted values against the account name shape contract.
-5. Apply a server-side acceptance policy. Only high-confidence identity answers are persisted.
-6. Ask for clarification through the normal chat composer when the answer is not accepted.
+The client-supplied recent turns are contextual hints, not an authorization source. The backend sanitizes them (last eight turns, bounded content length); they cannot set an account ID or override the JWT subject.
 
-## Privacy and provider boundary
+## Local model boundary
 
-First and last names are sensitive personal data. The current AI Gateway blocks `sensitive` and `restricted` classifications, and its provider approvals are limited to the Report task. Therefore this implementation intentionally performs identity interpretation locally and does not transmit the answer, profile, or conversation to AvalAI, GapGPT, or another external provider.
+The optional adapter is `LoopbackIdentityLocalModel` and is intentionally disabled unless all of the following are true:
 
-The analyzer is exposed as a provider-independent backend service. A future model adapter may be added only after a separate privacy/security review establishes a lawful, approved processing path (for example, an approved local model). Provider output must remain an untrusted suggestion; backend policy and validation retain final authority. No provider, Gateway, or external data-sharing permission is enabled by this change.
+- `IDENTITY_LOCAL_MODEL_ENABLED=true`
+- `IDENTITY_LOCAL_MODEL` contains an installed local model name.
+- `IDENTITY_LOCAL_MODEL_BASE_URL` resolves to the literal loopback address `127.0.0.1` or `::1` (default: `http://127.0.0.1:11434`).
+- The local service exposes the Ollama-compatible `/api/chat` endpoint.
 
-## Persistence and ownership guarantees
+Optional timeout:
+- `IDENTITY_LOCAL_MODEL_TIMEOUT_MS` (default 12000; bounded to 1000–15000 ms).
 
-- The authenticated JWT subject is the only account identifier used for reads and writes.
-- Client-supplied user IDs are not accepted.
-- The answer is interpreted against the currently missing field.
-- Explicit full-name extraction may fill both fields only when both are currently missing.
-- Existing profile fields are never overwritten by extraction.
-- Invalid, ambiguous, unrelated, greeting, acknowledgement, and thanks responses do not write to the database.
-- Stored conversational text is reported as incomplete so the ordinary chat can request a corrected value.
-- The profile editing endpoint uses the same semantic checks for plain name values.
-- No Prisma schema, migration, database, or API route change is required.
+No AvalAI, GapGPT, AI Gateway, public URL, DNS hostname, or other remote provider is used by this adapter. It has no remote fallback. If the local model is disabled, unavailable, times out, returns invalid JSON, or proposes unsupported evidence, the evaluator uses its conservative local contextual rules and otherwise abstains. No model is bundled or installed by this change; local runtime/model availability must be verified in the target environment before enabling it.
 
-## Multilingual evaluation coverage
+The adapter does not log prompts, answers, conversation turns, candidate names, or model output.
 
-Regression tests cover Persian, English, Arabic, and Chinese greetings, thanks, acknowledgements, unrelated statements, plain names, explicit self-introductions, paired names, malformed values, and names that overlap with conversational vocabulary.
+## Supported conversational cases
 
-## Known limitation
+The regression suite includes:
 
-This is a deterministic, local semantic baseline, not a general-purpose language model. It handles covered intents and explicit name patterns, but cannot guarantee interpretation of every novel sentence or verify a person's legal identity. Unrecognized or ambiguous responses fail closed. Expand the evaluation corpus before widening acceptance; do not describe the current analyzer as an LLM or as proof of identity.
+- A greeting/thanks prefix followed by a self-introduction (for example: “سلام، ممنون. اشکان هستم”).
+- Explicit corrections (for example: “اسمم رو اشتباه نوشتی؛ اشکان هستم”).
+- A first-person reference to a previously supplied name, accepted only when recent turns show the identity prompt and the same user-provided name.
+- Third-party references (for example: “برای پسرم می‌پرسم، اسمش اشکانه”) rejected as account identity.
+- Deferrals (for example: “فامیلیم رو بعداً می‌گم”) treated as incomplete.
+- References to unavailable profile data (for example: “اسم من همونیه که توی پروفایلمه”) treated as ambiguous.
+- Persian, English, Arabic, and Chinese samples, including plain names and self-introductions.
+
+This corpus is a regression baseline, not a representative population benchmark. Add colloquial, dialectal, mixed-language, negation, pronoun, correction, and adversarial examples before widening acceptance.
+
+## Output contract
+
+The internal evaluation result records:
+
+- `intent`: identity answer, greeting, thanks, acknowledgement, unrelated, or ambiguous;
+- `subjectOwner`: account owner, third party, or unknown;
+- `fields`: candidate first/last name values;
+- `confidence`: high, medium, or low;
+- `evidence`: exact spans from the current answer;
+- `usedContext`: whether recent turns contributed;
+- `abstain`: whether the evaluator declines to accept the answer.
+
+The model cannot write to the database. Backend acceptance requires all of: `intent=identity_answer`, `subjectOwner=account_owner`, `confidence=high`, `abstain=false`, a valid candidate for the expected missing field, and a still-missing field at persistence time. Full-name extraction can fill both fields only when both remain missing.
+
+## Evaluation and quality gates
+
+The evaluator test corpus calculates precision, recall, and false-acceptance rate. The current regression threshold is zero false acceptance on the included negative cases and precision 1.0 on this small fixed corpus. Recall is measured so that conservative abstention remains visible rather than being hidden by a passing test count.
+
+These figures describe only the checked-in synthetic cases. They are not production accuracy claims, model calibration, legal identity verification, or evidence that every natural-language phrasing is understood. Before production enablement, expand the multilingual corpus and report at least:
+- precision and recall by locale and intent;
+- false-acceptance rate for third-party and ambiguous answers;
+- false-rejection rate for colloquial self-introductions and corrections;
+- confidence calibration and abstention rate;
+- adversarial/prompt-injection robustness for untrusted context and model output.
+
+Do not lower the persistence threshold merely to increase recall.
+
+## Privacy and persistence guarantees
+
+- No identity answer or conversation context is sent to AvalAI, GapGPT, or another external provider.
+- The optional model endpoint is loopback-only and disabled by default.
+- JWT subject is the only account identifier used for reads and writes.
+- Client-supplied user IDs are rejected.
+- Context turns cannot establish account ownership by themselves.
+- Existing profile fields are never overwritten.
+- Invalid, ambiguous, third-party, greeting-only, acknowledgement-only, thanks-only, or deferred responses do not write to the database.
+- Assistant dispatch remains blocked until identity is complete.
+- The normal chat composer remains the only identity collection UI; no modal or standalone form is introduced.
+- No Prisma contract, schema, migration, database, dependency, public route, or Provider approval is changed by this implementation.
