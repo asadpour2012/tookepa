@@ -29,13 +29,19 @@ function createController() {
   });
   const mediaSave = vi.fn();
   const mediaRevoke = vi.fn();
+  const generate = vi.fn(async ({ turn }: { turn: any }) => ({
+    ...turn,
+    generationMode: 'consent-required',
+    assistantMessage: 'consent required',
+  }));
   const controller = new AssistantController(
     { route } as never,
     { get: mediaGet, save: mediaSave, revoke: mediaRevoke } as never,
     { executeTurn } as never,
     { execute: vi.fn() } as never,
+    { generate } as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke };
+  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate };
 }
 
 const authenticated = { user: { userId: 'account-1' } };
@@ -163,6 +169,42 @@ describe('AssistantController', () => {
       conversationId: 'conversation-2',
       actorId: 'forged-user',
     }, authenticated)).rejects.toThrow('ASSISTANT_UNKNOWN_REQUEST_FIELD');
+    expect(executeTurn).not.toHaveBeenCalled();
+  });
+
+  it('requires explicit external AI consent before general messages can use a provider', async () => {
+    const { controller, generate } = createController();
+    const result = await controller.chat(
+      { message: 'What is photosynthesis?', conversationId: 'consent-required' },
+      authenticated,
+    );
+    expect(generate).toHaveBeenCalledWith(expect.objectContaining({
+      externalAiConsent: false,
+      message: 'What is photosynthesis?',
+    }));
+    expect(result.generationMode).toBe('consent-required');
+  });
+
+  it('passes explicit consent to the response generator and fingerprints it in the turn', async () => {
+    const { controller, generate, executeTurn } = createController();
+    await controller.chat(
+      { message: 'Explain photosynthesis', conversationId: 'consented', externalAiConsent: true },
+      authenticated,
+    );
+    expect(generate).toHaveBeenCalledWith(expect.objectContaining({
+      externalAiConsent: true,
+      message: 'Explain photosynthesis',
+    }));
+    expect(executeTurn.mock.calls[0][0].metadata).toEqual({ externalAiConsent: true });
+  });
+
+  it('rejects non-boolean external AI consent values', async () => {
+    const { controller, generate, executeTurn } = createController();
+    await expect(controller.chat(
+      { message: 'Hello', conversationId: 'invalid-consent', externalAiConsent: 'yes' },
+      authenticated,
+    )).rejects.toThrow('ASSISTANT_EXTERNAL_AI_CONSENT_INVALID');
+    expect(generate).not.toHaveBeenCalled();
     expect(executeTurn).not.toHaveBeenCalled();
   });
 
