@@ -44,7 +44,7 @@ function createController() {
   return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate };
 }
 
-const authenticated = { user: { userId: 'account-1' } };
+const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
 
 describe('AssistantController', () => {
   it('uses the authenticated JWT identity as the conversation actor', async () => {
