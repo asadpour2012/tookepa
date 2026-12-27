@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b8c4117b4d085e4e80a9699e823077e79774b5a7594593780c66de0072f8b31a'>;
+  StorageHashBase<'289c0c09b6ea6cfcddc2b95d3c1ac1781b0cf890ed67dd12c5628b65fd4c1dbc'>;
 export type ExecutionHash =
   ExecutionHashBase<'14d2b9ed281dd9a9f2a3ce4a91477fcddcfeaaa59362ca5126188e2ce6a8f1bf'>;
 export type ProfileHash =
@@ -754,6 +754,8 @@ export namespace Models {
     language: FieldOutputTypes['public']['ExpertKnowledgeDocument']['language'];
     license: FieldOutputTypes['public']['ExpertKnowledgeDocument']['license'];
     minimumRole: FieldOutputTypes['public']['ExpertKnowledgeDocument']['minimumRole'];
+    revokedAt: FieldOutputTypes['public']['ExpertKnowledgeDocument']['revokedAt'];
+    revokedById: FieldOutputTypes['public']['ExpertKnowledgeDocument']['revokedById'];
     sourceAccessedAt: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceAccessedAt'];
     sourceKey: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceKey'];
     sourceTitle: FieldOutputTypes['public']['ExpertKnowledgeDocument']['sourceTitle'];
@@ -771,7 +773,8 @@ export namespace Models {
     approver: public_User | null;
     chunks: public_ExpertKnowledgeChunk[];
     creator: public_User;
-    readonly [RelationKeys]?: 'approver' | 'chunks' | 'creator';
+    revoker: public_User | null;
+    readonly [RelationKeys]?: 'approver' | 'chunks' | 'creator' | 'revoker';
   };
   export type public_Invite = {
     createdAt: FieldOutputTypes['public']['Invite']['createdAt'];
@@ -893,6 +896,7 @@ export namespace Models {
     discoverySubjectSessions: public_DiscoverySession[];
     knowledgeDocumentsApproved: public_ExpertKnowledgeDocument[];
     knowledgeDocumentsCreated: public_ExpertKnowledgeDocument[];
+    knowledgeDocumentsRevoked: public_ExpertKnowledgeDocument[];
     memoryItems: public_UserMemoryItem[];
     reports: public_Report[];
     subscriptions: public_Subscription[];
@@ -909,6 +913,7 @@ export namespace Models {
       | 'discoverySubjectSessions'
       | 'knowledgeDocumentsApproved'
       | 'knowledgeDocumentsCreated'
+      | 'knowledgeDocumentsRevoked'
       | 'memoryItems'
       | 'reports'
       | 'subscriptions'
@@ -2332,6 +2337,19 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly revokedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly revokedById: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly sourceAccessedAt: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
@@ -2451,6 +2469,12 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'ExpertKnowledgeDocument_revokedById_idx_ab374353';
+                  readonly prefix: 'ExpertKnowledgeDocument_revokedById_idx';
+                  readonly columns: readonly ['revokedById'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'ExpertKnowledgeDocument_status_specialistId_idx_13073b77';
                   readonly prefix: 'ExpertKnowledgeDocument_status_specialistId_idx';
                   readonly columns: readonly ['status', 'specialistId'];
@@ -2481,6 +2505,18 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'ExpertKnowledgeDocument';
                     readonly columns: readonly ['createdById'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ExpertKnowledgeDocument';
+                    readonly columns: readonly ['revokedById'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
@@ -4813,6 +4849,18 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly revokedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly revokedById: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly sourceAccessedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -4916,6 +4964,15 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly revoker: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['revokedById'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'ExpertKnowledgeDocument';
@@ -4930,6 +4987,8 @@ type ContractBase = Omit<
                 readonly language: { readonly column: 'language' };
                 readonly license: { readonly column: 'license' };
                 readonly minimumRole: { readonly column: 'minimumRole' };
+                readonly revokedAt: { readonly column: 'revokedAt' };
+                readonly revokedById: { readonly column: 'revokedById' };
                 readonly sourceAccessedAt: { readonly column: 'sourceAccessedAt' };
                 readonly sourceKey: { readonly column: 'sourceKey' };
                 readonly sourceTitle: { readonly column: 'sourceTitle' };
@@ -5685,6 +5744,17 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['createdById'];
+                };
+              };
+              readonly knowledgeDocumentsRevoked: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ExpertKnowledgeDocument';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['revokedById'];
                 };
               };
               readonly memoryItems: {
