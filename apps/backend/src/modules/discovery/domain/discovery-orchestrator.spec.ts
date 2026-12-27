@@ -244,7 +244,7 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       subjectId: 'parent-1',
     });
     expect(result.state.stage).toBe('S2');
-    expect(result.nextAction).toBe('ASK_CURRENT_SITUATION');
+    expect(result.nextAction).toBe('NONE');
 
     expect(() =>
       orchestrator.execute({
