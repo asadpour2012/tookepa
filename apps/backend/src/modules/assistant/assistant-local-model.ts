@@ -4,7 +4,7 @@ import type { AssistantLocale } from './assistant-routing.service.js';
 export interface AssistantLocalModelRequest {
   locale: AssistantLocale;
   systemPrompt: string;
-  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  messages: Array<{ role: 'user' | 'assistant'; content: string; images?: string[] }>;
 }
 
 export interface AssistantLocalModelResult {
