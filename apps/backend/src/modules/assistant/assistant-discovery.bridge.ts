@@ -316,7 +316,7 @@ export class AssistantDiscoveryBridge {
 
     const current = this.sessions.get(input.conversationId);
     if (current?.state.stage === 'S1' || ['S3', 'S4', 'S5', 'S6'].includes(current?.state.stage ?? '')) {
-      const localIntent = await this.resolveLocalDialogueIntent(input);
+      const localIntent = await this.dialogue.resolveDiscoveryIntent({ locale: input.locale, message: input.message });
       if (localIntent === 'PROCESS_QUESTION') {
         return { ...baseTurn, route: 'DISCOVERY', assistantMessage: PROCESS_QUESTION_ANSWERS[input.locale] };
       }
