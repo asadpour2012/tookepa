@@ -362,6 +362,31 @@ describe('AssistantRoutingService', () => {
     expect(resumed.expertId).toBe('discovery-female');
   });
 
+  it('honors an explicitly selected Discovery specialist over the suspended specialist', async () => {
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({ text: '{"route":"DISCOVERY"}', model: 'local-test' }),
+    };
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
+      'I want to explore my strengths.',
+      'en',
+      'conversation-explicit-specialist-switch',
+      'discovery-male',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+        ],
+      },
+    );
+
+    expect(routed.route).toBe('DISCOVERY');
+    expect(routed.expertId).toBe('discovery-male');
+  });
+
   it('requires a specialist choice when the local model routes to Discovery without an active specialist', async () => {
     const localModel = {
       isEnabled: () => true,
