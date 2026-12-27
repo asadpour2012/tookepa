@@ -47,6 +47,8 @@ describe('AssistantMediaStore ownership, encryption, and capabilities', () => {
     expect(encrypted).toMatch(/^v1\.v1\./);
     expect(metadata.encryptionKeyVersion).toBe('v1');
     expect(metadata.accessTokenHash).not.toBe(uploaded.accessToken);
+    expect(metadata).not.toHaveProperty('name');
+    expect(encrypted).not.toContain('notes.txt');
   });
 
   it('rejects MIME spoofing before storing file bytes', async () => {
