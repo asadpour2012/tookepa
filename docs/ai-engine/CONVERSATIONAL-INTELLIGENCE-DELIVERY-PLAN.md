@@ -304,3 +304,12 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - قرارداد JSON در prompt به‌صورت نمونه‌های مستقل GENERAL/DISCOVERY/CLARIFY شفاف شد تا مقدار enum به‌اشتباه به‌صورت رشته ترکیبی تفسیر نشود.
 - آزمون‌های جدید پذیرش confidence بالا و رد confidence پایین/غایب را پوشش می‌دهند.
 - Backend validation run #528 (run ID: 52141345103) و run #530 (run ID: 52141386434) هر دو موفق شدند؛ روی نسخه نهایی این بسته 43 فایل تست passed، 1 skipped؛ 405 تست passed، 9 skipped؛ identity benchmark، syntax check و backend build موفق‌اند.
+## Workstream C — قرارداد پایدار مکالمه و migration افزایشی (2026-12-27)
+- کاربر افزودن مدل‌های Prisma و ساخت migration را تأیید کرد؛ اجرای migration روی دیتابیس به‌صورت مستقل نیازمند مجوز جداگانه است.
+- 9 مدل جدید در `apps/backend/src/prisma/contract.prisma` تعریف شد: Conversation، ConversationMessage، ConversationTurnReceipt، DiscoverySession، DiscoveryAnswer، AiConsentEvent، UserMemoryItem، MemoryEvidence و ConversationOutbox.
+- برای transcript، receipt، پاسخ Discovery و محتوای Memory فیلدهای ciphertext و key version در نظر گرفته شد؛ metadata پیوست نیز به‌صورت `attachmentsCiphertext` ذخیره می‌شود، نه JSON plaintext.
+- migration رسمی Prisma ORM 8 در `apps/backend/migrations/app/20261227T1709_add_conversation_memory_persistence` تولید شد: 62 operation افزایشی، شامل 9 جدول، enum/check constraints، unique constraints، indexes و foreign keys.
+- Contract hash جدید: `0607cea851062708bf065b54fae6b9b1a84b7a09f8950cf7e3c825a8f9a7d8ab`; migration از `09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4` شروع می‌شود.
+- `contract emit`، `migration plan` و `migration check` موفق شدند؛ خروجی check: `All checks passed`.
+- هیچ migration روی دیتابیس اجرا نشده؛ `migrations/app/refs/db.json` دست‌نخورده است و workflow از placeholder connection string استفاده می‌کند و دستورهای `db migrate`، `db init` یا `db update` ندارد.
+- هنوز هیچ durable adapter به runtime متصل نشده است؛ Conversation و Discovery در runtime فعلی process-local باقی می‌مانند. رمزنگاری واقعی، transaction/optimistic concurrency، adapterهای Prisma، migration apply و cutover در مراحل بعدی هستند.
