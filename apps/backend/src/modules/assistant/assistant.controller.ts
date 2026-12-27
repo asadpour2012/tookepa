@@ -37,6 +37,7 @@ interface AssistantRequest {
   user?: {
     userId?: string;
   } | null;
+  identityProfile?: { firstName: string | null; lastName: string | null };
 }
 
 const SUPPORTED_LOCALES = ['fa', 'en', 'ar', 'zh'] as const;
@@ -218,6 +219,7 @@ export class AssistantController {
                 actorId,
                 locale: locale as AssistantLocale,
                 message,
+                accountFirstName: request.identityProfile?.firstName ?? null,
               },
               routed,
             );
