@@ -81,9 +81,9 @@ export class ExpertKnowledgeController {
 
   @Post('documents/:id/revoke')
   async revoke(@Param('id') id: string, @Req() request: KnowledgeRequest) {
-    requireAdmin(request);
+    const actorId = requireAdmin(request);
     try {
-      await this.knowledge.revoke(id);
+      await this.knowledge.revoke(id, actorId);
       return { id, status: 'REVOKED' };
     } catch (error) {
       this.rethrow(error);
