@@ -218,16 +218,20 @@ export class AssistantRoutingService {
     );
     const generalMatch = GENERAL_TERMS[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
     const activeDiscoverySpecialist =
-      context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
-        ? context.specialistId
-        : null;
+      context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
+        ? context.activeDiscoverySpecialistId
+        : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
+          ? context.specialistId
+          : selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
+            ? selectedExpertId
+            : null;
     const hasActiveDiscoveryContext =
-      activeDiscoverySpecialist !== null &&
+      (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female') &&
       Boolean(context?.recentMessages.some((item) => item.role === 'ASSISTANT'));
 
     const ambiguous = discoveryMatch && generalMatch;
     const needsSpecialistChoice =
-      discoveryMatch && selectedExpertId === 'general' && !hasActiveDiscoveryContext;
+      discoveryMatch && selectedExpertId === 'general' && activeDiscoverySpecialist === null;
 
     let route: AssistantRoute;
     let expertId: AssistantExpertId;
