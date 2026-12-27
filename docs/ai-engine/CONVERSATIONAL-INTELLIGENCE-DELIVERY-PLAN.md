@@ -184,3 +184,24 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 
 ### تفسیر
 این اولین اتصال اجرایی و محافظت‌شده برای مسیر عمومی است، نه پایان پروژه و نه ادعای پاسخ‌گویی به همه پرسش‌ها. فعال‌سازی Provider به‌صورت عملیاتی منوط به Secretهای محیط اجرا، quality approval مستقل برای هر Provider/locale، بررسی حریم خصوصی و smoke/E2E موفق است.
+
+
+## 10. Runbook فعال‌سازی مسیر عمومی پس از تکمیل بررسی‌ها
+
+این تنظیمات فقط در `.env` محلی یا Secret Manager انجام می‌شوند؛ هرگز در Git commit نشوند.
+
+1. کلیدهای AvalAI و GapGPT را در محیط اجرا تنظیم کن.
+2. پیش از فعال‌سازی Gateway، آزمون مصنوعی هر دو Provider و هر چهار زبان را اجرا کن:
+   `npm run ai:smoke:conversation --workspace=apps/backend`
+3. خروجی باید برای هر هشت ترکیب Provider/locale موفق باشد. این smoke فقط اتصال، پاسخ غیرخالی، latency و usage metadata را بررسی می‌کند؛ تأیید کیفیت زبانی/ایمنی محسوب نمی‌شود.
+4. پس از ارزیابی کیفی مستقل و privacy review، فقط برای taskهای تأییدشده این تنظیمات را فعال کن:
+   - `AI_GATEWAY_ENABLED=true`
+   - `AI_PROVIDER_AVALAI_ASSISTANT_APPROVED=true`
+   - `AI_PROVIDER_AVALAI_CONVERSATION_LOCALES=fa,en,ar,zh`
+   - `AI_PROVIDER_GAPGPT_ASSISTANT_APPROVED=true`
+   - `AI_PROVIDER_GAPGPT_CONVERSATION_LOCALES=fa,en,ar,zh`
+5. `AI_PROVIDER_*_DISCOVERY_APPROVED` باید تا privacy review مستقل Discovery خاموش بماند.
+6. بعد از راه‌اندازی، E2E با حساب بزرگسال آزمایشی و داده مصنوعی اجرا شود. حساب STUDENT، متن حساس، متن هویتی و پیوست باید بدون تماس با Provider بیرونی مسدود شوند.
+7. در صورت شکست هر Provider یا locale، approval همان مسیر را خاموش کن؛ Failover فقط به Provider تأییدشده برای همان task/locale مجاز است.
+
+فعال‌سازی این تنظیمات با این PR به‌صورت خودکار انجام نمی‌شود و به secret/محیط واقعی وابسته است.
