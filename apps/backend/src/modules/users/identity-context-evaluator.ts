@@ -75,6 +75,20 @@ export class IdentityContextEvaluator {
     const corrected = cleaned.replace(CORRECTION_PREFIX, '').trim();
     const sourceText = corrected || cleaned;
     const direct = this.analyzer.analyze(sourceText, expectedField);
+    const conversationalSelfName = this.extractConversationalSelfName(sourceText);
+    if (conversationalSelfName && missingFields.includes(expectedField)) {
+      return {
+        intent: 'identity_answer',
+        confidence: 'high',
+        fields: { [expectedField]: conversationalSelfName },
+        source: 'explicit',
+        reason: 'explicit_name',
+        subjectOwner: 'account_owner',
+        evidence: [conversationalSelfName],
+        usedContext: turns.length > 0,
+        abstain: false,
+      };
+    }
 
     if (direct.intent === 'identity_answer' && direct.confidence === 'high') {
       return {
@@ -153,6 +167,19 @@ export class IdentityContextEvaluator {
       usedContext: false,
       abstain: false,
     };
+  }
+
+
+  private extractConversationalSelfName(value: string): string | null {
+    const match = value.match(/^([\\p{L}\\p{M}‌-]{2,40})\\s+(?:هستم|ام)$/u);
+    if (!match?.[1]) return null;
+    const candidate = match[1];
+    const nonNames = new Set([
+      'خوب', 'خوبم', 'آماده', 'آمادم', 'دانشجو', 'دانش‌آموز',
+      'student', 'fine', 'good', 'ready', 'okay',
+    ]);
+    if (nonNames.has(candidate.toLocaleLowerCase())) return null;
+    return this.analyzer.isStoredName(candidate, 'firstName') ? candidate : null;
   }
 
   private resolvePreviouslyProvidedFirstName(
