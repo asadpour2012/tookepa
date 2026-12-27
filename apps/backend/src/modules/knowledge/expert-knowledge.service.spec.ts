@@ -173,15 +173,57 @@ describe('ExpertKnowledgeService', () => {
     const { service, documents } = createHarness();
     const created = await service.createDraft(draft, 'admin-1');
     await service.approve(created.id, 'admin-1');
-    await service.revoke(created.id);
+    await service.revoke(created.id, 'admin-2');
 
-    expect(documents[0].status).toBe('REVOKED');
+    expect(documents[0]).toMatchObject({ status: 'REVOKED', revokedById: 'admin-2' });
+    expect(documents[0].revokedAt).toBeInstanceOf(Date);
     await expect(service.search({
       specialistId: 'general',
       language: 'en',
       role: 'STUDENT',
       query: 'career planning',
     })).resolves.toEqual([]);
+  });
+
+  it('requires the previous source version to be revoked before approving a newer version', async () => {
+    const { service, documents } = createHarness();
+    const first = await service.createDraft(draft, 'admin-1');
+    await service.approve(first.id, 'admin-1');
+    const second = await service.createDraft({ ...draft, version: 2, sourceVersion: '2026.2' }, 'admin-1');
+
+    await expect(service.approve(second.id, 'admin-2'))
+      .rejects.toThrow('EXPERT_KNOWLEDGE_PREVIOUS_VERSION_ACTIVE');
+    await service.revoke(first.id, 'admin-2');
+    await service.approve(second.id, 'admin-2');
+
+    expect(documents.find((item) => item.id === first.id)?.status).toBe('REVOKED');
+    expect(documents.find((item) => item.id === second.id)).toMatchObject({
+      status: 'ACTIVE',
+      approvedById: 'admin-2',
+    });
+  });
+
+  it('retrieves Chinese knowledge using CJK bigram tokenization', async () => {
+    const { service } = createHarness();
+    const chineseDraft = {
+      ...draft,
+      sourceKey: 'career-guide-zh',
+      title: '职业规划指南',
+      sourceTitle: 'Tookepa Editorial Team',
+      language: 'zh' as const,
+      content: '职业规划需要了解个人兴趣与优势。比较不同职业方向，并根据可靠信息持续调整成长计划。',
+    };
+    const created = await service.createDraft(chineseDraft, 'admin-1');
+    await service.approve(created.id, 'admin-1');
+
+    const results = await service.search({
+      specialistId: 'career',
+      language: 'zh',
+      role: 'STUDENT',
+      query: '职业',
+    });
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0].content).toContain('职业规划');
   });
 
   it('does not expose retrieval when the feature flag is disabled', async () => {
