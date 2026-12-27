@@ -56,6 +56,7 @@ interface AssistantResponse {
 
 interface UserProfileResponse {
   user: AuthUser;
+  identityStatus: { missingFields: IdentityField[] };
 }
 
 interface IdentityAnswerResponse {
@@ -84,8 +85,8 @@ const COPY = {
     identityLastNamePrompt: 'سپاس. حالا لطفاً نام خانوادگی‌تان را بفرمایید.',
     identityFirstNameInput: 'نام کوچک‌تان را بنویسید...',
     identityLastNameInput: 'نام خانوادگی‌تان را بنویسید...',
-    identityInvalidFirstName: 'لطفاً نام کوچک‌تان را فقط با حروف و به‌صورت معتبر بنویسید.',
-    identityInvalidLastName: 'لطفاً نام خانوادگی‌تان را فقط با حروف و به‌صورت معتبر بنویسید.',
+    identityInvalidFirstName: 'این پیام شبیه نام نیست؛ لطفاً فقط نام کوچک‌تان را بنویسید.',
+    identityInvalidLastName: 'این پیام شبیه نام خانوادگی نیست؛ لطفاً فقط نام خانوادگی‌تان را بنویسید.',
     identityComplete: 'سپاس، اطلاعات هویتی شما با موفقیت ثبت شد. حالا بفرمایید چطور می‌توانم کمکتان کنم.',
     identityCompleteWithPending: 'سپاس، اطلاعات هویتی شما ثبت شد. حالا می‌توانید درخواست قبلی‌تان را ارسال کنید.',
     select: 'یک گفتگو را انتخاب کن یا گفتگوی تازه‌ای بساز.',
@@ -128,8 +129,8 @@ const COPY = {
     identityLastNamePrompt: 'Thank you. May I have your last name?',
     identityFirstNameInput: 'Enter your first name...',
     identityLastNameInput: 'Enter your last name...',
-    identityInvalidFirstName: 'Please enter a valid first name using letters only.',
-    identityInvalidLastName: 'Please enter a valid last name using letters only.',
+    identityInvalidFirstName: 'That does not look like a name. Please enter your first name only.',
+    identityInvalidLastName: 'That does not look like a surname. Please enter your last name only.',
     identityComplete: 'Thank you. Your account details have been saved. How can I help you?',
     identityCompleteWithPending: 'Thank you. Your account details are saved. You can now send your earlier request.',
     select: 'Select a conversation or start a new one.',
@@ -172,8 +173,8 @@ const COPY = {
     identityLastNamePrompt: 'شكراً لك. يُرجى إخباري باسم العائلة.',
     identityFirstNameInput: 'اكتب اسمك الأول...',
     identityLastNameInput: 'اكتب اسم العائلة...',
-    identityInvalidFirstName: 'يرجى إدخال اسم أول صحيح باستخدام الحروف فقط.',
-    identityInvalidLastName: 'يرجى إدخال اسم عائلة صحيح باستخدام الحروف فقط.',
+    identityInvalidFirstName: 'يبدو أن هذه ليست إجابة باسم. يُرجى كتابة اسمك الأول فقط.',
+    identityInvalidLastName: 'يبدو أن هذه ليست إجابة باسم عائلة. يُرجى كتابة اسم العائلة فقط.',
     identityComplete: 'شكراً لك، تم حفظ معلومات حسابك بنجاح. كيف يمكنني مساعدتك؟',
     identityCompleteWithPending: 'شكراً لك، تم حفظ معلومات حسابك. يمكنك الآن إرسال طلبك السابق.',
     select: 'اختر محادثة أو ابدأ محادثة جديدة.',
@@ -216,8 +217,8 @@ const COPY = {
     identityLastNamePrompt: '谢谢您。请再告诉我您的姓氏。',
     identityFirstNameInput: '请输入您的名字...',
     identityLastNameInput: '请输入您的姓氏...',
-    identityInvalidFirstName: '请使用文字输入有效的名字。',
-    identityInvalidLastName: '请使用文字输入有效的姓氏。',
+    identityInvalidFirstName: '这看起来不像姓名，请只填写您的名字。',
+    identityInvalidLastName: '这看起来不像姓氏，请只填写您的姓氏。',
     identityComplete: '谢谢，您的账户信息已成功保存。现在有什么可以帮您？',
     identityCompleteWithPending: '谢谢，您的账户信息已保存。现在可以发送您之前的请求。',
     select: '选择一个对话或创建新对话。',
@@ -471,14 +472,10 @@ export function MessagesWorkspace() {
     setError('');
 
     apiFetch<UserProfileResponse>('/users/me')
-      .then(({ user }) => {
+      .then(({ user, identityStatus }) => {
         if (!current) return;
         saveUser(user);
-        const field: IdentityField | null = !user.firstName?.trim()
-          ? 'firstName'
-          : !user.lastName?.trim()
-            ? 'lastName'
-            : null;
+        const field: IdentityField | null = identityStatus.missingFields[0] ?? null;
 
         setIdentityField(field);
         setIdentityReady(true);
