@@ -106,6 +106,29 @@ describe('AssistantRoutingService', () => {
     expect(result.expertId).toBe('general');
   });
 
+  it('uses the suspended Discovery specialist for an explicit return when local semantic routing is unavailable', () => {
+    const result = service.route(
+      'I want to return to exploring my interests.',
+      'en',
+      'conversation-deterministic-return',
+      'general',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+          { role: 'USER', content: 'What is photosynthesis?' },
+          { role: 'ASSISTANT', content: 'Photosynthesis is the process...' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('DISCOVERY');
+    expect(result.expertId).toBe('discovery-female');
+  });
+
   it('does not infer a contextual follow-up without a prior assistant message', () => {
     const result = service.route(
       'بیشتر بگو',
