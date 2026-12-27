@@ -8,6 +8,7 @@ export abstract class ConversationStore {
   abstract getReceipt<T = unknown>(
     conversationId: string,
     commandId: string,
+    actorId?: string,
   ): Promise<ConversationReceipt<T> | null>;
   abstract commitTurn<T = unknown>(
     aggregate: ConversationAggregate,
