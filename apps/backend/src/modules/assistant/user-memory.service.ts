@@ -154,11 +154,21 @@ export class UserMemoryService {
     if (row.status !== 'CANDIDATE') throw new Error('USER_MEMORY_ITEM_NOT_CONFIRMABLE');
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
-    await this.client().orm.public.UserMemoryItem.where({ id: itemId, userId }).update({
-      status: 'CONFIRMED',
-      confirmedAt: now,
-      expiresAt,
-      updatedAt: now,
+    await this.client().transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      await database.UserMemoryItem.where({ id: itemId, userId }).update({
+        status: 'CONFIRMED',
+        confirmedAt: now,
+        expiresAt,
+        updatedAt: now,
+      });
+      await database.MemoryEvidence.create({
+        memoryItemId: itemId,
+        conversationMessageId: null,
+        provenance: 'USER_CONFIRMED',
+        sourceTimestamp: now,
+        createdAt: now,
+      });
     });
     return this.toView(userId, {
       ...row,
@@ -285,13 +295,27 @@ export class UserMemoryService {
     this.encryption.assertConfigured();
     const now = new Date();
     const encrypted = this.encryption.encrypt('', this.aad(userId, itemId));
-    await this.client().orm.public.UserMemoryItem.where({ id: itemId, userId }).update({
-      encryptedContent: encrypted.ciphertext,
-      encryptionKeyVersion: encrypted.keyVersion,
-      status,
-      confirmedAt: null,
-      deletedAt: status === 'DELETED' ? now : row.deletedAt ?? null,
-      updatedAt: now,
+    await this.client().transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      await database.UserMemoryItem.where({ id: itemId, userId }).update({
+        encryptedContent: encrypted.ciphertext,
+        encryptionKeyVersion: encrypted.keyVersion,
+        status,
+        confirmedAt: null,
+        deletedAt: status === 'DELETED' ? now : row.deletedAt ?? null,
+        updatedAt: now,
+      });
+      await database.MemoryEvidence.create({
+        memoryItemId: itemId,
+        conversationMessageId: null,
+        provenance: status === 'REJECTED'
+          ? 'USER_REJECTED'
+          : status === 'DELETED'
+            ? 'USER_DELETED'
+            : 'SYSTEM_EXPIRED',
+        sourceTimestamp: now,
+        createdAt: now,
+      });
     });
   }
 
