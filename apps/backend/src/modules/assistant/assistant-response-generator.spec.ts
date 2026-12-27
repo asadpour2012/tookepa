@@ -15,7 +15,8 @@ function setup() {
     correlationId: 'correlation-1',
     estimatedCostUsd: null,
   });
-  const generator = new AssistantResponseGenerator({ generateText } as never);
+  const localModel = { isEnabled: () => false, generate: vi.fn() };
+  const generator = new AssistantResponseGenerator({ generateText } as never, localModel as never);
   const turn = {
     conversationId: 'conversation-1',
     conversationKind: 'EXPERT',
