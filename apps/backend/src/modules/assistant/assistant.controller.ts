@@ -197,9 +197,6 @@ export class AssistantController {
 
     const commandId = idempotencyKey?.trim() || randomUUID();
     const accountEligibleForExternalAi = ['PARENT', 'SCHOOL', 'ADMIN'].includes(request.user?.role ?? '');
-    if (externalAiConsent && accountEligibleForExternalAi && attachments.length === 0) {
-      await this.consent.recordTurnGrant(actorId, locale as AssistantLocale);
-    }
 
     try {
       return await this.conversation.executeTurn<AssistantTurn>(
@@ -247,6 +244,10 @@ export class AssistantController {
           }
 
           if (routed.route === 'GENERAL') {
+            const consentAuditAvailable = externalAiConsent && accountEligibleForExternalAi && attachments.length === 0
+              ? await this.consent.recordTurnGrant(actorId, locale as AssistantLocale)
+              : true;
+            const effectiveExternalAiConsent = externalAiConsent && consentAuditAvailable;
             const memoryContext = await this.memory.getContextIfEnabled(actorId);
             return this.responseGenerator.generate({
               turn: routed,
@@ -256,7 +257,8 @@ export class AssistantController {
                 ? conversation.messages.slice(-8).map(({ role, content }) => ({ role, content }))
                 : [],
               attachmentsCount: attachments.length,
-              externalAiConsent,
+              externalAiConsent: effectiveExternalAiConsent,
+              consentAuditAvailable,
               accountEligibleForExternalAi,
               memoryContext,
             });
