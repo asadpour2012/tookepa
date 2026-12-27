@@ -740,7 +740,14 @@ export function MessagesWorkspace() {
       }
       const uploadedAttachments: UploadedAttachment[] = [];
       for (const file of files) uploadedAttachments.push(await uploadFile(file, conversationId));
-      const attachments: Attachment[] = uploadedAttachments.map(({ accessToken: _accessToken, ...attachment }) => attachment);
+      const attachments: Attachment[] = uploadedAttachments.map((uploaded) => ({
+        id: uploaded.id,
+        name: uploaded.name,
+        mimeType: uploaded.mimeType,
+        size: uploaded.size,
+        kind: uploaded.kind,
+        url: uploaded.url,
+      }));
 
       const userMessage: Message = {
         id: makeId(),
