@@ -65,7 +65,58 @@ export class UsersService {
     return typeof value === 'string' &&
       value.trim().length > 0 &&
       value.trim().length <= 80 &&
-      !/[\\u0000-\\u001f\\u007f]/u.test(value);
+      !/[\u0000-\u001f\u007f]/u.test(value);
+  }
+
+  async submitIdentityAnswer(
+    id: string,
+    fieldInput: unknown,
+    answerInput: unknown,
+  ): Promise<{
+    user: UserProfile;
+    accepted: boolean;
+    missingFields: IdentityStatus['missingFields'];
+  }> {
+    if (fieldInput !== 'firstName' && fieldInput !== 'lastName') {
+      throw new BadRequestException('USER_IDENTITY_FIELD_INVALID');
+    }
+
+    const status = await this.getIdentityStatus(id);
+    const currentField = status.missingFields[0];
+
+    if (!currentField || currentField !== fieldInput) {
+      return {
+        user: await this.findOne(id),
+        accepted: false,
+        missingFields: status.missingFields,
+      };
+    }
+
+    if (typeof answerInput !== 'string') {
+      throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
+    }
+
+    const answer = answerInput.normalize('NFC').trim();
+    const validName = /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(answer);
+    if (!answer || answer.length > 80 || !validName) {
+      throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
+    }
+
+    const update: { firstName?: string; lastName?: string } = {};
+    update[currentField] = answer;
+
+    await this.prisma.client.orm.public.User
+      .where({ id })
+      .update(update);
+
+    const user = await this.findOne(id);
+    const updatedStatus = await this.getIdentityStatus(id);
+
+    return {
+      user,
+      accepted: true,
+      missingFields: updatedStatus.missingFields,
+    };
   }
 
   async updateProfile(

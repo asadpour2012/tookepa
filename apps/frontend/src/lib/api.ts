@@ -6,53 +6,16 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public body: Record<string, unknown> | null = null,
   ) {
     super(message);
     this.name = 'ApiError';
   }
 }
 
-let identityCompletion: Promise<void> | null = null;
-
-function waitForIdentityCompletion(
-  detail: { missingFields?: string[] },
-): Promise<void> {
-  if (typeof window === 'undefined') {
-    return Promise.reject(new ApiError(428, 'IDENTITY_PROFILE_INCOMPLETE'));
-  }
-
-  if (!identityCompletion) {
-    identityCompletion = new Promise<void>((resolve, reject) => {
-      const cleanup = () => {
-        window.removeEventListener('tookepa-identity-complete', onComplete);
-        window.removeEventListener('tookepa-identity-cancel', onCancel);
-      };
-      const onComplete = () => {
-        cleanup();
-        resolve();
-      };
-      const onCancel = () => {
-        cleanup();
-        reject(new ApiError(428, 'IDENTITY_PROFILE_INCOMPLETE'));
-      };
-
-      window.addEventListener('tookepa-identity-complete', onComplete, { once: true });
-      window.addEventListener('tookepa-identity-cancel', onCancel, { once: true });
-      window.dispatchEvent(
-        new CustomEvent('tookepa-identity-required', { detail }),
-      );
-    }).finally(() => {
-      identityCompletion = null;
-    });
-  }
-
-  return identityCompletion;
-}
-
 async function apiFetchInternal<T>(
   path: string,
   options: RequestInit,
-  allowIdentityRetry: boolean,
 ): Promise<T> {
   const token = getToken();
   const isFormData =
@@ -77,41 +40,27 @@ async function apiFetchInternal<T>(
     let body: Record<string, unknown> | null = null;
     let message = 'خطای ناشناخته';
     try {
-      body = await res.json() as Record<string, unknown>;
-      message = typeof body.message === 'string'
+      const parsed = await res.json() as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
+      message = typeof body?.message === 'string'
         ? body.message
-        : JSON.stringify(body);
+        : JSON.stringify(parsed);
     } catch {
       message = `HTTP ${res.status}`;
     }
 
     if (
-      allowIdentityRetry &&
-      res.status === 428 &&
-      body?.code === 'IDENTITY_PROFILE_INCOMPLETE'
-    ) {
-      const missingFields = Array.isArray(body.missingFields)
-        ? body.missingFields.filter((field): field is string =>
-            field === 'firstName' || field === 'lastName',
-          )
-        : [];
-      if (missingFields.length === 0) {
-        throw new ApiError(res.status, message);
-      }
-      await waitForIdentityCompletion({ missingFields });
-      return apiFetchInternal<T>(path, options, false);
-    }
-
-    if (
       res.status === 401 &&
-      (path.startsWith('/assistant') || path.startsWith('/discovery'))
+      (path.startsWith('/assistant') || path.startsWith('/discovery') || path.startsWith('/users'))
     ) {
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new Event('tookepa-auth-required'));
       }
     }
 
-    throw new ApiError(res.status, message);
+    throw new ApiError(res.status, message, body);
   }
 
   return (await res.json()) as T;
@@ -121,5 +70,5 @@ export function apiFetch<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  return apiFetchInternal<T>(path, options, true);
+  return apiFetchInternal<T>(path, options);
 }

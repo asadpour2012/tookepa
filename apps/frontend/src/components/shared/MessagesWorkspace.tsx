@@ -9,11 +9,13 @@ import {
   type FormEvent,
 } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { apiFetch } from '@/lib/api';
-import { getUser } from '@/lib/auth';
+import { apiFetch, ApiError } from '@/lib/api';
+import { getUser, saveUser, type AuthUser } from '@/lib/auth';
+
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type ExpertId = 'general' | 'discovery-male' | 'discovery-female';
+type IdentityField = 'firstName' | 'lastName';
 
 interface Attachment {
   id: string;
@@ -32,6 +34,7 @@ interface Message {
   attachments?: Attachment[];
   availableExperts?: ExpertId[];
   createdAt: number;
+  identityField?: IdentityField;
 }
 
 interface Thread {
@@ -51,6 +54,16 @@ interface AssistantResponse {
   availableExperts?: ExpertId[];
 }
 
+interface UserProfileResponse {
+  user: AuthUser;
+}
+
+interface IdentityAnswerResponse {
+  user: AuthUser;
+  accepted: boolean;
+  missingFields: IdentityField[];
+}
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
 
 const COPY = {
@@ -67,6 +80,14 @@ const COPY = {
     femaleRole: 'مشاور تخصصی شناخت فردی، استعدادها و توانمندی‌ها',
     emptyList: 'هنوز گفتگویی نداری.',
     emptyChat: 'گفتگو را با نوشتن پیام آغاز کن.',
+    identityFirstNamePrompt: 'برای شروع گفت‌وگو، لطفاً فقط نام کوچک‌تان را بفرمایید؛ نام خانوادگی را جداگانه می‌پرسم.',
+    identityLastNamePrompt: 'سپاس. حالا لطفاً نام خانوادگی‌تان را بفرمایید.',
+    identityFirstNameInput: 'نام کوچک‌تان را بنویسید...',
+    identityLastNameInput: 'نام خانوادگی‌تان را بنویسید...',
+    identityInvalidFirstName: 'لطفاً نام کوچک‌تان را فقط با حروف و به‌صورت معتبر بنویسید.',
+    identityInvalidLastName: 'لطفاً نام خانوادگی‌تان را فقط با حروف و به‌صورت معتبر بنویسید.',
+    identityComplete: 'سپاس، اطلاعات هویتی شما با موفقیت ثبت شد. حالا بفرمایید چطور می‌توانم کمکتان کنم.',
+    identityCompleteWithPending: 'سپاس، اطلاعات هویتی شما ثبت شد. حالا می‌توانید درخواست قبلی‌تان را ارسال کنید.',
     select: 'یک گفتگو را انتخاب کن یا گفتگوی تازه‌ای بساز.',
     placeholder: 'پیامت را بنویس...',
     send: 'ارسال',
@@ -103,6 +124,14 @@ const COPY = {
     femaleRole: 'Specialist advisor for personal discovery and strengths',
     emptyList: 'You have no conversations yet.',
     emptyChat: 'Start the conversation by writing a message.',
+    identityFirstNamePrompt: 'Before we begin, please share just your first name. I’ll ask for your last name next.',
+    identityLastNamePrompt: 'Thank you. May I have your last name?',
+    identityFirstNameInput: 'Enter your first name...',
+    identityLastNameInput: 'Enter your last name...',
+    identityInvalidFirstName: 'Please enter a valid first name using letters only.',
+    identityInvalidLastName: 'Please enter a valid last name using letters only.',
+    identityComplete: 'Thank you. Your account details have been saved. How can I help you?',
+    identityCompleteWithPending: 'Thank you. Your account details are saved. You can now send your earlier request.',
     select: 'Select a conversation or start a new one.',
     placeholder: 'Write a message...',
     send: 'Send',
@@ -139,6 +168,14 @@ const COPY = {
     femaleRole: 'مستشارة متخصصة في اكتشاف الذات والقدرات',
     emptyList: 'ليس لديك محادثات بعد.',
     emptyChat: 'ابدأ المحادثة بكتابة رسالة.',
+    identityFirstNamePrompt: 'قبل أن نبدأ، يُرجى إخباري باسمك الأول فقط؛ سأسألك عن اسم العائلة بعد ذلك.',
+    identityLastNamePrompt: 'شكراً لك. يُرجى إخباري باسم العائلة.',
+    identityFirstNameInput: 'اكتب اسمك الأول...',
+    identityLastNameInput: 'اكتب اسم العائلة...',
+    identityInvalidFirstName: 'يرجى إدخال اسم أول صحيح باستخدام الحروف فقط.',
+    identityInvalidLastName: 'يرجى إدخال اسم عائلة صحيح باستخدام الحروف فقط.',
+    identityComplete: 'شكراً لك، تم حفظ معلومات حسابك بنجاح. كيف يمكنني مساعدتك؟',
+    identityCompleteWithPending: 'شكراً لك، تم حفظ معلومات حسابك. يمكنك الآن إرسال طلبك السابق.',
     select: 'اختر محادثة أو ابدأ محادثة جديدة.',
     placeholder: 'اكتب رسالتك...',
     send: 'إرسال',
@@ -175,6 +212,14 @@ const COPY = {
     femaleRole: '个人认知、兴趣与能力发展顾问',
     emptyList: '还没有对话。',
     emptyChat: '输入消息，开始对话。',
+    identityFirstNamePrompt: '开始对话前，请先告诉我您的名字；我稍后会单独询问您的姓氏。',
+    identityLastNamePrompt: '谢谢您。请再告诉我您的姓氏。',
+    identityFirstNameInput: '请输入您的名字...',
+    identityLastNameInput: '请输入您的姓氏...',
+    identityInvalidFirstName: '请使用文字输入有效的名字。',
+    identityInvalidLastName: '请使用文字输入有效的姓氏。',
+    identityComplete: '谢谢，您的账户信息已成功保存。现在有什么可以帮您？',
+    identityCompleteWithPending: '谢谢，您的账户信息已保存。现在可以发送您之前的请求。',
     select: '选择一个对话或创建新对话。',
     placeholder: '输入消息...',
     send: '发送',
@@ -199,6 +244,13 @@ const COPY = {
     expand: '展开聊天面板',
   },
 } as const;
+
+function identityPrompt(locale: Locale, field: IdentityField) {
+  const copy = COPY[locale] ?? COPY.fa;
+  return field === 'firstName'
+    ? copy.identityFirstNamePrompt
+    : copy.identityLastNamePrompt;
+}
 
 const EXPERTS: { id: ExpertId; name: keyof typeof COPY.fa; role: keyof typeof COPY.fa }[] = [
   { id: 'general', name: 'general', role: 'generalRole' },
@@ -293,6 +345,10 @@ export function MessagesWorkspace() {
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [error, setError] = useState('');
+  const [identityField, setIdentityField] = useState<IdentityField | null>(null);
+  const [identityChecking, setIdentityChecking] = useState(false);
+  const [identityReady, setIdentityReady] = useState(false);
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -401,6 +457,74 @@ export function MessagesWorkspace() {
     }
   }, [threads, activeId]);
 
+  useEffect(() => {
+    if (!activeId) {
+      setIdentityField(null);
+      setIdentityReady(false);
+      setIdentityChecking(false);
+      return;
+    }
+
+    let current = true;
+    setIdentityChecking(true);
+    setIdentityReady(false);
+    setError('');
+
+    apiFetch<UserProfileResponse>('/users/me')
+      .then(({ user }) => {
+        if (!current) return;
+        saveUser(user);
+        const field: IdentityField | null = !user.firstName?.trim()
+          ? 'firstName'
+          : !user.lastName?.trim()
+            ? 'lastName'
+            : null;
+
+        setIdentityField(field);
+        setIdentityReady(true);
+
+        if (field) {
+          setThreads((currentThreads) =>
+            currentThreads.map((thread) => {
+              if (thread.id !== activeId) return thread;
+              const lastMessage = thread.messages.at(-1);
+              if (
+                lastMessage?.role === 'assistant' &&
+                lastMessage.identityField === field
+              ) {
+                return thread;
+              }
+
+              return {
+                ...thread,
+                messages: [
+                  ...thread.messages,
+                  {
+                    id: makeId(),
+                    role: 'assistant',
+                    content: identityPrompt(locale, field),
+                    identityField: field,
+                    createdAt: Date.now(),
+                  },
+                ],
+                updatedAt: Date.now(),
+              };
+            }),
+          );
+        }
+      })
+      .catch(() => {
+        if (current) setError(copy.error);
+      })
+      .finally(() => {
+        if (current) setIdentityChecking(false);
+      });
+
+    return () => {
+      current = false;
+    };
+  }, [activeId, locale, copy]);
+
   function startConversation(expertId: ExpertId) {
     const merged = mergeThreadsByContact(threads);
     const existingThread = merged.find(
@@ -468,14 +592,104 @@ export function MessagesWorkspace() {
     return (await response.json()) as Attachment;
   }
 
+  function appendAssistantMessage(
+    threadId: string,
+    content: string,
+    field?: IdentityField,
+  ) {
+    updateThread(threadId, (current) => ({
+      ...current,
+      messages: [
+        ...current.messages,
+        {
+          id: makeId(),
+          role: 'assistant',
+          content,
+          ...(field ? { identityField: field } : {}),
+          createdAt: Date.now(),
+        },
+      ],
+      updatedAt: Date.now(),
+    }));
+  }
+
   async function sendMessage(text: string, files: File[] = []) {
     const message = text.trim();
     const thread = activeThread;
-    if (!thread || (!message && files.length === 0) || sending) return;
+    if (!thread || (!message && files.length === 0) || sending || !identityReady) return;
+
+    if (identityField) {
+      if (!message || files.length > 0) return;
+      setSending(true);
+      setError('');
+
+      const userMessage: Message = {
+        id: makeId(),
+        role: 'user',
+        content: message,
+        createdAt: Date.now(),
+      };
+      updateThread(thread.id, (current) => ({
+        ...current,
+        messages: [...current.messages, userMessage],
+        updatedAt: Date.now(),
+      }));
+      setDraft('');
+
+      try {
+        const response = await apiFetch<IdentityAnswerResponse>(
+          '/users/me/identity-answer',
+          {
+            method: 'POST',
+            body: JSON.stringify({ field: identityField, answer: message }),
+          },
+        );
+        saveUser(response.user);
+        const nextField = response.missingFields[0] ?? null;
+        setIdentityField(nextField);
+
+        if (nextField) {
+          appendAssistantMessage(thread.id, identityPrompt(locale, nextField), nextField);
+        } else {
+          appendAssistantMessage(
+            thread.id,
+            pendingMessage
+              ? copy.identityCompleteWithPending
+              : copy.identityComplete,
+          );
+          if (pendingMessage) {
+            setDraft(pendingMessage);
+            setPendingMessage(null);
+          }
+        }
+      } catch (requestError) {
+        if (
+          requestError instanceof ApiError &&
+          requestError.status === 400 &&
+          (requestError.body?.code === 'USER_IDENTITY_ANSWER_INVALID' ||
+            requestError.body?.message === 'USER_IDENTITY_ANSWER_INVALID')
+        ) {
+          appendAssistantMessage(
+            thread.id,
+            identityField === 'firstName'
+              ? copy.identityInvalidFirstName
+              : copy.identityInvalidLastName,
+            identityField,
+          );
+        } else {
+          setError(copy.error);
+          setDraft(message);
+        }
+      } finally {
+        setSending(false);
+      }
+      return;
+    }
 
     setSending(true);
     setError('');
 
+    let displayedMessageId: string | null = null;
     try {
       const attachments: Attachment[] = [];
       for (const file of files) attachments.push(await uploadFile(file));
@@ -487,6 +701,7 @@ export function MessagesWorkspace() {
         attachments,
         createdAt: Date.now(),
       };
+      displayedMessageId = userMessage.id;
 
       updateThread(thread.id, (current) => ({
         ...current,
@@ -525,7 +740,38 @@ export function MessagesWorkspace() {
         messages: [...current.messages, assistantMessage],
         updatedAt: Date.now(),
       }));
-    } catch {
+    } catch (requestError) {
+      if (
+        requestError instanceof ApiError &&
+        requestError.status === 428 &&
+        requestError.body?.code === 'IDENTITY_PROFILE_INCOMPLETE'
+      ) {
+        const fields = Array.isArray(requestError.body.missingFields)
+          ? requestError.body.missingFields.filter(
+              (field): field is IdentityField =>
+                field === 'firstName' || field === 'lastName',
+            )
+          : [];
+        const nextField = fields[0] ?? null;
+        if (nextField) {
+          if (displayedMessageId) {
+            updateThread(thread.id, (current) => ({
+              ...current,
+              messages: current.messages.filter(
+                (item) => item.id !== displayedMessageId,
+              ),
+            }));
+          }
+          setPendingMessage(message || null);
+          setDraft('');
+          setIdentityField(nextField);
+          setIdentityReady(true);
+          appendAssistantMessage(thread.id, identityPrompt(locale, nextField), nextField);
+          if (files.length > 0) setError(copy.fileError);
+          return;
+        }
+      }
+
       setError(files.length ? copy.fileError : copy.error);
       if (message) setDraft(message);
     } finally {
@@ -735,14 +981,14 @@ export function MessagesWorkspace() {
 
             <form className="tk-inbox__composer" onSubmit={submit}>
               <input ref={fileRef} type="file" hidden multiple accept=".pdf,.txt,.csv,.docx,.xlsx,.jpg,.jpeg,.png,.webp,audio/*" onChange={selectFiles} />
-              <button type="button" aria-label={copy.attach} title={copy.attach} disabled={sending || recording} onClick={() => fileRef.current?.click()}>＋</button>
-              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={copy.placeholder} aria-label={copy.placeholder} rows={1} maxLength={5000} disabled={sending || recording} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
+              <button type="button" aria-label={copy.attach} title={copy.attach} disabled={sending || recording || identityChecking || !identityReady || Boolean(identityField)} onClick={() => fileRef.current?.click()}>＋</button>
+              <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={identityField === 'firstName' ? copy.identityFirstNameInput : identityField === 'lastName' ? copy.identityLastNameInput : copy.placeholder} aria-label={copy.placeholder} rows={1} maxLength={5000} disabled={sending || recording || identityChecking || !identityReady} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
               {recording ? (
                 <button type="button" className="is-recording" onClick={stopRecording} aria-label={copy.stop}>{recordingSeconds} {copy.seconds}</button>
               ) : draft.trim() ? (
-                <button type="submit" disabled={sending} aria-label={copy.send}>➤</button>
+                <button type="submit" disabled={sending || identityChecking || !identityReady} aria-label={copy.send}>➤</button>
               ) : (
-                <button type="button" disabled={sending} aria-label={copy.voice} title={copy.voice} onClick={() => void startRecording()}>●</button>
+                <button type="button" disabled={sending || identityChecking || !identityReady || Boolean(identityField)} aria-label={copy.voice} title={copy.voice} onClick={() => void startRecording()}>●</button>
               )}
             </form>
           </>
