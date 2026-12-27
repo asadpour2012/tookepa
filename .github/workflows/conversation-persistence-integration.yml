@@ -11,6 +11,7 @@ on:
       - "apps/backend/src/modules/conversation/**"
       - "apps/backend/src/modules/discovery/**"
       - "apps/backend/src/modules/assistant/**"
+      - "apps/backend/src/modules/knowledge/**"
       - "apps/backend/src/prisma/contract.prisma"
       - "apps/backend/migrations/app/**"
       - "apps/backend/scripts/prepare-conversation-integration-db.mjs"
@@ -19,6 +20,9 @@ on:
     branches: [dev]
     paths:
       - "apps/backend/src/modules/conversation/**"
+      - "apps/backend/src/modules/discovery/**"
+      - "apps/backend/src/modules/assistant/**"
+      - "apps/backend/src/modules/knowledge/**"
       - "apps/backend/src/prisma/contract.prisma"
       - "apps/backend/migrations/app/**"
       - "apps/backend/scripts/prepare-conversation-integration-db.mjs"
