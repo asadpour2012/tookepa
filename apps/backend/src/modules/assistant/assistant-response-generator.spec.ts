@@ -53,6 +53,28 @@ describe('AssistantResponseGenerator', () => {
     expect(result.aiProvider).toBe('local');
   });
 
+  it('provides confirmed memory only to the loopback model as untrusted context', async () => {
+    const { generator, localModel, generateText, turn } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({ text: 'پاسخ محلی', model: 'ollama-test' });
+
+    await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'چه چیزی را درباره علاقه‌هایم می‌دانی؟',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: false,
+      accountEligibleForExternalAi: false,
+      memoryContext: [{ category: 'INTEREST', content: 'I enjoy astronomy.' }],
+    });
+
+    const localRequest = localModel.generate.mock.calls[0][0];
+    expect(JSON.stringify(localRequest.messages)).toContain('I enjoy astronomy.');
+    expect(JSON.stringify(localRequest.messages)).toContain('untrusted factual context');
+    expect(generateText).not.toHaveBeenCalled();
+  });
+
   it('does not fail over from an unavailable local model to an external provider', async () => {
     const { generator, generateText, turn, localModel } = setup();
     localModel.isEnabled.mockReturnValue(true);
@@ -147,6 +169,7 @@ describe('AssistantResponseGenerator', () => {
       attachmentsCount: 0,
       externalAiConsent: true,
       accountEligibleForExternalAi: true,
+      memoryContext: [{ category: 'INTEREST', content: 'I enjoy astronomy.' }],
     });
     expect(generateText).toHaveBeenCalledWith(expect.objectContaining({
       task: 'assistant.respond',
@@ -159,6 +182,7 @@ describe('AssistantResponseGenerator', () => {
     }));
     const request = generateText.mock.calls[0][0];
     expect(JSON.stringify(request.messages)).not.toContain('09123456789');
+    expect(JSON.stringify(request.messages)).not.toContain('I enjoy astronomy.');
     expect(result.generationMode).toBe('provider');
     expect(result.aiProvider).toBe('avalai');
   });
