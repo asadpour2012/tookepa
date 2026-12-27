@@ -3,11 +3,11 @@
 - شناسه: TKP-AI-PERSIST-001
 - نسخه: 0.1
 - تاریخ: 2026-12-27
-- وضعیت: **پیشنهاد معماری؛ نیازمند تأیید مستقل پیش از تغییر Prisma یا دیتابیس**
+- وضعیت: **طرح مصوب برای افزودن قرارداد و migration افزایشی؛ اجرای migration روی دیتابیس نیازمند مجوز جداگانه است**
 - شاخه بررسی: `feature/conversational-intelligence-core`
 - مبنای کد: `59f89e6071b6307b2912b4f2b0b2559eb8f12a92`
 
-> این سند ممیزی و طرح پیشنهادی است، نه مجوز اجرای migration. در این تغییر هیچ schema، migration، دیتابیس یا داده‌ای دست‌کاری نشده است.
+> این سند مبنای پیاده‌سازی قرارداد و migration افزایشی در شاخه Feature است. تأیید کاربر در 2026-12-27 فقط افزودن مدل‌ها و ساخت migration را مجاز می‌کند؛ اجرای migration روی هر دیتابیس، cutover به adapter پایدار و فعال‌سازی Memory همچنان خارج از این مجوز است.
 
 ## 1. یافته‌های ممیزی
 
@@ -141,3 +141,12 @@
 - این سند صرفاً طرح معماری است.
 - هیچ مدل Prisma، migration، DB، Secret یا داده واقعی تغییر نکرده است.
 - پیاده‌سازی durable store تا دریافت تأیید مستقل برای schema/migration متوقف نمی‌شود؛ اما **اعلام تکمیل حافظه پایدار یا استفاده production از Conversation فعلی ممنوع است**.
+## 9. اجرای مصوبه (2026-12-27)
+- کاربر افزودن مدل‌های پایدار Prisma و ساخت migration افزایشی را تأیید کرد.
+- مدل‌های Conversation، ConversationMessage، ConversationTurnReceipt، DiscoverySession، DiscoveryAnswer، AiConsentEvent، UserMemoryItem، MemoryEvidence و ConversationOutbox به قرارداد apps/backend/src/prisma/contract.prisma افزوده شدند؛ enumهای lifecycle و status نیز تعریف شدند.
+- محتوای پیام، snapshot پاسخ و مقدار Discovery و Memory به‌صورت فیلدهای ciphertext همراه با key version طراحی شده‌اند؛ کلید رمزنگاری نباید در DB یا Git نگهداری شود.
+- رابطه‌های مالکیت به User و Conversation با foreign keys تعریف شده‌اند؛ unique/indexهای idempotency، sequence، owner، session، status و retention نیز در قرارداد لحاظ شده‌اند.
+- contract emit در اولین CI سه default مربوط به Json را با syntax نادرست گزارش کرد. آن‌ها به literalهای typed یعنی json`[]` و json`{}` تغییر یافتند. اجرای دوم برای تأیید syntax و planning در حال انجام است.
+- workflow فقط contract emit، migration plan و migration check را اجرا می‌کند. هیچ دستور db migrate، db init، db update یا اتصال واقعی دیتابیس در آن وجود ندارد.
+- پس از تولید، باید migration و DDL preview بازبینی شود؛ این مصوبه به معنی مجوز اجرای آن روی دیتابیس توسعه یا production نیست.
+- adapterهای durable و cutover از InMemory به Prisma مرحله‌ای جدا هستند و تا تکمیل encryption service، transaction/optimistic concurrency و آزمون‌های isolation/restart فعال نمی‌شوند.
