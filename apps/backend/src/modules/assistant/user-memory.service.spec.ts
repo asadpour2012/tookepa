@@ -20,6 +20,7 @@ function makeService() {
       const query: any = {
         async first() { return matches()[0]; },
         async all() { return matches(); },
+        forUpdate() { return query; },
         async update(data: Record<string, unknown>) {
           for (const row of matches()) Object.assign(row, data);
         },
