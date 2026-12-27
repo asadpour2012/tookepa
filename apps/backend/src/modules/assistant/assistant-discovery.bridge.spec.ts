@@ -194,7 +194,7 @@ describe('AssistantDiscoveryBridge', () => {
     });
     const result = await bridge.execute({ ...input, message: 'برای دوستم' }, baseTurn);
     expect(execute).not.toHaveBeenCalled();
-    expect(result.assistantMessage).toContain('فقط مسیر شناخت خودت');
+    expect(result.assistantMessage).toContain('فقط برای خودِ صاحب حساب');
   });
 
   it('accepts a natural self-subject reply instead of requiring an exact phrase', async () => {
@@ -248,7 +248,7 @@ describe('AssistantDiscoveryBridge', () => {
 
     expect(localModel.generate).toHaveBeenCalledOnce();
     expect(execute).not.toHaveBeenCalled();
-    expect(result.assistantMessage).toContain('لطفاً مشخص کن');
+    expect(result.assistantMessage).toContain('اگر هدفت شناخت خودت است');
   });
 
   it('falls back to the conservative local phrase resolver when model output is invalid', async () => {
