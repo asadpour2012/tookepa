@@ -253,3 +253,23 @@
 4. فعال‌سازی feature flagهای Memory/Consent و Prisma drivers پس از migration apply و آزمون محیط هدف.
 5. پردازش واقعی PDF/Office، OCR/Vision و ASR/TTS محلی.
 6. live provider smoke/quality، failover، safety/red-team و E2E کامل.
+
+
+## 16. الحاقیه اجرایی: multimodal محلی و PostgreSQL integration (2026-12-27)
+
+- attachment path و access token فقط در کنترلر و زمان اجرای درخواست باقی می‌مانند؛ هیچ path/token به Conversation metadata، receipt یا Provider بیرونی منتقل نمی‌شود.
+- TXT/CSV به متن محدود، تصویر JPEG/PNG/WebP به payload تصویری مدل loopback، و audio به transcript از endpoint سازگار با Whisper روی loopback تبدیل می‌شود.
+- `ASSISTANT_LOCAL_ASR_ENABLED=false` پیش‌فرض است؛ endpoint ASR فقط loopback را می‌پذیرد و timeout/size limit دارد. مدل محلی Vision نیز باید capability تصویر واقعی داشته باشد؛ شکست مدل به Provider بیرونی failover نمی‌کند.
+- PDF/DOCX/XLSX فعلاً پشتیبانی نمی‌شوند و به‌صورت واضح رد می‌شوند. Discovery نیز پیوست را تحلیل نمی‌کند. هیچ attachment به Provider بیرونی ارسال نمی‌شود.
+- workflow PostgreSQL integration با service container نسخه 15 و database ثابت `tookepa_integration_test` اجرا می‌شود. script guard دارد و به URL غیر-loopback یا database name متفاوت از تست اجازه نمی‌دهد؛ migration operationها فقط روی DB disposable CI اجرا می‌شوند، نه روی دیتابیس توسعه/تولید کاربر.
+- Integration run `52151301326` موفق شد: 9 تست واقعی PostgreSQL شامل concurrency، recovery، lease expiry، stale heartbeat، rollback، ownership، consent audit و Discovery store.
+- Backend run `52151301385` موفق: 53 test files passed، 2 skipped؛ 479 tests passed، 18 skipped؛ build موفق.
+- Frontend run `52150437811` موفق: i18n/type-check/build.
+
+### Release Gateهای باز
+
+1. اعمال migration و cutover در DB هدف با مجوز مستقل؛ feature flags و Prisma drivers فعلاً در وضعیت امن خاموش/default memory هستند.
+2. PDF/Office extraction، live local vision و ASR.
+3. PostgreSQL stress/restart و worker/publisher واقعی برای outbox.
+4. E2E کامل frontend/backend برای Memory، Consent، Discovery و attachment handling.
+5. live provider smoke/quality، Specialist Routing/Expert Knowledge و safety/red-team.
