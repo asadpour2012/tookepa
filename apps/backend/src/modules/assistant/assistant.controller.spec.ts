@@ -35,7 +35,7 @@ function createController() {
     assistantMessage: 'consent required',
   }));
   const controller = new AssistantController(
-    { route } as never,
+    { routeWithLocalModel: route } as never,
     { get: mediaGet, save: mediaSave, revoke: mediaRevoke } as never,
     { executeTurn } as never,
     { execute: vi.fn() } as never,
