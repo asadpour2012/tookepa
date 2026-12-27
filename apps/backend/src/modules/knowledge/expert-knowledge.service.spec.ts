@@ -174,8 +174,11 @@ describe('ExpertKnowledgeService', () => {
     const created = await service.createDraft(draft, 'admin-1');
     await service.approve(created.id, 'admin-1');
     await service.revoke(created.id, 'admin-2');
+    const originalRevokedAt = documents[0].revokedAt;
+    await service.revoke(created.id, 'admin-3');
 
     expect(documents[0]).toMatchObject({ status: 'REVOKED', revokedById: 'admin-2' });
+    expect(documents[0].revokedAt).toBe(originalRevokedAt);
     expect(documents[0].revokedAt).toBeInstanceOf(Date);
     await expect(service.search({
       specialistId: 'general',
