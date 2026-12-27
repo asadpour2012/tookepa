@@ -684,15 +684,17 @@ export function FloatingAssistant() {
               </div>
 
               <form className="tk-ai-assistant__composer" onSubmit={submitText}>
-                <label className="tk-ai-assistant__consent">
-                  <input
-                    type="checkbox"
-                    checked={externalAiConsent}
-                    onChange={(event) => setExternalAiConsent(event.target.checked)}
-                    disabled={sending || recording}
-                  />
-                  <span>{copy.externalAiConsent}</span>
-                </label>
+                {selectedExpertId === 'general' && (
+                  <label className="tk-ai-assistant__consent">
+                    <input
+                      type="checkbox"
+                      checked={externalAiConsent}
+                      onChange={(event) => setExternalAiConsent(event.target.checked)}
+                      disabled={sending || recording}
+                    />
+                    <span>{copy.externalAiConsent}</span>
+                  </label>
+                )}
                 <input
                   ref={fileInputRef}
                   type="file"
