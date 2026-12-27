@@ -141,7 +141,11 @@ export class AssistantMediaStore {
     ownerId: string | undefined,
     conversationId: string,
   ): Promise<void> {
-    await this.readMetadata(id, accessToken, ownerId, conversationId);
+    try {
+      await this.readMetadata(id, accessToken, ownerId, conversationId);
+    } catch {
+      throw new NotFoundException('ASSISTANT_ATTACHMENT_NOT_FOUND');
+    }
     await Promise.all([
       rm(join(this.directory, `${id}.enc`), { force: true }),
       rm(join(this.directory, `${id}.json`), { force: true }),
@@ -179,7 +183,8 @@ export class AssistantMediaStore {
   }
 
   private aad(metadata: Pick<StoredMetadata,
-    'ownerId' | 'conversationId' | 'id' | 'name' | 'mimeType' | 'size' | 'kind' | 'extension'
+    'ownerId' | 'conversationId' | 'id' | 'name' | 'mimeType' | 'size' | 'kind' |
+    'extension' | 'accessTokenHash' | 'expiresAt' | 'url'
   >): string {
     return `assistant-attachment:${JSON.stringify({
       ownerId: metadata.ownerId,
@@ -190,6 +195,9 @@ export class AssistantMediaStore {
       size: metadata.size,
       kind: metadata.kind,
       extension: metadata.extension,
+      accessTokenHash: metadata.accessTokenHash,
+      expiresAt: metadata.expiresAt,
+      url: metadata.url,
     })}`;
   }
 
