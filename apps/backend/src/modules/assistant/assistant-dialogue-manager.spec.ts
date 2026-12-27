@@ -9,6 +9,38 @@ function setup(enabled = true, text: string | null = null) {
   return { manager: new AssistantDialogueManager(localModel as any), localModel };
 }
 
+describe('AssistantDialogueManager route confidence', () => {
+  it('accepts a valid high-confidence route', async () => {
+    const { manager } = setup(true, '{"route":"GENERAL","confidence":0.97}');
+    await expect(manager.resolveRoute({
+      locale: 'en',
+      message: 'What is photosynthesis?',
+      selectedExpertId: 'general',
+      activeSpecialistId: null,
+    })).resolves.toBe('GENERAL');
+  });
+
+  it('rejects a low-confidence route so deterministic routing can take over', async () => {
+    const { manager } = setup(true, '{"route":"DISCOVERY","confidence":0.72}');
+    await expect(manager.resolveRoute({
+      locale: 'en',
+      message: 'Maybe I want to talk about something else.',
+      selectedExpertId: 'general',
+      activeSpecialistId: null,
+    })).resolves.toBeNull();
+  });
+
+  it('rejects a route without a numeric confidence', async () => {
+    const { manager } = setup(true, '{"route":"GENERAL"}');
+    await expect(manager.resolveRoute({
+      locale: 'en',
+      message: 'What is photosynthesis?',
+      selectedExpertId: 'general',
+      activeSpecialistId: null,
+    })).resolves.toBeNull();
+  });
+});
+
 describe('AssistantDialogueManager Discovery response wording', () => {
   const input = {
     locale: 'fa' as const,
