@@ -70,6 +70,7 @@ const MIME_EXTENSIONS: Record<string, string> = {
 export class AssistantMediaStore {
   private readonly directory: string;
   private cleanupTimer: ReturnType<typeof setInterval> | null = null;
+  private lastPruneAt = 0;
   constructor(private readonly encryption: ConversationEncryptionService) {
     this.directory = process.env.ASSISTANT_UPLOAD_DIR || join(process.cwd(), 'var', 'assistant-uploads');
   }
@@ -88,6 +89,7 @@ export class AssistantMediaStore {
   }
 
   async pruneExpired(): Promise<number> {
+    this.lastPruneAt = Date.now();
     let names: string[];
     try {
       names = await readdir(this.directory);
@@ -131,6 +133,11 @@ export class AssistantMediaStore {
     return removed;
   }
 
+  private async pruneExpiredIfDue(): Promise<void> {
+    if (Date.now() - this.lastPruneAt < 60_000) return;
+    await this.pruneExpired();
+  }
+
   async save(file: AssistantUploadFile, ownerId: string, conversationId: string): Promise<UploadedAssistantAttachment> {
     if (!file?.buffer || !file.size || file.size !== file.buffer.length) throw new BadRequestException('ASSISTANT_FILE_REQUIRED');
     if (!ownerId?.trim()) throw new BadRequestException('ASSISTANT_ATTACHMENT_OWNER_REQUIRED');
@@ -142,7 +149,7 @@ export class AssistantMediaStore {
       throw new BadRequestException('ASSISTANT_FILE_SIGNATURE_INVALID');
     }
 
-    await this.pruneExpired();
+    await this.pruneExpiredIfDue();
     const id = randomUUID();
     const accessToken = randomBytes(32).toString('base64url');
     const accessTokenHash = createHash('sha256').update(accessToken).digest('hex');
