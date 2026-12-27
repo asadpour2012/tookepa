@@ -138,6 +138,41 @@ describe('AssistantRoutingService', () => {
     expect(result.assistantMessage).toContain('دریافت');
   });
 
+  it('uses the verified first name on the first assistant turn only', () => {
+    const first = service.route(
+      'Hello',
+      'fa',
+      'conversation-personalized',
+      'general',
+      [],
+      {
+        specialistId: null,
+        recentMessages: [],
+        firstName: 'آشکان',
+      },
+    );
+
+    expect(first.assistantMessage).toContain('سلام آشکان،');
+
+    const followUp = service.route(
+      'بیشتر بگو',
+      'fa',
+      'conversation-personalized',
+      'general',
+      [],
+      {
+        specialistId: 'general',
+        recentMessages: [
+          { role: 'USER', content: 'Hello' },
+          { role: 'ASSISTANT', content: first.assistantMessage },
+        ],
+        firstName: 'آشکان',
+      },
+    );
+
+    expect(followUp.assistantMessage).not.toContain('سلام آشکان،');
+  });
+
   it('rejects an empty message without attachments', () => {
     expect(() =>
       service.route('', 'fa', 'conversation-6', 'general'),
