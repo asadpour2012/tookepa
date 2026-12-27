@@ -26,6 +26,10 @@ export class DiscoverySessionRepository extends DiscoverySessionStore {
   private readonly transactionContext =
     new AsyncLocalStorage<DiscoverySessionTransaction>();
 
+  async load(sessionId: string): Promise<DiscoverySessionAggregate | null> {
+    return this.get(sessionId);
+  }
+
   get(sessionId: string): DiscoverySessionAggregate | null {
     const transaction = this.contextFor(sessionId);
     const aggregate = transaction
@@ -89,6 +93,7 @@ export class DiscoverySessionRepository extends DiscoverySessionStore {
   async withTransaction<T>(
     sessionId: string,
     operation: () => Promise<T> | T,
+    _locale = 'fa',
   ): Promise<T> {
     if (!sessionId?.trim()) {
       throw new Error('DISCOVERY_TRANSACTION_SESSION_REQUIRED');
