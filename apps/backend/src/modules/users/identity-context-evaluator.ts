@@ -1,5 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { IdentitySemanticAnalyzer } from './identity-semantic-analyzer.js';
+import type { IdentitySemanticClassifier } from './identity-semantic-analyzer.js';
 import {
   IDENTITY_LOCAL_MODEL,
   type IdentityLocalModel,
@@ -37,7 +38,7 @@ const CORRECTION_PREFIX = /^(?:اسمم\s*(?:را|رو)?\s*(?:اشتباه|غل�
 @Injectable()
 export class IdentityContextEvaluator {
   constructor(
-    private readonly analyzer: IdentitySemanticAnalyzer,
+    private readonly analyzer: IdentitySemanticClassifier,
     @Optional() @Inject(IDENTITY_LOCAL_MODEL)
     private readonly localModel?: IdentityLocalModel,
   ) {}
