@@ -36,6 +36,11 @@ describe('assessExternalAiEligibility', () => {
       .toMatchObject({ allowed: false, reason: 'child_related_content' });
   });
 
+  it('screens mixed-language content independently of the selected UI locale', () => {
+    expect(assessExternalAiEligibility('fa', 'My name is Ashkan', 0, true).allowed).toBe(false);
+    expect(assessExternalAiEligibility('en', 'برای پسرم راهنمایی می‌خواهم', 0, true).allowed).toBe(false);
+  });
+
   it('does not send attachments to a text-only provider route', () => {
     expect(assessExternalAiEligibility('en', 'Summarize this', 1, true))
       .toMatchObject({ allowed: false, reason: 'attachments_not_supported' });
