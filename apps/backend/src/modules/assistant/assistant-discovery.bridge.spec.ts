@@ -285,7 +285,7 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('دوست داری');
   });
 
-  it('uses the loopback model to resolve natural self-subject intent when enabled', async () => {
+  it('accepts a natural self-subject message without requiring a local model', async () => {
     const { bridge, execute, input, baseTurn, localModel } = setup({
       state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
     });
@@ -294,7 +294,7 @@ describe('AssistantDiscoveryBridge', () => {
 
     await bridge.execute({ ...input, message: 'موضوع این ارزیابی به خودم مربوط می‌شود' }, baseTurn);
 
-    expect(localModel.generate).toHaveBeenCalledOnce();
+    expect(localModel.generate).not.toHaveBeenCalled();
     expect(execute).toHaveBeenCalledOnce();
     expect(execute.mock.calls[0][0].event.type).toBe('SET_SUBJECT');
   });
@@ -312,7 +312,7 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('درباره فرد دیگری');
   });
 
-  it('does not advance Discovery when the loopback model returns UNKNOWN', async () => {
+  it('defaults ambiguous subject wording to the authenticated user without another question', async () => {
     const { bridge, execute, input, baseTurn, localModel } = setup({
       state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
     });
@@ -321,12 +321,16 @@ describe('AssistantDiscoveryBridge', () => {
 
     const result = await bridge.execute({ ...input, message: 'بله' }, baseTurn);
 
-    expect(localModel.generate).toHaveBeenCalledOnce();
-    expect(execute).not.toHaveBeenCalled();
-    expect(result.assistantMessage).toContain('لطفاً مشخص کن');
+    expect(localModel.generate).not.toHaveBeenCalled();
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({
+      type: 'SET_SUBJECT',
+      subjectId: 'actor-1',
+    });
+    expect(result.assistantMessage).not.toContain('لطفاً مشخص کن');
   });
 
-  it('falls back to the conservative local phrase resolver when model output is invalid', async () => {
+  it('does not require subject classification when the local model is enabled', async () => {
     const { bridge, execute, input, baseTurn, localModel } = setup({
       state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
     });
@@ -335,6 +339,7 @@ describe('AssistantDiscoveryBridge', () => {
 
     await bridge.execute({ ...input, message: 'در مورد خودم هست' }, baseTurn);
 
+    expect(localModel.generate).not.toHaveBeenCalled();
     expect(execute).toHaveBeenCalledOnce();
     expect(execute.mock.calls[0][0].event.type).toBe('SET_SUBJECT');
   });
@@ -349,13 +354,16 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('فقط برای خودِ صاحب حساب');
   });
 
-  it('keeps an ambiguous subject answer unresolved without advancing Discovery', async () => {
+  it('keeps the authenticated user as the default subject when wording is mixed or ambiguous', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
     });
-    const result = await bridge.execute({ ...input, message: 'شاید درباره خودم یا دوستم باشد' }, baseTurn);
-    expect(execute).not.toHaveBeenCalled();
-    expect(result.assistantMessage).toContain('لطفاً مشخص کن');
+    await bridge.execute({ ...input, message: 'شاید درباره خودم یا دوستم باشد' }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({
+      type: 'SET_SUBJECT',
+      subjectId: 'actor-1',
+    });
   });
 
   it.each([
