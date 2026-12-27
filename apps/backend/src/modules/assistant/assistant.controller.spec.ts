@@ -212,7 +212,7 @@ describe('AssistantController', () => {
     expect(executeTurn.mock.calls[0][0].metadata).toEqual({ externalAiConsent: true });
   });
 
-  it('passes verified attachment paths only to the local response processor', async () => {
+  it('passes decrypted attachment buffers only to the local response processor', async () => {
     const { controller, generate, executeTurn } = createController();
     const id = '11111111-1111-4111-8111-111111111111';
     await controller.chat({
@@ -230,6 +230,7 @@ describe('AssistantController', () => {
     }));
     expect(executeTurn.mock.calls[0][0].attachments[0]).not.toHaveProperty('accessToken');
     expect(executeTurn.mock.calls[0][0].attachments[0]).not.toHaveProperty('path');
+    expect(executeTurn.mock.calls[0][0].attachments[0]).not.toHaveProperty('buffer');
   });
 
   it('records an explicit eligible per-turn consent decision', async () => {
