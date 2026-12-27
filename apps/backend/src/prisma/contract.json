@@ -1117,10 +1117,10 @@
           },
           "ConversationMessage": {
             "fields": {
-              "attachments": {
+              "attachmentsCiphertext": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/json@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -1176,13 +1176,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "metadata": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/json@1",
                   "kind": "scalar"
                 }
               },
@@ -1242,8 +1235,8 @@
             },
             "storage": {
               "fields": {
-                "attachments": {
-                  "column": "attachments"
+                "attachmentsCiphertext": {
+                  "column": "attachmentsCiphertext"
                 },
                 "contentCiphertext": {
                   "column": "contentCiphertext"
@@ -1265,9 +1258,6 @@
                 },
                 "locale": {
                   "column": "locale"
-                },
-                "metadata": {
-                  "column": "metadata"
                 },
                 "role": {
                   "column": "role"
@@ -4206,13 +4196,9 @@
                 }
               ],
               "columns": {
-                "attachments": {
-                  "codecId": "pg/json@1",
-                  "dataType": "pg/json",
-                  "default": {
-                    "kind": "literal",
-                    "value": []
-                  },
+                "attachmentsCiphertext": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "contentCiphertext": {
@@ -4258,15 +4244,6 @@
                 "locale": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
-                },
-                "metadata": {
-                  "codecId": "pg/json@1",
-                  "dataType": "pg/json",
-                  "default": {
-                    "kind": "literal",
-                    "value": {}
-                  },
                   "nullable": false
                 },
                 "role": {
@@ -6628,7 +6605,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "59506de0c89fa2187355ec7aee7890a613d1e5e9864b9a95604e4678371e286d"
+    "storageHash": "0607cea851062708bf065b54fae6b9b1a84b7a09f8950cf7e3c825a8f9a7d8ab"
   },
   "execution": {
     "executionHash": "10ba20a2b2152f14fe366af3de907c1e8e9f531e44b2f5002e44987da323d013",

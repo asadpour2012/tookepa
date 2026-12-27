@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'59506de0c89fa2187355ec7aee7890a613d1e5e9864b9a95604e4678371e286d'>;
+  StorageHashBase<'0607cea851062708bf065b54fae6b9b1a84b7a09f8950cf7e3c825a8f9a7d8ab'>;
 export type ExecutionHash =
   ExecutionHashBase<'10ba20a2b2152f14fe366af3de907c1e8e9f531e44b2f5002e44987da323d013'>;
 export type ProfileHash =
@@ -600,7 +600,7 @@ export namespace Models {
       'discoverySession' | 'messages' | 'outboxEvents' | 'owner' | 'receipts';
   };
   export type public_ConversationMessage = {
-    attachments: FieldOutputTypes['public']['ConversationMessage']['attachments'];
+    attachmentsCiphertext: FieldOutputTypes['public']['ConversationMessage']['attachmentsCiphertext'];
     contentCiphertext: FieldOutputTypes['public']['ConversationMessage']['contentCiphertext'];
     conversationId: FieldOutputTypes['public']['ConversationMessage']['conversationId'];
     createdAt: FieldOutputTypes['public']['ConversationMessage']['createdAt'];
@@ -608,7 +608,6 @@ export namespace Models {
     encryptionKeyVersion: FieldOutputTypes['public']['ConversationMessage']['encryptionKeyVersion'];
     id: FieldOutputTypes['public']['ConversationMessage']['id'];
     locale: FieldOutputTypes['public']['ConversationMessage']['locale'];
-    metadata: FieldOutputTypes['public']['ConversationMessage']['metadata'];
     role: FieldOutputTypes['public']['ConversationMessage']['role'];
     sequence: FieldOutputTypes['public']['ConversationMessage']['sequence'];
     conversation: public_Conversation;
@@ -1286,14 +1285,10 @@ type ContractBase = Omit<
             };
             readonly ConversationMessage: {
               columns: {
-                readonly attachments: {
-                  readonly dataType: 'pg/json';
-                  readonly codecId: 'pg/json@1';
+                readonly attachmentsCiphertext: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/json@1', readonly []>;
-                  };
                   readonly many: false;
                 };
                 readonly contentCiphertext: {
@@ -1339,16 +1334,6 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly metadata: {
-                  readonly dataType: 'pg/json';
-                  readonly codecId: 'pg/json@1';
-                  readonly nullable: false;
-                  readonly default: {
-                    readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'pg/json@1', {}>;
-                  };
                   readonly many: false;
                 };
                 readonly role: {
@@ -3550,9 +3535,9 @@ type ContractBase = Omit<
           };
           readonly ConversationMessage: {
             readonly fields: {
-              readonly attachments: {
+              readonly attachmentsCiphertext: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly contentCiphertext: {
                 readonly nullable: false;
@@ -3589,10 +3574,6 @@ type ContractBase = Omit<
               readonly locale: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly metadata: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
               readonly role: {
                 readonly nullable: false;
@@ -3632,7 +3613,7 @@ type ContractBase = Omit<
               readonly table: 'ConversationMessage';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly attachments: { readonly column: 'attachments' };
+                readonly attachmentsCiphertext: { readonly column: 'attachmentsCiphertext' };
                 readonly contentCiphertext: { readonly column: 'contentCiphertext' };
                 readonly conversationId: { readonly column: 'conversationId' };
                 readonly createdAt: { readonly column: 'createdAt' };
@@ -3640,7 +3621,6 @@ type ContractBase = Omit<
                 readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
                 readonly id: { readonly column: 'id' };
                 readonly locale: { readonly column: 'locale' };
-                readonly metadata: { readonly column: 'metadata' };
                 readonly role: { readonly column: 'role' };
                 readonly sequence: { readonly column: 'sequence' };
               };
