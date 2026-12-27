@@ -159,7 +159,7 @@ export class AssistantDiscoveryBridge {
           input, 'continue', { type: 'CONTINUE' },
         ), input.locale);
         result = await this.engine.execute(this.event(
-          input, 'answer', { ...this.answerEvent(input.locale, input.message) },
+          input, 'answer', this.answerEvent(input.locale, input.message),
         ), input.locale);
       }
 
