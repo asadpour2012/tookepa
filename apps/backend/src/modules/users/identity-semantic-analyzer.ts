@@ -132,8 +132,17 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
   }
 
   private isName(value: string): boolean {
+    const sentenceWords = new Set([
+      'و', 'که', 'توی', 'در', 'برای', 'اسم', 'نام', 'من', 'همان', 'همونیه',
+      'پروفایلمه', 'بعداً', 'بعدا', 'رو', 'را', 'است', 'هست', 'هستم', 'ام',
+      'my', 'name', 'is', 'the', 'same', 'profile', 'in', 'on', 'for', 'and',
+      'but', 'because', 'later', 'thanks', 'thank', 'you',
+      'لك', 'في', 'من', 'هذا', 'اسم', 'الاسم', 'هو', 'هي', 'على',
+    ]);
+    const words = value.toLocaleLowerCase().split(/\s+/u);
     return value.length > 0 &&
       value.length <= 80 &&
+      words.every((word) => !sentenceWords.has(word)) &&
       /^[\p{L}\p{M}]+(?:\u200c[\p{L}\p{M}]+|[ '\u2019-][\p{L}\p{M}]+){0,3}$/u.test(value);
   }
 
@@ -144,6 +153,7 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
       /^(سلام|درود|خداحافظ|بدرود)$/u,
       /^سلام و احوالی پرسی$/u,
       /^(hi|hello|hey|good morning|good afternoon|good evening|good night|bye|goodbye|صبح بخیر|عصر بخیر)$/u,
+      /^(hi|hello|hey)( there| everyone| all)?$/iu,
       /^(مرحبا|أهلا|اهلا|السلام عليكم|وعليكم السلام|مع السلامة)$/u,
       /^(你好|您好|早上好|晚上好|再见)$/u,
     ];
@@ -151,9 +161,13 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
 
     const thanks = [
       /^(ممنون|ممنونم|متشکرم|سپاس|مرسی|متشکرم از شما)$/u,
+      /^(خیلی )?(ممنون|متشکرم|مرسی|سپاس)( از شما)?$/u,
       /^(thanks|thank you|thx|much appreciated)$/u,
+      /^(thanks|thank you)( so much| very much| a lot)?$/iu,
       /^(شكرا|شكرًا|شكرا لك|أشكرك)$/u,
+      /^(شكرا|شكرًا)( جزيلا| جزيلًا| لك جدا)?$/u,
       /^(谢谢|多谢|非常感谢)$/u,
+      /^(谢谢|多谢)(你|大家)?$/u,
     ];
     if (thanks.some((pattern) => pattern.test(text))) return 'thanks';
 
@@ -189,7 +203,7 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
     }> = [
       { pattern: /^(?:نام کوچک من|اسم کوچک من)\s+(.+?)(?:\s+(?:است|هست))?$/u, field: 'firstName' },
       { pattern: /^(?:نام خانوادگی من|فامیلی من)\s+(.+?)(?:\s+(?:است|هست))?$/u, field: 'lastName' },
-      { pattern: /^(?:اسمم|نامم)\s+(.+?)(?:\s+(?:است|هست|می باشد|می‌باشد))?$/u, field: 'firstName' },
+      { pattern: /^(?:اسمم|نامم|اسم من|نام من)\s+(.+?)(?:\s+(?:است|هست|می باشد|می‌باشد))?$/u, field: 'firstName' },
       { pattern: /^(?:من)\s+(.+?)\s+(?:هستم|ام)$/u, field: 'firstName' },
       { pattern: /^(?:my first name is|first name is)\s+(.+)$/iu, field: 'firstName' },
       { pattern: /^(?:my last name is|my surname is|last name is)\s+(.+)$/iu, field: 'lastName' },

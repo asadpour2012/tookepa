@@ -54,9 +54,9 @@ export class UsersController {
 
     const input = body as Record<string, unknown>;
     if (
-      Object.keys(input).length !== 2 ||
       !('field' in input) ||
-      !('answer' in input)
+      !('answer' in input) ||
+      Object.keys(input).some((key) => !['field', 'answer', 'context'].includes(key))
     ) {
       throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID_REQUEST');
     }
@@ -65,6 +65,7 @@ export class UsersController {
       request.user.userId,
       input.field,
       input.answer,
+      input.context,
     );
   }
 

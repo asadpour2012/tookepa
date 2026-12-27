@@ -638,7 +638,14 @@ export function MessagesWorkspace() {
           '/users/me/identity-answer',
           {
             method: 'POST',
-            body: JSON.stringify({ field: identityField, answer: message }),
+            body: JSON.stringify({
+              field: identityField,
+              answer: message,
+              context: {
+                locale,
+                turns: thread.messages.slice(-8).map(({ role, content }) => ({ role, content })),
+              },
+            }),
           },
         );
         saveUser(response.user);

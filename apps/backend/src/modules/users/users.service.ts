@@ -2,9 +2,12 @@ import {
   BadRequestException,
   Inject,
   Injectable,
+  Optional,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { IdentityContextEvaluator } from './identity-context-evaluator.js';
+import type { IdentityConversationContext } from './identity-context.types.js';
 import {
   IDENTITY_SEMANTIC_CLASSIFIER,
   type IdentitySemanticClassifier,
@@ -33,6 +36,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     @Inject(IDENTITY_SEMANTIC_CLASSIFIER)
     private readonly identityAnalyzer: IdentitySemanticClassifier,
+    @Optional() private readonly identityContextEvaluator?: IdentityContextEvaluator,
   ) {}
 
   async findOne(id: string): Promise<UserProfile> {
@@ -76,11 +80,16 @@ export class UsersService {
     id: string,
     fieldInput: unknown,
     answerInput: unknown,
+    contextInput?: unknown,
   ): Promise<{
     user: UserProfile;
     accepted: boolean;
     missingFields: IdentityField[];
-    analysis: Pick<IdentityAnalysis, 'intent' | 'confidence' | 'reason'>;
+    analysis: Pick<IdentityAnalysis, 'intent' | 'confidence' | 'reason'> & {
+      subjectOwner: 'account_owner' | 'third_party' | 'unknown';
+      usedContext: boolean;
+      abstain: boolean;
+    };
   }> {
     if (fieldInput !== 'firstName' && fieldInput !== 'lastName') {
       throw new BadRequestException('USER_IDENTITY_FIELD_INVALID');
@@ -94,7 +103,7 @@ export class UsersService {
         user: await this.findOne(id),
         accepted: false,
         missingFields: status.missingFields,
-        analysis: { intent: 'ambiguous', confidence: 'low', reason: 'ambiguous_response' },
+        analysis: { intent: 'ambiguous', confidence: 'low', reason: 'ambiguous_response', subjectOwner: 'unknown', usedContext: false, abstain: true },
       };
     }
 
@@ -103,12 +112,21 @@ export class UsersService {
     }
 
     const answer = answerInput.normalize('NFC').trim();
-    const analysis = this.identityAnalyzer.analyze(answer, currentField);
+    const context = this.normalizeIdentityContext(contextInput);
+    const evaluator = this.identityContextEvaluator ?? new IdentityContextEvaluator(this.identityAnalyzer);
+    const analysis = await evaluator.evaluate(
+      answer,
+      currentField,
+      status.missingFields,
+      context,
+    );
     const extractedForCurrentField = analysis.fields[currentField];
 
     if (
       analysis.intent !== 'identity_answer' ||
       analysis.confidence !== 'high' ||
+      analysis.subjectOwner !== 'account_owner' ||
+      analysis.abstain ||
       !extractedForCurrentField
     ) {
       throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
@@ -137,8 +155,35 @@ export class UsersService {
       user,
       accepted: true,
       missingFields: updatedStatus.missingFields,
-      analysis: { intent: analysis.intent, confidence: analysis.confidence, reason: analysis.reason },
+      analysis: {
+        intent: analysis.intent,
+        confidence: analysis.confidence,
+        reason: analysis.reason,
+        subjectOwner: analysis.subjectOwner,
+        usedContext: analysis.usedContext,
+        abstain: analysis.abstain,
+      },
     };
+  }
+
+  private normalizeIdentityContext(value: unknown): IdentityConversationContext | undefined {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+    const record = value as Record<string, unknown>;
+    const locale = ['fa', 'en', 'ar', 'zh'].includes(String(record.locale))
+      ? record.locale as IdentityConversationContext['locale']
+      : 'fa';
+    const turns = Array.isArray(record.turns)
+      ? record.turns.slice(-8).flatMap((turn) => {
+          if (!turn || typeof turn !== 'object' || Array.isArray(turn)) return [];
+          const item = turn as Record<string, unknown>;
+          if (
+            (item.role !== 'user' && item.role !== 'assistant') ||
+            typeof item.content !== 'string'
+          ) return [];
+          return [{ role: item.role, content: item.content.slice(0, 500) } as const];
+        })
+      : [];
+    return { locale, turns: [...turns] };
   }
 
   async updateProfile(id: string, input: unknown): Promise<UserProfile> {

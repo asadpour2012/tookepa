@@ -29,7 +29,7 @@ describe('UsersController conversational identity endpoint', () => {
     expect(result.identityStatus.missingFields).toEqual(['firstName', 'lastName']);
   });
 
-  it('uses the authenticated account and forwards only the conversational answer', async () => {
+  it('uses the authenticated account and forwards bounded conversation context', async () => {
     const submitIdentityAnswer = vi.fn().mockResolvedValue({
       user: {
         id: 'account-1',
@@ -47,13 +47,18 @@ describe('UsersController conversational identity endpoint', () => {
 
     const result = await controller.submitIdentityAnswer(
       { user: { userId: 'account-1' } } as never,
-      { field: 'firstName', answer: 'Ashkan' },
+      {
+        field: 'firstName',
+        answer: 'Ashkan',
+        context: { locale: 'fa', turns: [{ role: 'assistant', content: 'نام کوچک‌تان؟' }] },
+      },
     );
 
     expect(submitIdentityAnswer).toHaveBeenCalledWith(
       'account-1',
       'firstName',
       'Ashkan',
+      { locale: 'fa', turns: [{ role: 'assistant', content: 'نام کوچک‌تان؟' }] },
     );
     expect(result.accepted).toBe(true);
     expect(result.missingFields).toEqual(['lastName']);
