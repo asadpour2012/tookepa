@@ -10,6 +10,7 @@ export interface AssistantResponseInput {
   recentMessages: Array<{ role: 'USER' | 'ASSISTANT'; content: string }>;
   attachmentsCount: number;
   externalAiConsent: boolean;
+  accountEligibleForExternalAi: boolean;
 }
 
 const SYSTEM_PROMPTS: Record<AssistantLocale, string> = {
@@ -20,10 +21,10 @@ const SYSTEM_PROMPTS: Record<AssistantLocale, string> = {
 };
 
 const POLICY_MESSAGES: Record<AssistantLocale, string> = {
-  fa: 'برای حفظ حریم خصوصی، این پیام یا پیوست آن برای پردازش توسط سرویس هوش مصنوعی بیرونی ارسال نشد. لطفاً بدون اطلاعات هویتی، حساس یا مربوط به افراد زیر ۱۸ سال سؤال را دوباره مطرح کن.',
-  en: 'To protect privacy, this message or its attachment was not sent to an external AI service. Please rephrase without identifying, sensitive, or under-18-related information.',
+  fa: 'برای حفاظت از حریم خصوصی، این پیام برای پردازش بیرونی ارسال نشد. ارسال به مدل بیرونی فقط برای حساب‌های واجد شرایط بزرگسال و با رضایت صریح فعال است.',
+  en: 'To protect privacy, this message was not sent externally. External model processing is limited to eligible adult account types and requires explicit consent.',
   ar: 'حفاظاً على الخصوصية، لم تُرسل هذه الرسالة أو مرفقاتها إلى خدمة ذكاء اصطناعي خارجية. يرجى إعادة صياغة السؤال دون معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً.',
-  zh: '为保护隐私，此消息或附件未发送至外部 AI 服务。请重新表述问题，避免包含身份信息、敏感信息或未满 18 岁者的信息。',
+  zh: '为保护隐私，此消息未发送至外部服务。外部模型处理仅对符合条件的成人账户开放，并需要明确同意。',
 };
 
 const CONSENT_MESSAGES: Record<AssistantLocale, string> = {
@@ -39,7 +40,7 @@ export class AssistantResponseGenerator {
 
   async generate(input: AssistantResponseInput): Promise<AssistantTurn> {
     const { turn, locale, message, recentMessages, attachmentsCount, externalAiConsent } = input;
-    if (!externalAiConsent) {
+    if (!input.accountEligibleForExternalAi) {\n      return { ...turn, generationMode: 'policy-fallback', assistantMessage: POLICY_MESSAGES[locale] };\n    }\n    if (!externalAiConsent) {
       return { ...turn, generationMode: 'consent-required', assistantMessage: CONSENT_MESSAGES[locale] };
     }
 
