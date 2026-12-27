@@ -53,6 +53,7 @@ export class ConversationCore {
       const previous = await this.store.getReceipt<TResult>(
         input.conversationId,
         input.commandId,
+        actorId,
       );
       if (previous) {
         if (previous.fingerprint !== fingerprint) {
