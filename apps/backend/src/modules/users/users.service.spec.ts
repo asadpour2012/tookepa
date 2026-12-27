@@ -81,7 +81,7 @@ describe('UsersService identity semantics', () => {
       id: 'account-1',
       phone: '09120000000',
       role: 'STUDENT',
-      firstName: null,
+      firstName: field === 'lastName' ? 'ExistingFirst' : null,
       lastName: null,
     });
     await expect(
@@ -102,7 +102,7 @@ describe('UsersService identity semantics', () => {
       id: 'account-1',
       phone: '09120000000',
       role: 'STUDENT',
-      firstName: null,
+      firstName: field === 'lastName' ? 'ExistingFirst' : null,
       lastName: null,
     });
     const result = await service.submitIdentityAnswer('account-1', field, answer);
