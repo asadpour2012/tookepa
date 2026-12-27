@@ -308,8 +308,8 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 
 - کاربر افزودن مدل‌های Prisma و ساخت migration افزایشی را تأیید کرده است؛ اجرای migration روی هر دیتابیس همچنان نیازمند مجوز مستقل است.
 - 10 مدل جدید در `apps/backend/src/prisma/contract.prisma` تعریف شده‌اند: Conversation، ConversationMessage، ConversationTurnReceipt، DiscoverySession، DiscoveryAnswer، DiscoveryCommandReceipt، AiConsentEvent، UserMemoryItem، MemoryEvidence و ConversationOutbox.
-- Contract storage hash نهایی: `c096509b16e4b1569f6a53d5a21217435377b76a1768f261660eaa718362da92`.
-- تنها migration نهایی و برنامه‌ریزی‌شده `apps/backend/migrations/app/20261227T1723_add_conversation_memory_persistence` است: 67 operation افزایشی شامل 10 جدول، unique/indexها و foreign keyها. Migration موقت قبلی که از همان baseline تولید شده بود حذف شد تا دو migration رقیب باقی نماند.
+- Contract storage hash نهایی: `b8c4117b4d085e4e80a9699e823077e79774b5a7594593780c66de0072f8b31a`.
+- تنها migration نهایی و برنامه‌ریزی‌شده `apps/backend/migrations/app/20261227T1844_add_conversation_memory_persistence` است: 81 operation افزایشی شامل 12 جدول مکالمه، حافظه، رضایت و دانش تخصصی، به‌همراه unique/indexها و foreign keyها. migration موازی قدیمی‌تر `20261227T1723` از همان baseline حذف شده تا گراف migration فقط یک شاخه داشته باشد.
 - `apps/backend/migrations/app/refs/db.json` روی hash پایه `09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4` باقی است؛ هیچ migration اجرا نشده و هیچ داده‌ای تغییر نکرده است.
 - `ConversationEncryptionService` با AES-256-GCM، nonce تصادفی، authentication tag و AAD وابسته به مالک/رکورد اضافه شده است. keyring نسخه‌دار از `CONVERSATION_ENCRYPTION_KEYS` و `CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION` خوانده می‌شود و در نبود کلید معتبر fail-closed است.
 - `PrismaConversationStore` پیام، metadata پیوست و receipt را ciphertext نگه می‌دارد و commit پیام‌ها و receipt را در transaction با row lock/version check انجام می‌دهد. کنترل actor پیش از receipt replay نیز اضافه شده است.
@@ -347,7 +347,7 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - adapter حافظه‌ای نیز قرارداد reservation و قفل در سطح Conversation را برای سازگاری تست‌ها پیاده می‌کند؛ این adapter همچنان durable یا multi-process نیست.
 - خطاهای `CONVERSATION_COMMAND_IN_PROGRESS` و `CONVERSATION_COMMAND_RESERVATION_LOST` در HTTP به Conflict نگاشت شده‌اند.
 - این پیاده‌سازی از جدول و enum موجود `ConversationOutbox` استفاده می‌کند و در این مرحله schema یا migration تازه‌ای تولید نکرده است.
-- migration تکراری `20261227T1726_add_conversation_memory_persistence` حذف شد؛ فایل‌های `migration.ts` و `ops.json` آن دقیقاً با migration نهایی `20261227T1723` یکسان بودند و فقط metadata زمان/Hash متفاوت داشت. workflow برنامه‌ریزی پس از حذف، `prisma migration check` را با پیام `All checks passed` اجرا کرد.
+- migration موازی `20261227T1723` و snapshot آن پس از تولید migration نهایی `20261227T1844` حذف شدند؛ هر دو از baseline یکسان منشعب شده بودند. migration نهایی 81 عملیات افزایشی دارد و planning/check باید روی آخرین head دوباره تأیید شود.
 - آزمون‌های جدید unit/mock، رزرو هم‌زمان یک command، جلوگیری از اجرای دو command متفاوت برای یک Conversation، آزادسازی پس از شکست و ثبت transactional outbox را پوشش می‌دهند. نتیجه CI روی آخرین head باید جداگانه بررسی شود.
 
 ### Release Gateهای باقی‌مانده پس از رزرو فرمان
