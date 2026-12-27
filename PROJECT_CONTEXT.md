@@ -1935,3 +1935,16 @@
 - این نسخه یک baseline معنایی محلی و قاعده‌محور است، نه LLM عمومی و نه اثبات هویت قانونی. ورودی ناشناخته/مبهم fail-closed است و گسترش پوشش نیازمند corpus ارزیابی و آزمون‌های رگرسیون است.
 - هیچ تغییر Prisma contract، schema، migration، دیتابیس یا dependency جدیدی در این scope انجام نمی‌شود.
 - وضعیت تا پایان CI و sync/test محلی: در شاخه PR و منتظر اعتبارسنجی؛ نه Release production.
+
+### 37-21. اجرای ارزیاب معنایی هویت با زمینه مکالمه — 2026-12-27
+
+- اجرای این مرحله در شاخه مستقل `feature/identity-context-semantic-evaluator` بر مبنای `dev` آغاز شد؛ تغییرات هنوز Merge یا Release نشده‌اند.
+- `IdentityContextEvaluator` به‌عنوان جزء منطقی Backend به جریان فعلی Users/Identity-First اضافه شده است؛ ماژول مستقل Process یا Microservice ایجاد نشده است.
+- ورودی ارزیابی شامل locale، فیلد درخواستی، فیلدهای خالی فعلی، پاسخ جاری و حداکثر ۸ نوبت اخیر مکالمه است. Frontend فقط همین زمینه محدود را از thread جاری می‌فرستد؛ Backend آن را sanitize می‌کند و آن را منبع مجوز/مالکیت حساب نمی‌داند.
+- ارزیاب موارد self-introduction همراه با greeting/thanks، correction، ارجاع اول‌شخص به نام قبلی با شواهد مکالمه، deferral، پاسخ نامرتبط و نام شخص ثالث را تفکیک می‌کند. پاسخ‌های مبهم/شخص ثالث fail-closed هستند.
+- قرارداد اختیاری `IdentityLocalModel` و Adapter سازگار با Ollama اضافه شده است؛ فقط مقصدهای literal loopback یعنی `127.0.0.1` و `::1` پذیرفته می‌شوند. فعال‌سازی پیش‌فرض خاموش است و به `IDENTITY_LOCAL_MODEL_ENABLED=true`، نام مدل نصب‌شده و سرویس محلی نیاز دارد. هیچ مدل یا runtime در مخزن نصب/بسته‌بندی نشده و فعال بودن آن در محیط کاربر هنوز اثبات نشده است.
+- این Adapter هیچ fallback به AvalAI، GapGPT، AI Gateway یا مقصد بیرونی ندارد. اگر مدل خاموش/ناموجود/نامعتبر باشد، ارزیاب قواعد محلی زمینه‌مند را اجرا می‌کند و در نبود شواهد کافی abstain می‌کند. خروجی مدل untrusted است و فقط پس از تطبیق evidence با پاسخ جاری، کنترل مالکیت، confidence، اعتبار ساختار نام و بررسی دوباره فیلدهای خالی امکان ذخیره دارد.
+- تست‌های رگرسیون برای greeting+thanks، correction، third-party، deferral، ارجاع زمینه‌مند و profile reference اضافه شده‌اند. یک corpus مصنوعی اولیه precision، recall و false-acceptance rate را محاسبه می‌کند؛ آستانه فعلی false acceptance صفر روی همین corpus محدود است و ادعای دقت production یا calibration عمومی نیست.
+- حفظ JWT subject به‌عنوان تنها شناسه حساب، عدم overwrite فیلدهای موجود، جلوگیری از dispatch تا تکمیل هویت و استفاده از composer عادی چت پابرجاست.
+- هیچ Prisma contract/schema/migration/database/dependency، API route، Provider approval، Secret یا تنظیم Gateway تغییر نکرده است.
+- پس از تکمیل CI، نتیجه تست/build و بررسی PR ثبت می‌شود. کاربر پس از Merge و تأیید CI، تغییرات را در لوکال sync و تست نهایی می‌کند؛ تا آن زمان این کار Release production نیست.
