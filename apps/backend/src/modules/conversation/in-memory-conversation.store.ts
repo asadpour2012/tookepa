@@ -85,6 +85,32 @@ export class InMemoryConversationStore extends ConversationStore {
     return { token };
   }
 
+  async renewTurn(
+    conversationId: string,
+    commandId: string,
+    reservationToken: string,
+    leaseMs = 300_000,
+  ): Promise<void> {
+    const key = this.key(conversationId, commandId);
+    const reservation = this.reservations.get(key);
+    const lock = this.turnLocks.get(conversationId);
+    const now = Date.now();
+    if (
+      !reservation ||
+      reservation.completed ||
+      reservation.token !== reservationToken ||
+      reservation.expiresAt <= now ||
+      lock?.commandId !== commandId ||
+      lock.token !== reservationToken ||
+      lock.expiresAt <= now
+    ) {
+      throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
+    }
+    const expiresAt = now + leaseMs;
+    reservation.expiresAt = expiresAt;
+    lock.expiresAt = expiresAt;
+  }
+
   async getPreparedResult<T = unknown>(
     conversationId: string,
     commandId: string,
