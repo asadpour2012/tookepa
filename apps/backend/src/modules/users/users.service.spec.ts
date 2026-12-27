@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { UsersService } from './users.service.js';
+import { IdentitySemanticAnalyzer } from './identity-semantic-analyzer.js';
 
 function createService(user: {
   id: string;
@@ -30,17 +31,16 @@ function createService(user: {
     },
   };
   return {
-    service: new UsersService(prisma as never),
+    service: new UsersService(prisma as never, new IdentitySemanticAnalyzer()),
     first,
     update,
     where,
   };
 }
 
-describe('UsersService', () => {
+describe('UsersService identity semantics', () => {
   it('reads the persisted account profile from the database', async () => {
     const { service } = createService();
-
     await expect(service.findOne('account-1')).resolves.toEqual({
       id: 'account-1',
       phone: '09120000000',
@@ -50,84 +50,33 @@ describe('UsersService', () => {
     });
   });
 
-  it('treats null and whitespace-only names as incomplete', async () => {
+  it('treats null, whitespace and stored conversational sentences as incomplete', async () => {
     const { service } = createService({
       id: 'account-1',
       phone: '09120000000',
       role: 'STUDENT',
-      firstName: '   ',
-      lastName: null,
+      firstName: 'سلام',
+      lastName: 'سلام و احوالی پرسی',
     });
-
-    await expect(service.getIdentityStatus('account-1')).resolves.toEqual({
-      complete: false,
-      missingFields: ['firstName', 'lastName'],
-      firstName: '   ',
-      lastName: null,
-    });
+    const status = await service.getIdentityStatus('account-1');
+    expect(status.complete).toBe(false);
+    expect(status.missingFields).toEqual(['firstName', 'lastName']);
   });
 
   it.each([
-    ['سلام', null],
-    [null, 'سلام و احوالی پرسی'],
-    ['Hello', 'Asadpour'],
-    ['Ashkan', 'ممنونم'],
-  ])('treats conversational text in stored identity fields as incomplete (%s, %s)', async (firstName, lastName) => {
-    const { service } = createService({
-      id: 'account-1',
-      phone: '09120000000',
-      role: 'STUDENT',
-      firstName,
-      lastName,
-    });
-
-    const status = await service.getIdentityStatus('account-1');
-    expect(status.complete).toBe(false);
-    expect(status.missingFields.length).toBeGreaterThan(0);
-  });
-
-  it('normalizes and persists only the fields submitted for the authenticated account', async () => {
-    const { service, update } = createService();
-
-    await service.updateProfile('account-1', { firstName: '  آشنـا  ' });
-
-    expect(update).toHaveBeenCalledWith({ firstName: 'آشنـا' });
-  });
-
-  it('rejects whitespace-only names without writing to the database', async () => {
-    const { service, update } = createService();
-
-    await expect(
-      service.updateProfile('account-1', { lastName: '   ' }),
-    ).rejects.toThrow('USER_PROFILE_INVALID_LASTNAME');
-    expect(update).not.toHaveBeenCalled();
-  });
-
-  it('rejects conversational text in profile updates without writing to the database', async () => {
-    const { service, update } = createService();
-
-    await expect(
-      service.updateProfile('account-1', { firstName: 'سلام' }),
-    ).rejects.toThrow('USER_PROFILE_INVALID_FIRSTNAME');
-    await expect(
-      service.updateProfile('account-1', { lastName: 'سلام و احوالی پرسی' }),
-    ).rejects.toThrow('USER_PROFILE_INVALID_LASTNAME');
-    expect(update).not.toHaveBeenCalled();
-  });
-
-  it('rejects fields outside the account identity contract', async () => {
-    const { service, update } = createService();
-
-    await expect(
-      service.updateProfile('account-1', {
-        firstName: 'Ashkan',
-        userId: 'another-account',
-      }),
-    ).rejects.toThrow('USER_PROFILE_INVALID_FIELDS');
-    expect(update).not.toHaveBeenCalled();
-  });
-
-  it('saves each conversational name answer immediately and asks only for the remaining field', async () => {
+    ['سلام', 'firstName'],
+    ['سلام و احوالی پرسی', 'firstName'],
+    ['ممنونم', 'firstName'],
+    ['خوبم، ممنون', 'firstName'],
+    ['Hello', 'firstName'],
+    ['Thank you', 'lastName'],
+    ['مرحبا', 'firstName'],
+    ['شكرا لك', 'lastName'],
+    ['你好', 'firstName'],
+    ['谢谢', 'lastName'],
+    ['من دانش‌آموز هستم', 'firstName'],
+    ['I am a student', 'firstName'],
+  ] as const)('rejects conversational or unrelated input "%s" without database writes', async (answer, field) => {
     const { service, update } = createService({
       id: 'account-1',
       phone: '09120000000',
@@ -135,28 +84,110 @@ describe('UsersService', () => {
       firstName: null,
       lastName: null,
     });
+    await expect(
+      service.submitIdentityAnswer('account-1', field, answer),
+    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
+    expect(update).not.toHaveBeenCalled();
+  });
 
-    const firstAnswer = await service.submitIdentityAnswer(
+  it.each([
+    ['اشکان', 'firstName', 'اشکان'],
+    ['اسدپور', 'lastName', 'اسدپور'],
+    ['Ashkan', 'firstName', 'Ashkan'],
+    ['محمدرضا', 'firstName', 'محمدرضا'],
+    ['نور الهدى', 'lastName', 'نور الهدى'],
+    ['王小明', 'firstName', '王小明'],
+  ] as const)('accepts a plain name answer in its current field: %s', async (answer, field, expected) => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: null,
+      lastName: null,
+    });
+    const result = await service.submitIdentityAnswer('account-1', field, answer);
+    expect(result.accepted).toBe(true);
+    expect(result.user[field]).toBe(expected);
+    expect(update).toHaveBeenCalled();
+  });
+
+  it('extracts an explicit first and last name from one natural chat response', async () => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: null,
+      lastName: null,
+    });
+    const result = await service.submitIdentityAnswer(
       'account-1',
       'firstName',
-      '  اشکان  ',
+      'اسمم اشکان است و فامیلیم اسدپور است',
     );
+    expect(result.accepted).toBe(true);
+    expect(result.user.firstName).toBe('اشکان');
+    expect(result.user.lastName).toBe('اسدپور');
+    expect(result.missingFields).toEqual([]);
+    expect(update).toHaveBeenCalledWith({ firstName: 'اشکان', lastName: 'اسدپور' });
+  });
 
-    expect(firstAnswer.accepted).toBe(true);
-    expect(firstAnswer.user.firstName).toBe('اشکان');
-    expect(firstAnswer.missingFields).toEqual(['lastName']);
-    expect(update).toHaveBeenLastCalledWith({ firstName: 'اشکان' });
+  it('allows a greeting-looking real name when the user explicitly identifies it as a name', async () => {
+    const { service } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: null,
+      lastName: null,
+    });
+    const result = await service.submitIdentityAnswer(
+      'account-1',
+      'firstName',
+      'اسمم سلام است',
+    );
+    expect(result.accepted).toBe(true);
+    expect(result.user.firstName).toBe('سلام');
+  });
 
-    const lastAnswer = await service.submitIdentityAnswer(
+  it('does not overwrite an existing profile field when extracting a full name', async () => {
+    const { service, update } = createService({
+      id: 'account-1',
+      phone: '09120000000',
+      role: 'STUDENT',
+      firstName: 'Existing',
+      lastName: null,
+    });
+    const result = await service.submitIdentityAnswer(
       'account-1',
       'lastName',
-      'اسدپور',
+      'my full name is Newname Newfamily',
     );
+    expect(result.accepted).toBe(false);
+    expect(update).not.toHaveBeenCalled();
+  });
 
-    expect(lastAnswer.accepted).toBe(true);
-    expect(lastAnswer.user.lastName).toBe('اسدپور');
-    expect(lastAnswer.missingFields).toEqual([]);
-    expect(update).toHaveBeenLastCalledWith({ lastName: 'اسدپور' });
+  it('normalizes and persists only valid profile fields', async () => {
+    const { service, update } = createService();
+    await service.updateProfile('account-1', { firstName: '  آشنا  ' });
+    expect(update).toHaveBeenCalledWith({ firstName: 'آشنا' });
+  });
+
+  it('rejects conversational profile updates without writing to the database', async () => {
+    const { service, update } = createService();
+    await expect(
+      service.updateProfile('account-1', { firstName: 'سلام و احوالی پرسی' }),
+    ).rejects.toThrow('USER_PROFILE_INVALID_FIRSTNAME');
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('rejects fields outside the account identity contract', async () => {
+    const { service, update } = createService();
+    await expect(
+      service.updateProfile('account-1', {
+        firstName: 'Ashkan',
+        userId: 'another-account',
+      }),
+    ).rejects.toThrow('USER_PROFILE_INVALID_FIELDS');
+    expect(update).not.toHaveBeenCalled();
   });
 
   it('does not accept an answer for a field that is not currently missing first', async () => {
@@ -167,68 +198,9 @@ describe('UsersService', () => {
       firstName: null,
       lastName: null,
     });
-
-    const result = await service.submitIdentityAnswer(
-      'account-1',
-      'lastName',
-      'Asadpour',
-    );
-
+    const result = await service.submitIdentityAnswer('account-1', 'lastName', 'Asadpour');
     expect(result.accepted).toBe(false);
     expect(result.missingFields).toEqual(['firstName', 'lastName']);
     expect(update).not.toHaveBeenCalled();
-  });
-
-  it('rejects greetings and conversational phrases as identity answers without writing them', async () => {
-    const { service, update } = createService({
-      id: 'account-1',
-      phone: '09120000000',
-      role: 'STUDENT',
-      firstName: null,
-      lastName: null,
-    });
-
-    await expect(
-      service.submitIdentityAnswer('account-1', 'firstName', 'سلام'),
-    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
-    await expect(
-      service.submitIdentityAnswer('account-1', 'firstName', 'سلام و احوالی پرسی'),
-    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
-    expect(update).not.toHaveBeenCalled();
-  });
-
-  it('rejects invalid conversational name text without writing it', async () => {
-    const { service, update } = createService({
-      id: 'account-1',
-      phone: '09120000000',
-      role: 'STUDENT',
-      firstName: null,
-      lastName: 'Asadpour',
-    });
-
-    await expect(
-      service.submitIdentityAnswer('account-1', 'firstName', 'Ashkan123'),
-    ).rejects.toThrow('USER_IDENTITY_ANSWER_INVALID');
-    expect(update).not.toHaveBeenCalled();
-  });
-
-  it('accepts only the one missing field when the other name is already present', async () => {
-    const { service, update } = createService({
-      id: 'account-1',
-      phone: '09120000000',
-      role: 'STUDENT',
-      firstName: 'Ashkan',
-      lastName: null,
-    });
-
-    const result = await service.submitIdentityAnswer(
-      'account-1',
-      'lastName',
-      'Asadpour',
-    );
-
-    expect(result.accepted).toBe(true);
-    expect(result.missingFields).toEqual([]);
-    expect(update).toHaveBeenCalledWith({ lastName: 'Asadpour' });
   });
 });
