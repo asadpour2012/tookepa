@@ -49,6 +49,33 @@ describe('AssistantMediaStore ownership, encryption, and capabilities', () => {
     expect(metadata.accessTokenHash).not.toBe(uploaded.accessToken);
   });
 
+  it('rejects MIME spoofing before storing file bytes', async () => {
+    const store = createStore();
+    await expect(store.save({
+      buffer: Buffer.from([1, 2, 3, 4]),
+      originalname: 'spoofed.png',
+      mimetype: 'image/png',
+      size: 4,
+    }, 'account-1', 'conversation-1')).rejects.toThrow('ASSISTANT_FILE_SIGNATURE_INVALID');
+  });
+
+  it('authenticates capability and expiry metadata as associated data', async () => {
+    const store = createStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    const metadataPath = join(directory, `${uploaded.id}.json`);
+    const metadata = JSON.parse(await readFile(metadataPath, 'utf8')) as {
+      accessTokenHash: string;
+      expiresAt: number;
+    };
+    const forgedToken = 'B'.repeat(43);
+    const { createHash } = await import('node:crypto');
+    metadata.accessTokenHash = createHash('sha256').update(forgedToken).digest('hex');
+    metadata.expiresAt += 60_000;
+    await writeFile(metadataPath, JSON.stringify(metadata));
+    await expect(store.get(uploaded.id, forgedToken, 'account-1', 'conversation-1'))
+      .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+  });
+
   it('denies a different owner and an invalid capability without revealing existence', async () => {
     const store = createStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
