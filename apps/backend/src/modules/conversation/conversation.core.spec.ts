@@ -68,6 +68,30 @@ describe('ConversationCore', () => {
     expect(aggregate?.activeDiscoverySpecialistId).toBe('discovery-female');
   });
 
+  it('retains a newly selected Discovery specialist even when the current turn is routed to General', async () => {
+    const { core, store, input } = setup();
+    await core.executeTurn(input, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'از علایقت شروع کنیم.',
+      expertId: 'discovery-female',
+      route: 'DISCOVERY',
+    }));
+    await core.executeTurn({
+      ...input,
+      commandId: 'command-2',
+      specialistId: 'discovery-male',
+      userMessage: 'What is photosynthesis?',
+    }, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'Photosynthesis is...',
+      expertId: 'general',
+      route: 'GENERAL',
+    }));
+    const aggregate = await store.get(input.conversationId);
+    expect(aggregate?.specialistId).toBe('general');
+    expect(aggregate?.activeDiscoverySpecialistId).toBe('discovery-male');
+  });
+
   it('replays an identical command without executing the handler again', async () => {
     const { core, input, handler } = setup();
     const first = await core.executeTurn(input, handler);
