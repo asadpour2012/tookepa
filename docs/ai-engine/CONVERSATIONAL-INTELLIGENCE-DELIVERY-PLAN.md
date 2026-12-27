@@ -246,5 +246,5 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - تشخیص مسیر `GENERAL` / `DISCOVERY` / `CLARIFY` در `AssistantRoutingService` از طریق این لایه انجام می‌شود.
 - تفسیر نوبت Discovery برای `PROCESS_QUESTION` / `SKIP` / `UNKNOWN` / `OMITTED` / `ANSWER` نیز از همان لایه مشترک استفاده می‌کند.
 - این سرویس فقط intent محدود برمی‌گرداند؛ تولید پاسخ، انتخاب فیلد/سؤال، تغییر State و side effect همچنان در کنترل اجزای دامنه و اعتبارسنجی Backend است.
-- هر دو مصرف‌کننده به همان adapter مدل loopback محدود هستند؛ در نبود مدل، خطا یا خروجی نامعتبر، رفتار قطعی موجود حفظ می‌شود. هیچ مسیر remote fallback در این سرویس وجود ندارد.
+- `AssistantDialogueManager` به‌صورت singleton در `AssistantModule` ثبت و به هر دو مصرف‌کننده تزریق شده است؛ هر دو فقط از adapter مدل loopback استفاده می‌کنند. در نبود مدل، خطا یا خروجی نامعتبر، رفتار قطعی موجود حفظ می‌شود. هیچ مسیر remote fallback در این سرویس وجود ندارد.
 - آزمون‌های قبلی Assistant Routing و Discovery به‌عنوان regression coverage برای دو مصرف‌کننده این لایه باقی مانده‌اند؛ اجرای CI روی commit جدید شرط تأیید این بسته است.
