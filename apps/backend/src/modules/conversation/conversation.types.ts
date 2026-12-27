@@ -25,6 +25,8 @@ export interface ConversationAggregate {
   version: number;
   locale: string;
   specialistId: string | null;
+  /** Last active self-discovery specialist, retained across temporary General side questions. */
+  activeDiscoverySpecialistId?: string | null;
   messages: ConversationMessage[];
   createdAt: string;
   updatedAt: string;
