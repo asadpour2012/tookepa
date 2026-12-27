@@ -56,7 +56,7 @@ describe('loadAiGatewayConfiguration', () => {
     vi.stubEnv('AVALAI_API_KEY', '');
     vi.stubEnv('GAPGPT_API_KEY', '');
     expect(() => loadAiGatewayConfiguration()).toThrow(
-      'AI_GATEWAY_ENABLED requires at least one credentialed, quality-approved text provider',
+      'AI_GATEWAY_ENABLED requires at least one credentialed, task-approved text provider',
     );
   });
 });
