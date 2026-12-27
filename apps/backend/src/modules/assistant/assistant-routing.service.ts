@@ -170,11 +170,13 @@ export class AssistantRoutingService {
     }
 
     const activeSpecialist =
-      context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
-        ? context.specialistId
-        : selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
-          ? selectedExpertId
-          : null;
+      context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
+        ? context.activeDiscoverySpecialistId
+        : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
+          ? context.specialistId
+          : selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
+            ? selectedExpertId
+            : null;
     if (!activeSpecialist) {
       return {
         ...fallback,
