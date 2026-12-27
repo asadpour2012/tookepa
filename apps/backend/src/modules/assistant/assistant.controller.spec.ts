@@ -32,6 +32,7 @@ function createController() {
   const consentGrant = vi.fn().mockResolvedValue(false);
   const consentRevoke = vi.fn().mockResolvedValue(true);
   const memory = {
+    getContextIfEnabled: vi.fn().mockResolvedValue([{ category: 'INTEREST', content: 'astronomy' }]),
     list: vi.fn().mockResolvedValue([]),
     createCandidate: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CANDIDATE' }),
     confirm: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CONFIRMED' }),
