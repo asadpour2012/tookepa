@@ -31,6 +31,14 @@ function createController() {
   const mediaRevoke = vi.fn();
   const consentGrant = vi.fn().mockResolvedValue(false);
   const consentRevoke = vi.fn().mockResolvedValue(true);
+  const memory = {
+    list: vi.fn().mockResolvedValue([]),
+    createCandidate: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CANDIDATE' }),
+    confirm: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CONFIRMED' }),
+    correct: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CANDIDATE' }),
+    reject: vi.fn().mockResolvedValue(undefined),
+    delete: vi.fn().mockResolvedValue(undefined),
+  };
   const generate = vi.fn(async ({ turn }: { turn: any }) => ({
     ...turn,
     generationMode: 'consent-required',
@@ -43,8 +51,9 @@ function createController() {
     { execute: vi.fn() } as never,
     { generate } as never,
     { recordTurnGrant: consentGrant, recordRevocation: consentRevoke } as never,
+    memory as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate, consentGrant, consentRevoke };
+  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate, consentGrant, consentRevoke, memory };
 }
 
 const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
@@ -217,6 +226,48 @@ describe('AssistantController', () => {
       { user: { userId: 'student-1', role: 'STUDENT' } },
     );
     expect(consentGrant).not.toHaveBeenCalled();
+  });
+
+  it('creates a user-owned memory candidate through the authenticated API', async () => {
+    const { controller, memory } = createController();
+    await controller.createMemoryCandidate({
+      category: 'INTEREST',
+      content: 'I enjoy astronomy.',
+      locale: 'en',
+    }, authenticated);
+    expect(memory.createCandidate).toHaveBeenCalledWith(
+      'account-1',
+      'INTEREST',
+      'I enjoy astronomy.',
+      'en',
+    );
+  });
+
+  it('rejects guest access to user memory before reading or writing it', async () => {
+    const { controller, memory } = createController();
+    await expect(controller.listMemory({})).rejects.toThrow('ASSISTANT_AUTHENTICATION_REQUIRED');
+    await expect(controller.createMemoryCandidate({
+      category: 'INTEREST',
+      content: 'I enjoy astronomy.',
+    }, {})).rejects.toThrow('ASSISTANT_AUTHENTICATION_REQUIRED');
+    expect(memory.list).not.toHaveBeenCalled();
+    expect(memory.createCandidate).not.toHaveBeenCalled();
+  });
+
+  it('requires explicit user confirmation before treating a memory candidate as confirmed', async () => {
+    const { controller, memory } = createController();
+    await controller.confirmMemory('memory-1', authenticated);
+    expect(memory.confirm).toHaveBeenCalledWith('account-1', 'memory-1');
+  });
+
+  it('supports correction, rejection and deletion with authenticated ownership', async () => {
+    const { controller, memory } = createController();
+    await controller.correctMemory('memory-1', { content: 'Updated preference', locale: 'en' }, authenticated);
+    await expect(controller.rejectMemory('memory-1', authenticated)).resolves.toEqual({ rejected: true });
+    await expect(controller.deleteMemory('memory-1', authenticated)).resolves.toEqual({ deleted: true });
+    expect(memory.correct).toHaveBeenCalledWith('account-1', 'memory-1', 'Updated preference', 'en');
+    expect(memory.reject).toHaveBeenCalledWith('account-1', 'memory-1');
+    expect(memory.delete).toHaveBeenCalledWith('account-1', 'memory-1');
   });
 
   it('supports an authenticated consent revocation event', async () => {
