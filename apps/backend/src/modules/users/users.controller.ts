@@ -22,8 +22,8 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get('me')
-  getMe(@Req() request: AuthenticatedRequest) {
-    return { user: this.usersService.findOne(request.user.userId) };
+  async getMe(@Req() request: AuthenticatedRequest) {
+    return { user: await this.usersService.findOne(request.user.userId) };
   }
 
   @Patch('me')
