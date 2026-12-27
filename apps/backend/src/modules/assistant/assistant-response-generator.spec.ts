@@ -110,8 +110,8 @@ describe('AssistantResponseGenerator', () => {
       message: 'این تصویر چیست؟',
       recentMessages: [],
       attachmentsCount: 1,
-      attachments: [{ id: 'image-1', name: 'scene.png', mimeType: 'image/png', kind: 'image' }],
-      attachmentPaths: ['/trusted/uploads/image-1.png'],
+      attachments: [{ id: 'image-1', name: 'scene.png', mimeType: 'image/png', kind: 'image', size: 11 }],
+      attachmentBuffers: [Buffer.from('image bytes')],
       externalAiConsent: true,
       accountEligibleForExternalAi: true,
     });
@@ -138,8 +138,8 @@ describe('AssistantResponseGenerator', () => {
       message: 'این فایل را خلاصه کن',
       recentMessages: [],
       attachmentsCount: 1,
-      attachments: [{ id: 'text-1', name: 'notes.txt', mimeType: 'text/plain', kind: 'file' }],
-      attachmentPaths: ['/trusted/uploads/text-1.txt'],
+      attachments: [{ id: 'text-1', name: 'notes.txt', mimeType: 'text/plain', kind: 'file', size: 22 }],
+      attachmentBuffers: [Buffer.from('Project planning notes')],
       externalAiConsent: false,
       accountEligibleForExternalAi: false,
     });
@@ -158,8 +158,8 @@ describe('AssistantResponseGenerator', () => {
       message: 'این PDF را بررسی کن',
       recentMessages: [],
       attachmentsCount: 1,
-      attachments: [{ id: 'pdf-1', name: 'report.pdf', mimeType: 'application/pdf', kind: 'file' }],
-      attachmentPaths: ['/trusted/uploads/report.pdf'],
+      attachments: [{ id: 'pdf-1', name: 'report.pdf', mimeType: 'application/pdf', kind: 'file', size: 8 }],
+      attachmentBuffers: [Buffer.from('%PDF-1.7')],
       externalAiConsent: true,
       accountEligibleForExternalAi: true,
     });
