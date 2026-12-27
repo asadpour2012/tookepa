@@ -4262,3 +4262,35 @@ html[dir="ltr"] .tk-persistent-chat-content {
   ) !important;
 }
 
+
+
+/* External AI consent disclosure */
+.tk-ai-assistant__consent,
+.tk-inbox__consent {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: flex-start;
+  gap: 0.5rem;
+  order: -1;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  color: var(--muted-foreground, #686477);
+  font-size: 0.7rem;
+  line-height: 1.65;
+  text-align: start;
+  cursor: pointer;
+}
+
+.tk-ai-assistant__consent input,
+.tk-inbox__consent input {
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin-top: 0.2rem;
+  accent-color: #39296a;
+}
+
+.tk-ai-assistant__consent span,
+.tk-inbox__consent span {
+  min-width: 0;
+}
