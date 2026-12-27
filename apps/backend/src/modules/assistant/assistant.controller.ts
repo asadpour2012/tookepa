@@ -12,8 +12,8 @@ import {
   Post,
   Req,
   StreamableFile,
+  UnauthorizedException,
   UploadedFile,
-  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -28,10 +28,10 @@ import {
   AssistantMediaStore,
   type AssistantUploadFile,
 } from './assistant-media.store.js';
-import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard.js';
 import { ConversationCore } from '../conversation/conversation.core.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
+import { IdentityFirstAssistant } from '../users/identity-first-assistant.decorator.js';
 
 interface AssistantRequest {
   user?: {
@@ -42,6 +42,14 @@ interface AssistantRequest {
 const SUPPORTED_LOCALES = ['fa', 'en', 'ar', 'zh'] as const;
 const EXPERT_IDS = ['general', 'discovery-male', 'discovery-female'] as const;
 
+function requireActor(request: AssistantRequest): string {
+  const actorId = request.user?.userId?.trim();
+  if (!actorId) {
+    throw new UnauthorizedException('ASSISTANT_AUTHENTICATION_REQUIRED');
+  }
+  return actorId;
+}
+
 function asRecord(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new BadRequestException('ASSISTANT_INVALID_REQUEST');
@@ -49,6 +57,7 @@ function asRecord(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+@IdentityFirstAssistant()
 @Controller('assistant')
 export class AssistantController {
   constructor(
@@ -60,12 +69,12 @@ export class AssistantController {
 
   @Post('chat')
   @HttpCode(200)
-  @UseGuards(OptionalJwtAuthGuard)
   async chat(
     @Body() body: unknown,
     @Req() request: AssistantRequest,
     @Headers('idempotency-key') idempotencyKey?: string,
   ) {
+    const actorId = requireActor(request);
     const input = asRecord(body);
     const allowed = [
       'message',
@@ -129,19 +138,30 @@ export class AssistantController {
       throw new BadRequestException('ASSISTANT_INVALID_ATTACHMENTS');
     }
 
-    // Establish the trusted actor before resolving user-owned attachments.
-    const actorId = request.user?.userId || `guest:${conversationId}`;
     const attachmentTokens = input.attachmentTokens ?? {};
     if (
-      !attachmentTokens || typeof attachmentTokens !== 'object' || Array.isArray(attachmentTokens) ||
+      !attachmentTokens ||
+      typeof attachmentTokens !== 'object' ||
+      Array.isArray(attachmentTokens) ||
       Object.keys(attachmentTokens).length !== (attachmentIds as string[]).length ||
       Object.keys(attachmentTokens).some((id) => !(attachmentIds as string[]).includes(id)) ||
-      (attachmentIds as string[]).some((id) => typeof (attachmentTokens as Record<string, unknown>)[id] !== 'string')
-    ) throw new BadRequestException('ASSISTANT_INVALID_ATTACHMENT_TOKENS');
+      (attachmentIds as string[]).some(
+        (id) => typeof (attachmentTokens as Record<string, unknown>)[id] !== 'string',
+      )
+    ) {
+      throw new BadRequestException('ASSISTANT_INVALID_ATTACHMENT_TOKENS');
+    }
 
+    // Identity and account completeness are checked before attachment resolution,
+    // conversation persistence, specialist routing, or any assistant dispatch.
     const attachments = await Promise.all(
       (attachmentIds as string[]).map(async (id) => {
-        const stored = await this.media.get(id, (attachmentTokens as Record<string, string>)[id], actorId, conversationId);
+        const stored = await this.media.get(
+          id,
+          (attachmentTokens as Record<string, string>)[id],
+          actorId,
+          conversationId,
+        );
         return stored.attachment;
       }),
     );
@@ -180,18 +200,22 @@ export class AssistantController {
             conversationId,
             expertId as AssistantExpertId,
             attachments,
-            conversation ? {
-              specialistId: conversation.specialistId,
-              recentMessages: conversation.messages.slice(-12).map(({ role, content }) => ({ role, content })),
-            } : undefined,
+            conversation
+              ? {
+                  specialistId: conversation.specialistId,
+                  recentMessages: conversation.messages
+                    .slice(-12)
+                    .map(({ role, content }) => ({ role, content })),
+                }
+              : undefined,
           );
 
-          if (routed.route === 'DISCOVERY' && request.user?.userId) {
+          if (routed.route === 'DISCOVERY') {
             return this.discoveryBridge.execute(
               {
                 conversationId,
                 commandId,
-                actorId: request.user.userId,
+                actorId,
                 locale: locale as AssistantLocale,
                 message,
               },
@@ -231,32 +255,35 @@ export class AssistantController {
       limits: { fileSize: 12 * 1024 * 1024 },
     }),
   )
-  @UseGuards(OptionalJwtAuthGuard)
   upload(
     @UploadedFile() file: AssistantUploadFile | undefined,
     @Req() request: AssistantRequest,
     @Body('conversationId') conversationId?: string,
   ) {
+    const ownerId = requireActor(request);
     if (!file) throw new BadRequestException('ASSISTANT_FILE_REQUIRED');
-    if (typeof conversationId !== 'string' || !conversationId.trim() || conversationId.length > 128) {
+    if (
+      typeof conversationId !== 'string' ||
+      !conversationId.trim() ||
+      conversationId.length > 128
+    ) {
       throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     }
-    const ownerId = request.user?.userId || `guest:${conversationId}`;
     return this.media.save(file, ownerId, conversationId);
   }
 
   @Get('attachments/:id')
-  @UseGuards(OptionalJwtAuthGuard)
   async download(
     @Param('id') id: string,
     @Headers('x-assistant-attachment-token') token: string | undefined,
     @Headers('x-assistant-conversation-id') conversationId: string | undefined,
     @Req() request: AssistantRequest,
   ) {
+    const ownerId = requireActor(request);
     if (!conversationId?.trim() || conversationId.length > 128) {
       throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     }
-    const stored = await this.media.get(id, token || '', request.user?.userId, conversationId);
+    const stored = await this.media.get(id, token || '', ownerId, conversationId);
     return new StreamableFile(createReadStream(stored.path), {
       type: stored.attachment.mimeType,
       disposition: `attachment; filename*=UTF-8''${encodeURIComponent(stored.attachment.name)}`,
@@ -264,17 +291,17 @@ export class AssistantController {
   }
 
   @Delete('attachments/:id')
-  @UseGuards(OptionalJwtAuthGuard)
   async revoke(
     @Param('id') id: string,
     @Headers('x-assistant-attachment-token') token: string | undefined,
     @Headers('x-assistant-conversation-id') conversationId: string | undefined,
     @Req() request: AssistantRequest,
   ) {
+    const ownerId = requireActor(request);
     if (!conversationId?.trim() || conversationId.length > 128) {
       throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     }
-    await this.media.revoke(id, token || '', request.user?.userId, conversationId);
+    await this.media.revoke(id, token || '', ownerId, conversationId);
     return { revoked: true };
   }
 }
