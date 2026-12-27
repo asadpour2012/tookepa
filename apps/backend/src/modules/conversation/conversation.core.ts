@@ -63,13 +63,14 @@ export class ConversationCore {
         return structuredClone(previous.result);
       }
 
+      const leaseMs = 300_000;
       const reservation = await this.store.reserveTurn({
         conversationId: input.conversationId,
         actorId,
         commandId: input.commandId,
         locale: input.locale,
         fingerprint,
-        leaseMs: 300_000,
+        leaseMs,
       });
       if (!reservation) {
         const completed = await this.store.getReceipt<TResult>(
@@ -82,6 +83,26 @@ export class ConversationCore {
         }
         return structuredClone(completed.result);
       }
+
+      let heartbeatError: Error | null = null;
+      let heartbeatInFlight: Promise<void> | null = null;
+      const heartbeatTimer = setInterval(() => {
+        if (heartbeatInFlight || heartbeatError) return;
+        heartbeatInFlight = this.store.renewTurn(
+          input.conversationId,
+          input.commandId,
+          reservation.token,
+          leaseMs,
+        ).catch(() => {
+          heartbeatError = new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
+        }).finally(() => {
+          heartbeatInFlight = null;
+        });
+      }, Math.max(1_000, Math.floor(leaseMs / 3)));
+      const stopHeartbeat = async (): Promise<void> => {
+        clearInterval(heartbeatTimer);
+        if (heartbeatInFlight) await heartbeatInFlight;
+      };
 
       try {
         const current = await this.store.get(input.conversationId);
@@ -163,6 +184,9 @@ export class ConversationCore {
           updatedAt: now,
         };
 
+        await stopHeartbeat();
+        if (heartbeatError) throw heartbeatError;
+
         await this.store.commitTurn(
           aggregate,
           {
@@ -175,6 +199,7 @@ export class ConversationCore {
         );
         return result;
       } catch (error) {
+        await stopHeartbeat().catch(() => undefined);
         await this.store.releaseTurn(
           input.conversationId,
           input.commandId,
