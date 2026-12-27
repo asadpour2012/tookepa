@@ -628,6 +628,15 @@ export function MessagesWorkspace() {
     }
   }
 
+  function handleAttachmentOpen(attachment: Attachment) {
+    const conversationId = activeThread?.conversationId;
+    if (!conversationId) {
+      setError(copy.fileError);
+      return;
+    }
+    void openAttachment(attachment, conversationId);
+  }
+
   function appendAssistantMessage(
     threadId: string,
     content: string,
@@ -1019,7 +1028,7 @@ export function MessagesWorkspace() {
                     <button
                       key={attachment.id}
                       type="button"
-                      onClick={() => { void openAttachment(attachment, activeThread.conversationId || ''); }}
+                      onClick={() => handleAttachmentOpen(attachment)}
                       className="tk-inbox__attachment"
                     >
                       {attachment.name}
