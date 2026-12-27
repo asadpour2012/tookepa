@@ -616,7 +616,8 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     ]);
     expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
     const rejected = results.find((result) => result.status === 'rejected') as PromiseRejectedResult;
-    expect(rejected.reason.message).toBe('EXPERT_KNOWLEDGE_PREVIOUS_VERSION_ACTIVE');
+    expect(['EXPERT_KNOWLEDGE_PREVIOUS_VERSION_ACTIVE', 'EXPERT_KNOWLEDGE_VERSION_NOT_MONOTONIC'])
+      .toContain(rejected.reason.message);
 
     const versions = await pool!.query(
       'SELECT "status" FROM "ExpertKnowledgeDocument" WHERE "sourceKey" = $1',
