@@ -24,6 +24,7 @@ import { IdentityFirstAssistant } from '../users/identity-first-assistant.decora
 
 interface AuthenticatedRequest extends Request {
   user: { userId: string; phone: string; role: string };
+  identityProfile?: { firstName: string | null; lastName: string | null };
 }
 
 type InputRecord = Record<string, unknown>;
@@ -239,7 +240,17 @@ export class DiscoveryController {
     };
 
     const result = await this.execute(command, locale);
-    return { sessionId, ...result };
+    const firstName = request.identityProfile?.firstName?.trim();
+    const assistantMessage = firstName
+      ? locale === 'fa'
+        ? `سلام ${firstName}، ${result.assistantMessage}`
+        : locale === 'en'
+          ? `Hi ${firstName}, ${result.assistantMessage}`
+          : locale === 'ar'
+            ? `مرحباً ${firstName}، ${result.assistantMessage}`
+            : `${firstName}，${result.assistantMessage}`
+      : result.assistantMessage;
+    return { sessionId, ...result, assistantMessage };
   }
 
   @Post(':sessionId/events')
