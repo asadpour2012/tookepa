@@ -1,9 +1,16 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import {
+  IDENTITY_SEMANTIC_CLASSIFIER,
+  type IdentitySemanticClassifier,
+  type IdentityField,
+  type IdentityAnalysis,
+} from './identity-semantic-analyzer.js';
 
 export interface UserProfile {
   id: string;
@@ -15,14 +22,18 @@ export interface UserProfile {
 
 export interface IdentityStatus {
   complete: boolean;
-  missingFields: Array<'firstName' | 'lastName'>;
+  missingFields: IdentityField[];
   firstName: string | null;
   lastName: string | null;
 }
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Inject(IDENTITY_SEMANTIC_CLASSIFIER)
+    private readonly identityAnalyzer: IdentitySemanticClassifier,
+  ) {}
 
   async findOne(id: string): Promise<UserProfile> {
     const user = await this.prisma.client.orm.public.User
@@ -44,12 +55,12 @@ export class UsersService {
 
   async getIdentityStatus(id: string): Promise<IdentityStatus> {
     const user = await this.findOne(id);
-    const missingFields: IdentityStatus['missingFields'] = [];
+    const missingFields: IdentityField[] = [];
 
-    if (!this.isCompleteName(user.firstName)) {
+    if (!this.identityAnalyzer.isStoredName(user.firstName, 'firstName')) {
       missingFields.push('firstName');
     }
-    if (!this.isCompleteName(user.lastName)) {
+    if (!this.identityAnalyzer.isStoredName(user.lastName, 'lastName')) {
       missingFields.push('lastName');
     }
 
@@ -61,13 +72,6 @@ export class UsersService {
     };
   }
 
-  private isCompleteName(value: string | null): boolean {
-    return typeof value === 'string' &&
-      value.trim().length > 0 &&
-      value.trim().length <= 80 &&
-      !/[\u0000-\u001f\u007f]/u.test(value);
-  }
-
   async submitIdentityAnswer(
     id: string,
     fieldInput: unknown,
@@ -75,7 +79,8 @@ export class UsersService {
   ): Promise<{
     user: UserProfile;
     accepted: boolean;
-    missingFields: IdentityStatus['missingFields'];
+    missingFields: IdentityField[];
+    analysis: Pick<IdentityAnalysis, 'intent' | 'confidence' | 'reason'>;
   }> {
     if (fieldInput !== 'firstName' && fieldInput !== 'lastName') {
       throw new BadRequestException('USER_IDENTITY_FIELD_INVALID');
@@ -89,6 +94,7 @@ export class UsersService {
         user: await this.findOne(id),
         accepted: false,
         missingFields: status.missingFields,
+        analysis: { intent: 'ambiguous', confidence: 'low', reason: 'ambiguous_response' },
       };
     }
 
@@ -97,13 +103,28 @@ export class UsersService {
     }
 
     const answer = answerInput.normalize('NFC').trim();
-    const validName = /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(answer);
-    if (!answer || answer.length > 80 || !validName) {
+    const analysis = this.identityAnalyzer.analyze(answer, currentField);
+    const extractedForCurrentField = analysis.fields[currentField];
+
+    if (
+      analysis.intent !== 'identity_answer' ||
+      analysis.confidence !== 'high' ||
+      !extractedForCurrentField
+    ) {
       throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
     }
 
     const update: { firstName?: string; lastName?: string } = {};
-    update[currentField] = answer;
+    for (const field of ['firstName', 'lastName'] as const) {
+      const candidate = analysis.fields[field];
+      if (candidate && status.missingFields.includes(field)) {
+        update[field] = candidate;
+      }
+    }
+
+    if (!Object.keys(update).length) {
+      throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
+    }
 
     await this.prisma.client.orm.public.User
       .where({ id })
@@ -116,13 +137,11 @@ export class UsersService {
       user,
       accepted: true,
       missingFields: updatedStatus.missingFields,
+      analysis: { intent: analysis.intent, confidence: analysis.confidence, reason: analysis.reason },
     };
   }
 
-  async updateProfile(
-    id: string,
-    input: unknown,
-  ): Promise<UserProfile> {
+  async updateProfile(id: string, input: unknown): Promise<UserProfile> {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
       throw new BadRequestException('USER_PROFILE_INVALID_REQUEST');
     }
@@ -146,15 +165,16 @@ export class UsersService {
       }
 
       const normalized = value.normalize('NFC').trim();
+      const analysis = this.identityAnalyzer.analyze(normalized, field as IdentityField);
       if (
-        !normalized ||
-        normalized.length > 80 ||
-        /[\u0000-\u001f\u007f]/u.test(normalized)
+        analysis.intent !== 'identity_answer' ||
+        analysis.source !== 'plain' ||
+        analysis.fields[field as IdentityField] !== normalized
       ) {
         throw new BadRequestException(`USER_PROFILE_INVALID_${field.toUpperCase()}`);
       }
 
-      update[field as 'firstName' | 'lastName'] = normalized;
+      update[field as IdentityField] = normalized;
     }
 
     await this.prisma.client.orm.public.User
