@@ -36,6 +36,7 @@ function createController() {
   const mediaRevokeOwned = vi.fn().mockResolvedValue(undefined);
   const consentGrant = vi.fn().mockResolvedValue(true);
   const consentRevoke = vi.fn().mockResolvedValue(true);
+  const knowledge = { search: vi.fn().mockResolvedValue([]) };
   const memory = {
     getContextIfEnabled: vi.fn().mockResolvedValue([{ category: 'INTEREST', content: 'astronomy' }]),
     list: vi.fn().mockResolvedValue([]),
@@ -59,13 +60,46 @@ function createController() {
     { generate } as never,
     { recordTurnGrant: consentGrant, recordRevocation: consentRevoke } as never,
     memory as never,
+    knowledge as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory };
+  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory, knowledge };
 }
 
 const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
 
 describe('AssistantController', () => {
+  it('does not decrypt expert knowledge unless the loopback model is enabled', async () => {
+    const { controller, knowledge } = createController();
+    const previous = process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
+    process.env.ASSISTANT_LOCAL_MODEL_ENABLED = 'false';
+    try {
+      await controller.chat({ message: 'What is career planning?', conversationId: 'knowledge-disabled' }, authenticated);
+      expect(knowledge.search).not.toHaveBeenCalled();
+    } finally {
+      if (previous === undefined) delete process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
+      else process.env.ASSISTANT_LOCAL_MODEL_ENABLED = previous;
+    }
+  });
+
+  it('retrieves expert knowledge only for the local general-assistant route', async () => {
+    const { controller, knowledge } = createController();
+    const previous = process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
+    process.env.ASSISTANT_LOCAL_MODEL_ENABLED = 'true';
+    try {
+      await controller.chat({ message: 'What is career planning?', conversationId: 'knowledge-local' }, authenticated);
+      expect(knowledge.search).toHaveBeenCalledWith(expect.objectContaining({
+        specialistId: 'general',
+        language: 'fa',
+        role: 'ADMIN',
+        query: 'What is career planning?',
+        limit: 5,
+      }));
+    } finally {
+      if (previous === undefined) delete process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
+      else process.env.ASSISTANT_LOCAL_MODEL_ENABLED = previous;
+    }
+  });
+
   it('uses the authenticated JWT identity as the conversation actor', async () => {
     const { controller, executeTurn } = createController();
     await controller.chat(
