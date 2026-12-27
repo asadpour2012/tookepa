@@ -272,6 +272,7 @@ describe('AssistantController', () => {
       [],
       {
         specialistId: 'discovery-female',
+        activeDiscoverySpecialistId: 'discovery-female',
         recentMessages: previousMessages.slice(-12).map(({ role, content }) => ({
           role,
           content,
