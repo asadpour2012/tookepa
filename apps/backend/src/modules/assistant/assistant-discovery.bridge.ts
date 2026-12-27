@@ -102,7 +102,6 @@ const MESSAGES: Record<DiscoveryLocale, {
   paused: string;
 }> = {
   fa: {
-    subject: 'برای ادامه، لطفاً مشخص کن این گفت‌وگو درباره شناخت خودت است یا فرد دیگری. در حال حاضر فقط مسیر شناخت خودت از این گفت‌وگو پشتیبانی می‌شود.',
     subjectOther: 'متوجه شدم که درباره فرد دیگری می‌پرسی. در نسخه فعلی، ارزیابی و ثبت اطلاعات فقط برای خودِ صاحب حساب پشتیبانی می‌شود؛ بنابراین اطلاعات شخص دیگری را وارد این فرایند نمی‌کنم. اگر هدفت شناخت خودت است، بگو تا ادامه بدهیم.',
     correction: 'برای اصلاح امن، لطفاً بخش قبلی موردنظر و متن جایگزین را واضح مشخص کن. تا زمانی که بخش و متن دقیق معلوم نباشد، پاسخ قبلی را تغییر نمی‌دهم.',
     summary: 'برای بررسی و تأیید جمع‌بندی، لازم است از جریان ساختاریافته شناخت فرد استفاده کنی؛ در این مرحله پیام آزاد را به تأیید جمع‌بندی تبدیل نمی‌کنم.',
@@ -110,7 +109,6 @@ const MESSAGES: Record<DiscoveryLocale, {
     paused: 'این گفت‌وگو متوقف است. اگر می‌خواهی ادامه بدهی، عبارت «ادامه بده» را بفرست.',
   },
   en: {
-    subject: 'Please clarify whether this conversation is about understanding yourself or another person. This chat currently supports self-discovery only.',
     subjectOther: 'I understand you are asking about someone else. This version only supports assessments for the account holder, so I will not collect another person’s information here. If you want to explore yourself, tell me and we can continue.',
     correction: 'To revise an earlier answer safely, clearly identify the section and provide the replacement text. I will not change anything until both are unambiguous.',
     summary: 'Summary review must use the structured discovery flow. I will not interpret free text as summary approval.',
@@ -118,7 +116,6 @@ const MESSAGES: Record<DiscoveryLocale, {
     paused: 'This conversation is paused. Send “resume” when you are ready to continue.',
   },
   ar: {
-    subject: 'يرجى توضيح ما إذا كانت المحادثة لفهم نفسك أم شخص آخر. تدعم هذه المحادثة حالياً اكتشاف الذات فقط.',
     subjectOther: 'فهمت أنك تسأل عن شخص آخر. هذا الإصدار يدعم التقييم لصاحب الحساب فقط، لذلك لن أجمع معلومات عن شخص آخر هنا. إذا كنت تريد استكشاف ذاتك، أخبرني لنواصل.',
     correction: 'لتعديل إجابة سابقة بأمان، حدّد القسم المقصود واكتب النص البديل بوضوح. لن أغيّر أي شيء قبل اتضاح الأمرين.',
     summary: 'يجب مراجعة الملخص عبر مسار الاستكشاف المنظم. لن أفسر النص الحر على أنه موافقة على الملخص.',
@@ -126,7 +123,6 @@ const MESSAGES: Record<DiscoveryLocale, {
     paused: 'هذه المحادثة متوقفة مؤقتاً. أرسل «استئناف» عندما تكون مستعداً للمتابعة.',
   },
   zh: {
-    subject: '请说明本次交流是为了了解你自己还是另一个人。目前此聊天仅支持自我探索。',
     subjectOther: '我明白你想了解的是另一个人。当前版本仅支持账户本人参与评估，因此不会在此收集他人的信息。如果你想探索自己，请告诉我，我们可以继续。',
     correction: '如需安全地修改之前的回答，请明确指出要修改的部分并提供替换文本。在两者明确之前，我不会更改任何内容。',
     summary: '总结审核必须通过结构化探索流程完成。我不会将自由文本直接解释为总结批准。',
