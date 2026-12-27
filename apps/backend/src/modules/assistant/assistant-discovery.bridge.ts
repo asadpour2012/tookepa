@@ -53,7 +53,7 @@ const CANCEL: Record<DiscoveryLocale, string[]> = {
 
 const PROCESS_QUESTIONS: Record<DiscoveryLocale, string[]> = {
   fa: ['چرا این سوال را می پرسی', 'چرا این سؤال را می پرسی', 'چرا این سؤال را می‌پرسی', 'چرا این سوال را می‌پرسی', 'این سوال برای چیست', 'این سؤال برای چیست', 'منظورت از این سوال چیست', 'منظورت از این سؤال چیست'],
-  en: ['why are you asking', 'what is this question for', 'what do you mean by this question', 'why this question'],
+  en: ['why are you asking', 'why are you asking this question', 'what is this question for', 'what do you mean by this question', 'why this question'],
   ar: ['لماذا تسأل هذا السؤال', 'ما الهدف من هذا السؤال', 'ماذا تقصد بهذا السؤال'],
   zh: ['为什么问这个问题', '这个问题有什么用', '你问这个问题是什么意思'],
 };
