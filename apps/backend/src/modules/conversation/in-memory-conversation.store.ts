@@ -170,6 +170,18 @@ export class InMemoryConversationStore extends ConversationStore {
       throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
     }
 
+    const prepared = this.preparedResults.get(key);
+    if (
+      !prepared ||
+      prepared.actorId !== aggregate.actorId ||
+      prepared.fingerprint !== receipt.fingerprint
+    ) {
+      throw new Error('CONVERSATION_PREPARED_RESULT_MISSING');
+    }
+    if (JSON.stringify(prepared.result) !== JSON.stringify(receipt.result)) {
+      throw new Error('CONVERSATION_PREPARED_RESULT_CONFLICT');
+    }
+
     const current = this.conversations.get(aggregate.conversationId);
     if (expectedVersion === null ? Boolean(current) : current?.version !== expectedVersion) {
       throw new Error('CONVERSATION_VERSION_CONFLICT');
