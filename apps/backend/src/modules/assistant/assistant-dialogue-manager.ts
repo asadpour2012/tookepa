@@ -1,3 +1,4 @@
+import { Injectable } from '@nestjs/common';
 import type { AssistantLocale, AssistantExpertId } from './assistant-routing.service.js';
 import type { LoopbackAssistantLocalModel } from './assistant-local-model.js';
 
@@ -18,6 +19,7 @@ export interface AssistantDialogueHistory {
  * Discovery turn interpretation. This component classifies intent only;
  * it never generates user-facing answers or performs domain side effects.
  */
+@Injectable()
 export class AssistantDialogueManager {
   constructor(private readonly localModel: LoopbackAssistantLocalModel) {}
 
