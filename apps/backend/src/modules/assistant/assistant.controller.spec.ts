@@ -29,6 +29,8 @@ function createController() {
   });
   const mediaSave = vi.fn();
   const mediaRevoke = vi.fn();
+  const consentGrant = vi.fn().mockResolvedValue(false);
+  const consentRevoke = vi.fn().mockResolvedValue(true);
   const generate = vi.fn(async ({ turn }: { turn: any }) => ({
     ...turn,
     generationMode: 'consent-required',
@@ -40,8 +42,9 @@ function createController() {
     { executeTurn } as never,
     { execute: vi.fn() } as never,
     { generate } as never,
+    { recordTurnGrant: consentGrant, revoke: consentRevoke } as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate };
+  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate, consentGrant, consentRevoke };
 }
 
 const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
@@ -196,6 +199,31 @@ describe('AssistantController', () => {
       message: 'Explain photosynthesis',
     }));
     expect(executeTurn.mock.calls[0][0].metadata).toEqual({ externalAiConsent: true });
+  });
+
+  it('records an explicit eligible per-turn consent decision', async () => {
+    const { controller, consentGrant } = createController();
+    await controller.chat(
+      { message: 'Explain photosynthesis', conversationId: 'audited-consent', externalAiConsent: true },
+      authenticated,
+    );
+    expect(consentGrant).toHaveBeenCalledWith('account-1', 'fa');
+  });
+
+  it('does not record a grant for ineligible roles', async () => {
+    const { controller, consentGrant } = createController();
+    await controller.chat(
+      { message: 'Explain photosynthesis', conversationId: 'student-no-consent', externalAiConsent: true },
+      { user: { userId: 'student-1', role: 'STUDENT' } },
+    );
+    expect(consentGrant).not.toHaveBeenCalled();
+  });
+
+  it('supports an authenticated consent revocation event', async () => {
+    const { controller, consentRevoke } = createController();
+    await expect(controller.revokeExternalAiConsent(authenticated, 'en'))
+      .resolves.toEqual({ revoked: true });
+    expect(consentRevoke).toHaveBeenCalledWith('account-1', 'en');
   });
 
   it('does not make student accounts eligible for external AI processing', async () => {
