@@ -106,3 +106,21 @@ The benchmark is synthetic and deterministic. It is a regression gate for this f
 
 
 Contextual references are accepted only when a recent user turn contains a supported first-person self-introduction for the same candidate. A mere mention of that candidate in a prior message (including a third-party name) is insufficient evidence.
+
+
+## Initial CI result (2026-12-27)
+
+The 100-case benchmark passed in GitHub Actions on commit `00797e7ba266f79fcbd59a55e451e06b48cb1bcc`:
+
+| Scope | Cases | TP | FP | FN | TN | Precision | Recall | False acceptance |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Overall | 100 | 52 | 0 | 0 | 48 | 100% | 100% | 0% |
+| Persian (`fa`) | 25 | 13 | 0 | 0 | 12 | 100% | 100% | 0% |
+| English (`en`) | 25 | 13 | 0 | 0 | 12 | 100% | 100% | 0% |
+| Arabic (`ar`) | 25 | 13 | 0 | 0 | 12 | 100% | 100% | 0% |
+| Chinese (`zh`) | 25 | 13 | 0 | 0 | 12 | 100% | 100% | 0% |
+
+The occupation category also recorded 0 false acceptances across all 8 cases. These results apply only to this synthetic fixed corpus; they do not establish production accuracy or generalization to unseen phrasing.
+
+- Backend validation: [GitHub Actions run 52114647227](https://github.com/asadpour2012/tookepa/actions/runs/52114647227) — success (dedicated benchmark, full backend tests, backend build).
+- Frontend validation: [GitHub Actions run 52114647286](https://github.com/asadpour2012/tookepa/actions/runs/52114647286) — success (i18n check, type-check, frontend build).
