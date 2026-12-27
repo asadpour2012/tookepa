@@ -2,24 +2,29 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import type { ConversationAggregate } from './conversation.types.js';
+import type { DiscoverySessionAggregate } from '../discovery/domain/discovery.types.js';
+import type { PrismaDiscoverySessionStore as DiscoveryStoreType } from '../discovery/domain/prisma-discovery-session.store.js';
 import type { PrismaConversationStore as StoreType } from './prisma-conversation.store.js';
 
 const enabled = process.env.CONVERSATION_POSTGRES_INTEGRATION === 'true';
 let database: any;
 let StoreConstructor: typeof import('./prisma-conversation.store.js').PrismaConversationStore | undefined;
+let DiscoveryStoreConstructor: typeof import('../discovery/domain/prisma-discovery-session.store.js').PrismaDiscoverySessionStore | undefined;
 let EncryptionConstructor: typeof import('./conversation-encryption.service.js').ConversationEncryptionService | undefined;
 let pool: Pool | undefined;
 
 if (enabled) {
   if (!process.env.TEST_DATABASE_URL) throw new Error('TEST_DATABASE_URL_REQUIRED');
   process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
-  const [runtime, storeModule, encryptionModule] = await Promise.all([
+  const [runtime, storeModule, discoveryStoreModule, encryptionModule] = await Promise.all([
     import('../../prisma/db.js'),
     import('./prisma-conversation.store.js'),
+    import('../discovery/domain/prisma-discovery-session.store.js'),
     import('./conversation-encryption.service.js'),
   ]);
   database = runtime.default;
   StoreConstructor = storeModule.PrismaConversationStore;
+  DiscoveryStoreConstructor = discoveryStoreModule.PrismaDiscoverySessionStore;
   EncryptionConstructor = encryptionModule.ConversationEncryptionService;
 }
 
@@ -34,6 +39,62 @@ async function createOwner(): Promise<string> {
   const ownerId = randomUUID();
   await pool!.query('INSERT INTO "User" ("id") VALUES ($1)', [ownerId]);
   return ownerId;
+}
+
+function createDiscoveryStore(): DiscoveryStoreType {
+  if (!DiscoveryStoreConstructor || !EncryptionConstructor) {
+    throw new Error('POSTGRES_INTEGRATION_NOT_ENABLED');
+  }
+  return new DiscoveryStoreConstructor({ client: database } as never, new EncryptionConstructor());
+}
+
+function makeDiscoveryAggregate(
+  sessionId: string,
+  respondentId: string,
+): DiscoverySessionAggregate {
+  return {
+    state: {
+      sessionId,
+      stage: 'S1',
+      status: 'ACTIVE',
+      respondentId,
+      subjectId: respondentId,
+      thirdPartyAuthorization: null,
+      summaryReview: 'PENDING',
+    },
+    answers: [{
+      id: randomUUID(),
+      sessionId,
+      questionId: 'Q-INTENT-01',
+      subjectId: respondentId,
+      respondentId,
+      actorId: respondentId,
+      contributorId: null,
+      status: 'ANSWERED',
+      value: 'I enjoy astronomy.',
+      sourceType: 'SELF_REPORTED',
+      recordedAt: new Date().toISOString(),
+      revision: 1,
+      supersedesId: null,
+      validity: 'CURRENT',
+    }],
+    clarificationCount: 0,
+    summary: null,
+  };
+}
+
+async function reserveDiscoveryConversation(sessionId: string, actorId: string) {
+  const conversationStore = createStore();
+  const commandId = 'discovery-start-' + randomUUID();
+  const reservation = await conversationStore.reserveTurn({
+    conversationId: sessionId,
+    actorId,
+    commandId,
+    locale: 'en',
+    fingerprint: 'discovery-reservation-' + randomUUID(),
+  });
+  if (!reservation) throw new Error('DISCOVERY_CONVERSATION_RESERVATION_FAILED');
+  return { conversationStore, commandId, token: reservation.token };
 }
 
 function makeAggregate(input: {
@@ -325,4 +386,138 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       .rejects.toThrow('CONVERSATION_ACCESS_DENIED');
     await completePendingEvents(store);
   });
+  it('persists encrypted Discovery aggregate, answers, and command receipts in PostgreSQL', async () => {
+    const discoveryStore = createDiscoveryStore();
+    const actorId = await createOwner();
+    const sessionId = randomUUID();
+    const reservation = await reserveDiscoveryConversation(sessionId, actorId);
+    const aggregate = makeDiscoveryAggregate(sessionId, actorId);
+    const receipt = {
+      commandId: randomUUID(),
+      fingerprint: 'discovery-fingerprint-' + randomUUID(),
+      result: { assistantMessage: 'The next discovery question.' },
+    };
+
+    await discoveryStore.withTransaction(sessionId, async () => {
+      discoveryStore.create(aggregate);
+      discoveryStore.saveReceipt(sessionId, receipt);
+    }, 'en');
+
+    await expect(discoveryStore.load(sessionId)).resolves.toEqual(aggregate);
+    const answerRows = await pool!.query(
+      'SELECT "valueCiphertext" FROM "DiscoveryAnswer" WHERE "sessionId" = $1',
+      [sessionId],
+    );
+    expect(answerRows.rows).toHaveLength(1);
+    expect(answerRows.rows[0].valueCiphertext).not.toContain('astronomy');
+    const sessionRows = await pool!.query(
+      'SELECT "aggregateCiphertext", "version" FROM "DiscoverySession" WHERE "id" = $1',
+      [sessionId],
+    );
+    expect(sessionRows.rows[0].aggregateCiphertext).not.toContain('astronomy');
+    expect(sessionRows.rows[0].version).toBe(1);
+
+    await discoveryStore.withTransaction(sessionId, async () => {
+      expect(discoveryStore.getReceipt(sessionId, receipt.commandId)).toEqual(receipt);
+    }, 'en');
+    const unchanged = await pool!.query(
+      'SELECT "version" FROM "DiscoverySession" WHERE "id" = $1',
+      [sessionId],
+    );
+    expect(unchanged.rows[0].version).toBe(1);
+    await reservation.conversationStore.releaseTurn(
+      sessionId,
+      reservation.commandId,
+      reservation.token,
+    );
+  });
+
+  it('serializes Discovery updates from independent workers using PostgreSQL row locks', async () => {
+    const setupStore = createDiscoveryStore();
+    const firstStore = createDiscoveryStore();
+    const secondStore = createDiscoveryStore();
+    const actorId = await createOwner();
+    const sessionId = randomUUID();
+    const reservation = await reserveDiscoveryConversation(sessionId, actorId);
+    const aggregate = makeDiscoveryAggregate(sessionId, actorId);
+    await setupStore.withTransaction(sessionId, async () => {
+      setupStore.create(aggregate);
+    }, 'en');
+
+    let release!: () => void;
+    let markStarted!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const first = firstStore.withTransaction(sessionId, async () => {
+      const current = firstStore.get(sessionId)!;
+      firstStore.save({ ...current, clarificationCount: 1 });
+      markStarted();
+      await gate;
+    }, 'en');
+    await started;
+    const second = secondStore.withTransaction(sessionId, async () => {
+      const current = secondStore.get(sessionId)!;
+      secondStore.save({ ...current, clarificationCount: current.clarificationCount + 1 });
+    }, 'en');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    release();
+    await Promise.all([first, second]);
+
+    const finalAggregate = await setupStore.load(sessionId);
+    expect(finalAggregate?.clarificationCount).toBe(2);
+    const sessionRows = await pool!.query(
+      'SELECT "version" FROM "DiscoverySession" WHERE "id" = $1',
+      [sessionId],
+    );
+    expect(sessionRows.rows[0].version).toBe(3);
+    await reservation.conversationStore.releaseTurn(
+      sessionId,
+      reservation.commandId,
+      reservation.token,
+    );
+  });
+
+  it('rolls back Discovery aggregate changes when normalized answer persistence violates a foreign key', async () => {
+    const discoveryStore = createDiscoveryStore();
+    const actorId = await createOwner();
+    const sessionId = randomUUID();
+    const reservation = await reserveDiscoveryConversation(sessionId, actorId);
+    const aggregate = makeDiscoveryAggregate(sessionId, actorId);
+    await discoveryStore.withTransaction(sessionId, async () => {
+      discoveryStore.create(aggregate);
+    }, 'en');
+
+    await expect(discoveryStore.withTransaction(sessionId, async () => {
+      const current = discoveryStore.get(sessionId)!;
+      discoveryStore.save({
+        ...current,
+        clarificationCount: 9,
+        answers: [...current.answers, {
+          ...current.answers[0],
+          id: randomUUID(),
+          actorId: randomUUID(),
+          value: 'This must not persist.',
+        }],
+      });
+    }, 'en')).rejects.toThrow();
+
+    await expect(discoveryStore.load(sessionId)).resolves.toEqual(aggregate);
+    const sessionRows = await pool!.query(
+      'SELECT "version", "clarificationCount" FROM "DiscoverySession" WHERE "id" = $1',
+      [sessionId],
+    );
+    expect(sessionRows.rows[0].version).toBe(1);
+    expect(sessionRows.rows[0].clarificationCount).toBe(0);
+    const answerRows = await pool!.query(
+      'SELECT count(*)::int AS count FROM "DiscoveryAnswer" WHERE "sessionId" = $1',
+      [sessionId],
+    );
+    expect(answerRows.rows[0].count).toBe(1);
+    await reservation.conversationStore.releaseTurn(
+      sessionId,
+      reservation.commandId,
+      reservation.token,
+    );
+  });
+
 });
