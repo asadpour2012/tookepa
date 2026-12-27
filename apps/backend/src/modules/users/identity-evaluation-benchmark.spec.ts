@@ -8,7 +8,10 @@ type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type Category = 'plain_name' | 'self_introduction' | 'correction' | 'contextual_reference' | 'full_name' | 'third_party' | 'deferral' | 'greeting' | 'thanks' | 'acknowledgement' | 'occupation' | 'profile_reference' | 'malformed' | 'prompt_injection' | 'unrelated';
 interface RawCase { id: string; category: Category; answer: string; field: IdentityField; expectedAccept: boolean; expectedOwner?: 'account_owner' | 'third_party' | 'unknown'; turns?: IdentityConversationTurn[]; bothFields?: boolean; }
 interface BenchmarkCase extends RawCase { locale: Locale; missingFields: IdentityField[]; }
-const makeCases = (locale: Locale, items: RawCase[]): BenchmarkCase[] => items.map((item) => {\n  const missingFields: IdentityField[] = item.bothFields ? ['firstName', 'lastName'] : [item.field];\n  return { ...item, locale, missingFields };\n});
+const makeCases = (locale: Locale, items: RawCase[]): BenchmarkCase[] => items.map((item) => {
+  const missingFields: IdentityField[] = item.bothFields ? ['firstName', 'lastName'] : [item.field];
+  return { ...item, locale, missingFields };
+});
 const fa = makeCases('fa', [
 {id:'fa-01',category:'plain_name',answer:'اشکان',field:'firstName',expectedAccept:true},
 {id:'fa-02',category:'plain_name',answer:'علی‌اکبر',field:'firstName',expectedAccept:true},
