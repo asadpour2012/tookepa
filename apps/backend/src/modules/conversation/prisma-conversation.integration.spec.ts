@@ -631,7 +631,7 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     const knowledge = createKnowledgeService();
     const adminId = await createOwner();
     const sourceKey = 'integration-knowledge-' + randomUUID();
-    const content = 'Career planning begins with identifying interests and strengths. Compare educational and work options using reliable evidence.';
+    const content = 'Zirconium telescope career planning begins with identifying interests and strengths. Compare educational and work options using reliable evidence.';
     const draft = await knowledge.createDraft({
       sourceKey,
       title: 'Career planning basics',
@@ -660,7 +660,7 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       specialistId: 'career',
       language: 'en',
       role: 'PARENT',
-      query: 'career interests strengths',
+      query: 'zirconium telescope',
     })).resolves.toEqual([]);
 
     await knowledge.approve(draft.id, adminId);
@@ -668,20 +668,20 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       specialistId: 'career',
       language: 'en',
       role: 'STUDENT',
-      query: 'career interests strengths',
+      query: 'zirconium telescope',
     })).resolves.toEqual([]);
     await expect(knowledge.search({
       specialistId: 'business',
       language: 'en',
       role: 'PARENT',
-      query: 'career interests strengths',
+      query: 'zirconium telescope',
     })).resolves.toEqual([]);
 
     const results = await knowledge.search({
       specialistId: 'career',
       language: 'en',
       role: 'PARENT',
-      query: 'career interests strengths',
+      query: 'zirconium telescope',
     });
     expect(results.length).toBeGreaterThan(0);
     expect(results[0]).toMatchObject({
@@ -697,7 +697,7 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       specialistId: 'career',
       language: 'en',
       role: 'PARENT',
-      query: 'career interests strengths',
+      query: 'zirconium telescope',
     })).resolves.toEqual([]);
     const document = await pool!.query(
       'SELECT "status", "contentHash", "revokedById", "revokedAt" FROM "ExpertKnowledgeDocument" WHERE "id" = $1',
