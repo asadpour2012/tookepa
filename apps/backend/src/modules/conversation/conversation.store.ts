@@ -32,6 +32,12 @@ export abstract class ConversationStore {
   abstract reserveTurn(
     input: ConversationTurnReservationInput,
   ): Promise<ConversationTurnReservation | null>;
+  abstract renewTurn(
+    conversationId: string,
+    commandId: string,
+    reservationToken: string,
+    leaseMs?: number,
+  ): Promise<void>;
   abstract getPreparedResult<T = unknown>(
     conversationId: string,
     commandId: string,
