@@ -13,10 +13,13 @@ describe('assessExternalAiEligibility', () => {
   });
 
   it.each([
-    ['fa', 'شماره موبایل من 09123456789 است'],\n    ['fa', 'من اشکان هستم و می‌خواهم راهنمایی بگیرم'],\n    ['fa', 'شماره من ۰۹۱۲۳۴۵۶۷۸۹ است'],
+    ['fa', 'شماره موبایل من 09123456789 است'],
+    ['fa', 'من اشکان هستم و می‌خواهم راهنمایی بگیرم'],
+    ['fa', 'شماره من ۰۹۱۲۳۴۵۶۷۸۹ است'],
     ['fa', 'کد ملی من 1234567890 است'],
     ['en', 'My home address is 12 Example Street'],
-    ['en', 'My email is person@example.com'],\n    ['en', 'My name is Ashkan'],
+    ['en', 'My email is person@example.com'],
+    ['en', 'My name is Ashkan'],
     ['ar', 'رقم الهوية الخاص بي هو 123456789'],
     ['zh', '我的电话号码是 12345678901'],
   ] as const)('blocks sensitive or identifying content in %s', (locale, message) => {
