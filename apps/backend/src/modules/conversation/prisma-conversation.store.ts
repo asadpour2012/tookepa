@@ -698,18 +698,16 @@ export class PrismaConversationStore extends ConversationStore {
     return this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
       const now = new Date();
-      const [pending, processing] = await Promise.all([
-        database.ConversationOutbox
-          .where({ eventType: COMMITTED_EVENT, status: 'PENDING' })
-          .forUpdate()
-          .orderBy((row: any) => row.availableAt.asc())
-          .all(),
-        database.ConversationOutbox
-          .where({ eventType: COMMITTED_EVENT, status: 'PROCESSING' })
-          .forUpdate()
-          .orderBy((row: any) => row.availableAt.asc())
-          .all(),
-      ]);
+      const pending = await database.ConversationOutbox
+        .where({ eventType: COMMITTED_EVENT, status: 'PENDING' })
+        .forUpdate()
+        .orderBy((row: any) => row.availableAt.asc())
+        .all();
+      const processing = await database.ConversationOutbox
+        .where({ eventType: COMMITTED_EVENT, status: 'PROCESSING' })
+        .forUpdate()
+        .orderBy((row: any) => row.availableAt.asc())
+        .all();
       const candidates = [...pending, ...processing]
         .filter((row) => new Date(row.availableAt).getTime() <= now.getTime())
         .sort((a, b) => new Date(a.availableAt).getTime() - new Date(b.availableAt).getTime())
@@ -746,7 +744,8 @@ export class PrismaConversationStore extends ConversationStore {
           updatedAt: now,
           processedAt: null,
         });
-        const { dispatchTokenHash: _dispatchTokenHash, ...publicPayload } = payload;
+        const publicPayload = { ...payload };
+        delete publicPayload.dispatchTokenHash;
         claimed.push({
           id: row.id,
           conversationId: row.conversationId,
@@ -776,7 +775,8 @@ export class PrismaConversationStore extends ConversationStore {
       ) {
         throw new Error('CONVERSATION_OUTBOX_LEASE_LOST');
       }
-      const { dispatchTokenHash: _dispatchTokenHash, ...payload } = payloadOf(row.payload);
+      const payload = { ...payloadOf(row.payload) };
+      delete payload.dispatchTokenHash;
       const now = new Date();
       await database.ConversationOutbox.where({ id }).update({
         status: 'COMPLETED',
