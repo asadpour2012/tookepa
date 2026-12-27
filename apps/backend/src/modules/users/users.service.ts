@@ -20,6 +20,22 @@ export interface IdentityStatus {
   lastName: string | null;
 }
 
+const NON_NAME_TOKENS = new Set([
+  // Persian greetings, acknowledgements and conversational fillers.
+  'سلام', 'درود', 'خداحافظ', 'بدرود', 'ممنون', 'ممنونم', 'متشکرم',
+  'سپاس', 'مرسی', 'خوبم', 'خوبی', 'چطوری', 'چطورید', 'چه', 'خبر',
+  'احوال', 'احوالی', 'پرسی', 'باشه', 'بله', 'خیر', 'نه', 'آره',
+  'اره', 'اوکی', 'لطفا', 'لطفاً', 'ببخشید', 'متاسفم', 'متأسفم',
+  // Common English conversational responses.
+  'hi', 'hello', 'hey', 'thanks', 'thank', 'you', 'goodbye', 'bye',
+  'welcome', 'okay', 'ok', 'yes', 'no',
+  // Common Arabic conversational responses.
+  'مرحبا', 'أهلا', 'اهلا', 'السلام', 'عليكم', 'شكرا', 'شكرًا',
+  'مع', 'السلامة',
+  // Common Chinese greetings and acknowledgements.
+  '你好', '您好', '谢谢', '再见',
+]);
+
 @Injectable()
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -61,11 +77,29 @@ export class UsersService {
     };
   }
 
+  private isConversationalResponse(value: string): boolean {
+    const normalized = value
+      .normalize('NFC')
+      .toLocaleLowerCase()
+      .replace(/[؟?!.,،؛:()[\]{}"'"`]/gu, ' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+
+    if (!normalized) return true;
+    return normalized
+      .split(/[\s-]+/u)
+      .some((token) => NON_NAME_TOKENS.has(token));
+  }
+
   private isCompleteName(value: string | null): boolean {
-    return typeof value === 'string' &&
-      value.trim().length > 0 &&
-      value.trim().length <= 80 &&
-      !/[\u0000-\u001f\u007f]/u.test(value);
+    if (typeof value !== 'string') return false;
+
+    const normalized = value.normalize('NFC').trim();
+    return normalized.length > 0 &&
+      normalized.length <= 80 &&
+      !/[\u0000-\u001f\u007f]/u.test(normalized) &&
+      /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(normalized) &&
+      !this.isConversationalResponse(normalized);
   }
 
   async submitIdentityAnswer(
@@ -97,8 +131,7 @@ export class UsersService {
     }
 
     const answer = answerInput.normalize('NFC').trim();
-    const validName = /^[\p{L}\p{M}]+(?:[ '\u2019-][\p{L}\p{M}]+)*$/u.test(answer);
-    if (!answer || answer.length > 80 || !validName) {
+    if (!this.isCompleteName(answer)) {
       throw new BadRequestException('USER_IDENTITY_ANSWER_INVALID');
     }
 
@@ -146,11 +179,7 @@ export class UsersService {
       }
 
       const normalized = value.normalize('NFC').trim();
-      if (
-        !normalized ||
-        normalized.length > 80 ||
-        /[\u0000-\u001f\u007f]/u.test(normalized)
-      ) {
+      if (!this.isCompleteName(normalized)) {
         throw new BadRequestException(`USER_PROFILE_INVALID_${field.toUpperCase()}`);
       }
 
