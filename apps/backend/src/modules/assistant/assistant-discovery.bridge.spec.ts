@@ -96,6 +96,66 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('دوست داری');
   });
 
+  it('revises only an existing prior answer selected by the loopback model', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'ACTIVE' },
+      answers: [{ questionId: 'Q-INTEREST-01', validity: 'CURRENT' }],
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"action":"REVISE","questionId":"Q-INTEREST-01","value":"موسیقی"}',
+      model: 'local-test',
+    });
+
+    await bridge.execute({
+      ...input,
+      message: 'پاسخ علاقه‌هایم را اصلاح می‌کنم: موسیقی',
+    }, baseTurn);
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({
+      type: 'REVISE_ANSWER',
+      questionId: 'Q-INTEREST-01',
+      status: 'ANSWERED',
+      value: 'موسیقی',
+    });
+  });
+
+  it('rejects a correction target that is not an allowed prior answer', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'ACTIVE' },
+      answers: [{ questionId: 'Q-INTEREST-01', validity: 'CURRENT' }],
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"action":"REVISE","questionId":"Q-GOAL-01","value":"موسیقی"}',
+      model: 'local-test',
+    });
+
+    const result = await bridge.execute({
+      ...input,
+      message: 'پاسخ علاقه‌هایم را اصلاح می‌کنم: موسیقی',
+    }, baseTurn);
+
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('بخش قبلی موردنظر');
+  });
+
+  it('does not silently store a correction request when the local model is disabled', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'ACTIVE' },
+      answers: [{ questionId: 'Q-INTEREST-01', validity: 'CURRENT' }],
+    });
+
+    const result = await bridge.execute({
+      ...input,
+      message: 'پاسخ قبلی را اصلاح می‌کنم: موسیقی',
+    }, baseTurn);
+
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('بخش قبلی موردنظر');
+  });
+
   it.each([
     ['fa', 'چرا این سؤال را می‌پرسی'],
     ['en', 'Why are you asking this question?'],
