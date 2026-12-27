@@ -33,6 +33,7 @@ import type { AssistantTurn } from './assistant-routing.service.js';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
 import { IdentityFirstAssistant } from '../users/identity-first-assistant.decorator.js';
 import { AssistantResponseGenerator } from './assistant-response-generator.js';
+import { AiConsentService } from './ai-consent.service.js';
 
 interface AssistantRequest {
   user?: {
@@ -69,6 +70,7 @@ export class AssistantController {
     private readonly conversation: ConversationCore,
     private readonly discoveryBridge: AssistantDiscoveryBridge,
     private readonly responseGenerator: AssistantResponseGenerator,
+    private readonly consent: AiConsentService,
   ) {}
 
   @Post('chat')
@@ -190,6 +192,10 @@ export class AssistantController {
     }
 
     const commandId = idempotencyKey?.trim() || randomUUID();
+    const accountEligibleForExternalAi = ['PARENT', 'SCHOOL', 'ADMIN'].includes(request.user?.role ?? '');
+    if (externalAiConsent && accountEligibleForExternalAi && attachments.length === 0) {
+      await this.consent.recordTurnGrant(actorId, locale as AssistantLocale);
+    }
 
     try {
       return await this.conversation.executeTurn<AssistantTurn>(
@@ -246,7 +252,7 @@ export class AssistantController {
                 : [],
               attachmentsCount: attachments.length,
               externalAiConsent,
-              accountEligibleForExternalAi: ['PARENT', 'SCHOOL', 'ADMIN'].includes(request.user?.role ?? ''),
+              accountEligibleForExternalAi,
             });
           }
 
@@ -275,6 +281,24 @@ export class AssistantController {
 
       throw error;
     }
+  }
+
+  @Post('consent/revoke')
+  @HttpCode(200)
+  async revokeExternalAiConsent(
+    @Req() request: AssistantRequest,
+    @Body('locale') requestedLocale?: unknown,
+  ) {
+    const actorId = requireActor(request);
+    const locale = requestedLocale ?? 'fa';
+    if (
+      typeof locale !== 'string' ||
+      !SUPPORTED_LOCALES.includes(locale as (typeof SUPPORTED_LOCALES)[number])
+    ) {
+      throw new BadRequestException('ASSISTANT_LOCALE_NOT_SUPPORTED');
+    }
+    await this.consent.revoke(actorId, locale);
+    return { revoked: true };
   }
 
   @Post('attachments')
