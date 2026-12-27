@@ -85,6 +85,26 @@ describe('AssistantRoutingService', () => {
     });
   });
 
+  it('routes an explicit general side question away from an active Discovery conversation', () => {
+    const result = service.route(
+      'قیمت خدمات توکپا چقدر است؟',
+      'fa',
+      'conversation-active-discovery-side-question',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'می‌خواهم علایقم را بررسی کنم' },
+          { role: 'ASSISTANT', content: 'چه فعالیت‌هایی برایت جذاب هستند؟' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('GENERAL');
+    expect(result.expertId).toBe('general');
+  });
+
   it('does not infer a contextual follow-up without a prior assistant message', () => {
     const result = service.route(
       'بیشتر بگو',
