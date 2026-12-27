@@ -68,6 +68,21 @@ describe('IdentityContextEvaluator', () => {
       { locale: 'fa', turns: [{ role: 'user', content: 'اسم دوستم اشکان است' }] },
     );
     expect(unrelatedContext.abstain).toBe(true);
+ 
+    const thirdPartyMention = await evaluator.evaluate(
+      'من همون اشکانم که قبلاً گفتم',
+      'firstName',
+      ['firstName'],
+      {
+        locale: 'fa',
+        turns: [
+          { role: 'assistant', content: 'لطفاً نام کوچک‌تان را بفرمایید.' },
+          { role: 'user', content: 'اسم دوستم اشکان است' },
+        ],
+      },
+    );
+    expect(thirdPartyMention.abstain).toBe(true);
+    expect(thirdPartyMention.fields).toEqual({});
   });
 
   it('abstains when the user points to a profile value that is not available to the evaluator', async () => {

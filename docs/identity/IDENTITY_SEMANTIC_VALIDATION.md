@@ -93,7 +93,7 @@ The deterministic benchmark is maintained in `apps/backend/src/modules/users/ide
 
 - Exactly 100 synthetic cases: 25 each for Persian (`fa`), English (`en`), Arabic (`ar`), and Chinese (`zh`).
 - Positive cases cover direct names, explicit self-introduction, corrections, supported contextual references, and paired first/last-name extraction.
-- Negative cases cover third-party ownership, deferrals, greetings, thanks, acknowledgements, occupational descriptions, unavailable profile references, malformed input, unrelated statements, and prompt-injection-like text.
+- Negative cases cover third-party ownership (including a name mentioned as belonging to a friend in prior turns), deferrals, greetings, thanks, acknowledgements, occupational descriptions, unavailable profile references, malformed input, unrelated statements, and prompt-injection-like text.
 - The report includes overall metrics and breakdowns by locale and expected category: true/false positives, true/false negatives, precision, recall, and false-acceptance rate.
 - CI gates: zero false acceptance overall and for each locale; precision 100%; recall at least 85% overall and per locale; zero acceptance in third-party, occupation, and prompt-injection categories.
 
@@ -103,3 +103,6 @@ The benchmark is synthetic and deterministic. It is a regression gate for this f
 
 - A conversational fallback could interpret Persian occupational self-descriptions such as `مهندس هستم` as a first name. Common role/occupation terms are now explicitly excluded, with regression cases.
 - Unsegmented Chinese instructions could pass the generic Unicode name-shape expression as a single name. Plain Han-script values are now constrained to short name-like sequences; explicit self-introduction patterns still extract the name candidate before validation.
+
+
+Contextual references are accepted only when a recent user turn contains a supported first-person self-introduction for the same candidate. A mere mention of that candidate in a prior message (including a third-party name) is insufficient evidence.
