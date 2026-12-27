@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { AssistantLocale, AssistantExpertId } from './assistant-routing.service.js';
-import type { LoopbackAssistantLocalModel } from './assistant-local-model.js';
+import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
 
 export type AssistantDiscoveryIntent =
   | 'PROCESS_QUESTION'
