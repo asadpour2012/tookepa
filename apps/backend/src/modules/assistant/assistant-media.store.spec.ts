@@ -2,13 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ConversationEncryptionService } from '../conversation/conversation-encryption.service.js';
 import { AssistantMediaStore } from './assistant-media.store.js';
 
-describe('AssistantMediaStore ownership and capabilities', () => {
+describe('AssistantMediaStore ownership, encryption, and capabilities', () => {
   let directory: string;
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), 'tookepa-assistant-media-'));
     vi.stubEnv('ASSISTANT_UPLOAD_DIR', directory);
+    vi.stubEnv('CONVERSATION_ENCRYPTION_KEYS', JSON.stringify({
+      v1: Buffer.alloc(32, 7).toString('base64'),
+    }));
+    vi.stubEnv('CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION', 'v1');
   });
   afterEach(async () => {
     vi.unstubAllEnvs();
@@ -20,30 +25,46 @@ describe('AssistantMediaStore ownership and capabilities', () => {
     mimetype: 'text/plain',
     size: Buffer.byteLength('private attachment'),
   });
-  it('returns a one-time capability and verifies both owner and token', async () => {
-    const store = new AssistantMediaStore();
+  const createStore = () => new AssistantMediaStore(new ConversationEncryptionService());
+
+  it('returns a one-time capability and decrypts only for the matching owner and conversation', async () => {
+    const store = createStore();
     const uploaded = await store.save(file(), 'guest:conversation-1', 'conversation-1');
     expect(uploaded.accessToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
     const fetched = await store.get(uploaded.id, uploaded.accessToken, 'guest:conversation-1', 'conversation-1');
     expect(fetched.attachment).toMatchObject({ id: uploaded.id, name: 'notes.txt', mimeType: 'text/plain' });
     expect(fetched.attachment).not.toHaveProperty('accessToken');
+    expect(fetched.buffer).toEqual(file().buffer);
   });
+
+  it('stores ciphertext rather than plaintext file bytes', async () => {
+    const store = createStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    const encryptedPath = join(directory, `${uploaded.id}.enc`);
+    const encrypted = await readFile(encryptedPath, 'utf8');
+    const metadata = JSON.parse(await readFile(join(directory, `${uploaded.id}.json`), 'utf8'));
+    expect(encrypted).not.toContain('private attachment');
+    expect(encrypted).toMatch(/^v1\.v1\./);
+    expect(metadata.encryptionKeyVersion).toBe('v1');
+    expect(metadata.accessTokenHash).not.toBe(uploaded.accessToken);
+  });
+
   it('denies a different owner and an invalid capability without revealing existence', async () => {
-    const store = new AssistantMediaStore();
+    const store = createStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
     await expect(store.get(uploaded.id, uploaded.accessToken, 'account-2', 'conversation-1')).rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
     await expect(store.get(uploaded.id, 'A'.repeat(43), 'account-1', 'conversation-1')).rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
   });
 
   it('denies access from a different conversation even for the same account', async () => {
-    const store = new AssistantMediaStore();
+    const store = createStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
     await expect(store.get(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-2'))
       .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
   });
 
   it('rejects an expired attachment capability', async () => {
-    const store = new AssistantMediaStore();
+    const store = createStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
     const metadataPath = join(directory, `${uploaded.id}.json`);
     const metadata = JSON.parse(await readFile(metadataPath, 'utf8')) as { expiresAt: number };
@@ -53,11 +74,21 @@ describe('AssistantMediaStore ownership and capabilities', () => {
       .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
   });
 
-  it('revokes an attachment capability and removes its stored files', async () => {
-    const store = new AssistantMediaStore();
+  it('revokes an attachment capability and removes encrypted and metadata files', async () => {
+    const store = createStore();
     const uploaded = await store.save(file(), 'account-1', 'conversation-1');
     await store.revoke(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-1');
     await expect(store.get(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-1'))
       .rejects.toThrow('ASSISTANT_ATTACHMENT_NOT_FOUND');
+    await expect(readFile(join(directory, `${uploaded.id}.enc`))).rejects.toThrow();
+    await expect(readFile(join(directory, `${uploaded.id}.json`))).rejects.toThrow();
+  });
+
+  it('allows revocation even when the encryption key is unavailable', async () => {
+    const store = createStore();
+    const uploaded = await store.save(file(), 'account-1', 'conversation-1');
+    vi.stubEnv('CONVERSATION_ENCRYPTION_KEYS', '{}');
+    await expect(store.revoke(uploaded.id, uploaded.accessToken, 'account-1', 'conversation-1'))
+      .resolves.toBeUndefined();
   });
 });
