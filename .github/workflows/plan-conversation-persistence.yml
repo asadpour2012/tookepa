@@ -13,6 +13,10 @@ on:
       - apps/backend/migrations/**
       - .github/workflows/plan-conversation-persistence.yml
 
+concurrency:
+  group: prisma-contract-plan-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
