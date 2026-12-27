@@ -230,13 +230,35 @@ export class UserMemoryService {
 
   async deleteAll(userId: string): Promise<number> {
     this.assertEnabled();
+    this.encryption.assertConfigured();
     const rows = await this.client().orm.public.UserMemoryItem.where({ userId }).all();
     const active = rows.filter((row) =>
       row.status !== 'DELETED' && row.status !== 'EXPIRED' && row.status !== 'REJECTED',
     );
-    for (const row of active) {
-      await this.terminalize(userId, row.id, 'DELETED');
-    }
+    if (active.length === 0) return 0;
+
+    const now = new Date();
+    await this.client().transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      for (const row of active) {
+        const encrypted = this.encryption.encrypt('', this.aad(userId, row.id));
+        await database.UserMemoryItem.where({ id: row.id, userId }).update({
+          encryptedContent: encrypted.ciphertext,
+          encryptionKeyVersion: encrypted.keyVersion,
+          status: 'DELETED',
+          confirmedAt: null,
+          deletedAt: now,
+          updatedAt: now,
+        });
+        await database.MemoryEvidence.create({
+          memoryItemId: row.id,
+          conversationMessageId: null,
+          provenance: 'USER_DELETED',
+          sourceTimestamp: now,
+          createdAt: now,
+        });
+      }
+    });
     return active.length;
   }
 
