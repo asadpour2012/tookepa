@@ -1,11 +1,13 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
-  IdentitySemanticAnalyzer,
+  IDENTITY_SEMANTIC_CLASSIFIER,
+  type IdentitySemanticClassifier,
   type IdentityField,
   type IdentityAnalysis,
 } from './identity-semantic-analyzer.js';
@@ -29,7 +31,8 @@ export interface IdentityStatus {
 export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly identityAnalyzer: IdentitySemanticAnalyzer,
+    @Inject(IDENTITY_SEMANTIC_CLASSIFIER)
+    private readonly identityAnalyzer: IdentitySemanticClassifier,
   ) {}
 
   async findOne(id: string): Promise<UserProfile> {

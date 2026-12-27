@@ -10,6 +10,13 @@ export type IdentityIntent =
   | 'ambiguous';
 export type IdentityConfidence = 'high' | 'medium' | 'low';
 
+export const IDENTITY_SEMANTIC_CLASSIFIER = Symbol('IDENTITY_SEMANTIC_CLASSIFIER');
+
+export interface IdentitySemanticClassifier {
+  analyze(input: string, expectedField: IdentityField): IdentityAnalysis;
+  isStoredName(value: string | null, field: IdentityField): boolean;
+}
+
 export interface IdentityAnalysis {
   intent: IdentityIntent;
   confidence: IdentityConfidence;
@@ -35,7 +42,7 @@ export interface IdentityAnalysis {
  * can be introduced later without changing the persistence contract.
  */
 @Injectable()
-export class IdentitySemanticAnalyzer {
+export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
   analyze(input: string, expectedField: IdentityField): IdentityAnalysis {
     const value = this.normalize(input);
     if (!value || value.length > 240) return this.reject('ambiguous_response');
