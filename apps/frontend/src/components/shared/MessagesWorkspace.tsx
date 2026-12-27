@@ -666,7 +666,8 @@ export function MessagesWorkspace() {
         if (
           requestError instanceof ApiError &&
           requestError.status === 400 &&
-          requestError.body?.code === 'USER_IDENTITY_ANSWER_INVALID'
+          (requestError.body?.code === 'USER_IDENTITY_ANSWER_INVALID' ||
+            requestError.body?.message === 'USER_IDENTITY_ANSWER_INVALID')
         ) {
           appendAssistantMessage(
             thread.id,
