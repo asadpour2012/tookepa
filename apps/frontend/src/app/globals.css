@@ -2720,6 +2720,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 
 .tk-inbox__composer {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 8px;
   padding: 12px;
@@ -3448,6 +3449,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 
 .tk-ai-assistant__composer {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 8px;
   padding: 12px;
