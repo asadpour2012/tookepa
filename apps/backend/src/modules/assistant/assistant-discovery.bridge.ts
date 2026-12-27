@@ -165,6 +165,17 @@ export class AssistantDiscoveryBridge {
     const existing = this.sessions.get(input.conversationId);
 
     if (!existing) {
+      if (
+        input.message.trim() &&
+        resolveDiscoverySubjectIntent(input.locale, input.message) === 'OTHER'
+      ) {
+        return {
+          ...baseTurn,
+          route: 'DISCOVERY',
+          assistantMessage: MESSAGES[input.locale].subjectOther,
+        };
+      }
+
       const start: DiscoveryOrchestratorCommand = {
         type: 'START',
         commandId: this.command(input.commandId, 'start'),
