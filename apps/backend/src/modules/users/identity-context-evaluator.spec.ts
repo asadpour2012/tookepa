@@ -114,6 +114,16 @@ describe('IdentityContextEvaluator', () => {
     expect(recall).toBeGreaterThanOrEqual(0.8);
   });
 
+
+  it.each(['مهندس هستم', 'پزشک هستم', 'معلم هستم', 'دانشجو هستم'])(
+    'does not store an occupational self-description as a first name: %s',
+    async (answer) => {
+      const result = await evaluator.evaluate(answer, 'firstName', ['firstName']);
+      expect(result.abstain).toBe(true);
+      expect(result.fields).toEqual({});
+    },
+  );
+
   it('rejects untrusted local-model suggestions without evidence in the current answer', async () => {
     const localModel = {
       suggest: async () => ({

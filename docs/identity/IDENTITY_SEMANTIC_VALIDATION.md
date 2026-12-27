@@ -85,3 +85,21 @@ Do not lower the persistence threshold merely to increase recall.
 - Assistant dispatch remains blocked until identity is complete.
 - The normal chat composer remains the only identity collection UI; no modal or standalone form is introduced.
 - No Prisma contract, schema, migration, database, dependency, public route, or Provider approval is changed by this implementation.
+
+ 
+## Versioned 100-case benchmark (2026-12-27)
+
+The deterministic benchmark is maintained in `apps/backend/src/modules/users/identity-evaluation-benchmark.spec.ts` and runs both as part of the backend test suite and as a dedicated CI step.
+
+- Exactly 100 synthetic cases: 25 each for Persian (`fa`), English (`en`), Arabic (`ar`), and Chinese (`zh`).
+- Positive cases cover direct names, explicit self-introduction, corrections, supported contextual references, and paired first/last-name extraction.
+- Negative cases cover third-party ownership, deferrals, greetings, thanks, acknowledgements, occupational descriptions, unavailable profile references, malformed input, unrelated statements, and prompt-injection-like text.
+- The report includes overall metrics and breakdowns by locale and expected category: true/false positives, true/false negatives, precision, recall, and false-acceptance rate.
+- CI gates: zero false acceptance overall and for each locale; precision 100%; recall at least 85% overall and per locale; zero acceptance in third-party, occupation, and prompt-injection categories.
+
+The benchmark is synthetic and deterministic. It is a regression gate for this fixed corpus, not a statistically representative sample, proof of production accuracy, confidence calibration, or legal identity verification. Any corpus change must preserve the case count, locale balance, documented category coverage, and review of expected labels. Do not lower the persistence threshold merely to increase recall.
+
+### Defects addressed by the benchmark
+
+- A conversational fallback could interpret Persian occupational self-descriptions such as `مهندس هستم` as a first name. Common role/occupation terms are now explicitly excluded, with regression cases.
+- Unsegmented Chinese instructions could pass the generic Unicode name-shape expression as a single name. Plain Han-script values are now constrained to short name-like sequences; explicit self-introduction patterns still extract the name candidate before validation.

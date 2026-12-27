@@ -139,6 +139,16 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
       'but', 'because', 'later', 'thanks', 'thank', 'you',
       'لك', 'في', 'من', 'هذا', 'اسم', 'الاسم', 'هو', 'هي', 'على',
     ]);
+    const hanCharacters = value.match(/\p{Script=Han}/gu) ?? [];
+    if (hanCharacters.length > 0) {
+      // Chinese names are short Han-character sequences. Do not accept an
+      // unsegmented natural-language instruction as a single "name".
+      return hanCharacters.length >= 2 &&
+        hanCharacters.length <= 6 &&
+        hanCharacters.length === [...value].length &&
+        /^[\p{Script=Han}]+$/u.test(value);
+    }
+
     const words = value.toLocaleLowerCase().split(/\s+/u);
     return value.length > 0 &&
       value.length <= 80 &&

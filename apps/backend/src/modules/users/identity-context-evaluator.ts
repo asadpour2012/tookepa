@@ -233,6 +233,9 @@ export class IdentityContextEvaluator {
     const nonNames = new Set([
       'خوب', 'خوبم', 'آماده', 'آمادم', 'دانشجو', 'دانش‌آموز',
       'student', 'fine', 'good', 'ready', 'okay',
+      'مهندس', 'پزشک', 'معلم', 'دانشجو', 'دانش‌آموز', 'وکیل', 'کارمند', 'مدیر',
+      'برنامه‌نویس', 'طراح', 'پرستار', 'هنرمند', 'راننده', 'فروشنده', 'مشاور',
+      'استاد', 'کارگر', 'حسابدار', 'نویسنده', 'مترجم', 'پژوهشگر', 'توسعه‌دهنده',
     ]);
     if (nonNames.has(candidate.toLocaleLowerCase())) return null;
     return this.analyzer.isStoredName(candidate, 'firstName') ? candidate : null;

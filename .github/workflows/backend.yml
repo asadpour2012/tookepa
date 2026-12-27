@@ -29,5 +29,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: node --check apps/backend/scripts/ai-provider-smoke.mjs
+      - run: npm run test:identity-benchmark --workspace=apps/backend
       - run: npm test --workspace=apps/backend
       - run: npm run build --workspace=apps/backend
