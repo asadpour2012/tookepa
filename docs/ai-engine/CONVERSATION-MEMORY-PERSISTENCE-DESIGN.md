@@ -138,41 +138,49 @@
 
 ## 8. وضعیت اجرا
 
-- این سند مبنای معماری مصوب است و در 2026-12-27 کاربر افزودن مدل‌ها و ساخت migration افزایشی را جداگانه تأیید کرده است.
-- قرارداد Prisma و migration برنامه‌ریزی‌شده ایجاد شده‌اند؛ هیچ migration روی DB اجرا نشده و هیچ داده واقعی تغییر نکرده است.
-- **حافظه پایدار در runtime هنوز تکمیل نیست**: ConversationStore و DiscoverySessionStore همچنان InMemory هستند و adapterهای رمزنگاری‌شده/transactional باید پیش از cutover پیاده‌سازی و آزمون شوند.
-## 9. اجرای مصوبه (2026-12-27)
-- کاربر افزودن مدل‌های پایدار Prisma و ساخت migration افزایشی را تأیید کرد.
-- مدل‌های Conversation، ConversationMessage، ConversationTurnReceipt، DiscoverySession، DiscoveryAnswer، AiConsentEvent، UserMemoryItem، MemoryEvidence و ConversationOutbox به قرارداد apps/backend/src/prisma/contract.prisma افزوده شدند؛ enumهای lifecycle و status نیز تعریف شدند.
-- محتوای پیام، snapshot پاسخ و مقدار Discovery و Memory به‌صورت فیلدهای ciphertext همراه با key version طراحی شده‌اند؛ کلید رمزنگاری نباید در DB یا Git نگهداری شود.
-- رابطه‌های مالکیت به User و Conversation با foreign keys تعریف شده‌اند؛ unique/indexهای idempotency، sequence، owner، session، status و retention نیز در قرارداد لحاظ شده‌اند.
-- contract emit در اولین CI سه default مربوط به Json را با syntax نادرست گزارش کرد. آن‌ها به literalهای typed یعنی json`[]` و json`{}` تغییر یافتند. اجرای دوم برای تأیید syntax و planning در حال انجام است.
-- workflow فقط contract emit، migration plan و migration check را اجرا می‌کند. هیچ دستور db migrate، db init، db update یا اتصال واقعی دیتابیس در آن وجود ندارد.
-- پس از تولید، باید migration و DDL preview بازبینی شود؛ این مصوبه به معنی مجوز اجرای آن روی دیتابیس توسعه یا production نیست.
-- adapterهای durable و cutover از InMemory به Prisma مرحله‌ای جدا هستند و تا تکمیل encryption service، transaction/optimistic concurrency و آزمون‌های isolation/restart فعال نمی‌شوند.
-## 10. نتیجه قرارداد و migration افزایشی (2026-12-27)
-- Contract hash: 0607cea851062708bf065b54fae6b9b1a84b7a09f8950cf7e3c825a8f9a7d8ab.
-- Migration: apps/backend/migrations/app/20261227T1709_add_conversation_memory_persistence.
-- زنجیره از contract hash `09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4` به contract hash جدید می‌رود.
-- Prisma ORM برنامه‌ریزی 62 operation افزایشی شامل 9 جدول، enum/check constraints، unique constraints، indexها و foreign keyها تولید کرد.
-- `ConversationMessage` متن و metadata پیوست را در دو فیلد ciphertext نگه می‌دارد؛ مقدار خام پیوست و metadata عمومی در ستون JSON plaintext ذخیره نمی‌شود.
-- `ConversationTurnReceipt`، `DiscoveryAnswer` و `UserMemoryItem` نیز برای محتوای حساس ciphertext و key version دارند؛ کلیدها در خارج از DB و Git باقی می‌مانند.
-- `npx prisma contract emit` موفق؛ `npx prisma migration plan` موفق؛ `npx prisma migration check` موفق (`All checks passed`).
-- workflow برنامه‌ریزی فقط contract emit، migration plan و migration check اجرا کرد و هیچ `db migrate`/`db init`/`db update` انجام نداد. `apps/backend/migrations/app/refs/db.json` دست‌نخورده باقی مانده است.
-- این migration صرفاً روی شاخه Feature ثبت شده و برای اجرا روی dev/staging/production نیازمند مجوز جداگانه است.
-- Backend validation #554 (run ID: 52142900460) روی head `f82b13b9e8888842d3a5a727ec34da7d8f67bc11` موفق شد: 43 فایل تست passed، 1 skipped؛ 405 تست passed، 9 skipped؛ identity benchmark، syntax checks و backend build موفق.
-- Prisma migration planning workflow #5 (run ID: 52142649510) نیز موفق شد؛ 62 operation تولید شد و migration check همه integrity checks را گذراند.
-## 11. پیاده‌سازی لایهٔ رمزنگاری و Conversation store (2026-12-27)
-- `ConversationEncryptionService` با AES-256-GCM، nonce تصادفی 96-bit، authentication tag و AAD وابسته به owner/conversation/record پیاده‌سازی شد.
-- keyring از `CONVERSATION_ENCRYPTION_KEYS` (JSON شامل نسخه→کلید Base64 با طول دقیق 32 بایت) و `CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION` خوانده می‌شود. نبود کلید، نسخه ناشناخته یا قالب نامعتبر fail-closed است؛ هیچ کلیدی در کد یا DB قرار ندارد.
-- decrypt نسخهٔ ذخیره‌شده را انتخاب می‌کند تا rotation تدریجی ممکن باشد؛ کلیدهای قدیمی تا پایان re-encryption/retention باید در secret manager نگهداری شوند.
-- آزمون‌های رمزنگاری، دستکاری ciphertext، AAD/مالک اشتباه، nonce مستقل، key rotation و fail-closed افزوده شدند.
-- `PrismaConversationStore` اضافه شد: ذخیرهٔ پیام‌ها، attachment metadata و receipt به‌صورت ciphertext؛ خواندن/رمزگشایی با AAD؛ transaction اتمی برای Conversation row، دو پیام و idempotency receipt؛ row lock و version check.
-- خواندن receipt اکنون actorId را نیز کنترل می‌کند تا مسیر replay پیش از بررسی مالکیت نتواند پاسخ مکالمهٔ کاربر دیگر را افشا کند.
-- adapter و encryption service در `ConversationModule` ثبت شده‌اند، اما `ConversationStore` همچنان به `InMemoryConversationStore` متصل است. هیچ cutover یا فعال‌سازی runtime رخ نداده است.
-- `DiscoverySessionRepository` همچنان synchronous و process-local است؛ durable Discovery adapter نیازمند تبدیل پورت و کل orchestrator/engine به async transaction-aware contract است و در این مرحله هنوز انجام نشده.
-- key variables فقط در `.env.example` به‌صورت خالی مستند شده‌اند؛ هیچ secret واقعی ایجاد یا ثبت نشده است.
-- `PrismaConversationStore` هنوز به token اصلی bind نشده است؛ در نبود کلید عملیاتی و تست integration با PostgreSQL، فعال کردن آن در runtime ناامن است. provider صرفاً در Nest module ثبت شده و قابل تزریق مستقیم برای آزمون/گام بعد است.
-- row lock و version check مانع lost update در commitهای هم‌زمان روی conversation موجود می‌شوند؛ با این حال دو worker ممکن است پیش از commit هر دو handler/LLM را اجرا کنند. exactly-once برای side effectهای قبل از commit هنوز تضمین نشده و به command reservation/outbox یا اجرای handler پس از claim تراکنشی نیاز دارد.
-- این سرویس فعلاً فقط ConversationMessage، attachment metadata و ConversationTurnReceipt را رمز می‌کند. رمزنگاری DiscoveryAnswer، MemoryItem، consent/audit و retention/deletion workflows هنوز پیاده‌سازی نشده‌اند.
-- `PrismaConversationStore` از transaction API و row lock مطابق الگوی موجود OTP استفاده می‌کند؛ تست‌های unit/mock جایگزین integration test با PostgreSQL و restart/multi-worker test نیستند.
+- کاربر در 2026-12-27 افزودن مدل‌های Prisma و ساخت migration افزایشی را تأیید کرد؛ این تأیید شامل اجرای migration روی دیتابیس نیست.
+- قرارداد Prisma و دو adapter پایدار برای Conversation و Discovery پیاده‌سازی شده‌اند؛ adapterها در Nest ثبت شده‌اند، اما binding پیش‌فرض runtime همچنان InMemory است.
+- هیچ migration روی DB اجرا نشده و هیچ دادهٔ واقعی تغییر نکرده است. `apps/backend/migrations/app/refs/db.json` همچنان روی hash پایه `09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4` قرار دارد.
+- انتخاب Prisma فقط با تنظیم صریح driver ممکن است؛ default هر دو driver برابر `memory` است. انتخاب `prisma` برای هر دو مسیر، وجود keyring معتبر را در زمان راه‌اندازی بررسی می‌کند.
+
+## 9. قرارداد Prisma و migration نهایی
+
+- 10 مدل افزوده شده‌اند: `Conversation`، `ConversationMessage`، `ConversationTurnReceipt`، `DiscoverySession`، `DiscoveryAnswer`، `DiscoveryCommandReceipt`، `AiConsentEvent`، `UserMemoryItem`، `MemoryEvidence` و `ConversationOutbox`.
+- Contract storage hash نهایی: `c096509b16e4b1569f6a53d5a21217435377b76a1768f261660eaa718362da92`.
+- تنها migration نهایی و برنامه‌ریزی‌شده: `apps/backend/migrations/app/20261227T1723_add_conversation_memory_persistence`.
+- Migration از hash پایه `09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4` به hash نهایی می‌رود و شامل 67 عملیات افزایشی است: 10 جدول، unique/indexها و foreign keyها.
+- migration موقت `20261227T1709` حذف شد؛ چون قبل از apply شدن، طرح کامل‌تر `20261227T1723` از همان baseline تولید شد و نگه‌داشتن هر دو می‌توانست دو migration رقیب با یک مبدا ایجاد کند.
+- workflow برنامه‌ریزی Prisma، contract emit و migration check را با موفقیت اجرا کرد؛ check نتیجهٔ `All checks passed` داد. پس از تولید migration، workflow طوری اصلاح شد که اگر migration موجودی دقیقاً به contract hash جاری می‌رسد، migration تکراری نسازد.
+- workflow فقط contract emit، migration plan در صورت نیاز و migration check اجرا می‌کند؛ هیچ `db migrate`، `db init` یا `db update` اجرا نشده است.
+
+## 10. رمزنگاری و adapterهای پایدار
+
+- `ConversationEncryptionService` از AES-256-GCM با nonce تصادفی 96-bit، authentication tag و AAD وابسته به مالک/مکالمه/رکورد استفاده می‌کند.
+- keyring از `CONVERSATION_ENCRYPTION_KEYS` (JSON نسخه→Base64 با کلید 32 بایتی) و `CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION` خوانده می‌شود. نبود کلید، نسخهٔ ناشناخته یا کلید با طول نادرست fail-closed است؛ هیچ secret در Git یا DB ذخیره نمی‌شود.
+- کلیدهای قدیمی باید تا پایان re-encryption و retention در secret manager باقی بمانند؛ ciphertext نسخهٔ کلید را حمل می‌کند و decrypt از همان نسخه استفاده می‌کند.
+- `PrismaConversationStore` پیام، metadata پیوست و receipt را رمز می‌کند؛ commit هر turn در یک transaction شامل Conversation row، دو پیام و receipt انجام می‌شود. row lock، version check و کنترل actor برای receipt replay اضافه شده‌اند.
+- `PrismaDiscoverySessionStore` کل aggregate Discovery را با AAD مالک/جلسه رمز می‌کند؛ answer value و attribution و command receipt نیز ciphertext هستند. اجرای orchestrator داخل transaction و row lock انجام می‌شود تا state و receipt با هم commit یا rollback شوند.
+- شناسهٔ ذخیره‌شدهٔ DiscoveryAnswer به‌صورت hash مشتق از sessionId و answerId ساخته می‌شود تا commandId کاربر به‌عنوان primary key سراسری DB استفاده نشود؛ ارجاع supersedes نیز به همان شناسهٔ ذخیره‌شده نگاشت می‌شود.
+- driverهای runtime: `CONVERSATION_PERSISTENCE_DRIVER=memory|prisma` و `DISCOVERY_PERSISTENCE_DRIVER=memory|prisma`. default هر دو `memory` است؛ انتخاب `prisma` keyring را بررسی می‌کند، اما migration را اجرا یا وجود جدول‌ها را تضمین نمی‌کند.
+- `.env.example` فقط نام متغیرها و مقدارهای خالی/ایمن را مستند می‌کند؛ هیچ کلید واقعی ساخته یا ثبت نشده است.
+
+## 11. شواهد اعتبارسنجی
+
+- Backend validation روی push (run ID `52145730966`) و PR validation (run ID `52145736111`) موفق شدند: 48 فایل تست passed، 1 skipped؛ 424 تست passed، 9 skipped؛ identity benchmark، syntax checks و backend build موفق.
+- Frontend validation روی PR (run ID `52145736113`) موفق شد: i18n check، type-check و build موفق.
+- Prisma planning workflow #10 (run ID `52144976595`) contract emit و migration check را با موفقیت اجرا کرد؛ migration نهایی همان contract hash فعلی را پوشش می‌دهد.
+- آزمون‌های adapter در این مرحله unit/mock هستند؛ هنوز PostgreSQL integration، restart و multi-worker stress tests اجرا نشده‌اند.
+
+## 12. موارد باقی‌مانده پیش از فعال‌سازی
+
+1. اجرای migration نهایی روی محیط هدف فقط پس از مجوز مستقل و بازبینی DDL.
+2. اجرای integration tests روی PostgreSQL واقعی، شامل restart، دو backend instance، concurrent turns، rollback و duplicate command.
+3. Conversation: رزرو idempotency پیش از اجرای handler/Provider هنوز لازم است؛ row lock و version check جلوی lost update را می‌گیرند، اما exactly-once برای side effect پیش از commit را تضمین نمی‌کنند. outbox/command claim باید این شکاف را ببندد.
+4. Discovery: adapter تراکنشی پیاده‌سازی شده، اما تا اجرای PostgreSQL integration و restart tests به‌صورت پیش‌فرض فعال نمی‌شود.
+5. User Memory: مدل‌های DB تعریف شده‌اند، ولی repository/service برای candidate، confirmation، correction، expiry، provenance و deletion هنوز تکمیل نشده است.
+6. Consent: مدل audit event تعریف شده، ولی writer، policy-version lifecycle، revoke flow و enforcement پایدار هنوز کامل نیست؛ consent فعلی در UI per-turn است.
+7. Retention، حذف کامل Conversation و مشتقات، export داده و کلیدگردانی عملیاتی باید طراحی و آزمون شوند.
+8. multimodal واقعی، پردازش باینری attachment و اتصال provider هنوز خارج از این workstream هستند؛ این adapterها صرفاً metadata پیوست را رمز می‌کنند.
+9. تست واقعی AvalAI/GapGPT و کیفیت پاسخ در چهار locale هنوز انجام نشده؛ provider flags همچنان غیرفعال‌اند.
+
+**نتیجه:** مدل‌ها، migration افزایشی و adapterهای رمزنگاری‌شدهٔ Conversation و Discovery در شاخه Feature موجودند؛ اما runtime عمداً روی InMemory باقی مانده و migration اجرا نشده است. این مرحله را نباید به‌عنوان فعال شدن حافظهٔ پایدار در production معرفی کرد.
