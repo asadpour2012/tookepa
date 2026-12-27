@@ -381,3 +381,12 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 4. طراحی حذف کامل داده و evidence در تمام مشتقات، export قابل‌حمل و سیاست retention کلیدها.
 5. consent policy-version history، status/read API و اتصال به تنظیمات کاربر؛ فعلاً audit eventها per-turn هستند و consent هر نوبت مستقل باقی می‌ماند.
 6. آزمون E2E با حساب مصنوعی و اثبات اینکه هیچ memory context به Provider بیرونی ارسال نمی‌شود.
+
+
+## Workstream C — dispatcher رویدادهای Outbox (2026-12-27)
+
+- `PrismaConversationStore` اکنون رویدادهای `conversation.turn.committed.v1` را با claim تراکنشی و lease محدود تحویل worker می‌دهد؛ claim مجدد فقط پس از انقضای lease مجاز است.
+- تکمیل delivery به token همان claim وابسته است. worker قدیمی نمی‌تواند پس از reclaim شدن رویداد، وضعیت worker جدید را overwrite کند.
+- شکست انتشار با backoff نمایی و سقف تلاش مدیریت می‌شود؛ پس از رسیدن به سقف، رویداد به وضعیت `FAILED` (dead-letter) می‌رود. متن خطا ذخیره نمی‌شود و فقط error code محدود و پاک‌سازی‌شده ثبت می‌شود.
+- `ConversationOutboxDispatcher` یک dispatcher از نوع pull است و callback ناشر را از worker دریافت می‌کند. هیچ webhook، صف خارجی یا مصرف‌کننده ضمنی فعال نشده است؛ تا زمانی که مقصد/مصرف‌کننده مشخص و تأیید نشود، dispatcher به‌صورت خودکار اجرا نمی‌شود.
+- آزمون‌های unit برای claim، complete، retry، dead-letter، token isolation و رفتار dispatcher افزوده شده‌اند. آزمون واقعی multi-worker PostgreSQL همچنان release gate است.
