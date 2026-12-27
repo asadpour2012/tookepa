@@ -191,6 +191,26 @@ describe('PrismaConversationStore', () => {
       .rejects.toThrow('CONVERSATION_ACCESS_DENIED');
   });
 
+  it('renews both durable reservation and conversation lock leases only for the owner token', async () => {
+    const { store, tables } = makeStore();
+    const reservation = await reserve(store);
+    const command = tables.ConversationOutbox.find((event) =>
+      event.eventType === 'conversation.command.reservation.v1',
+    )!;
+    const lock = tables.ConversationOutbox.find((event) =>
+      event.eventType === 'conversation.turn.lock.v1',
+    )!;
+    const previousCommandLease = new Date(command.availableAt).getTime();
+    const previousLockLease = new Date(lock.availableAt).getTime();
+
+    await store.renewTurn('conversation-1', 'command-1', reservation.token, 600_000);
+    expect(new Date(command.availableAt).getTime()).toBeGreaterThan(previousCommandLease);
+    expect(new Date(lock.availableAt).getTime()).toBeGreaterThan(previousLockLease);
+
+    await expect(store.renewTurn('conversation-1', 'command-1', 'wrong-token', 600_000))
+      .rejects.toThrow('CONVERSATION_COMMAND_RESERVATION_LOST');
+  });
+
   it('rejects a second worker while the command lease is active', async () => {
     const { store } = makeStore();
     await reserve(store);
