@@ -122,7 +122,7 @@ describe('Discovery HTTP integration', () => {
     expect(sessionId).toBeTruthy();
     expect(started.body.state.respondentId).toBe('p683-account-1');
     expect(started.body.nextAction).toBe('INTRODUCE');
-    expect(started.body.assistantMessage).toBeTruthy();
+    expect(started.body.assistantMessage).toContain('Account One');
     expect(started.body.aiEngine).toBe('tookepa');
 
     const continued = await request(app.getHttpServer())
