@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { createHash, randomUUID } from 'node:crypto';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ConversationEncryptionService } from './conversation-encryption.service.js';
-import { ConversationStore } from './conversation.store.js';
+import {
+  ConversationStore,
+  type ConversationTurnReservation,
+  type ConversationTurnReservationInput,
+} from './conversation.store.js';
 import type {
   ConversationAggregate,
   ConversationMessage,
@@ -27,6 +32,7 @@ type TransactionClient = {
       Conversation: Model<Record<string, any>>;
       ConversationMessage: Model<Record<string, any>>;
       ConversationTurnReceipt: Model<Record<string, any>>;
+      ConversationOutbox: Model<Record<string, any>>;
     };
   };
 };
@@ -35,12 +41,37 @@ type DatabaseClient = TransactionClient & {
   transaction<T>(operation: (tx: TransactionClient) => Promise<T>): Promise<T>;
 };
 
+const RESERVATION_EVENT = 'conversation.command.reservation.v1';
+const COMMITTED_EVENT = 'conversation.turn.committed.v1';
+const DEFAULT_LEASE_MS = 300_000;
+
+function sha256(value: string): string {
+  return createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+function payloadOf(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : {};
+}
+
+function isUniqueViolation(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const value = error as { code?: string; message?: string };
+  return value.code === 'P2002' ||
+    value.code === '23505' ||
+    Boolean(value.message?.toLowerCase().includes('unique constraint'));
+}
+
 /**
  * Durable, encrypted conversation store.
  *
- * Each turn's conversation row, messages and idempotency receipt are written
- * in one PostgreSQL transaction. The row lock serializes turns across backend
- * instances; version checks remain as a defensive optimistic-concurrency gate.
+ * A command reservation is claimed under a PostgreSQL row lock before the
+ * handler (and any model call) is invoked. The turn receipt, transcript,
+ * reservation completion and a minimal outbox event commit atomically.
+ * Expired leases can be reclaimed after a crashed worker; model generation is
+ * therefore at-least-once across crashes, but never concurrently claimed while
+ * a valid lease is held.
  */
 @Injectable()
 export class PrismaConversationStore extends ConversationStore {
@@ -114,10 +145,144 @@ export class PrismaConversationStore extends ConversationStore {
     };
   }
 
+  async reserveTurn(
+    input: ConversationTurnReservationInput,
+  ): Promise<ConversationTurnReservation | null> {
+    // A concurrent first-turn insert can race before a conversation row exists.
+    // Retry once after a unique-key conflict; the retry will lock the winner.
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        return await this.client().transaction(async (rawTx) => {
+          const tx = rawTx as TransactionClient;
+          const database = tx.orm.public;
+          const now = new Date();
+          const leaseUntil = new Date(now.getTime() + (input.leaseMs ?? DEFAULT_LEASE_MS));
+          let conversation = await database.Conversation
+            .where({ id: input.conversationId })
+            .forUpdate()
+            .first();
+
+          if (!conversation) {
+            await database.Conversation.create({
+              id: input.conversationId,
+              ownerId: input.actorId,
+              locale: input.locale,
+              status: 'ACTIVE',
+              version: 0,
+              specialistId: null,
+              activeDiscoverySpecialistId: null,
+              createdAt: now,
+              updatedAt: now,
+              archivedAt: null,
+            });
+            conversation = await database.Conversation
+              .where({ id: input.conversationId })
+              .forUpdate()
+              .first();
+          }
+
+          if (!conversation || conversation.ownerId !== input.actorId) {
+            throw new Error('CONVERSATION_ACCESS_DENIED');
+          }
+          if (conversation.status !== 'ACTIVE') {
+            throw new Error('CONVERSATION_NOT_ACTIVE');
+          }
+
+          const command = await database.ConversationOutbox
+            .where({
+              conversationId: input.conversationId,
+              commandId: input.commandId,
+              eventType: RESERVATION_EVENT,
+            })
+            .forUpdate()
+            .first();
+          const fingerprintHash = sha256(input.fingerprint);
+
+          if (!command) {
+            const token = randomUUID();
+            await database.ConversationOutbox.create({
+              conversationId: input.conversationId,
+              commandId: input.commandId,
+              eventType: RESERVATION_EVENT,
+              payload: { fingerprintHash, tokenHash: sha256(token) },
+              status: 'PROCESSING',
+              attempts: 1,
+              availableAt: leaseUntil,
+              createdAt: now,
+              updatedAt: now,
+              processedAt: null,
+            });
+            return { token };
+          }
+
+          const payload = payloadOf(command.payload);
+          if (payload.fingerprintHash !== fingerprintHash) {
+            throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
+          }
+          if (command.status === 'COMPLETED') return null;
+          if (
+            command.status === 'PROCESSING' &&
+            new Date(command.availableAt).getTime() > now.getTime()
+          ) {
+            throw new Error('CONVERSATION_COMMAND_IN_PROGRESS');
+          }
+
+          const token = randomUUID();
+          await database.ConversationOutbox.where({ id: command.id }).update({
+            payload: { fingerprintHash, tokenHash: sha256(token) },
+            status: 'PROCESSING',
+            attempts: Number(command.attempts ?? 0) + 1,
+            availableAt: leaseUntil,
+            updatedAt: now,
+            processedAt: null,
+          });
+          return { token };
+        });
+      } catch (error) {
+        if (attempt === 0 && isUniqueViolation(error)) continue;
+        throw error;
+      }
+    }
+    throw new Error('CONVERSATION_COMMAND_RESERVATION_FAILED');
+  }
+
+  async releaseTurn(
+    conversationId: string,
+    commandId: string,
+    reservationToken: string,
+  ): Promise<void> {
+    const client = this.client();
+    await client.transaction(async (rawTx) => {
+      const database = (rawTx as TransactionClient).orm.public;
+      const row = await database.ConversationOutbox
+        .where({
+          conversationId,
+          commandId,
+          eventType: RESERVATION_EVENT,
+        })
+        .forUpdate()
+        .first();
+      if (!row || row.status !== 'PROCESSING') return;
+      const payload = payloadOf(row.payload);
+      if (payload.tokenHash !== sha256(reservationToken)) return;
+      const now = new Date();
+      await database.ConversationOutbox.where({ id: row.id }).update({
+        payload: {
+          fingerprintHash: payload.fingerprintHash,
+          tokenHash: null,
+        },
+        status: 'FAILED',
+        availableAt: now,
+        updatedAt: now,
+      });
+    });
+  }
+
   async commitTurn<T = unknown>(
     aggregate: ConversationAggregate,
     receipt: ConversationReceipt<T>,
     expectedVersion: number | null,
+    reservationToken: string,
   ): Promise<void> {
     if (aggregate.messages.length < 2) {
       throw new Error('CONVERSATION_TURN_MESSAGES_REQUIRED');
@@ -126,52 +291,49 @@ export class PrismaConversationStore extends ConversationStore {
     const client = this.client();
     await client.transaction(async (rawTx) => {
       const tx = rawTx as TransactionClient;
-      const conversations = tx.orm.public.Conversation;
-      const current = await conversations
+      const database = tx.orm.public;
+      const current = await database.Conversation
         .where({ id: aggregate.conversationId })
         .forUpdate()
         .first();
-
-      if (expectedVersion === null) {
-        if (current) throw new Error('CONVERSATION_VERSION_CONFLICT');
-        if (aggregate.version !== 1) {
-          throw new Error('CONVERSATION_INITIAL_VERSION_INVALID');
-        }
-        await conversations.create({
-          id: aggregate.conversationId,
-          ownerId: aggregate.actorId,
-          locale: aggregate.locale,
-          status: aggregate.status,
-          version: aggregate.version,
-          specialistId: aggregate.specialistId,
-          activeDiscoverySpecialistId: aggregate.activeDiscoverySpecialistId ?? null,
-          createdAt: new Date(aggregate.createdAt),
-          updatedAt: new Date(aggregate.updatedAt),
-          archivedAt: null,
-        });
-      } else {
-        if (
-          !current ||
-          current.ownerId !== aggregate.actorId ||
-          current.version !== expectedVersion ||
-          aggregate.version !== expectedVersion + 1
-        ) {
-          throw new Error('CONVERSATION_VERSION_CONFLICT');
-        }
-
-        await conversations.where({
-          id: aggregate.conversationId,
-          version: expectedVersion,
-          ownerId: aggregate.actorId,
-        }).update({
-          locale: aggregate.locale,
-          status: aggregate.status,
-          version: aggregate.version,
-          specialistId: aggregate.specialistId,
-          activeDiscoverySpecialistId: aggregate.activeDiscoverySpecialistId ?? null,
-          updatedAt: new Date(aggregate.updatedAt),
-        });
+      if (
+        !current ||
+        current.ownerId !== aggregate.actorId ||
+        current.version !== expectedVersion ||
+        aggregate.version !== (expectedVersion ?? 0) + 1
+      ) {
+        throw new Error('CONVERSATION_VERSION_CONFLICT');
       }
+
+      const reservation = await database.ConversationOutbox
+        .where({
+          conversationId: aggregate.conversationId,
+          commandId: receipt.commandId,
+          eventType: RESERVATION_EVENT,
+        })
+        .forUpdate()
+        .first();
+      if (
+        !reservation ||
+        reservation.status !== 'PROCESSING' ||
+        payloadOf(reservation.payload).tokenHash !== sha256(reservationToken) ||
+        new Date(reservation.availableAt).getTime() <= Date.now()
+      ) {
+        throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
+      }
+
+      await database.Conversation.where({
+        id: aggregate.conversationId,
+        version: expectedVersion,
+        ownerId: aggregate.actorId,
+      }).update({
+        locale: aggregate.locale,
+        status: aggregate.status,
+        version: aggregate.version,
+        specialistId: aggregate.specialistId,
+        activeDiscoverySpecialistId: aggregate.activeDiscoverySpecialistId ?? null,
+        updatedAt: new Date(aggregate.updatedAt),
+      });
 
       const newMessages = aggregate.messages.slice(-2);
       const firstSequence = aggregate.messages.length - newMessages.length + 1;
@@ -203,12 +365,39 @@ export class PrismaConversationStore extends ConversationStore {
         throw new Error('CONVERSATION_ENCRYPTION_KEY_ROTATED_DURING_TURN');
       }
 
-      await tx.orm.public.ConversationTurnReceipt.create({
+      await database.ConversationTurnReceipt.create({
         conversationId: aggregate.conversationId,
         commandId: receipt.commandId,
         requestFingerprint: encryptedFingerprint.ciphertext,
         responseCiphertext: encryptedResult.ciphertext,
         encryptionKeyVersion: encryptedResult.keyVersion,
+      });
+
+      const now = new Date();
+      await database.ConversationOutbox.where({ id: reservation.id }).update({
+        status: 'COMPLETED',
+        payload: {
+          fingerprintHash: payloadOf(reservation.payload).fingerprintHash,
+          tokenHash: null,
+        },
+        availableAt: now,
+        updatedAt: now,
+        processedAt: now,
+      });
+      await database.ConversationOutbox.create({
+        conversationId: aggregate.conversationId,
+        commandId: receipt.commandId,
+        eventType: COMMITTED_EVENT,
+        payload: {
+          conversationVersion: aggregate.version,
+          commandId: receipt.commandId,
+        },
+        status: 'PENDING',
+        attempts: 0,
+        availableAt: now,
+        createdAt: now,
+        updatedAt: now,
+        processedAt: null,
       });
     });
   }
