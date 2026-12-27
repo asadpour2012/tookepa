@@ -171,6 +171,17 @@ describe('UserMemoryService', () => {
     expect(tables.UserMemoryItem.find((item) => item.id !== first.id && item.id !== second.id)?.status).toBe('CANDIDATE');
   });
 
+  it('cannot confirm a candidate after its expiry deadline, even before a list or cleanup request', async () => {
+    configure();
+    const { service, tables } = makeService();
+    const candidate = await service.createCandidate('user-1', 'GOAL', 'I want to learn drawing.', 'en');
+    tables.UserMemoryItem[0].expiresAt = new Date(Date.now() - 1000);
+
+    await expect(service.confirm('user-1', candidate.id)).rejects.toThrow('USER_MEMORY_ITEM_NOT_FOUND');
+    expect(tables.UserMemoryItem[0].status).toBe('EXPIRED');
+    expect(tables.MemoryEvidence[tables.MemoryEvidence.length - 1].provenance).toBe('SYSTEM_EXPIRED');
+  });
+
   it('expires candidates after their retention deadline', async () => {
     configure();
     const { service, tables } = makeService();
