@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { UsersService } from './users.service.js';
 
-function createService(user = {
+function createService(user: {
+  id: string;
+  phone: string;
+  role: string;
+  firstName: string | null;
+  lastName: string | null;
+} = {
   id: 'account-1',
   phone: '09120000000',
   role: 'STUDENT',
