@@ -14,7 +14,12 @@ export interface UploadedAssistantAttachment extends StoredAssistantAttachment {
   /** Bearer capability; returned once and never persisted in plaintext. */
   accessToken: string;
 }
-interface StoredMetadata extends StoredAssistantAttachment {
+interface StoredMetadata {
+  id: string;
+  mimeType: string;
+  size: number;
+  kind: AssistantAttachmentKind;
+  url: string;
   extension: string;
   ownerId: string;
   conversationId: string;
@@ -86,12 +91,12 @@ export class AssistantMediaStore {
     const name = rawName.replace(/[^\p{L}\p{N}._ -]/gu, '_').slice(0, 120) || `attachment${extension}`;
     const kind: AssistantAttachmentKind = file.mimetype.startsWith('audio/') ? 'audio' : file.mimetype.startsWith('image/') ? 'image' : 'file';
     const metadataBase = {
-      id, name, mimeType: file.mimetype, size: file.size, kind,
+      id, mimeType: file.mimetype, size: file.size, kind,
       url: `/assistant/attachments/${id}`, extension, ownerId, conversationId, accessTokenHash,
       expiresAt: Date.now() + DEFAULT_ATTACHMENT_TTL_MS,
     };
     const encrypted = this.encryption.encrypt(
-      file.buffer.toString('base64'),
+      JSON.stringify({ name, content: file.buffer.toString('base64') }),
       this.aad(metadataBase),
     );
     const metadata: StoredMetadata = {
@@ -108,7 +113,7 @@ export class AssistantMediaStore {
       await Promise.all([rm(dataPath, { force: true }), rm(metadataPath, { force: true })]);
       throw error;
     }
-    return { ...this.toPublicAttachment(metadata), accessToken };
+    return { ...this.toPublicAttachment(metadata, name), accessToken };
   }
 
   async get(
@@ -120,16 +125,24 @@ export class AssistantMediaStore {
     try {
       const metadata = await this.readMetadata(id, accessToken, ownerId, conversationId);
       const ciphertext = await readFile(join(this.directory, `${id}.enc`), 'utf8');
-      const encoded = this.encryption.decrypt(
+      const plaintext = this.encryption.decrypt(
         ciphertext,
         this.aad(metadata),
         metadata.encryptionKeyVersion,
       );
-      const buffer = Buffer.from(encoded, 'base64');
-      if (buffer.length !== metadata.size || buffer.toString('base64') !== encoded) {
+      const payload = JSON.parse(plaintext) as { name?: unknown; content?: unknown };
+      if (
+        typeof payload.name !== 'string' ||
+        !payload.name ||
+        payload.name.length > 120 ||
+        basename(payload.name) !== payload.name ||
+        typeof payload.content !== 'string'
+      ) throw new Error('INVALID_ATTACHMENT_CONTENT');
+      const buffer = Buffer.from(payload.content, 'base64');
+      if (buffer.length !== metadata.size || buffer.toString('base64') !== payload.content) {
         throw new Error('INVALID_ATTACHMENT_CONTENT');
       }
-      return { attachment: this.toPublicAttachment(metadata), buffer };
+      return { attachment: this.toPublicAttachment(metadata, payload.name), buffer };
     } catch {
       throw new NotFoundException('ASSISTANT_ATTACHMENT_NOT_FOUND');
     }
@@ -171,7 +184,6 @@ export class AssistantMediaStore {
       !/^[a-f0-9]{64}$/.test(metadata.accessTokenHash) ||
       MIME_EXTENSIONS[metadata.mimeType] !== metadata.extension ||
       !Number.isSafeInteger(metadata.size) || metadata.size < 1 || metadata.size > MAX_FILE_SIZE ||
-      typeof metadata.name !== 'string' || !metadata.name || metadata.name.length > 120 ||
       metadata.url !== `/assistant/attachments/${id}` ||
       metadata.kind !== (metadata.mimeType.startsWith('audio/') ? 'audio' : metadata.mimeType.startsWith('image/') ? 'image' : 'file') ||
       typeof metadata.encryptionKeyVersion !== 'string' || !metadata.encryptionKeyVersion
@@ -183,14 +195,13 @@ export class AssistantMediaStore {
   }
 
   private aad(metadata: Pick<StoredMetadata,
-    'ownerId' | 'conversationId' | 'id' | 'name' | 'mimeType' | 'size' | 'kind' |
+    'ownerId' | 'conversationId' | 'id' | 'mimeType' | 'size' | 'kind' |
     'extension' | 'accessTokenHash' | 'expiresAt' | 'url'
   >): string {
     return `assistant-attachment:${JSON.stringify({
       ownerId: metadata.ownerId,
       conversationId: metadata.conversationId,
       id: metadata.id,
-      name: metadata.name,
       mimeType: metadata.mimeType,
       size: metadata.size,
       kind: metadata.kind,
@@ -201,16 +212,14 @@ export class AssistantMediaStore {
     })}`;
   }
 
-  private toPublicAttachment(metadata: StoredMetadata): StoredAssistantAttachment {
-    const {
-      extension: _extension,
-      ownerId: _ownerId,
-      conversationId: _conversationId,
-      accessTokenHash: _accessTokenHash,
-      encryptionKeyVersion: _encryptionKeyVersion,
-      expiresAt: _expiresAt,
-      ...attachment
-    } = metadata;
-    return attachment;
+  private toPublicAttachment(metadata: StoredMetadata, name: string): StoredAssistantAttachment {
+    return {
+      id: metadata.id,
+      name,
+      mimeType: metadata.mimeType,
+      size: metadata.size,
+      kind: metadata.kind,
+      url: metadata.url,
+    };
   }
 }
