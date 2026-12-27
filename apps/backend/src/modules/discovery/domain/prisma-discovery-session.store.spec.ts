@@ -130,6 +130,7 @@ describe('PrismaDiscoverySessionStore', () => {
     expect(tables.Conversation).toHaveLength(1);
     expect(tables.DiscoverySession).toHaveLength(1);
     expect(tables.DiscoveryAnswer).toHaveLength(1);
+    expect(tables.DiscoveryAnswer[0].id).not.toBe('answer-1');
     expect(tables.DiscoveryCommandReceipt).toHaveLength(1);
     expect(tables.DiscoverySession[0].aggregateCiphertext).not.toContain('متن حساس پاسخ');
     expect(tables.DiscoveryAnswer[0].valueCiphertext).not.toContain('متن حساس پاسخ');
