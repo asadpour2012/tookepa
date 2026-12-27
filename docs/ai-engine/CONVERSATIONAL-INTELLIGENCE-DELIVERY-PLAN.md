@@ -279,3 +279,13 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 5. تکمیل specialist knowledge، evaluation corpus، امنیت و E2E و سپس بازبینی Release Gateها.
 
 هیچ Secret، credential، داده واقعی کاربر، Prisma schema، migration یا دیتابیس در این بازبینی تغییر نکرده است.
+### Workstream B — حفظ متخصص Discovery در interruption (2026-12-27)
+- یک شکاف واقعی در continuity مشخص شد: پس از پاسخ موقت General به سؤال فرعی، شناسه specialist جاری به general تغییر می‌کرد و شناسه متخصص Discovery برای بازگشت بعدی از دست می‌رفت.
+- ConversationAggregate اکنون دو مفهوم را جدا نگه می‌دارد: specialistId برای مسیر/کارشناس نوبت جاری و activeDiscoverySpecialistId برای متخصص Discovery معلقی که باید بعد از سؤال فرعی قابل بازیابی باشد.
+- Controller زمینه متخصص معلق را به routing می‌دهد؛ مسیر معنایی و fallback قطعی می‌توانند با درخواست صریح کاربر به همان متخصص بازگردند.
+- regression testهای ConversationCore، AssistantRouting و Controller این تفکیک و بازگشت را پوشش می‌دهند.
+- Backend validation run #511 (run ID: 52140772511) موفق شد: 43 فایل تست موفق، 1 فایل skipped؛ 399 تست موفق و 9 تست skipped؛ identity benchmark، syntax check و backend build نیز موفق.
+- یک شکست اولیه در run #509 صرفاً به‌دلیل انتظار قدیمی Controller test نسبت به فیلد جدید context بود؛ assertion به قرارداد جدید به‌روزرسانی شد و run #511 سبز شد.
+- commitهای بعدی fallback قطعی برای بازگشت صریح به متخصص معلق را نیز اضافه کرده‌اند؛ CI آن‌ها در run #515 در انتظار/در حال اجراست و تا پایان run تأییدشده محسوب نمی‌شوند.
+
+این اصلاح هنوز جایگزین persistence پایدار نیست؛ وضعیت متخصص معلق فعلاً در aggregate process-local نگهداری می‌شود و با restart از بین می‌رود. تکمیل durable Conversation همچنان به تأیید مستقل Prisma/schema/migration نیاز دارد.
