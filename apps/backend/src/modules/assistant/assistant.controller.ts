@@ -5,11 +5,13 @@ import {
   Controller,
   Delete,
   ForbiddenException,
+  NotFoundException,
   Get,
   Headers,
   HttpCode,
   Param,
   Post,
+  Patch,
   Req,
   StreamableFile,
   UnauthorizedException,
@@ -34,6 +36,7 @@ import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
 import { IdentityFirstAssistant } from '../users/identity-first-assistant.decorator.js';
 import { AssistantResponseGenerator } from './assistant-response-generator.js';
 import { AiConsentService } from './ai-consent.service.js';
+import { UserMemoryService, type UserMemoryCategory } from './user-memory.service.js';
 
 interface AssistantRequest {
   user?: {
@@ -71,6 +74,7 @@ export class AssistantController {
     private readonly discoveryBridge: AssistantDiscoveryBridge,
     private readonly responseGenerator: AssistantResponseGenerator,
     private readonly consent: AiConsentService,
+    private readonly memory: UserMemoryService,
   ) {}
 
   @Post('chat')
@@ -283,6 +287,97 @@ export class AssistantController {
     }
   }
 
+  @Get('memory')
+  async listMemory(@Req() request: AssistantRequest) {
+    const actorId = requireActor(request);
+    return this.memoryOperation(() => this.memory.list(actorId));
+  }
+
+  @Post('memory')
+  @HttpCode(201)
+  async createMemoryCandidate(
+    @Body() body: unknown,
+    @Req() request: AssistantRequest,
+  ) {
+    const actorId = requireActor(request);
+    const input = asRecord(body);
+    if (Object.keys(input).some((key) => !['category', 'content', 'locale'].includes(key))) {
+      throw new BadRequestException('USER_MEMORY_REQUEST_INVALID');
+    }
+    const category = input.category;
+    const content = input.content;
+    const locale = input.locale ?? 'fa';
+    if (
+      typeof category !== 'string' ||
+      typeof content !== 'string' ||
+      typeof locale !== 'string' ||
+      !SUPPORTED_LOCALES.includes(locale as (typeof SUPPORTED_LOCALES)[number])
+    ) {
+      throw new BadRequestException('USER_MEMORY_REQUEST_INVALID');
+    }
+    return this.memoryOperation(() =>
+      this.memory.createCandidate(
+        actorId,
+        category as UserMemoryCategory,
+        content,
+        locale as AssistantLocale,
+      ),
+    );
+  }
+
+  @Post('memory/:id/confirm')
+  async confirmMemory(
+    @Param('id') id: string,
+    @Req() request: AssistantRequest,
+  ) {
+    const actorId = requireActor(request);
+    return this.memoryOperation(() => this.memory.confirm(actorId, id));
+  }
+
+  @Patch('memory/:id')
+  async correctMemory(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: AssistantRequest,
+  ) {
+    const actorId = requireActor(request);
+    const input = asRecord(body);
+    if (Object.keys(input).some((key) => !['content', 'locale'].includes(key))) {
+      throw new BadRequestException('USER_MEMORY_REQUEST_INVALID');
+    }
+    const locale = input.locale ?? 'fa';
+    if (
+      typeof input.content !== 'string' ||
+      typeof locale !== 'string' ||
+      !SUPPORTED_LOCALES.includes(locale as (typeof SUPPORTED_LOCALES)[number])
+    ) {
+      throw new BadRequestException('USER_MEMORY_REQUEST_INVALID');
+    }
+    return this.memoryOperation(() =>
+      this.memory.correct(actorId, id, input.content as string, locale as AssistantLocale),
+    );
+  }
+
+  @Post('memory/:id/reject')
+  async rejectMemory(
+    @Param('id') id: string,
+    @Req() request: AssistantRequest,
+  ) {
+    const actorId = requireActor(request);
+    await this.memoryOperation(() => this.memory.reject(actorId, id));
+    return { rejected: true };
+  }
+
+  @Delete('memory/:id')
+  async deleteMemory(
+    @Param('id') id: string,
+    @Req() request: AssistantRequest,
+  ) {
+    const actorId = requireActor(request);
+    await this.memoryOperation(() => this.memory.delete(actorId, id));
+    return { deleted: true };
+  }
+
   @Post('consent/revoke')
   @HttpCode(200)
   async revokeExternalAiConsent(
@@ -299,6 +394,31 @@ export class AssistantController {
     }
     await this.consent.recordRevocation(actorId, locale);
     return { revocationRecorded: true };
+  }
+
+  private async memoryOperation<T>(operation: () => Promise<T>): Promise<T> {
+    try {
+      return await operation();
+    } catch (error) {
+      if (!(error instanceof Error)) throw error;
+      if (error.message === 'USER_MEMORY_ITEM_NOT_FOUND') {
+        throw new NotFoundException(error.message);
+      }
+      if (
+        error.message === 'USER_MEMORY_ITEM_NOT_CONFIRMABLE' ||
+        error.message === 'USER_MEMORY_ITEM_NOT_CORRECTABLE'
+      ) {
+        throw new ConflictException(error.message);
+      }
+      if (
+        error.message === 'USER_MEMORY_CATEGORY_INVALID' ||
+        error.message === 'USER_MEMORY_CONTENT_INVALID' ||
+        error.message === 'USER_MEMORY_CONTENT_RESTRICTED'
+      ) {
+        throw new BadRequestException(error.message);
+      }
+      throw error;
+    }
   }
 
   @Post('attachments')
