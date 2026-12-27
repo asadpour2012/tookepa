@@ -296,10 +296,14 @@ model DiscoverySession {
   summaryReview   DiscoverySummaryReview @default(PENDING)
   version         Int                @default(0)
   clarificationCount Int             @default(0)
+  locale          String             @default("fa")
+  aggregateCiphertext String
+  encryptionKeyVersion String
   createdAt       DateTime           @default(now())
   updatedAt       temporal.UpdatedAt
   completedAt     DateTime?
   answers         DiscoveryAnswer[]
+  receipts        DiscoveryCommandReceipt[]
 
   @@index([respondentId, updatedAt])
   @@index([subjectId, updatedAt])
@@ -323,6 +327,20 @@ enum DiscoveryStatus {
   PAUSED
   CANCELLED
   COMPLETED
+}
+
+model DiscoveryCommandReceipt {
+  id                   String           @id @onCreate(cuid(2))
+  sessionId            String
+  session              DiscoverySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  commandId            String
+  requestFingerprint   String
+  responseCiphertext   String
+  encryptionKeyVersion String
+  createdAt            DateTime         @default(now())
+
+  @@unique([sessionId, commandId])
+  @@index([sessionId, createdAt])
 }
 
 enum DiscoverySummaryReview {
