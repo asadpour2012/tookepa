@@ -213,6 +213,8 @@ export class AssistantController {
             attachments,
             {
               specialistId: conversation?.specialistId ?? null,
+              activeDiscoverySpecialistId: conversation?.activeDiscoverySpecialistId ??
+                (conversation?.specialistId === 'discovery-male' || conversation?.specialistId === 'discovery-female' ? conversation.specialistId : null),
               recentMessages: conversation
                 ? conversation.messages.slice(-12).map(({ role, content }) => ({ role, content }))
                 : [],
