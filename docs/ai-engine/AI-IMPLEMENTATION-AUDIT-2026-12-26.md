@@ -439,13 +439,22 @@ Backend workflow در حال حاضر تست و build را اجرا می‌کن�
 
 این ترتیب با dependencyهای معماری P747/P748 و نقشه راه هشت‌مرحله‌ای سازگار است.
 
-### Gate 1 — امنیت هویت و مالکیت
+### Gate 1 — امنیت هویت، تکمیل اطلاعات حساب و مالکیت
 
-1. guest identity credential؛
-2. JWT/guest auth policy برای attachment access؛
-3. conversation ownership check قبل از upload؛
-4. content signature validation و quarantine/scanning؛
-5. regression tests برای همه موارد.
+این Gate علاوه بر امنیت actor و attachment، شامل الزام سراسری Identity-First Conversation است. تمام دستیارهای فعلی و آینده باید قبل از اجرای هر وظیفه، احراز هویت و کامل‌بودن نام و نام خانوادگی صاحب حساب را بررسی کنند.
+
+1. احراز هویت اجباری برای شروع مکالمه دستیار؛ مهمان ابتدا به sign-in/sign-up هدایت شود.
+2. بررسی مرکزی `User.firstName` و `User.lastName` پیش از Specialist Routing و اجرای درخواست.
+3. دریافت فقط فیلدهای ناقص، اعتبارسنجی Backend و ذخیره در حساب صاحب JWT؛ عدم حدس یا ثبت موقت نام به‌عنوان هویت حساب.
+4. جلوگیری از اجرای درخواست اصلی و ابزارها تا تأیید ذخیره موفق.
+5. بازگرداندن نام‌ها از API مرجع حساب و همگام‌سازی با ورودی‌های پروفایل.
+6. اعمال گیت مشترک برای تمام دستیارها و مسیرهای مکالمه، بدون bypass.
+7. تست کاربر جدید، هر حالت ناقص، کاربر کامل، مهمان، درخواست هم‌زمان، cross-user access، چند Specialist و دستیار جدید.
+8. guest identity credential؛
+9. JWT/guest auth policy برای attachment access؛
+10. conversation ownership check قبل از upload؛
+11. content signature validation و quarantine/scanning؛
+12. regression tests برای همه موارد.
 
 ### Gate 2 — Conversation durability و transaction boundary
 
@@ -523,8 +532,19 @@ E2E، امنیت/حریم خصوصی، کیفیت فارسی و زبان‌ها�
 
 هیچ تغییر اجرایی، API، dependency، Prisma contract، schema، migration، database یا infrastructure در این ممیزی انجام نشده است.
 
-## 12. تاریخچه
+## 12. الحاقیه وضعیت هویت حساب پس از Commit b4fa39b
+
+این الحاقیه، وضعیت بعد از snapshot اولیه این ممیزی را ثبت می‌کند و نباید با یافته‌های قدیمی‌تر آن اشتباه گرفته شود:
+
+- در Commit `b4fa39b4bdd05ae68662660663c69015fd2cf8f6` فیلدهای nullable `User.firstName` و `User.lastName` به Contract افزوده و Migration رسمی آن‌ها ثبت شده است.
+- طبق خروجی `prisma migration status` ارائه‌شده توسط کاربر در 2026-12-26، Migration `20261226T1801_add_user_name_fields` و تمام Migrationهای قبلی در دیتابیس توسعه `applied` و وضعیت کلی `Up to date` بوده است.
+- این تغییر فقط زیرساخت ذخیره دو فیلد را فراهم می‌کند؛ به‌تنهایی Identity Gate، دریافت اطلاعات در Assistant، پاسخ API یا فرم ویرایش پروفایل را پیاده‌سازی نمی‌کند.
+- بررسی سورس در همین مبنا نشان داده `GET /auth/me` هنوز نام‌ها را برنمی‌گرداند، مسیر `UsersService.findOne` داده ساختگی دارد و صفحه پروفایل هنوز فرم ویرایش نام و نام خانوادگی ندارد.
+- بنابراین Identity-First Conversation در Runtime فعلاً **NOT IMPLEMENTED** است و باید پیش از فعال‌شدن به‌عنوان Gate مرکزی پیاده‌سازی و با تست‌های بخش 6.1 برنامه اجرایی اثبات شود.
+
+## 13. تاریخچه
 
 | نسخه | تاریخ | شرح |
 |---|---|---|
 | 1.0 | 2026-12-26 | ممیزی ایستای snapshot 097906d؛ ثبت 17 یافته، وضعیت هشت مرحله، شکاف‌های امنیتی و ترتیب اصلاحات |
+| 1.1 | 2026-12-26 | ثبت وضعیت واقعی فیلدهای نام حساب پس از b4fa39b و افزودن Identity-First Conversation به Gate 1 |
