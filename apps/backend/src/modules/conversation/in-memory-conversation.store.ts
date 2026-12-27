@@ -21,6 +21,7 @@ export class InMemoryConversationStore extends ConversationStore {
   private readonly conversations = new Map<string, ConversationAggregate>();
   private readonly receipts = new Map<string, ConversationReceipt>();
   private readonly reservations = new Map<string, InMemoryReservation>();
+  private readonly turnLocks = new Map<string, { commandId: string; token: string; expiresAt: number }>();
 
   async get(conversationId: string): Promise<ConversationAggregate | null> {
     const value = this.conversations.get(conversationId);
@@ -58,19 +59,27 @@ export class InMemoryConversationStore extends ConversationStore {
         throw new Error('CONVERSATION_COMMAND_ID_CONFLICT');
       }
       if (existing.completed) return null;
-      if (existing.expiresAt > Date.now()) {
-        throw new Error('CONVERSATION_COMMAND_IN_PROGRESS');
-      }
     }
 
-    const reservation: InMemoryReservation = {
-      token: randomUUID(),
+    const activeLock = this.turnLocks.get(input.conversationId);
+    if (activeLock && activeLock.expiresAt > Date.now()) {
+      throw new Error('CONVERSATION_COMMAND_IN_PROGRESS');
+    }
+
+    const token = randomUUID();
+    const expiresAt = Date.now() + (input.leaseMs ?? 300_000);
+    this.turnLocks.set(input.conversationId, {
+      commandId: input.commandId,
+      token,
+      expiresAt,
+    });
+    this.reservations.set(key, {
+      token,
       fingerprint: input.fingerprint,
-      expiresAt: Date.now() + (input.leaseMs ?? 300_000),
+      expiresAt,
       completed: false,
-    };
-    this.reservations.set(key, reservation);
-    return { token: reservation.token };
+    });
+    return { token };
   }
 
   async releaseTurn(
@@ -82,6 +91,10 @@ export class InMemoryConversationStore extends ConversationStore {
     const reservation = this.reservations.get(key);
     if (reservation?.token === reservationToken && !reservation.completed) {
       this.reservations.delete(key);
+    }
+    const lock = this.turnLocks.get(conversationId);
+    if (lock?.commandId === commandId && lock.token === reservationToken) {
+      this.turnLocks.delete(conversationId);
     }
   }
 
@@ -98,7 +111,9 @@ export class InMemoryConversationStore extends ConversationStore {
       reservation.token !== reservationToken ||
       reservation.fingerprint !== receipt.fingerprint ||
       reservation.expiresAt <= Date.now() ||
-      reservation.completed
+      reservation.completed ||
+      this.turnLocks.get(aggregate.conversationId)?.commandId !== receipt.commandId ||
+      this.turnLocks.get(aggregate.conversationId)?.token !== reservationToken
     ) {
       throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
     }
@@ -110,6 +125,7 @@ export class InMemoryConversationStore extends ConversationStore {
     this.conversations.set(aggregate.conversationId, structuredClone(aggregate));
     this.receipts.set(key, structuredClone(receipt));
     reservation.completed = true;
+    this.turnLocks.delete(aggregate.conversationId);
   }
 
   private key(conversationId: string, commandId: string): string {
