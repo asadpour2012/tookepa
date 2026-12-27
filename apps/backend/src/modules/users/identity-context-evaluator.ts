@@ -188,14 +188,43 @@ export class IdentityContextEvaluator {
     const normalized = answer.normalize('NFC').trim().replace(/[.!؟?،,؛;]+$/gu, '');
     const firstName = fields.firstName;
     const lastName = fields.lastName;
+    const names = [firstName, lastName].filter((value): value is string => Boolean(value));
     const plainNameReplies = [
       [firstName, lastName].filter(Boolean).join(' '),
       [lastName, firstName].filter(Boolean).join(' '),
     ].filter(Boolean);
     if (plainNameReplies.includes(normalized)) return true;
 
-    return /(?:من|اسمم|نامم|اسم من|نام من|خودم|هستم|همونم|همانم|my name|i am|i'm|i go by|i'm the same|اسمي|أنا|انا|我叫|我的名字|我是)/iu.test(answer);
+    const lower = normalized.toLocaleLowerCase();
+    return names.some((name) => {
+      const candidate = name.toLocaleLowerCase();
+      const phrases = [
+        'my name is ' + candidate,
+        'my first name is ' + candidate,
+        'i am ' + candidate,
+        "i'm " + candidate,
+        'i go by ' + candidate,
+        "i'm the same " + candidate,
+        'اسمم ' + name,
+        'نامم ' + name,
+        'اسم من ' + name,
+        'نام من ' + name,
+        'من ' + name,
+        'من همون ' + name,
+        'من همان ' + name,
+        name + ' هستم',
+        name + ' ام',
+        'اسمي ' + name,
+        'أنا ' + name,
+        'انا ' + name,
+        '我叫' + name,
+        '我是' + name,
+        '我的名字是' + name,
+      ];
+      return phrases.some((phrase) => lower.includes(phrase.toLocaleLowerCase()));
+    });
   }
+
 
   private extractConversationalSelfName(value: string): string | null {
     const match = value.match(/^([\p{L}\p{M}‌-]{2,40}?)\s+(?:هستم|ام)$/u);
