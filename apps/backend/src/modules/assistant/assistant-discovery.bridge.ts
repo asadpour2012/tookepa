@@ -255,14 +255,14 @@ export class AssistantDiscoveryBridge {
     locale: DiscoveryLocale,
     value: string,
   ): DiscoveryOrchestratorEvent {
-    const normalized = value.trim().toLocaleLowerCase();
-    if (SKIP[locale].some((item) => item.toLocaleLowerCase() === normalized)) {
+    const normalized = this.normalizePhrase(value);
+    if (SKIP[locale].some((item) => this.normalizePhrase(item) === normalized)) {
       return { type: 'SKIP' };
     }
-    if (UNKNOWN[locale].some((item) => item.toLocaleLowerCase() === normalized)) {
+    if (UNKNOWN[locale].some((item) => this.normalizePhrase(item) === normalized)) {
       return { type: 'UNKNOWN' };
     }
-    if (OMITTED[locale].some((item) => item.toLocaleLowerCase() === normalized)) {
+    if (OMITTED[locale].some((item) => this.normalizePhrase(item) === normalized)) {
       return { type: 'OMITTED' };
     }
     return { type: 'ANSWER', value: value.trim() };
@@ -326,6 +326,19 @@ export class AssistantDiscoveryBridge {
     dictionary: Record<DiscoveryLocale, string[]>,
     value: string,
   ): boolean {
-    return dictionary[locale].some((item) => item.toLocaleLowerCase() === value);
+    const normalized = this.normalizePhrase(value);
+    return dictionary[locale].some((item) => this.normalizePhrase(item) === normalized);
+  }
+
+  private normalizePhrase(value: string): string {
+    return value
+      .normalize('NFKC')
+      .toLocaleLowerCase()
+      .replace(/[\u200c\u200d\u200e\u200f]/g, '')
+      .replace(/[يى]/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .replace(/[،؛؟?!.,:()[\]{}"']/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   }
 }
