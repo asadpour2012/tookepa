@@ -126,6 +126,23 @@ describe('AssistantResponseGenerator', () => {
     expect(result.generationMode).toBe('policy-fallback');
   });
 
+  it('blocks external processing when the durable consent audit is unavailable', async () => {
+    const { generator, generateText, turn } = setup();
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'فتوسنتز چیست؟',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: false,
+      consentAuditAvailable: false,
+      accountEligibleForExternalAi: true,
+    });
+    expect(generateText).not.toHaveBeenCalled();
+    expect(result.generationMode).toBe('policy-fallback');
+    expect(result.assistantMessage).toContain('ثبت رضایت');
+  });
+
   it('does not contact a provider without explicit consent', async () => {
     const { generator, generateText, turn } = setup();
     const result = await generator.generate({
