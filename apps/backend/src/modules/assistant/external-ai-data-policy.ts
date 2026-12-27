@@ -1,0 +1,58 @@
+import type { AssistantLocale } from './assistant-routing.service.js';
+
+export interface ExternalAiDataDecision {
+  allowed: boolean;
+  reason: 'eligible' | 'consent_required' | 'sensitive_content' | 'child_related_content' | 'attachments_not_supported';
+}
+
+/**
+ * Conservative preflight only. This is not a perfect PII detector or a substitute
+ * for provider-side contractual/privacy review. Unknown data must not be sent.
+ */
+const SENSITIVE_PATTERNS: Record<AssistantLocale, RegExp[]> = {
+  fa: [
+    /\b(?:کد ملی|شماره ملی|شماره شناسنامه|شماره کارت|شماره حساب|شماره تلفن|آدرس منزل|نشانی منزل)\b/i,
+    /\b(?:بیماری|تشخیص پزشکی|داروهای? مصرفی|رمز عبور|گذرواژه|اطلاعات بانکی)\b/i,
+    /\b(?:اسم من|نام من|من متولد|تاریخ تولدم|شماره موبایل)\b/i,
+    /(?:\+?98|0)9\d{9}/,
+    /\b\d{10}\b/,
+  ],
+  en: [
+    /\b(?:social security|national id|passport number|credit card|bank account|home address|phone number|password)\b/i,
+    /\b(?:medical diagnosis|my medication|date of birth|my full name|my phone)\b/i,
+    /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+    /\b(?:\+?\d[\d ()-]{8,}\d)\b/,
+  ],
+  ar: [
+    /(?:رقم الهوية|رقم جواز السفر|رقم البطاقة|رقم الحساب|عنوان المنزل|كلمة المرور|التشخيص الطبي|تاريخ الميلاد|رقم الهاتف)/i,
+    /(?:\+?\d[\d ()-]{8,}\d)/,
+  ],
+  zh: [
+    /(?:身份证号|护照号码|银行卡号|家庭住址|电话号码|密码|医疗诊断|出生日期)/,
+    /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+  ],
+};
+
+const CHILD_PATTERNS: Record<AssistantLocale, RegExp[]> = {
+  fa: [/\b(?:فرزندم|پسرم|دخترم|کودکم|دانش.?آموز|زیر\s*۱۸|زیر\s*هجده)\b/i],
+  en: [/\b(?:my child|my son|my daughter|minor|under 18|school student)\b/i],
+  ar: [/(?:طفلي|ابني|ابنتي|قاصر|أقل من 18|طالب مدرسة)/i],
+  zh: [/(?:我的孩子|我儿子|我女儿|未成年人|未满18岁|中小学生)/],
+};
+
+export function assessExternalAiEligibility(
+  locale: AssistantLocale,
+  message: string,
+  attachmentsCount: number,
+  consent: boolean,
+): ExternalAiDataDecision {
+  if (!consent) return { allowed: false, reason: 'consent_required' };
+  if (attachmentsCount > 0) return { allowed: false, reason: 'attachments_not_supported' };
+  if (CHILD_PATTERNS[locale].some((pattern) => pattern.test(message))) {
+    return { allowed: false, reason: 'child_related_content' };
+  }
+  if (SENSITIVE_PATTERNS[locale].some((pattern) => pattern.test(message))) {
+    return { allowed: false, reason: 'sensitive_content' };
+  }
+  return { allowed: true, reason: 'eligible' };
+}
