@@ -248,7 +248,7 @@ describe('AssistantDiscoveryBridge', () => {
 
     expect(localModel.generate).toHaveBeenCalledOnce();
     expect(execute).not.toHaveBeenCalled();
-    expect(result.assistantMessage).toContain('اگر هدفت شناخت خودت است');
+    expect(result.assistantMessage).toContain('لطفاً مشخص کن');
   });
 
   it('falls back to the conservative local phrase resolver when model output is invalid', async () => {
