@@ -20,7 +20,7 @@ const ALLOWED_AUDIO_TYPES = new Set([
 
 function isLoopback(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/^\[|\]$/gu, '');
-  return host === 'localhost' || host === '::1' || /^127(?:\.\d{1,3}){3}$/u.test(host);
+  return host === 'localhost' || host === '::1' || /^127(?:\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/u.test(host);
 }
 
 @Injectable()
@@ -90,10 +90,26 @@ export class LoopbackAudioSynthesizer {
         throw new ServiceUnavailableException('ASSISTANT_TTS_INVALID_CONTENT_TYPE');
       }
 
-      const bytes = Buffer.from(await response.arrayBuffer());
-      if (bytes.length === 0 || bytes.length > MAX_AUDIO_BYTES) {
-        throw new ServiceUnavailableException('ASSISTANT_TTS_INVALID_AUDIO_SIZE');
+      const reader = response.body?.getReader();
+      if (!reader) throw new ServiceUnavailableException('ASSISTANT_TTS_INVALID_AUDIO_SIZE');
+      const chunks: Uint8Array[] = [];
+      let totalBytes = 0;
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          totalBytes += value.byteLength;
+          if (totalBytes > MAX_AUDIO_BYTES) {
+            await reader.cancel();
+            throw new ServiceUnavailableException('ASSISTANT_TTS_INVALID_AUDIO_SIZE');
+          }
+          chunks.push(value);
+        }
+      } finally {
+        reader.releaseLock();
       }
+      if (totalBytes === 0) throw new ServiceUnavailableException('ASSISTANT_TTS_INVALID_AUDIO_SIZE');
+      const bytes = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)), totalBytes);
       return { buffer: bytes, mimeType: mimeType === 'audio/mp3' ? 'audio/mpeg' : mimeType };
     } catch (error) {
       if (error instanceof ServiceUnavailableException) throw error;
