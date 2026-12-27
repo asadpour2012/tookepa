@@ -163,6 +163,33 @@ describe('AssistantResponseGenerator', () => {
     expect(result.aiProvider).toBe('avalai');
   });
 
+  it('rejects empty provider output rather than presenting it as an answer', async () => {
+    const { generator, generateText, turn } = setup();
+    generateText.mockResolvedValueOnce({
+      text: '   ',
+      provider: 'avalai',
+      model: 'gpt-test',
+      usage: { inputTokens: 1, outputTokens: 0, totalTokens: 1 },
+      usageReported: true,
+      latencyMs: 1,
+      attempts: 1,
+      failoverUsed: false,
+      failoverReason: null,
+      correlationId: 'correlation-empty',
+      estimatedCostUsd: null,
+    });
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'فتوسنتز چیست؟',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
+    });
+    expect(result.generationMode).toBe('provider-unavailable');
+  });
+
   it('does not present a template fallback as a provider response when no route is available', async () => {
     const { turn } = setup();
     const generator = new AssistantResponseGenerator({
