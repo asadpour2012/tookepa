@@ -992,15 +992,17 @@ export function MessagesWorkspace() {
             </div>
 
             <form className="tk-inbox__composer" onSubmit={submit}>
-              <label className="tk-inbox__consent">
-                <input
-                  type="checkbox"
-                  checked={externalAiConsent}
-                  onChange={(event) => setExternalAiConsent(event.target.checked)}
-                  disabled={sending || recording || identityChecking || Boolean(identityField)}
-                />
-                <span>{copy.externalAiConsent}</span>
-              </label>
+              {(activeThread.selectedExpertId ?? activeThread.expertId) === 'general' && (
+                <label className="tk-inbox__consent">
+                  <input
+                    type="checkbox"
+                    checked={externalAiConsent}
+                    onChange={(event) => setExternalAiConsent(event.target.checked)}
+                    disabled={sending || recording || identityChecking || Boolean(identityField)}
+                  />
+                  <span>{copy.externalAiConsent}</span>
+                </label>
+              )}
               <input ref={fileRef} type="file" hidden multiple accept=".pdf,.txt,.csv,.docx,.xlsx,.jpg,.jpeg,.png,.webp,audio/*" onChange={selectFiles} />
               <button type="button" aria-label={copy.attach} title={copy.attach} disabled={sending || recording || identityChecking || !identityReady || Boolean(identityField)} onClick={() => fileRef.current?.click()}>＋</button>
               <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={identityField === 'firstName' ? copy.identityFirstNameInput : identityField === 'lastName' ? copy.identityLastNameInput : copy.placeholder} aria-label={copy.placeholder} rows={1} maxLength={5000} disabled={sending || recording || identityChecking || !identityReady} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
