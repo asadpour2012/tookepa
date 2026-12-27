@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { Pool } from 'pg';
 
@@ -15,11 +15,50 @@ if (
   throw new Error('REFUSING_NON_EPHEMERAL_TEST_DATABASE');
 }
 
-const migrationOpsPath = resolve(
-  process.cwd(),
-  'apps/backend/migrations/app/20261227T1847_add_conversation_memory_persistence/ops.json',
+const repositoryRoot = process.cwd();
+const migrationRoot = resolve(repositoryRoot, 'apps/backend/migrations/app');
+const contractTypes = await readFile(
+  resolve(repositoryRoot, 'apps/backend/src/prisma/contract.d.ts'),
+  'utf8',
 );
-const operations = JSON.parse(await readFile(migrationOpsPath, 'utf8'));
+const contractHash = contractTypes.match(/StorageHashBase<'([0-9a-f]{64})'>/)?.[1];
+if (!contractHash) throw new Error('CURRENT_CONTRACT_HASH_NOT_FOUND');
+
+const refs = JSON.parse(await readFile(resolve(migrationRoot, 'refs/db.json'), 'utf8')) as {
+  hash?: string;
+};
+if (!refs.hash) throw new Error('DATABASE_BASELINE_HASH_NOT_FOUND');
+
+const matchingMigrations: Array<{ name: string; from: string; to: string }> = [];
+for (const name of await readdir(migrationRoot)) {
+  const migrationPath = resolve(migrationRoot, name, 'migration.json');
+  try {
+    const migration = JSON.parse(await readFile(migrationPath, 'utf8')) as {
+      from?: string;
+      to?: string;
+    };
+    if (migration.to === contractHash) {
+      matchingMigrations.push({
+        name,
+        from: migration.from ?? '',
+        to: migration.to,
+      });
+    }
+  } catch {
+    // The refs directory and non-migration entries do not contain migration.json.
+  }
+}
+if (matchingMigrations.length !== 1) {
+  throw new Error('EXPECTED_ONE_MIGRATION_FOR_CURRENT_CONTRACT:' + matchingMigrations.length);
+}
+const migration = matchingMigrations[0];
+if (migration.from !== refs.hash) {
+  throw new Error('MIGRATION_BASELINE_MISMATCH');
+}
+const operations = JSON.parse(
+  await readFile(resolve(migrationRoot, migration.name, 'ops.json'), 'utf8'),
+);
+if (!Array.isArray(operations)) throw new Error('INVALID_MIGRATION_OPERATIONS');
 const pool = new Pool({ connectionString });
 const client = await pool.connect();
 
