@@ -98,7 +98,12 @@ export class AssistantResponseGenerator {
           {
             role: 'user',
             content: userContent || (processed.images.length
-              ? 'Please analyze the attached image(s) and answer the user.'
+              ? {
+                  fa: 'لطفاً تصویرهای پیوست‌شده را بررسی کن و به پرسش کاربر پاسخ بده.',
+                  en: 'Please analyze the attached image(s) and answer the user.',
+                  ar: 'يرجى تحليل الصور المرفقة والإجابة عن سؤال المستخدم.',
+                  zh: '请分析附件中的图片并回答用户的问题。',
+                }[locale]
               : message.slice(0, 5000)),
             ...(processed.images.length ? { images: processed.images } : {}),
           },
