@@ -154,31 +154,32 @@ export class AssistantController {
       throw new BadRequestException('ASSISTANT_INVALID_ATTACHMENTS');
     }
 
-    const attachmentTokens = input.attachmentTokens ?? {};
+    const attachmentTokens = input.attachmentTokens;
     if (
-      !attachmentTokens ||
-      typeof attachmentTokens !== 'object' ||
-      Array.isArray(attachmentTokens) ||
-      Object.keys(attachmentTokens).length !== (attachmentIds as string[]).length ||
-      Object.keys(attachmentTokens).some((id) => !(attachmentIds as string[]).includes(id)) ||
-      (attachmentIds as string[]).some(
-        (id) => typeof (attachmentTokens as Record<string, unknown>)[id] !== 'string',
+      attachmentTokens !== undefined &&
+      (
+        !attachmentTokens ||
+        typeof attachmentTokens !== 'object' ||
+        Array.isArray(attachmentTokens) ||
+        Object.keys(attachmentTokens).length !== (attachmentIds as string[]).length ||
+        Object.keys(attachmentTokens).some((id) => !(attachmentIds as string[]).includes(id)) ||
+        (attachmentIds as string[]).some(
+          (id) => typeof (attachmentTokens as Record<string, unknown>)[id] !== 'string',
+        )
       )
     ) {
       throw new BadRequestException('ASSISTANT_INVALID_ATTACHMENT_TOKENS');
     }
 
-    // Identity and account completeness are checked before attachment resolution,
-    // conversation persistence, specialist routing, or any assistant dispatch.
+    // The authenticated owner and conversation scope are sufficient for normal
+    // retrieval; an optional one-time capability remains supported for older clients.
     const resolvedAttachments = await Promise.all(
-      (attachmentIds as string[]).map(async (id) =>
-        this.media.get(
-          id,
-          (attachmentTokens as Record<string, string>)[id],
-          actorId,
-          conversationId,
-        ),
-      ),
+      (attachmentIds as string[]).map(async (id) => {
+        const token = (attachmentTokens as Record<string, string> | undefined)?.[id];
+        return token
+          ? this.media.get(id, token, actorId, conversationId)
+          : this.media.getOwned(id, actorId, conversationId);
+      }),
     );
     const attachments = resolvedAttachments.map((stored) => stored.attachment);
     const attachmentBuffers = resolvedAttachments.map((stored) => stored.buffer);
@@ -489,7 +490,9 @@ export class AssistantController {
     if (!conversationId?.trim() || conversationId.length > 128) {
       throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     }
-    const stored = await this.media.get(id, token || '', ownerId, conversationId);
+    const stored = token
+      ? await this.media.get(id, token, ownerId, conversationId)
+      : await this.media.getOwned(id, ownerId, conversationId);
     return new StreamableFile(stored.buffer, {
       type: stored.attachment.mimeType,
       disposition: `attachment; filename*=UTF-8''${encodeURIComponent(stored.attachment.name)}`,
@@ -507,7 +510,8 @@ export class AssistantController {
     if (!conversationId?.trim() || conversationId.length > 128) {
       throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     }
-    await this.media.revoke(id, token || '', ownerId, conversationId);
+    if (token) await this.media.revoke(id, token, ownerId, conversationId);
+    else await this.media.revokeOwned(id, ownerId, conversationId);
     return { revoked: true };
   }
 }
