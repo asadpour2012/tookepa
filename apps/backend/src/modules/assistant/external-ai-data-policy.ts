@@ -47,7 +47,7 @@ export function assessExternalAiEligibility(
 ): ExternalAiDataDecision {
   if (!consent) return { allowed: false, reason: 'consent_required' };
   if (attachmentsCount > 0) return { allowed: false, reason: 'attachments_not_supported' };
-  const localesToScan: AssistantLocale[] = ['fa', 'en', 'ar', 'zh'];
+  const localesToScan: AssistantLocale[] = [locale, ...(['fa', 'en', 'ar', 'zh'] as const).filter((item) => item !== locale)];
   const childPatterns = localesToScan.flatMap((item) => CHILD_PATTERNS[item]);
   if (childPatterns.some((pattern) => pattern.test(message))) {
     return { allowed: false, reason: 'child_related_content' };
