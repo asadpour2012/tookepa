@@ -102,6 +102,10 @@ export class ConversationEncryptionService {
     }
   }
 
+  assertConfigured(): void {
+    this.loadKeyring();
+  }
+
   private loadKeyring(): EncryptionKeyring {
     const raw = process.env.CONVERSATION_ENCRYPTION_KEYS?.trim();
     const activeVersion = process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION?.trim();
