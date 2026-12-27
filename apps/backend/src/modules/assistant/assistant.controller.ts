@@ -264,6 +264,8 @@ export class AssistantController {
 
       if (
         error.message === 'CONVERSATION_NOT_ACTIVE' ||
+        error.message === 'CONVERSATION_COMMAND_IN_PROGRESS' ||
+        error.message === 'CONVERSATION_COMMAND_RESERVATION_LOST' ||
         error.message === 'CONVERSATION_COMMAND_ID_CONFLICT' ||
         error.message === 'CONVERSATION_VERSION_CONFLICT' ||
         error.message === 'DISCOVERY_BRIDGE_COMMAND_ID_CONFLICT'
