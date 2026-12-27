@@ -3,6 +3,8 @@ import { AiGatewayService } from '../ai-gateway/ai-gateway.service.js';
 import type { AssistantLocale, AssistantTurn } from './assistant-routing.service.js';
 import { assessExternalAiEligibility } from './external-ai-data-policy.js';
 import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
+import { AssistantAttachmentProcessor } from './assistant-attachment.processor.js';
+import type { ConversationAttachment } from '../conversation/conversation.types.js';
 
 export interface AssistantResponseInput {
   turn: AssistantTurn;
@@ -10,6 +12,8 @@ export interface AssistantResponseInput {
   message: string;
   recentMessages: Array<{ role: 'USER' | 'ASSISTANT'; content: string }>;
   attachmentsCount: number;
+  attachments?: ConversationAttachment[];
+  attachmentPaths?: string[];
   externalAiConsent: boolean;
   accountEligibleForExternalAi: boolean;
   consentAuditAvailable?: boolean;
@@ -49,22 +53,28 @@ export class AssistantResponseGenerator {
   constructor(
     private readonly gateway: AiGatewayService,
     private readonly localModel: LoopbackAssistantLocalModel,
+    private readonly attachmentProcessor: AssistantAttachmentProcessor,
   ) {}
 
   async generate(input: AssistantResponseInput): Promise<AssistantTurn> {
     const { turn, locale, message, recentMessages, attachmentsCount, externalAiConsent } = input;
 
-    if (attachmentsCount > 0) {
-      const attachmentNotice: Record<AssistantLocale, string> = {
-        fa: 'پردازش واقعی پیوست‌ها هنوز در این مسیر فعال نیست؛ فایل ارسال‌شده تحلیل نشد. لطفاً فعلاً سؤال را به‌صورت متن و بدون اطلاعات حساس مطرح کن.',
-        en: 'Attachment processing is not enabled on this route yet; the file was not analyzed. Please ask in text without sensitive information.',
-        ar: 'معالجة المرفقات غير مفعّلة في هذا المسار بعد؛ لم يتم تحليل الملف. يرجى طرح السؤال نصياً دون معلومات حساسة.',
-        zh: '此路径尚未启用附件处理；文件未被分析。请暂时以文本提问，并避免敏感信息。',
-      };
-      return { ...turn, generationMode: 'policy-fallback', assistantMessage: attachmentNotice[locale] };
-    }
-
     if (this.localModel.isEnabled()) {
+      const processed = attachmentsCount > 0
+        ? await this.attachmentProcessor.process(input.attachments ?? [], input.attachmentPaths ?? [])
+        : { text: [] as string[], images: [] as string[], unsupported: false };
+      if (processed.unsupported) {
+        return {
+          ...turn,
+          generationMode: 'policy-fallback',
+          assistantMessage: {
+            fa: 'این نوع پیوست در حال حاضر به‌صورت محلی قابل‌پردازش نیست؛ هیچ فایل یا محتوایی به ارائه‌دهنده بیرونی ارسال نشد.',
+            en: 'This attachment type cannot currently be processed locally. No file or content was sent to an external provider.',
+            ar: 'لا يمكن معالجة نوع المرفق هذا محلياً حالياً. لم يُرسل أي ملف أو محتوى إلى مزوّد خارجي.',
+            zh: '当前无法在本地处理此类附件；没有任何文件或内容发送给外部服务商。',
+          }[locale],
+        };
+      }
       const localHistory = recentMessages.slice(-8).map((item) => ({
         role: item.role === 'USER' ? 'user' as const : 'assistant' as const,
         content: item.content.slice(0, 2000),
@@ -73,6 +83,11 @@ export class AssistantResponseGenerator {
         .slice(0, 10)
         .map((item) => `[${item.category}] ${item.content.slice(0, 1200)}`)
         .join('\n');
+      const attachmentText = processed.text.join('\n\n');
+      const userContent = [
+        message.slice(0, 5000),
+        attachmentText,
+      ].filter(Boolean).join('\n\n');
       const localResult = await this.localModel.generate({
         locale,
         systemPrompt: memoryText
@@ -80,7 +95,13 @@ export class AssistantResponseGenerator {
           : SYSTEM_PROMPTS[locale],
         messages: [
           ...localHistory,
-          { role: 'user', content: message.slice(0, 5000) },
+          {
+            role: 'user',
+            content: userContent || (processed.images.length
+              ? 'Please analyze the attached image(s) and answer the user.'
+              : message.slice(0, 5000)),
+            ...(processed.images.length ? { images: processed.images } : {}),
+          },
         ],
       });
       if (!localResult) {
@@ -105,6 +126,16 @@ export class AssistantResponseGenerator {
         aiModel: localResult.model,
       };
     }
+    if (attachmentsCount > 0) {
+      const attachmentNotice: Record<AssistantLocale, string> = {
+        fa: 'برای حفظ حریم خصوصی، پیوست‌ها فقط از مسیر مدل محلی قابل‌پردازش‌اند. مدل محلی فعال نیست؛ هیچ فایلی به ارائه‌دهنده بیرونی ارسال نشد.',
+        en: 'To protect privacy, attachments can only be processed by the local model. The local model is not enabled; no file was sent to an external provider.',
+        ar: 'حفاظاً على الخصوصية، لا تُعالج المرفقات إلا عبر النموذج المحلي. النموذج المحلي غير مفعّل، ولم يُرسل أي ملف إلى مزوّد خارجي.',
+        zh: '为保护隐私，附件只能由本地模型处理。本地模型尚未启用，因此没有文件发送给外部服务商。',
+      };
+      return { ...turn, generationMode: 'policy-fallback', assistantMessage: attachmentNotice[locale] };
+    }
+
     if (!input.accountEligibleForExternalAi) {
       return { ...turn, generationMode: 'policy-fallback', assistantMessage: POLICY_MESSAGES[locale] };
     }
