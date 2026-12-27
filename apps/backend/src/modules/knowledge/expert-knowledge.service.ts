@@ -217,15 +217,19 @@ export class ExpertKnowledgeService {
     this.assertEnabled();
     await this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
-      const row = await database.ExpertKnowledgeDocument
-        .where({ id: documentId })
+      const initial = await database.ExpertKnowledgeDocument.where({ id: documentId }).first();
+      if (!initial) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_FOUND');
+      // Lock every version for the same source in one consistent query before
+      // checking or activating one; concurrent approvals cannot both go ACTIVE.
+      const sourceVersions = await database.ExpertKnowledgeDocument
+        .where({ sourceKey: initial.sourceKey })
         .forUpdate()
-        .first();
+        .all();
+      const row = sourceVersions.find((item) => item.id === documentId);
       if (!row) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_FOUND');
       if (row.status !== 'DRAFT') throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_APPROVABLE');
       const chunks = await database.ExpertKnowledgeChunk.where({ documentId }).all();
       if (chunks.length === 0) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_EMPTY');
-      const sourceVersions = await database.ExpertKnowledgeDocument.where({ sourceKey: row.sourceKey }).all();
       if (sourceVersions.some((item) => item.id !== documentId && item.status === 'ACTIVE')) {
         throw new Error('EXPERT_KNOWLEDGE_PREVIOUS_VERSION_ACTIVE');
       }
