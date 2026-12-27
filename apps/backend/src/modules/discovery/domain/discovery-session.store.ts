@@ -6,9 +6,9 @@ import type {
 /**
  * Persistence port for Discovery.
  *
- * The current in-memory repository implements this contract.
- * A durable adapter can replace it after the physical data design
- * and migration strategy receive separate approval.
+ * The in-memory repository remains the active runtime binding until the
+ * durable adapter passes PostgreSQL integration, encryption, and restart tests.
+ * The Prisma implementation is registered separately and is not yet bound.
  */
 export abstract class DiscoverySessionStore {
   /** Synchronous access is restricted to the active withTransaction scope. */
