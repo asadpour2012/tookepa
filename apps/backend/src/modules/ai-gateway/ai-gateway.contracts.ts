@@ -91,6 +91,9 @@ export interface AiGatewayConfiguration {
     inputCostUsdPer1k?: number;
     outputCostUsdPer1k?: number;
     textCapabilityApproved: boolean;
+    assistantCapabilityApproved?: boolean;
+    discoveryCapabilityApproved?: boolean;
+    conversationLocales?: readonly string[];
   }>;
 }
 
