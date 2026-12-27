@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4'>;
+  StorageHashBase<'59506de0c89fa2187355ec7aee7890a613d1e5e9864b9a95604e4678371e286d'>;
 export type ExecutionHash =
-  ExecutionHashBase<'408d1878af0ed69a217bf7602cd3876c9a4e14d3cfcc0717d61c532a3a868bf1'>;
+  ExecutionHashBase<'10ba20a2b2152f14fe366af3de907c1e8e9f531e44b2f5002e44987da323d013'>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
 
@@ -273,6 +273,12 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly AiConsentEvent: {
+        readonly decision: {
+          readonly output: 'GRANTED' | 'REVOKED' | 'DENIED';
+          readonly input: 'GRANTED' | 'REVOKED' | 'DENIED';
+        };
+      };
       readonly Assessment: {
         readonly band: {
           readonly output: 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
@@ -287,6 +293,64 @@ type FieldTypeOverrides = {
         readonly band: {
           readonly output: 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
           readonly input: 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
+        };
+      };
+      readonly Conversation: {
+        readonly status: {
+          readonly output: 'ACTIVE' | 'PAUSED' | 'CLOSED';
+          readonly input: 'ACTIVE' | 'PAUSED' | 'CLOSED';
+        };
+      };
+      readonly ConversationMessage: {
+        readonly role: {
+          readonly output: 'USER' | 'ASSISTANT';
+          readonly input: 'USER' | 'ASSISTANT';
+        };
+      };
+      readonly ConversationOutbox: {
+        readonly status: {
+          readonly output: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+          readonly input: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+        };
+      };
+      readonly DiscoveryAnswer: {
+        readonly sourceType: {
+          readonly output:
+            | 'SELF_REPORTED'
+            | 'PROXY_REPORTED'
+            | 'OBSERVED'
+            | 'ASSESSED'
+            | 'AI_HYPOTHESIS'
+            | 'UNKNOWN';
+          readonly input:
+            | 'SELF_REPORTED'
+            | 'PROXY_REPORTED'
+            | 'OBSERVED'
+            | 'ASSESSED'
+            | 'AI_HYPOTHESIS'
+            | 'UNKNOWN';
+        };
+        readonly status: {
+          readonly output: 'ANSWERED' | 'SKIPPED' | 'UNKNOWN' | 'OMITTED' | 'NEEDS_CLARIFICATION';
+          readonly input: 'ANSWERED' | 'SKIPPED' | 'UNKNOWN' | 'OMITTED' | 'NEEDS_CLARIFICATION';
+        };
+        readonly validity: {
+          readonly output: 'CURRENT' | 'SUPERSEDED' | 'REVIEW_REQUIRED';
+          readonly input: 'CURRENT' | 'SUPERSEDED' | 'REVIEW_REQUIRED';
+        };
+      };
+      readonly DiscoverySession: {
+        readonly stage: {
+          readonly output: 'S0' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8';
+          readonly input: 'S0' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8';
+        };
+        readonly status: {
+          readonly output: 'ACTIVE' | 'PAUSED' | 'CANCELLED' | 'COMPLETED';
+          readonly input: 'ACTIVE' | 'PAUSED' | 'CANCELLED' | 'COMPLETED';
+        };
+        readonly summaryReview: {
+          readonly output: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+          readonly input: 'PENDING' | 'CONFIRMED' | 'REJECTED';
         };
       };
       readonly Invite: {
@@ -309,6 +373,16 @@ type FieldTypeOverrides = {
         readonly role: {
           readonly output: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
           readonly input: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
+        };
+      };
+      readonly UserMemoryItem: {
+        readonly sensitivity: {
+          readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'RESTRICTED';
+          readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'RESTRICTED';
+        };
+        readonly status: {
+          readonly output: 'CANDIDATE' | 'CONFIRMED' | 'REJECTED' | 'DELETED' | 'EXPIRED';
+          readonly input: 'CANDIDATE' | 'CONFIRMED' | 'REJECTED' | 'DELETED' | 'EXPIRED';
         };
       };
       readonly WalletTransaction: {
@@ -335,6 +409,12 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly AiConsentEvent: {
+      readonly decision: {
+        readonly output: 'GRANTED' | 'REVOKED' | 'DENIED';
+        readonly input: 'GRANTED' | 'REVOKED' | 'DENIED';
+      };
+    };
     readonly Assessment: {
       readonly band: {
         readonly output: 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
@@ -349,6 +429,64 @@ type ColumnTypeOverrides = {
       readonly band: {
         readonly output: 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
         readonly input: 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
+      };
+    };
+    readonly Conversation: {
+      readonly status: {
+        readonly output: 'ACTIVE' | 'PAUSED' | 'CLOSED';
+        readonly input: 'ACTIVE' | 'PAUSED' | 'CLOSED';
+      };
+    };
+    readonly ConversationMessage: {
+      readonly role: {
+        readonly output: 'USER' | 'ASSISTANT';
+        readonly input: 'USER' | 'ASSISTANT';
+      };
+    };
+    readonly ConversationOutbox: {
+      readonly status: {
+        readonly output: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+        readonly input: 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+      };
+    };
+    readonly DiscoveryAnswer: {
+      readonly sourceType: {
+        readonly output:
+          | 'SELF_REPORTED'
+          | 'PROXY_REPORTED'
+          | 'OBSERVED'
+          | 'ASSESSED'
+          | 'AI_HYPOTHESIS'
+          | 'UNKNOWN';
+        readonly input:
+          | 'SELF_REPORTED'
+          | 'PROXY_REPORTED'
+          | 'OBSERVED'
+          | 'ASSESSED'
+          | 'AI_HYPOTHESIS'
+          | 'UNKNOWN';
+      };
+      readonly status: {
+        readonly output: 'ANSWERED' | 'SKIPPED' | 'UNKNOWN' | 'OMITTED' | 'NEEDS_CLARIFICATION';
+        readonly input: 'ANSWERED' | 'SKIPPED' | 'UNKNOWN' | 'OMITTED' | 'NEEDS_CLARIFICATION';
+      };
+      readonly validity: {
+        readonly output: 'CURRENT' | 'SUPERSEDED' | 'REVIEW_REQUIRED';
+        readonly input: 'CURRENT' | 'SUPERSEDED' | 'REVIEW_REQUIRED';
+      };
+    };
+    readonly DiscoverySession: {
+      readonly stage: {
+        readonly output: 'S0' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8';
+        readonly input: 'S0' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6' | 'S7' | 'S8';
+      };
+      readonly status: {
+        readonly output: 'ACTIVE' | 'PAUSED' | 'CANCELLED' | 'COMPLETED';
+        readonly input: 'ACTIVE' | 'PAUSED' | 'CANCELLED' | 'COMPLETED';
+      };
+      readonly summaryReview: {
+        readonly output: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+        readonly input: 'PENDING' | 'CONFIRMED' | 'REJECTED';
       };
     };
     readonly Invite: {
@@ -368,6 +506,16 @@ type ColumnTypeOverrides = {
       readonly role: {
         readonly output: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
         readonly input: 'STUDENT' | 'PARENT' | 'SCHOOL' | 'ADMIN';
+      };
+    };
+    readonly UserMemoryItem: {
+      readonly sensitivity: {
+        readonly output: 'LOW' | 'MEDIUM' | 'HIGH' | 'RESTRICTED';
+        readonly input: 'LOW' | 'MEDIUM' | 'HIGH' | 'RESTRICTED';
+      };
+      readonly status: {
+        readonly output: 'CANDIDATE' | 'CONFIRMED' | 'REJECTED' | 'DELETED' | 'EXPIRED';
+        readonly input: 'CANDIDATE' | 'CONFIRMED' | 'REJECTED' | 'DELETED' | 'EXPIRED';
       };
     };
     readonly WalletTransaction: {
@@ -391,6 +539,21 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_AiConsentEvent = {
+    createdAt: FieldOutputTypes['public']['AiConsentEvent']['createdAt'];
+    dataClass: FieldOutputTypes['public']['AiConsentEvent']['dataClass'];
+    decision: FieldOutputTypes['public']['AiConsentEvent']['decision'];
+    id: FieldOutputTypes['public']['AiConsentEvent']['id'];
+    locale: FieldOutputTypes['public']['AiConsentEvent']['locale'];
+    policyVersion: FieldOutputTypes['public']['AiConsentEvent']['policyVersion'];
+    providerId: FieldOutputTypes['public']['AiConsentEvent']['providerId'];
+    scope: FieldOutputTypes['public']['AiConsentEvent']['scope'];
+    source: FieldOutputTypes['public']['AiConsentEvent']['source'];
+    task: FieldOutputTypes['public']['AiConsentEvent']['task'];
+    userId: FieldOutputTypes['public']['AiConsentEvent']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Assessment = {
     band: FieldOutputTypes['public']['Assessment']['band'];
     completedAt: FieldOutputTypes['public']['Assessment']['completedAt'];
@@ -416,6 +579,110 @@ export namespace Models {
     parentId: FieldOutputTypes['public']['ChildProfile']['parentId'];
     parent: public_User;
     readonly [RelationKeys]?: 'parent';
+  };
+  export type public_Conversation = {
+    activeDiscoverySpecialistId: FieldOutputTypes['public']['Conversation']['activeDiscoverySpecialistId'];
+    archivedAt: FieldOutputTypes['public']['Conversation']['archivedAt'];
+    createdAt: FieldOutputTypes['public']['Conversation']['createdAt'];
+    id: FieldOutputTypes['public']['Conversation']['id'];
+    locale: FieldOutputTypes['public']['Conversation']['locale'];
+    ownerId: FieldOutputTypes['public']['Conversation']['ownerId'];
+    specialistId: FieldOutputTypes['public']['Conversation']['specialistId'];
+    status: FieldOutputTypes['public']['Conversation']['status'];
+    updatedAt: FieldOutputTypes['public']['Conversation']['updatedAt'];
+    version: FieldOutputTypes['public']['Conversation']['version'];
+    discoverySession: public_DiscoverySession | null;
+    messages: public_ConversationMessage[];
+    outboxEvents: public_ConversationOutbox[];
+    owner: public_User;
+    receipts: public_ConversationTurnReceipt[];
+    readonly [RelationKeys]?:
+      'discoverySession' | 'messages' | 'outboxEvents' | 'owner' | 'receipts';
+  };
+  export type public_ConversationMessage = {
+    attachments: FieldOutputTypes['public']['ConversationMessage']['attachments'];
+    contentCiphertext: FieldOutputTypes['public']['ConversationMessage']['contentCiphertext'];
+    conversationId: FieldOutputTypes['public']['ConversationMessage']['conversationId'];
+    createdAt: FieldOutputTypes['public']['ConversationMessage']['createdAt'];
+    deletedAt: FieldOutputTypes['public']['ConversationMessage']['deletedAt'];
+    encryptionKeyVersion: FieldOutputTypes['public']['ConversationMessage']['encryptionKeyVersion'];
+    id: FieldOutputTypes['public']['ConversationMessage']['id'];
+    locale: FieldOutputTypes['public']['ConversationMessage']['locale'];
+    metadata: FieldOutputTypes['public']['ConversationMessage']['metadata'];
+    role: FieldOutputTypes['public']['ConversationMessage']['role'];
+    sequence: FieldOutputTypes['public']['ConversationMessage']['sequence'];
+    conversation: public_Conversation;
+    memoryEvidence: public_MemoryEvidence[];
+    readonly [RelationKeys]?: 'conversation' | 'memoryEvidence';
+  };
+  export type public_ConversationOutbox = {
+    attempts: FieldOutputTypes['public']['ConversationOutbox']['attempts'];
+    availableAt: FieldOutputTypes['public']['ConversationOutbox']['availableAt'];
+    commandId: FieldOutputTypes['public']['ConversationOutbox']['commandId'];
+    conversationId: FieldOutputTypes['public']['ConversationOutbox']['conversationId'];
+    createdAt: FieldOutputTypes['public']['ConversationOutbox']['createdAt'];
+    eventType: FieldOutputTypes['public']['ConversationOutbox']['eventType'];
+    id: FieldOutputTypes['public']['ConversationOutbox']['id'];
+    payload: FieldOutputTypes['public']['ConversationOutbox']['payload'];
+    processedAt: FieldOutputTypes['public']['ConversationOutbox']['processedAt'];
+    status: FieldOutputTypes['public']['ConversationOutbox']['status'];
+    updatedAt: FieldOutputTypes['public']['ConversationOutbox']['updatedAt'];
+    conversation: public_Conversation;
+    readonly [RelationKeys]?: 'conversation';
+  };
+  export type public_ConversationTurnReceipt = {
+    commandId: FieldOutputTypes['public']['ConversationTurnReceipt']['commandId'];
+    conversationId: FieldOutputTypes['public']['ConversationTurnReceipt']['conversationId'];
+    createdAt: FieldOutputTypes['public']['ConversationTurnReceipt']['createdAt'];
+    encryptionKeyVersion: FieldOutputTypes['public']['ConversationTurnReceipt']['encryptionKeyVersion'];
+    id: FieldOutputTypes['public']['ConversationTurnReceipt']['id'];
+    requestFingerprint: FieldOutputTypes['public']['ConversationTurnReceipt']['requestFingerprint'];
+    responseCiphertext: FieldOutputTypes['public']['ConversationTurnReceipt']['responseCiphertext'];
+    conversation: public_Conversation;
+    readonly [RelationKeys]?: 'conversation';
+  };
+  export type public_DiscoveryAnswer = {
+    actorId: FieldOutputTypes['public']['DiscoveryAnswer']['actorId'];
+    encryptionKeyVersion: FieldOutputTypes['public']['DiscoveryAnswer']['encryptionKeyVersion'];
+    id: FieldOutputTypes['public']['DiscoveryAnswer']['id'];
+    questionId: FieldOutputTypes['public']['DiscoveryAnswer']['questionId'];
+    recordedAt: FieldOutputTypes['public']['DiscoveryAnswer']['recordedAt'];
+    respondentId: FieldOutputTypes['public']['DiscoveryAnswer']['respondentId'];
+    revision: FieldOutputTypes['public']['DiscoveryAnswer']['revision'];
+    sessionId: FieldOutputTypes['public']['DiscoveryAnswer']['sessionId'];
+    sourceType: FieldOutputTypes['public']['DiscoveryAnswer']['sourceType'];
+    status: FieldOutputTypes['public']['DiscoveryAnswer']['status'];
+    subjectId: FieldOutputTypes['public']['DiscoveryAnswer']['subjectId'];
+    supersedesId: FieldOutputTypes['public']['DiscoveryAnswer']['supersedesId'];
+    validity: FieldOutputTypes['public']['DiscoveryAnswer']['validity'];
+    valueCiphertext: FieldOutputTypes['public']['DiscoveryAnswer']['valueCiphertext'];
+    actor: public_User;
+    respondent: public_User;
+    session: public_DiscoverySession;
+    subject: public_User;
+    supersededBy: public_DiscoveryAnswer[];
+    supersedes: public_DiscoveryAnswer | null;
+    readonly [RelationKeys]?:
+      'actor' | 'respondent' | 'session' | 'subject' | 'supersededBy' | 'supersedes';
+  };
+  export type public_DiscoverySession = {
+    clarificationCount: FieldOutputTypes['public']['DiscoverySession']['clarificationCount'];
+    completedAt: FieldOutputTypes['public']['DiscoverySession']['completedAt'];
+    conversationId: FieldOutputTypes['public']['DiscoverySession']['conversationId'];
+    createdAt: FieldOutputTypes['public']['DiscoverySession']['createdAt'];
+    id: FieldOutputTypes['public']['DiscoverySession']['id'];
+    respondentId: FieldOutputTypes['public']['DiscoverySession']['respondentId'];
+    stage: FieldOutputTypes['public']['DiscoverySession']['stage'];
+    status: FieldOutputTypes['public']['DiscoverySession']['status'];
+    subjectId: FieldOutputTypes['public']['DiscoverySession']['subjectId'];
+    summaryReview: FieldOutputTypes['public']['DiscoverySession']['summaryReview'];
+    updatedAt: FieldOutputTypes['public']['DiscoverySession']['updatedAt'];
+    version: FieldOutputTypes['public']['DiscoverySession']['version'];
+    answers: public_DiscoveryAnswer[];
+    conversation: public_Conversation;
+    respondent: public_User;
+    subject: public_User;
+    readonly [RelationKeys]?: 'answers' | 'conversation' | 'respondent' | 'subject';
   };
   export type public_Invite = {
     createdAt: FieldOutputTypes['public']['Invite']['createdAt'];
@@ -443,6 +710,17 @@ export namespace Models {
     titleFa: FieldOutputTypes['public']['Job']['titleFa'];
     tools: FieldOutputTypes['public']['Job']['tools'];
     readonly [RelationKeys]?: never;
+  };
+  export type public_MemoryEvidence = {
+    conversationMessageId: FieldOutputTypes['public']['MemoryEvidence']['conversationMessageId'];
+    createdAt: FieldOutputTypes['public']['MemoryEvidence']['createdAt'];
+    id: FieldOutputTypes['public']['MemoryEvidence']['id'];
+    memoryItemId: FieldOutputTypes['public']['MemoryEvidence']['memoryItemId'];
+    provenance: FieldOutputTypes['public']['MemoryEvidence']['provenance'];
+    sourceTimestamp: FieldOutputTypes['public']['MemoryEvidence']['sourceTimestamp'];
+    conversationMessage: public_ConversationMessage | null;
+    memoryItem: public_UserMemoryItem;
+    readonly [RelationKeys]?: 'conversationMessage' | 'memoryItem';
   };
   export type public_OtpChallenge = {
     attempts: FieldOutputTypes['public']['OtpChallenge']['attempts'];
@@ -515,13 +793,51 @@ export namespace Models {
     phone: FieldOutputTypes['public']['User']['phone'];
     role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    aiConsentEvents: public_AiConsentEvent[];
     assessments: public_Assessment[];
     childProfiles: public_ChildProfile[];
+    conversations: public_Conversation[];
+    discoveryActorAnswers: public_DiscoveryAnswer[];
+    discoveryRespondentAnswers: public_DiscoveryAnswer[];
+    discoveryRespondentSessions: public_DiscoverySession[];
+    discoverySubjectAnswers: public_DiscoveryAnswer[];
+    discoverySubjectSessions: public_DiscoverySession[];
+    memoryItems: public_UserMemoryItem[];
     reports: public_Report[];
     subscriptions: public_Subscription[];
     wallet: public_Wallet | null;
     readonly [RelationKeys]?:
-      'assessments' | 'childProfiles' | 'reports' | 'subscriptions' | 'wallet';
+      | 'aiConsentEvents'
+      | 'assessments'
+      | 'childProfiles'
+      | 'conversations'
+      | 'discoveryActorAnswers'
+      | 'discoveryRespondentAnswers'
+      | 'discoveryRespondentSessions'
+      | 'discoverySubjectAnswers'
+      | 'discoverySubjectSessions'
+      | 'memoryItems'
+      | 'reports'
+      | 'subscriptions'
+      | 'wallet';
+  };
+  export type public_UserMemoryItem = {
+    category: FieldOutputTypes['public']['UserMemoryItem']['category'];
+    confidence: FieldOutputTypes['public']['UserMemoryItem']['confidence'];
+    confirmedAt: FieldOutputTypes['public']['UserMemoryItem']['confirmedAt'];
+    createdAt: FieldOutputTypes['public']['UserMemoryItem']['createdAt'];
+    deletedAt: FieldOutputTypes['public']['UserMemoryItem']['deletedAt'];
+    encryptedContent: FieldOutputTypes['public']['UserMemoryItem']['encryptedContent'];
+    encryptionKeyVersion: FieldOutputTypes['public']['UserMemoryItem']['encryptionKeyVersion'];
+    expiresAt: FieldOutputTypes['public']['UserMemoryItem']['expiresAt'];
+    id: FieldOutputTypes['public']['UserMemoryItem']['id'];
+    sensitivity: FieldOutputTypes['public']['UserMemoryItem']['sensitivity'];
+    status: FieldOutputTypes['public']['UserMemoryItem']['status'];
+    updatedAt: FieldOutputTypes['public']['UserMemoryItem']['updatedAt'];
+    userId: FieldOutputTypes['public']['UserMemoryItem']['userId'];
+    evidence: public_MemoryEvidence[];
+    user: public_User;
+    readonly [RelationKeys]?: 'evidence' | 'user';
   };
   export type public_Wallet = {
     balance: FieldOutputTypes['public']['Wallet']['balance'];
@@ -549,10 +865,18 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    AiConsentEvent: Models.public_AiConsentEvent;
     Assessment: Models.public_Assessment;
     ChildProfile: Models.public_ChildProfile;
+    Conversation: Models.public_Conversation;
+    ConversationMessage: Models.public_ConversationMessage;
+    ConversationOutbox: Models.public_ConversationOutbox;
+    ConversationTurnReceipt: Models.public_ConversationTurnReceipt;
+    DiscoveryAnswer: Models.public_DiscoveryAnswer;
+    DiscoverySession: Models.public_DiscoverySession;
     Invite: Models.public_Invite;
     Job: Models.public_Job;
+    MemoryEvidence: Models.public_MemoryEvidence;
     OtpChallenge: Models.public_OtpChallenge;
     OtpRateLimit: Models.public_OtpRateLimit;
     Report: Models.public_Report;
@@ -560,6 +884,7 @@ export declare const models: {
     Score: Models.public_Score;
     Subscription: Models.public_Subscription;
     User: Models.public_User;
+    UserMemoryItem: Models.public_UserMemoryItem;
     Wallet: Models.public_Wallet;
     WalletTransaction: Models.public_WalletTransaction;
   };
@@ -583,6 +908,114 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly AiConsentEvent: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly dataClass: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly decision: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly policyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly providerId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly scope: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly source: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly task: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'AiConsentEvent_userId_createdAt_idx_f726f04a';
+                  readonly prefix: 'AiConsentEvent_userId_createdAt_idx';
+                  readonly columns: readonly ['userId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AiConsentEvent_userId_idx_a489d58a';
+                  readonly prefix: 'AiConsentEvent_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a';
+                  readonly prefix: 'AiConsentEvent_userId_scope_task_createdAt_idx';
+                  readonly columns: readonly ['userId', 'scope', 'task', 'createdAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'AiConsentEvent';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Assessment: {
               columns: {
                 readonly band: {
@@ -739,6 +1172,821 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Conversation: {
+              columns: {
+                readonly activeDiscoverySpecialistId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly archivedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ownerId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly specialistId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Conversation_ownerId_idx_e2d0c1ef';
+                  readonly prefix: 'Conversation_ownerId_idx';
+                  readonly columns: readonly ['ownerId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Conversation_ownerId_status_updatedAt_idx_bfe8e990';
+                  readonly prefix: 'Conversation_ownerId_status_updatedAt_idx';
+                  readonly columns: readonly ['ownerId', 'status', 'updatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Conversation_ownerId_updatedAt_idx_f0929af1';
+                  readonly prefix: 'Conversation_ownerId_updatedAt_idx';
+                  readonly columns: readonly ['ownerId', 'updatedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Conversation';
+                    readonly columns: readonly ['ownerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ConversationMessage: {
+              columns: {
+                readonly attachments: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/json@1', readonly []>;
+                  };
+                  readonly many: false;
+                };
+                readonly contentCiphertext: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly conversationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly encryptionKeyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly metadata: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/json@1', {}>;
+                  };
+                  readonly many: false;
+                };
+                readonly role: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sequence: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['conversationId', 'sequence'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ConversationMessage_conversationId_createdAt_idx_44d4ac61';
+                  readonly prefix: 'ConversationMessage_conversationId_createdAt_idx';
+                  readonly columns: readonly ['conversationId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ConversationMessage_conversationId_idx_669215a6';
+                  readonly prefix: 'ConversationMessage_conversationId_idx';
+                  readonly columns: readonly ['conversationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ConversationMessage';
+                    readonly columns: readonly ['conversationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Conversation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ConversationOutbox: {
+              columns: {
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly availableAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly commandId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly conversationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly eventType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly payload: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/json@1', {}>;
+                  };
+                  readonly many: false;
+                };
+                readonly processedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['conversationId', 'commandId', 'eventType'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'ConversationOutbox_conversationId_createdAt_idx_44d4ac61';
+                  readonly prefix: 'ConversationOutbox_conversationId_createdAt_idx';
+                  readonly columns: readonly ['conversationId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ConversationOutbox_conversationId_idx_669215a6';
+                  readonly prefix: 'ConversationOutbox_conversationId_idx';
+                  readonly columns: readonly ['conversationId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ConversationOutbox_status_availableAt_idx_98697328';
+                  readonly prefix: 'ConversationOutbox_status_availableAt_idx';
+                  readonly columns: readonly ['status', 'availableAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ConversationOutbox';
+                    readonly columns: readonly ['conversationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Conversation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly ConversationTurnReceipt: {
+              columns: {
+                readonly commandId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly conversationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly encryptionKeyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestFingerprint: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly responseCiphertext: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['conversationId', 'commandId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61';
+                  readonly prefix: 'ConversationTurnReceipt_conversationId_createdAt_idx';
+                  readonly columns: readonly ['conversationId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ConversationTurnReceipt_conversationId_idx_669215a6';
+                  readonly prefix: 'ConversationTurnReceipt_conversationId_idx';
+                  readonly columns: readonly ['conversationId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ConversationTurnReceipt';
+                    readonly columns: readonly ['conversationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Conversation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DiscoveryAnswer: {
+              columns: {
+                readonly actorId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly encryptionKeyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly questionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly recordedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly respondentId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly revision: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly sessionId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceType: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'UNKNOWN'>;
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly subjectId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly supersedesId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly validity: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'CURRENT'>;
+                  };
+                  readonly many: false;
+                };
+                readonly valueCiphertext: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DiscoveryAnswer_actorId_idx_a58f6b4b';
+                  readonly prefix: 'DiscoveryAnswer_actorId_idx';
+                  readonly columns: readonly ['actorId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryAnswer_respondentId_idx_fb43deb0';
+                  readonly prefix: 'DiscoveryAnswer_respondentId_idx';
+                  readonly columns: readonly ['respondentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryAnswer_respondentId_recordedAt_idx_600df29f';
+                  readonly prefix: 'DiscoveryAnswer_respondentId_recordedAt_idx';
+                  readonly columns: readonly ['respondentId', 'recordedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryAnswer_sessionId_idx_29f415d4';
+                  readonly prefix: 'DiscoveryAnswer_sessionId_idx';
+                  readonly columns: readonly ['sessionId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb';
+                  readonly prefix: 'DiscoveryAnswer_sessionId_questionId_validity_idx';
+                  readonly columns: readonly ['sessionId', 'questionId', 'validity'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryAnswer_subjectId_idx_84df2a1d';
+                  readonly prefix: 'DiscoveryAnswer_subjectId_idx';
+                  readonly columns: readonly ['subjectId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd';
+                  readonly prefix: 'DiscoveryAnswer_subjectId_recordedAt_idx';
+                  readonly columns: readonly ['subjectId', 'recordedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoveryAnswer_supersedesId_idx_f09844c5';
+                  readonly prefix: 'DiscoveryAnswer_supersedesId_idx';
+                  readonly columns: readonly ['supersedesId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoveryAnswer';
+                    readonly columns: readonly ['actorId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoveryAnswer';
+                    readonly columns: readonly ['respondentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoveryAnswer';
+                    readonly columns: readonly ['sessionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoverySession';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoveryAnswer';
+                    readonly columns: readonly ['subjectId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoveryAnswer';
+                    readonly columns: readonly ['supersedesId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoveryAnswer';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DiscoverySession: {
+              columns: {
+                readonly clarificationCount: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly conversationId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly respondentId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly stage: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'S0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'ACTIVE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly subjectId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly summaryReview: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly version: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['conversationId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'DiscoverySession_respondentId_idx_fb43deb0';
+                  readonly prefix: 'DiscoverySession_respondentId_idx';
+                  readonly columns: readonly ['respondentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoverySession_respondentId_updatedAt_idx_6fa1516e';
+                  readonly prefix: 'DiscoverySession_respondentId_updatedAt_idx';
+                  readonly columns: readonly ['respondentId', 'updatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoverySession_status_updatedAt_idx_29f913bb';
+                  readonly prefix: 'DiscoverySession_status_updatedAt_idx';
+                  readonly columns: readonly ['status', 'updatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoverySession_subjectId_idx_84df2a1d';
+                  readonly prefix: 'DiscoverySession_subjectId_idx';
+                  readonly columns: readonly ['subjectId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DiscoverySession_subjectId_updatedAt_idx_bfaf71f7';
+                  readonly prefix: 'DiscoverySession_subjectId_updatedAt_idx';
+                  readonly columns: readonly ['subjectId', 'updatedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoverySession';
+                    readonly columns: readonly ['respondentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoverySession';
+                    readonly columns: readonly ['subjectId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'DiscoverySession';
+                    readonly columns: readonly ['conversationId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Conversation';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Invite: {
               columns: {
                 readonly createdAt: {
@@ -888,6 +2136,97 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly MemoryEvidence: {
+              columns: {
+                readonly conversationMessageId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly memoryItemId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly provenance: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sourceTimestamp: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'MemoryEvidence_conversationMessageId_idx_2454d0cc';
+                  readonly prefix: 'MemoryEvidence_conversationMessageId_idx';
+                  readonly columns: readonly ['conversationMessageId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf';
+                  readonly prefix: 'MemoryEvidence_memoryItemId_createdAt_idx';
+                  readonly columns: readonly ['memoryItemId', 'createdAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'MemoryEvidence_memoryItemId_idx_e7d0d8bb';
+                  readonly prefix: 'MemoryEvidence_memoryItemId_idx';
+                  readonly columns: readonly ['memoryItemId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MemoryEvidence';
+                    readonly columns: readonly ['conversationMessageId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ConversationMessage';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'MemoryEvidence';
+                    readonly columns: readonly ['memoryItemId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserMemoryItem';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
             };
             readonly OtpChallenge: {
               columns: {
@@ -1372,6 +2711,144 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly UserMemoryItem: {
+              columns: {
+                readonly category: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly confidence: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly confirmedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly encryptedContent: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly encryptionKeyVersion: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sensitivity: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'MEDIUM'>;
+                  };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'CANDIDATE'>;
+                  };
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'UserMemoryItem_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'UserMemoryItem_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'UserMemoryItem_userId_category_updatedAt_idx_82ff513e';
+                  readonly prefix: 'UserMemoryItem_userId_category_updatedAt_idx';
+                  readonly columns: readonly ['userId', 'category', 'updatedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'UserMemoryItem_userId_idx_a489d58a';
+                  readonly prefix: 'UserMemoryItem_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'UserMemoryItem_userId_status_updatedAt_idx_ed357f79';
+                  readonly prefix: 'UserMemoryItem_userId_status_updatedAt_idx';
+                  readonly columns: readonly ['userId', 'status', 'updatedAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'UserMemoryItem';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Wallet: {
               columns: {
                 readonly balance: {
@@ -1516,6 +2993,10 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly AiConsentDecision: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['GRANTED', 'REVOKED', 'DENIED'];
+            };
             readonly AssessmentStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['IN_PROGRESS', 'COMPLETED', 'ABANDONED'];
@@ -1524,6 +3005,55 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['BAND_7_10', 'BAND_11_14', 'BAND_15_18'];
             };
+            readonly ConversationMessageRole: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['USER', 'ASSISTANT'];
+            };
+            readonly ConversationOutboxStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'];
+            };
+            readonly ConversationStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'PAUSED', 'CLOSED'];
+            };
+            readonly DiscoveryAnswerStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'ANSWERED',
+                'SKIPPED',
+                'UNKNOWN',
+                'OMITTED',
+                'NEEDS_CLARIFICATION',
+              ];
+            };
+            readonly DiscoveryAnswerValidity: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['CURRENT', 'SUPERSEDED', 'REVIEW_REQUIRED'];
+            };
+            readonly DiscoveryDataSource: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'SELF_REPORTED',
+                'PROXY_REPORTED',
+                'OBSERVED',
+                'ASSESSED',
+                'AI_HYPOTHESIS',
+                'UNKNOWN',
+              ];
+            };
+            readonly DiscoveryStage: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8'];
+            };
+            readonly DiscoveryStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['ACTIVE', 'PAUSED', 'CANCELLED', 'COMPLETED'];
+            };
+            readonly DiscoverySummaryReview: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'CONFIRMED', 'REJECTED'];
+            };
             readonly InviteRole: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PARENT', 'SCHOOL'];
@@ -1531,6 +3061,20 @@ type ContractBase = Omit<
             readonly InviteStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED'];
+            };
+            readonly MemoryItemStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly [
+                'CANDIDATE',
+                'CONFIRMED',
+                'REJECTED',
+                'DELETED',
+                'EXPIRED',
+              ];
+            };
+            readonly MemorySensitivity: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['LOW', 'MEDIUM', 'HIGH', 'RESTRICTED'];
             };
             readonly ReportStatus: {
               readonly kind: 'valueSet';
@@ -1555,6 +3099,10 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly AiConsentEvent: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'AiConsentEvent';
+    };
     readonly Assessment: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Assessment';
@@ -1563,8 +3111,36 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ChildProfile';
     };
+    readonly Conversation: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Conversation';
+    };
+    readonly ConversationMessage: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ConversationMessage';
+    };
+    readonly ConversationOutbox: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ConversationOutbox';
+    };
+    readonly ConversationTurnReceipt: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ConversationTurnReceipt';
+    };
+    readonly DiscoveryAnswer: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DiscoveryAnswer';
+    };
+    readonly DiscoverySession: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DiscoverySession';
+    };
     readonly Invite: { readonly namespace: 'public' & NamespaceId; readonly model: 'Invite' };
     readonly Job: { readonly namespace: 'public' & NamespaceId; readonly model: 'Job' };
+    readonly MemoryEvidence: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MemoryEvidence';
+    };
     readonly OtpChallenge: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'OtpChallenge';
@@ -1581,6 +3157,10 @@ type ContractBase = Omit<
       readonly model: 'Subscription';
     };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly UserMemoryItem: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'UserMemoryItem';
+    };
     readonly Wallet: { readonly namespace: 'public' & NamespaceId; readonly model: 'Wallet' };
     readonly WalletTransaction: {
       readonly namespace: 'public' & NamespaceId;
@@ -1591,6 +3171,86 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly AiConsentEvent: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly dataClass: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly decision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly policyVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly providerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly scope: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly source: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly task: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'AiConsentEvent';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly dataClass: { readonly column: 'dataClass' };
+                readonly decision: { readonly column: 'decision' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly policyVersion: { readonly column: 'policyVersion' };
+                readonly providerId: { readonly column: 'providerId' };
+                readonly scope: { readonly column: 'scope' };
+                readonly source: { readonly column: 'source' };
+                readonly task: { readonly column: 'task' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Assessment: {
             readonly fields: {
               readonly band: {
@@ -1758,6 +3418,665 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Conversation: {
+            readonly fields: {
+              readonly activeDiscoverySpecialistId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly archivedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly ownerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly specialistId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly discoverySession: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoverySession';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['conversationId'];
+                };
+              };
+              readonly messages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ConversationMessage';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['conversationId'];
+                };
+              };
+              readonly outboxEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ConversationOutbox';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['conversationId'];
+                };
+              };
+              readonly owner: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['ownerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly receipts: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ConversationTurnReceipt';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['conversationId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Conversation';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly activeDiscoverySpecialistId: {
+                  readonly column: 'activeDiscoverySpecialistId';
+                };
+                readonly archivedAt: { readonly column: 'archivedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly ownerId: { readonly column: 'ownerId' };
+                readonly specialistId: { readonly column: 'specialistId' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly ConversationMessage: {
+            readonly fields: {
+              readonly attachments: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly contentCiphertext: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly conversationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly encryptionKeyVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly metadata: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly role: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sequence: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly conversation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Conversation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['conversationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly memoryEvidence: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MemoryEvidence';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['conversationMessageId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ConversationMessage';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attachments: { readonly column: 'attachments' };
+                readonly contentCiphertext: { readonly column: 'contentCiphertext' };
+                readonly conversationId: { readonly column: 'conversationId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly metadata: { readonly column: 'metadata' };
+                readonly role: { readonly column: 'role' };
+                readonly sequence: { readonly column: 'sequence' };
+              };
+            };
+          };
+          readonly ConversationOutbox: {
+            readonly fields: {
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly availableAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly commandId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly conversationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly eventType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly payload: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly processedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly conversation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Conversation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['conversationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ConversationOutbox';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly attempts: { readonly column: 'attempts' };
+                readonly availableAt: { readonly column: 'availableAt' };
+                readonly commandId: { readonly column: 'commandId' };
+                readonly conversationId: { readonly column: 'conversationId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly eventType: { readonly column: 'eventType' };
+                readonly id: { readonly column: 'id' };
+                readonly payload: { readonly column: 'payload' };
+                readonly processedAt: { readonly column: 'processedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ConversationTurnReceipt: {
+            readonly fields: {
+              readonly commandId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly conversationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly encryptionKeyVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestFingerprint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly responseCiphertext: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly conversation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Conversation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['conversationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ConversationTurnReceipt';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly commandId: { readonly column: 'commandId' };
+                readonly conversationId: { readonly column: 'conversationId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
+                readonly id: { readonly column: 'id' };
+                readonly requestFingerprint: { readonly column: 'requestFingerprint' };
+                readonly responseCiphertext: { readonly column: 'responseCiphertext' };
+              };
+            };
+          };
+          readonly DiscoveryAnswer: {
+            readonly fields: {
+              readonly actorId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly encryptionKeyVersion: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly questionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly recordedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly respondentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly revision: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sessionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly subjectId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly supersedesId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly validity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly valueCiphertext: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly actor: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['actorId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly respondent: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['respondentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly session: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoverySession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['sessionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly subject: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['subjectId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly supersededBy: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoveryAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['supersedesId'];
+                };
+              };
+              readonly supersedes: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoveryAnswer';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['supersedesId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DiscoveryAnswer';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly actorId: { readonly column: 'actorId' };
+                readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
+                readonly id: { readonly column: 'id' };
+                readonly questionId: { readonly column: 'questionId' };
+                readonly recordedAt: { readonly column: 'recordedAt' };
+                readonly respondentId: { readonly column: 'respondentId' };
+                readonly revision: { readonly column: 'revision' };
+                readonly sessionId: { readonly column: 'sessionId' };
+                readonly sourceType: { readonly column: 'sourceType' };
+                readonly status: { readonly column: 'status' };
+                readonly subjectId: { readonly column: 'subjectId' };
+                readonly supersedesId: { readonly column: 'supersedesId' };
+                readonly validity: { readonly column: 'validity' };
+                readonly valueCiphertext: { readonly column: 'valueCiphertext' };
+              };
+            };
+          };
+          readonly DiscoverySession: {
+            readonly fields: {
+              readonly clarificationCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly conversationId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly respondentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly stage: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly subjectId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly summaryReview: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly version: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly answers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoveryAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['sessionId'];
+                };
+              };
+              readonly conversation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Conversation';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['conversationId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly respondent: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['respondentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly subject: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['subjectId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DiscoverySession';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly clarificationCount: { readonly column: 'clarificationCount' };
+                readonly completedAt: { readonly column: 'completedAt' };
+                readonly conversationId: { readonly column: 'conversationId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly respondentId: { readonly column: 'respondentId' };
+                readonly stage: { readonly column: 'stage' };
+                readonly status: { readonly column: 'status' };
+                readonly subjectId: { readonly column: 'subjectId' };
+                readonly summaryReview: { readonly column: 'summaryReview' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly version: { readonly column: 'version' };
+              };
+            };
+          };
           readonly Invite: {
             readonly fields: {
               readonly createdAt: {
@@ -1892,6 +4211,80 @@ type ContractBase = Omit<
                 readonly titleEn: { readonly column: 'titleEn' };
                 readonly titleFa: { readonly column: 'titleFa' };
                 readonly tools: { readonly column: 'tools' };
+              };
+            };
+          };
+          readonly MemoryEvidence: {
+            readonly fields: {
+              readonly conversationMessageId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly memoryItemId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly provenance: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sourceTimestamp: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly conversationMessage: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ConversationMessage';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['conversationMessageId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly memoryItem: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserMemoryItem';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['memoryItemId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'MemoryEvidence';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly conversationMessageId: { readonly column: 'conversationMessageId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly memoryItemId: { readonly column: 'memoryItemId' };
+                readonly provenance: { readonly column: 'provenance' };
+                readonly sourceTimestamp: { readonly column: 'sourceTimestamp' };
               };
             };
           };
@@ -2303,6 +4696,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly aiConsentEvents: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AiConsentEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly assessments: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2323,6 +4727,83 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['id'];
                   readonly targetFields: readonly ['parentId'];
+                };
+              };
+              readonly conversations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Conversation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
+              readonly discoveryActorAnswers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoveryAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['actorId'];
+                };
+              };
+              readonly discoveryRespondentAnswers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoveryAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['respondentId'];
+                };
+              };
+              readonly discoveryRespondentSessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoverySession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['respondentId'];
+                };
+              };
+              readonly discoverySubjectAnswers: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoveryAnswer';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['subjectId'];
+                };
+              };
+              readonly discoverySubjectSessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'DiscoverySession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['subjectId'];
+                };
+              };
+              readonly memoryItems: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'UserMemoryItem';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
                 };
               };
               readonly reports: {
@@ -2371,6 +4852,123 @@ type ContractBase = Omit<
                 readonly phone: { readonly column: 'phone' };
                 readonly role: { readonly column: 'role' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly UserMemoryItem: {
+            readonly fields: {
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly confidence: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly confirmedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly encryptedContent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly encryptionKeyVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly sensitivity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly evidence: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MemoryEvidence';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['memoryItemId'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'UserMemoryItem';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly category: { readonly column: 'category' };
+                readonly confidence: { readonly column: 'confidence' };
+                readonly confirmedAt: { readonly column: 'confirmedAt' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly encryptedContent: { readonly column: 'encryptedContent' };
+                readonly encryptionKeyVersion: { readonly column: 'encryptionKeyVersion' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly sensitivity: { readonly column: 'sensitivity' };
+                readonly status: { readonly column: 'status' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -2509,6 +5107,14 @@ type ContractBase = Omit<
           };
         };
         readonly enum: {
+          readonly AiConsentDecision: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'GRANTED'; readonly value: 'GRANTED' },
+              { readonly name: 'REVOKED'; readonly value: 'REVOKED' },
+              { readonly name: 'DENIED'; readonly value: 'DENIED' },
+            ];
+          };
           readonly AssessmentStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2525,6 +5131,90 @@ type ContractBase = Omit<
               { readonly name: 'BAND_15_18'; readonly value: 'BAND_15_18' },
             ];
           };
+          readonly ConversationMessageRole: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'USER'; readonly value: 'USER' },
+              { readonly name: 'ASSISTANT'; readonly value: 'ASSISTANT' },
+            ];
+          };
+          readonly ConversationOutboxStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'PROCESSING'; readonly value: 'PROCESSING' },
+              { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+              { readonly name: 'FAILED'; readonly value: 'FAILED' },
+            ];
+          };
+          readonly ConversationStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+              { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
+            ];
+          };
+          readonly DiscoveryAnswerStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ANSWERED'; readonly value: 'ANSWERED' },
+              { readonly name: 'SKIPPED'; readonly value: 'SKIPPED' },
+              { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+              { readonly name: 'OMITTED'; readonly value: 'OMITTED' },
+              { readonly name: 'NEEDS_CLARIFICATION'; readonly value: 'NEEDS_CLARIFICATION' },
+            ];
+          };
+          readonly DiscoveryAnswerValidity: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'CURRENT'; readonly value: 'CURRENT' },
+              { readonly name: 'SUPERSEDED'; readonly value: 'SUPERSEDED' },
+              { readonly name: 'REVIEW_REQUIRED'; readonly value: 'REVIEW_REQUIRED' },
+            ];
+          };
+          readonly DiscoveryDataSource: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'SELF_REPORTED'; readonly value: 'SELF_REPORTED' },
+              { readonly name: 'PROXY_REPORTED'; readonly value: 'PROXY_REPORTED' },
+              { readonly name: 'OBSERVED'; readonly value: 'OBSERVED' },
+              { readonly name: 'ASSESSED'; readonly value: 'ASSESSED' },
+              { readonly name: 'AI_HYPOTHESIS'; readonly value: 'AI_HYPOTHESIS' },
+              { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+            ];
+          };
+          readonly DiscoveryStage: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'S0'; readonly value: 'S0' },
+              { readonly name: 'S1'; readonly value: 'S1' },
+              { readonly name: 'S2'; readonly value: 'S2' },
+              { readonly name: 'S3'; readonly value: 'S3' },
+              { readonly name: 'S4'; readonly value: 'S4' },
+              { readonly name: 'S5'; readonly value: 'S5' },
+              { readonly name: 'S6'; readonly value: 'S6' },
+              { readonly name: 'S7'; readonly value: 'S7' },
+              { readonly name: 'S8'; readonly value: 'S8' },
+            ];
+          };
+          readonly DiscoveryStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+              { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+              { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+              { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+            ];
+          };
+          readonly DiscoverySummaryReview: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'CONFIRMED'; readonly value: 'CONFIRMED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            ];
+          };
           readonly InviteRole: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -2538,6 +5228,25 @@ type ContractBase = Omit<
               { readonly name: 'PENDING'; readonly value: 'PENDING' },
               { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
               { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            ];
+          };
+          readonly MemoryItemStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'CANDIDATE'; readonly value: 'CANDIDATE' },
+              { readonly name: 'CONFIRMED'; readonly value: 'CONFIRMED' },
+              { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+              { readonly name: 'DELETED'; readonly value: 'DELETED' },
+              { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
+            ];
+          };
+          readonly MemorySensitivity: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'LOW'; readonly value: 'LOW' },
+              { readonly name: 'MEDIUM'; readonly value: 'MEDIUM' },
+              { readonly name: 'HIGH'; readonly value: 'HIGH' },
+              { readonly name: 'RESTRICTED'; readonly value: 'RESTRICTED' },
             ];
           };
           readonly ReportStatus: {
@@ -2567,6 +5276,11 @@ type ContractBase = Omit<
           };
         };
         readonly enumMemberTypes?: {
+          readonly AiConsentDecision: readonly [
+            { readonly name: 'GRANTED'; readonly value: 'GRANTED' },
+            { readonly name: 'REVOKED'; readonly value: 'REVOKED' },
+            { readonly name: 'DENIED'; readonly value: 'DENIED' },
+          ];
           readonly AssessmentStatus: readonly [
             { readonly name: 'IN_PROGRESS'; readonly value: 'IN_PROGRESS' },
             { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
@@ -2577,6 +5291,63 @@ type ContractBase = Omit<
             { readonly name: 'BAND_11_14'; readonly value: 'BAND_11_14' },
             { readonly name: 'BAND_15_18'; readonly value: 'BAND_15_18' },
           ];
+          readonly ConversationMessageRole: readonly [
+            { readonly name: 'USER'; readonly value: 'USER' },
+            { readonly name: 'ASSISTANT'; readonly value: 'ASSISTANT' },
+          ];
+          readonly ConversationOutboxStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'PROCESSING'; readonly value: 'PROCESSING' },
+            { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+            { readonly name: 'FAILED'; readonly value: 'FAILED' },
+          ];
+          readonly ConversationStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+            { readonly name: 'CLOSED'; readonly value: 'CLOSED' },
+          ];
+          readonly DiscoveryAnswerStatus: readonly [
+            { readonly name: 'ANSWERED'; readonly value: 'ANSWERED' },
+            { readonly name: 'SKIPPED'; readonly value: 'SKIPPED' },
+            { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+            { readonly name: 'OMITTED'; readonly value: 'OMITTED' },
+            { readonly name: 'NEEDS_CLARIFICATION'; readonly value: 'NEEDS_CLARIFICATION' },
+          ];
+          readonly DiscoveryAnswerValidity: readonly [
+            { readonly name: 'CURRENT'; readonly value: 'CURRENT' },
+            { readonly name: 'SUPERSEDED'; readonly value: 'SUPERSEDED' },
+            { readonly name: 'REVIEW_REQUIRED'; readonly value: 'REVIEW_REQUIRED' },
+          ];
+          readonly DiscoveryDataSource: readonly [
+            { readonly name: 'SELF_REPORTED'; readonly value: 'SELF_REPORTED' },
+            { readonly name: 'PROXY_REPORTED'; readonly value: 'PROXY_REPORTED' },
+            { readonly name: 'OBSERVED'; readonly value: 'OBSERVED' },
+            { readonly name: 'ASSESSED'; readonly value: 'ASSESSED' },
+            { readonly name: 'AI_HYPOTHESIS'; readonly value: 'AI_HYPOTHESIS' },
+            { readonly name: 'UNKNOWN'; readonly value: 'UNKNOWN' },
+          ];
+          readonly DiscoveryStage: readonly [
+            { readonly name: 'S0'; readonly value: 'S0' },
+            { readonly name: 'S1'; readonly value: 'S1' },
+            { readonly name: 'S2'; readonly value: 'S2' },
+            { readonly name: 'S3'; readonly value: 'S3' },
+            { readonly name: 'S4'; readonly value: 'S4' },
+            { readonly name: 'S5'; readonly value: 'S5' },
+            { readonly name: 'S6'; readonly value: 'S6' },
+            { readonly name: 'S7'; readonly value: 'S7' },
+            { readonly name: 'S8'; readonly value: 'S8' },
+          ];
+          readonly DiscoveryStatus: readonly [
+            { readonly name: 'ACTIVE'; readonly value: 'ACTIVE' },
+            { readonly name: 'PAUSED'; readonly value: 'PAUSED' },
+            { readonly name: 'CANCELLED'; readonly value: 'CANCELLED' },
+            { readonly name: 'COMPLETED'; readonly value: 'COMPLETED' },
+          ];
+          readonly DiscoverySummaryReview: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'CONFIRMED'; readonly value: 'CONFIRMED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+          ];
           readonly InviteRole: readonly [
             { readonly name: 'PARENT'; readonly value: 'PARENT' },
             { readonly name: 'SCHOOL'; readonly value: 'SCHOOL' },
@@ -2585,6 +5356,19 @@ type ContractBase = Omit<
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
             { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
             { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+          ];
+          readonly MemoryItemStatus: readonly [
+            { readonly name: 'CANDIDATE'; readonly value: 'CANDIDATE' },
+            { readonly name: 'CONFIRMED'; readonly value: 'CONFIRMED' },
+            { readonly name: 'REJECTED'; readonly value: 'REJECTED' },
+            { readonly name: 'DELETED'; readonly value: 'DELETED' },
+            { readonly name: 'EXPIRED'; readonly value: 'EXPIRED' },
+          ];
+          readonly MemorySensitivity: readonly [
+            { readonly name: 'LOW'; readonly value: 'LOW' },
+            { readonly name: 'MEDIUM'; readonly value: 'MEDIUM' },
+            { readonly name: 'HIGH'; readonly value: 'HIGH' },
+            { readonly name: 'RESTRICTED'; readonly value: 'RESTRICTED' },
           ];
           readonly ReportStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
@@ -2636,6 +5420,14 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'AiConsentEvent';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Assessment';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -2652,6 +5444,105 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'Conversation';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Conversation';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ConversationMessage';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ConversationOutbox';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'ConversationOutbox';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'ConversationTurnReceipt';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DiscoveryAnswer';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'DiscoverySession';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'DiscoverySession';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'Invite';
             readonly field: 'id';
             readonly namespace: 'public';
@@ -2661,6 +5552,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'Job';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'MemoryEvidence';
             readonly field: 'id';
             readonly namespace: 'public';
           };
@@ -2751,6 +5650,31 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'User';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'cuid2'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'UserMemoryItem';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'UserMemoryItem';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

@@ -1,0 +1,3051 @@
+[
+  {
+    "id": "table.AiConsentEvent",
+    "label": "Create table \"AiConsentEvent\"",
+    "summary": "Creates table \"AiConsentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "AiConsentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AiConsentEvent\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AiConsentEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AiConsentEvent\"",
+        "sql": "CREATE TABLE \"public\".\"AiConsentEvent\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"dataClass\" text NOT NULL,\n  \"decision\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"locale\" text NOT NULL,\n  \"policyVersion\" text NOT NULL,\n  \"providerId\" text,\n  \"scope\" text NOT NULL,\n  \"source\" text NOT NULL,\n  \"task\" text NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"AiConsentEvent_decision_check_8be105eb\" CHECK (\"decision\" IN ('GRANTED', 'REVOKED', 'DENIED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AiConsentEvent\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AiConsentEvent\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Conversation",
+    "label": "Create table \"Conversation\"",
+    "summary": "Creates table \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Conversation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Conversation\"",
+        "sql": "CREATE TABLE \"public\".\"Conversation\" (\n  \"activeDiscoverySpecialistId\" text,\n  \"archivedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"locale\" text NOT NULL,\n  \"ownerId\" text NOT NULL,\n  \"specialistId\" text,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"Conversation_status_check_04b9773a\" CHECK (\"status\" IN ('ACTIVE', 'PAUSED', 'CLOSED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Conversation\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Conversation\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ConversationMessage",
+    "label": "Create table \"ConversationMessage\"",
+    "summary": "Creates table \"ConversationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ConversationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ConversationMessage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationMessage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ConversationMessage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ConversationMessage\"",
+        "sql": "CREATE TABLE \"public\".\"ConversationMessage\" (\n  \"attachments\" json DEFAULT '[]'::json NOT NULL,\n  \"contentCiphertext\" text NOT NULL,\n  \"conversationId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"deletedAt\" timestamptz(3),\n  \"encryptionKeyVersion\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"locale\" text NOT NULL,\n  \"metadata\" json DEFAULT '{}'::json NOT NULL,\n  \"role\" text NOT NULL,\n  \"sequence\" int4 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ConversationMessage_role_check_e8086ca8\" CHECK (\"role\" IN ('USER', 'ASSISTANT'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ConversationMessage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationMessage\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ConversationMessage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ConversationOutbox",
+    "label": "Create table \"ConversationOutbox\"",
+    "summary": "Creates table \"ConversationOutbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ConversationOutbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ConversationOutbox\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ConversationOutbox\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ConversationOutbox\"",
+        "sql": "CREATE TABLE \"public\".\"ConversationOutbox\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"availableAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"commandId\" text NOT NULL,\n  \"conversationId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"eventType\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"payload\" json DEFAULT '{}'::json NOT NULL,\n  \"processedAt\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"ConversationOutbox_status_check_48358bb5\" CHECK (\"status\" IN ('PENDING', 'PROCESSING', 'COMPLETED', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ConversationOutbox\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ConversationOutbox\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.ConversationTurnReceipt",
+    "label": "Create table \"ConversationTurnReceipt\"",
+    "summary": "Creates table \"ConversationTurnReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ConversationTurnReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ConversationTurnReceipt\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurnReceipt\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ConversationTurnReceipt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ConversationTurnReceipt\"",
+        "sql": "CREATE TABLE \"public\".\"ConversationTurnReceipt\" (\n  \"commandId\" text NOT NULL,\n  \"conversationId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"encryptionKeyVersion\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"requestFingerprint\" text NOT NULL,\n  \"responseCiphertext\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ConversationTurnReceipt\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurnReceipt\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ConversationTurnReceipt\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DiscoveryAnswer",
+    "label": "Create table \"DiscoveryAnswer\"",
+    "summary": "Creates table \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DiscoveryAnswer\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DiscoveryAnswer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DiscoveryAnswer\"",
+        "sql": "CREATE TABLE \"public\".\"DiscoveryAnswer\" (\n  \"actorId\" text NOT NULL,\n  \"encryptionKeyVersion\" text,\n  \"id\" text NOT NULL,\n  \"questionId\" text NOT NULL,\n  \"recordedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"respondentId\" text NOT NULL,\n  \"revision\" int4 DEFAULT 1 NOT NULL,\n  \"sessionId\" text NOT NULL,\n  \"sourceType\" text DEFAULT 'UNKNOWN' NOT NULL,\n  \"status\" text NOT NULL,\n  \"subjectId\" text NOT NULL,\n  \"supersedesId\" text,\n  \"validity\" text DEFAULT 'CURRENT' NOT NULL,\n  \"valueCiphertext\" text,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"DiscoveryAnswer_sourceType_check_5b68fccf\" CHECK (\"sourceType\" IN ('SELF_REPORTED', 'PROXY_REPORTED', 'OBSERVED', 'ASSESSED', 'AI_HYPOTHESIS', 'UNKNOWN')),\n  CONSTRAINT \"DiscoveryAnswer_status_check_12e796b9\" CHECK (\"status\" IN ('ANSWERED', 'SKIPPED', 'UNKNOWN', 'OMITTED', 'NEEDS_CLARIFICATION')),\n  CONSTRAINT \"DiscoveryAnswer_validity_check_6e594f26\" CHECK (\"validity\" IN ('CURRENT', 'SUPERSEDED', 'REVIEW_REQUIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DiscoveryAnswer\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DiscoveryAnswer\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.DiscoverySession",
+    "label": "Create table \"DiscoverySession\"",
+    "summary": "Creates table \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DiscoverySession\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DiscoverySession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DiscoverySession\"",
+        "sql": "CREATE TABLE \"public\".\"DiscoverySession\" (\n  \"clarificationCount\" int4 DEFAULT 0 NOT NULL,\n  \"completedAt\" timestamptz(3),\n  \"conversationId\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"respondentId\" text NOT NULL,\n  \"stage\" text DEFAULT 'S0' NOT NULL,\n  \"status\" text DEFAULT 'ACTIVE' NOT NULL,\n  \"subjectId\" text NOT NULL,\n  \"summaryReview\" text DEFAULT 'PENDING' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"version\" int4 DEFAULT 0 NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"DiscoverySession_stage_check_20dbd4ad\" CHECK (\"stage\" IN ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8')),\n  CONSTRAINT \"DiscoverySession_status_check_2c9872c2\" CHECK (\"status\" IN ('ACTIVE', 'PAUSED', 'CANCELLED', 'COMPLETED')),\n  CONSTRAINT \"DiscoverySession_summaryReview_check_75cf6d17\" CHECK (\"summaryReview\" IN ('PENDING', 'CONFIRMED', 'REJECTED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DiscoverySession\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DiscoverySession\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MemoryEvidence",
+    "label": "Create table \"MemoryEvidence\"",
+    "summary": "Creates table \"MemoryEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MemoryEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MemoryEvidence\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MemoryEvidence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MemoryEvidence\"",
+        "sql": "CREATE TABLE \"public\".\"MemoryEvidence\" (\n  \"conversationMessageId\" text,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"memoryItemId\" text NOT NULL,\n  \"provenance\" text NOT NULL,\n  \"sourceTimestamp\" timestamptz(3),\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MemoryEvidence\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MemoryEvidence\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.UserMemoryItem",
+    "label": "Create table \"UserMemoryItem\"",
+    "summary": "Creates table \"UserMemoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "UserMemoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"UserMemoryItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"UserMemoryItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"UserMemoryItem\"",
+        "sql": "CREATE TABLE \"public\".\"UserMemoryItem\" (\n  \"category\" text NOT NULL,\n  \"confidence\" float8,\n  \"confirmedAt\" timestamptz(3),\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"deletedAt\" timestamptz(3),\n  \"encryptedContent\" text NOT NULL,\n  \"encryptionKeyVersion\" text NOT NULL,\n  \"expiresAt\" timestamptz(3),\n  \"id\" text NOT NULL,\n  \"sensitivity\" text DEFAULT 'MEDIUM' NOT NULL,\n  \"status\" text DEFAULT 'CANDIDATE' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"userId\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"UserMemoryItem_sensitivity_check_a4e8093b\" CHECK (\"sensitivity\" IN ('LOW', 'MEDIUM', 'HIGH', 'RESTRICTED')),\n  CONSTRAINT \"UserMemoryItem_status_check_b110eee4\" CHECK (\"status\" IN ('CANDIDATE', 'CONFIRMED', 'REJECTED', 'DELETED', 'EXPIRED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"UserMemoryItem\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"UserMemoryItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.ConversationMessage.ConversationMessage_conversationId_sequence_key",
+    "label": "Add unique constraint on \"ConversationMessage\" (conversationId, sequence)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ConversationMessage_conversationId_sequence_key",
+        "table": "ConversationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ConversationMessage_conversationId_sequence_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationMessage_conversationId_sequence_key",
+          "public",
+          "\"public\".\"ConversationMessage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ConversationMessage_conversationId_sequence_key\" on \"ConversationMessage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ConversationMessage_conversationId_sequence_key\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationMessage\" ADD CONSTRAINT \"ConversationMessage_conversationId_sequence_key\" UNIQUE (\"conversationId\", \"sequence\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ConversationMessage_conversationId_sequence_key\" exists on (conversationId, sequence)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ConversationMessage_conversationId_sequence_key",
+          "public",
+          "\"public\".\"ConversationMessage\"",
+          "u",
+          "[\"conversationId\",\"sequence\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ConversationOutbox.ConversationOutbox_conversationId_commandId_eventType_key",
+    "label": "Add unique constraint on \"ConversationOutbox\" (conversationId, commandId, eventType)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ConversationOutbox_conversationId_commandId_eventType_key",
+        "table": "ConversationOutbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ConversationOutbox_conversationId_commandId_eventType_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationOutbox_conversationId_commandId_eventType_key",
+          "public",
+          "\"public\".\"ConversationOutbox\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ConversationOutbox_conversationId_commandId_eventType_key\" on \"ConversationOutbox\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ConversationOutbox_conversationId_commandId_eventType_key\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationOutbox\" ADD CONSTRAINT \"ConversationOutbox_conversationId_commandId_eventType_key\" UNIQUE (\"conversationId\", \"commandId\", \"eventType\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ConversationOutbox_conversationId_commandId_eventType_key\" exists on (conversationId, commandId, eventType)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ConversationOutbox_conversationId_commandId_eventType_key",
+          "public",
+          "\"public\".\"ConversationOutbox\"",
+          "u",
+          "[\"conversationId\",\"commandId\",\"eventType\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.ConversationTurnReceipt.ConversationTurnReceipt_conversationId_commandId_key",
+    "label": "Add unique constraint on \"ConversationTurnReceipt\" (conversationId, commandId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "ConversationTurnReceipt_conversationId_commandId_key",
+        "table": "ConversationTurnReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"ConversationTurnReceipt_conversationId_commandId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationTurnReceipt_conversationId_commandId_key",
+          "public",
+          "\"public\".\"ConversationTurnReceipt\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"ConversationTurnReceipt_conversationId_commandId_key\" on \"ConversationTurnReceipt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"ConversationTurnReceipt_conversationId_commandId_key\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationTurnReceipt\" ADD CONSTRAINT \"ConversationTurnReceipt_conversationId_commandId_key\" UNIQUE (\"conversationId\", \"commandId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"ConversationTurnReceipt_conversationId_commandId_key\" exists on (conversationId, commandId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "ConversationTurnReceipt_conversationId_commandId_key",
+          "public",
+          "\"public\".\"ConversationTurnReceipt\"",
+          "u",
+          "[\"conversationId\",\"commandId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.DiscoverySession.DiscoverySession_conversationId_key",
+    "label": "Add unique constraint on \"DiscoverySession\" (conversationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "DiscoverySession_conversationId_key",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"DiscoverySession_conversationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoverySession_conversationId_key",
+          "public",
+          "\"public\".\"DiscoverySession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"DiscoverySession_conversationId_key\" on \"DiscoverySession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"DiscoverySession_conversationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoverySession\" ADD CONSTRAINT \"DiscoverySession_conversationId_key\" UNIQUE (\"conversationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"DiscoverySession_conversationId_key\" exists on (conversationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "DiscoverySession_conversationId_key",
+          "public",
+          "\"public\".\"DiscoverySession\"",
+          "u",
+          "[\"conversationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiConsentEvent.AiConsentEvent_userId_createdAt_idx_f726f04a",
+    "label": "Create index \"AiConsentEvent_userId_createdAt_idx_f726f04a\" on \"AiConsentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiConsentEvent_userId_createdAt_idx_f726f04a",
+        "table": "AiConsentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiConsentEvent_userId_createdAt_idx_f726f04a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent_userId_createdAt_idx_f726f04a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiConsentEvent_userId_createdAt_idx_f726f04a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiConsentEvent_userId_createdAt_idx_f726f04a\"",
+        "sql": "CREATE INDEX \"AiConsentEvent_userId_createdAt_idx_f726f04a\" ON \"public\".\"AiConsentEvent\" (\"userId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiConsentEvent_userId_createdAt_idx_f726f04a\" exists on \"AiConsentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent_userId_createdAt_idx_f726f04a\"",
+          "i",
+          "I",
+          "\"public\".\"AiConsentEvent\"",
+          "btree",
+          "[\"userId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiConsentEvent.AiConsentEvent_userId_idx_a489d58a",
+    "label": "Create index \"AiConsentEvent_userId_idx_a489d58a\" on \"AiConsentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiConsentEvent_userId_idx_a489d58a",
+        "table": "AiConsentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiConsentEvent_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiConsentEvent_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiConsentEvent_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"AiConsentEvent_userId_idx_a489d58a\" ON \"public\".\"AiConsentEvent\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiConsentEvent_userId_idx_a489d58a\" exists on \"AiConsentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"AiConsentEvent\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.AiConsentEvent.AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a",
+    "label": "Create index \"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\" on \"AiConsentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a",
+        "table": "AiConsentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\"",
+        "sql": "CREATE INDEX \"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\" ON \"public\".\"AiConsentEvent\" (\"userId\", \"scope\", \"task\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\" exists on \"AiConsentEvent\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"AiConsentEvent_userId_scope_task_createdAt_idx_f50b746a\"",
+          "i",
+          "I",
+          "\"public\".\"AiConsentEvent\"",
+          "btree",
+          "[\"userId\",\"scope\",\"task\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Conversation.Conversation_ownerId_idx_e2d0c1ef",
+    "label": "Create index \"Conversation_ownerId_idx_e2d0c1ef\" on \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Conversation_ownerId_idx_e2d0c1ef",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Conversation_ownerId_idx_e2d0c1ef\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation_ownerId_idx_e2d0c1ef\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Conversation_ownerId_idx_e2d0c1ef\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Conversation_ownerId_idx_e2d0c1ef\"",
+        "sql": "CREATE INDEX \"Conversation_ownerId_idx_e2d0c1ef\" ON \"public\".\"Conversation\" (\"ownerId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Conversation_ownerId_idx_e2d0c1ef\" exists on \"Conversation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation_ownerId_idx_e2d0c1ef\"",
+          "i",
+          "I",
+          "\"public\".\"Conversation\"",
+          "btree",
+          "[\"ownerId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Conversation.Conversation_ownerId_status_updatedAt_idx_bfe8e990",
+    "label": "Create index \"Conversation_ownerId_status_updatedAt_idx_bfe8e990\" on \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Conversation_ownerId_status_updatedAt_idx_bfe8e990",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Conversation_ownerId_status_updatedAt_idx_bfe8e990\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation_ownerId_status_updatedAt_idx_bfe8e990\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Conversation_ownerId_status_updatedAt_idx_bfe8e990\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Conversation_ownerId_status_updatedAt_idx_bfe8e990\"",
+        "sql": "CREATE INDEX \"Conversation_ownerId_status_updatedAt_idx_bfe8e990\" ON \"public\".\"Conversation\" (\"ownerId\", \"status\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Conversation_ownerId_status_updatedAt_idx_bfe8e990\" exists on \"Conversation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation_ownerId_status_updatedAt_idx_bfe8e990\"",
+          "i",
+          "I",
+          "\"public\".\"Conversation\"",
+          "btree",
+          "[\"ownerId\",\"status\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Conversation.Conversation_ownerId_updatedAt_idx_f0929af1",
+    "label": "Create index \"Conversation_ownerId_updatedAt_idx_f0929af1\" on \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Conversation_ownerId_updatedAt_idx_f0929af1",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Conversation_ownerId_updatedAt_idx_f0929af1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation_ownerId_updatedAt_idx_f0929af1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Conversation_ownerId_updatedAt_idx_f0929af1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Conversation_ownerId_updatedAt_idx_f0929af1\"",
+        "sql": "CREATE INDEX \"Conversation_ownerId_updatedAt_idx_f0929af1\" ON \"public\".\"Conversation\" (\"ownerId\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Conversation_ownerId_updatedAt_idx_f0929af1\" exists on \"Conversation\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Conversation_ownerId_updatedAt_idx_f0929af1\"",
+          "i",
+          "I",
+          "\"public\".\"Conversation\"",
+          "btree",
+          "[\"ownerId\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationMessage.ConversationMessage_conversationId_createdAt_idx_44d4ac61",
+    "label": "Create index \"ConversationMessage_conversationId_createdAt_idx_44d4ac61\" on \"ConversationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationMessage_conversationId_createdAt_idx_44d4ac61",
+        "table": "ConversationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationMessage_conversationId_createdAt_idx_44d4ac61\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationMessage_conversationId_createdAt_idx_44d4ac61\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationMessage_conversationId_createdAt_idx_44d4ac61\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationMessage_conversationId_createdAt_idx_44d4ac61\"",
+        "sql": "CREATE INDEX \"ConversationMessage_conversationId_createdAt_idx_44d4ac61\" ON \"public\".\"ConversationMessage\" (\"conversationId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationMessage_conversationId_createdAt_idx_44d4ac61\" exists on \"ConversationMessage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationMessage_conversationId_createdAt_idx_44d4ac61\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationMessage\"",
+          "btree",
+          "[\"conversationId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationMessage.ConversationMessage_conversationId_idx_669215a6",
+    "label": "Create index \"ConversationMessage_conversationId_idx_669215a6\" on \"ConversationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationMessage_conversationId_idx_669215a6",
+        "table": "ConversationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationMessage_conversationId_idx_669215a6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationMessage_conversationId_idx_669215a6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationMessage_conversationId_idx_669215a6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationMessage_conversationId_idx_669215a6\"",
+        "sql": "CREATE INDEX \"ConversationMessage_conversationId_idx_669215a6\" ON \"public\".\"ConversationMessage\" (\"conversationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationMessage_conversationId_idx_669215a6\" exists on \"ConversationMessage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationMessage_conversationId_idx_669215a6\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationMessage\"",
+          "btree",
+          "[\"conversationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationOutbox.ConversationOutbox_conversationId_createdAt_idx_44d4ac61",
+    "label": "Create index \"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\" on \"ConversationOutbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationOutbox_conversationId_createdAt_idx_44d4ac61",
+        "table": "ConversationOutbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\"",
+        "sql": "CREATE INDEX \"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\" ON \"public\".\"ConversationOutbox\" (\"conversationId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\" exists on \"ConversationOutbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox_conversationId_createdAt_idx_44d4ac61\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationOutbox\"",
+          "btree",
+          "[\"conversationId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationOutbox.ConversationOutbox_conversationId_idx_669215a6",
+    "label": "Create index \"ConversationOutbox_conversationId_idx_669215a6\" on \"ConversationOutbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationOutbox_conversationId_idx_669215a6",
+        "table": "ConversationOutbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationOutbox_conversationId_idx_669215a6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox_conversationId_idx_669215a6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationOutbox_conversationId_idx_669215a6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationOutbox_conversationId_idx_669215a6\"",
+        "sql": "CREATE INDEX \"ConversationOutbox_conversationId_idx_669215a6\" ON \"public\".\"ConversationOutbox\" (\"conversationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationOutbox_conversationId_idx_669215a6\" exists on \"ConversationOutbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox_conversationId_idx_669215a6\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationOutbox\"",
+          "btree",
+          "[\"conversationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationOutbox.ConversationOutbox_status_availableAt_idx_98697328",
+    "label": "Create index \"ConversationOutbox_status_availableAt_idx_98697328\" on \"ConversationOutbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationOutbox_status_availableAt_idx_98697328",
+        "table": "ConversationOutbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationOutbox_status_availableAt_idx_98697328\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox_status_availableAt_idx_98697328\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationOutbox_status_availableAt_idx_98697328\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationOutbox_status_availableAt_idx_98697328\"",
+        "sql": "CREATE INDEX \"ConversationOutbox_status_availableAt_idx_98697328\" ON \"public\".\"ConversationOutbox\" (\"status\", \"availableAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationOutbox_status_availableAt_idx_98697328\" exists on \"ConversationOutbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationOutbox_status_availableAt_idx_98697328\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationOutbox\"",
+          "btree",
+          "[\"status\",\"availableAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationTurnReceipt.ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61",
+    "label": "Create index \"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\" on \"ConversationTurnReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61",
+        "table": "ConversationTurnReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\"",
+        "sql": "CREATE INDEX \"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\" ON \"public\".\"ConversationTurnReceipt\" (\"conversationId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\" exists on \"ConversationTurnReceipt\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurnReceipt_conversationId_createdAt_idx_44d4ac61\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationTurnReceipt\"",
+          "btree",
+          "[\"conversationId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.ConversationTurnReceipt.ConversationTurnReceipt_conversationId_idx_669215a6",
+    "label": "Create index \"ConversationTurnReceipt_conversationId_idx_669215a6\" on \"ConversationTurnReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "ConversationTurnReceipt_conversationId_idx_669215a6",
+        "table": "ConversationTurnReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ConversationTurnReceipt_conversationId_idx_669215a6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurnReceipt_conversationId_idx_669215a6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ConversationTurnReceipt_conversationId_idx_669215a6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ConversationTurnReceipt_conversationId_idx_669215a6\"",
+        "sql": "CREATE INDEX \"ConversationTurnReceipt_conversationId_idx_669215a6\" ON \"public\".\"ConversationTurnReceipt\" (\"conversationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ConversationTurnReceipt_conversationId_idx_669215a6\" exists on \"ConversationTurnReceipt\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"ConversationTurnReceipt_conversationId_idx_669215a6\"",
+          "i",
+          "I",
+          "\"public\".\"ConversationTurnReceipt\"",
+          "btree",
+          "[\"conversationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_actorId_idx_a58f6b4b",
+    "label": "Create index \"DiscoveryAnswer_actorId_idx_a58f6b4b\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_actorId_idx_a58f6b4b",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_actorId_idx_a58f6b4b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_actorId_idx_a58f6b4b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_actorId_idx_a58f6b4b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_actorId_idx_a58f6b4b\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_actorId_idx_a58f6b4b\" ON \"public\".\"DiscoveryAnswer\" (\"actorId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_actorId_idx_a58f6b4b\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_actorId_idx_a58f6b4b\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"actorId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_respondentId_idx_fb43deb0",
+    "label": "Create index \"DiscoveryAnswer_respondentId_idx_fb43deb0\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_respondentId_idx_fb43deb0",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_respondentId_idx_fb43deb0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_respondentId_idx_fb43deb0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_respondentId_idx_fb43deb0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_respondentId_idx_fb43deb0\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_respondentId_idx_fb43deb0\" ON \"public\".\"DiscoveryAnswer\" (\"respondentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_respondentId_idx_fb43deb0\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_respondentId_idx_fb43deb0\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"respondentId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_respondentId_recordedAt_idx_600df29f",
+    "label": "Create index \"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_respondentId_recordedAt_idx_600df29f",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\" ON \"public\".\"DiscoveryAnswer\" (\"respondentId\", \"recordedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_respondentId_recordedAt_idx_600df29f\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"respondentId\",\"recordedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_sessionId_idx_29f415d4",
+    "label": "Create index \"DiscoveryAnswer_sessionId_idx_29f415d4\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_sessionId_idx_29f415d4",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_sessionId_idx_29f415d4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_sessionId_idx_29f415d4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_sessionId_idx_29f415d4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_sessionId_idx_29f415d4\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_sessionId_idx_29f415d4\" ON \"public\".\"DiscoveryAnswer\" (\"sessionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_sessionId_idx_29f415d4\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_sessionId_idx_29f415d4\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"sessionId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb",
+    "label": "Create index \"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\" ON \"public\".\"DiscoveryAnswer\" (\"sessionId\", \"questionId\", \"validity\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_sessionId_questionId_validity_idx_b946b4fb\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"sessionId\",\"questionId\",\"validity\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_subjectId_idx_84df2a1d",
+    "label": "Create index \"DiscoveryAnswer_subjectId_idx_84df2a1d\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_subjectId_idx_84df2a1d",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_subjectId_idx_84df2a1d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_subjectId_idx_84df2a1d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_subjectId_idx_84df2a1d\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_subjectId_idx_84df2a1d\" ON \"public\".\"DiscoveryAnswer\" (\"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_subjectId_idx_84df2a1d\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_subjectId_idx_84df2a1d\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"subjectId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd",
+    "label": "Create index \"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\" ON \"public\".\"DiscoveryAnswer\" (\"subjectId\", \"recordedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_subjectId_recordedAt_idx_b5176ecd\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"subjectId\",\"recordedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoveryAnswer.DiscoveryAnswer_supersedesId_idx_f09844c5",
+    "label": "Create index \"DiscoveryAnswer_supersedesId_idx_f09844c5\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoveryAnswer_supersedesId_idx_f09844c5",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoveryAnswer_supersedesId_idx_f09844c5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_supersedesId_idx_f09844c5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoveryAnswer_supersedesId_idx_f09844c5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoveryAnswer_supersedesId_idx_f09844c5\"",
+        "sql": "CREATE INDEX \"DiscoveryAnswer_supersedesId_idx_f09844c5\" ON \"public\".\"DiscoveryAnswer\" (\"supersedesId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoveryAnswer_supersedesId_idx_f09844c5\" exists on \"DiscoveryAnswer\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoveryAnswer_supersedesId_idx_f09844c5\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoveryAnswer\"",
+          "btree",
+          "[\"supersedesId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoverySession.DiscoverySession_respondentId_idx_fb43deb0",
+    "label": "Create index \"DiscoverySession_respondentId_idx_fb43deb0\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoverySession_respondentId_idx_fb43deb0",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoverySession_respondentId_idx_fb43deb0\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_respondentId_idx_fb43deb0\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoverySession_respondentId_idx_fb43deb0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoverySession_respondentId_idx_fb43deb0\"",
+        "sql": "CREATE INDEX \"DiscoverySession_respondentId_idx_fb43deb0\" ON \"public\".\"DiscoverySession\" (\"respondentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoverySession_respondentId_idx_fb43deb0\" exists on \"DiscoverySession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_respondentId_idx_fb43deb0\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoverySession\"",
+          "btree",
+          "[\"respondentId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoverySession.DiscoverySession_respondentId_updatedAt_idx_6fa1516e",
+    "label": "Create index \"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoverySession_respondentId_updatedAt_idx_6fa1516e",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\"",
+        "sql": "CREATE INDEX \"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\" ON \"public\".\"DiscoverySession\" (\"respondentId\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\" exists on \"DiscoverySession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_respondentId_updatedAt_idx_6fa1516e\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoverySession\"",
+          "btree",
+          "[\"respondentId\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoverySession.DiscoverySession_status_updatedAt_idx_29f913bb",
+    "label": "Create index \"DiscoverySession_status_updatedAt_idx_29f913bb\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoverySession_status_updatedAt_idx_29f913bb",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoverySession_status_updatedAt_idx_29f913bb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_status_updatedAt_idx_29f913bb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoverySession_status_updatedAt_idx_29f913bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoverySession_status_updatedAt_idx_29f913bb\"",
+        "sql": "CREATE INDEX \"DiscoverySession_status_updatedAt_idx_29f913bb\" ON \"public\".\"DiscoverySession\" (\"status\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoverySession_status_updatedAt_idx_29f913bb\" exists on \"DiscoverySession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_status_updatedAt_idx_29f913bb\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoverySession\"",
+          "btree",
+          "[\"status\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoverySession.DiscoverySession_subjectId_idx_84df2a1d",
+    "label": "Create index \"DiscoverySession_subjectId_idx_84df2a1d\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoverySession_subjectId_idx_84df2a1d",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoverySession_subjectId_idx_84df2a1d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_subjectId_idx_84df2a1d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoverySession_subjectId_idx_84df2a1d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoverySession_subjectId_idx_84df2a1d\"",
+        "sql": "CREATE INDEX \"DiscoverySession_subjectId_idx_84df2a1d\" ON \"public\".\"DiscoverySession\" (\"subjectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoverySession_subjectId_idx_84df2a1d\" exists on \"DiscoverySession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_subjectId_idx_84df2a1d\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoverySession\"",
+          "btree",
+          "[\"subjectId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.DiscoverySession.DiscoverySession_subjectId_updatedAt_idx_bfaf71f7",
+    "label": "Create index \"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "DiscoverySession_subjectId_updatedAt_idx_bfaf71f7",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\"",
+        "sql": "CREATE INDEX \"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\" ON \"public\".\"DiscoverySession\" (\"subjectId\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\" exists on \"DiscoverySession\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"DiscoverySession_subjectId_updatedAt_idx_bfaf71f7\"",
+          "i",
+          "I",
+          "\"public\".\"DiscoverySession\"",
+          "btree",
+          "[\"subjectId\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MemoryEvidence.MemoryEvidence_conversationMessageId_idx_2454d0cc",
+    "label": "Create index \"MemoryEvidence_conversationMessageId_idx_2454d0cc\" on \"MemoryEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MemoryEvidence_conversationMessageId_idx_2454d0cc",
+        "table": "MemoryEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MemoryEvidence_conversationMessageId_idx_2454d0cc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence_conversationMessageId_idx_2454d0cc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MemoryEvidence_conversationMessageId_idx_2454d0cc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MemoryEvidence_conversationMessageId_idx_2454d0cc\"",
+        "sql": "CREATE INDEX \"MemoryEvidence_conversationMessageId_idx_2454d0cc\" ON \"public\".\"MemoryEvidence\" (\"conversationMessageId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MemoryEvidence_conversationMessageId_idx_2454d0cc\" exists on \"MemoryEvidence\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence_conversationMessageId_idx_2454d0cc\"",
+          "i",
+          "I",
+          "\"public\".\"MemoryEvidence\"",
+          "btree",
+          "[\"conversationMessageId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MemoryEvidence.MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf",
+    "label": "Create index \"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\" on \"MemoryEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf",
+        "table": "MemoryEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\"",
+        "sql": "CREATE INDEX \"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\" ON \"public\".\"MemoryEvidence\" (\"memoryItemId\", \"createdAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\" exists on \"MemoryEvidence\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence_memoryItemId_createdAt_idx_b0118bcf\"",
+          "i",
+          "I",
+          "\"public\".\"MemoryEvidence\"",
+          "btree",
+          "[\"memoryItemId\",\"createdAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MemoryEvidence.MemoryEvidence_memoryItemId_idx_e7d0d8bb",
+    "label": "Create index \"MemoryEvidence_memoryItemId_idx_e7d0d8bb\" on \"MemoryEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MemoryEvidence_memoryItemId_idx_e7d0d8bb",
+        "table": "MemoryEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MemoryEvidence_memoryItemId_idx_e7d0d8bb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence_memoryItemId_idx_e7d0d8bb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MemoryEvidence_memoryItemId_idx_e7d0d8bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MemoryEvidence_memoryItemId_idx_e7d0d8bb\"",
+        "sql": "CREATE INDEX \"MemoryEvidence_memoryItemId_idx_e7d0d8bb\" ON \"public\".\"MemoryEvidence\" (\"memoryItemId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MemoryEvidence_memoryItemId_idx_e7d0d8bb\" exists on \"MemoryEvidence\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MemoryEvidence_memoryItemId_idx_e7d0d8bb\"",
+          "i",
+          "I",
+          "\"public\".\"MemoryEvidence\"",
+          "btree",
+          "[\"memoryItemId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserMemoryItem.UserMemoryItem_expiresAt_idx_6b6b8c10",
+    "label": "Create index \"UserMemoryItem_expiresAt_idx_6b6b8c10\" on \"UserMemoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserMemoryItem_expiresAt_idx_6b6b8c10",
+        "table": "UserMemoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserMemoryItem_expiresAt_idx_6b6b8c10\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_expiresAt_idx_6b6b8c10\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserMemoryItem_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserMemoryItem_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"UserMemoryItem_expiresAt_idx_6b6b8c10\" ON \"public\".\"UserMemoryItem\" (\"expiresAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserMemoryItem_expiresAt_idx_6b6b8c10\" exists on \"UserMemoryItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_expiresAt_idx_6b6b8c10\"",
+          "i",
+          "I",
+          "\"public\".\"UserMemoryItem\"",
+          "btree",
+          "[\"expiresAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserMemoryItem.UserMemoryItem_userId_category_updatedAt_idx_82ff513e",
+    "label": "Create index \"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\" on \"UserMemoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserMemoryItem_userId_category_updatedAt_idx_82ff513e",
+        "table": "UserMemoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\"",
+        "sql": "CREATE INDEX \"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\" ON \"public\".\"UserMemoryItem\" (\"userId\", \"category\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\" exists on \"UserMemoryItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_userId_category_updatedAt_idx_82ff513e\"",
+          "i",
+          "I",
+          "\"public\".\"UserMemoryItem\"",
+          "btree",
+          "[\"userId\",\"category\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserMemoryItem.UserMemoryItem_userId_idx_a489d58a",
+    "label": "Create index \"UserMemoryItem_userId_idx_a489d58a\" on \"UserMemoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserMemoryItem_userId_idx_a489d58a",
+        "table": "UserMemoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserMemoryItem_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserMemoryItem_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserMemoryItem_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"UserMemoryItem_userId_idx_a489d58a\" ON \"public\".\"UserMemoryItem\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserMemoryItem_userId_idx_a489d58a\" exists on \"UserMemoryItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"UserMemoryItem\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.UserMemoryItem.UserMemoryItem_userId_status_updatedAt_idx_ed357f79",
+    "label": "Create index \"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\" on \"UserMemoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "UserMemoryItem_userId_status_updatedAt_idx_ed357f79",
+        "table": "UserMemoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\"",
+        "sql": "CREATE INDEX \"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\" ON \"public\".\"UserMemoryItem\" (\"userId\", \"status\", \"updatedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\" exists on \"UserMemoryItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"UserMemoryItem_userId_status_updatedAt_idx_ed357f79\"",
+          "i",
+          "I",
+          "\"public\".\"UserMemoryItem\"",
+          "btree",
+          "[\"userId\",\"status\",\"updatedAt\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AiConsentEvent.AiConsentEvent_userId_fkey",
+    "label": "Add foreign key \"AiConsentEvent_userId_fkey\" on \"AiConsentEvent\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AiConsentEvent_userId_fkey",
+        "table": "AiConsentEvent"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AiConsentEvent_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AiConsentEvent_userId_fkey",
+          "public",
+          "\"public\".\"AiConsentEvent\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AiConsentEvent_userId_fkey\" on \"AiConsentEvent\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AiConsentEvent_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AiConsentEvent\"\nADD CONSTRAINT \"AiConsentEvent_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AiConsentEvent_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AiConsentEvent_userId_fkey",
+          "public",
+          "\"public\".\"AiConsentEvent\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Conversation.Conversation_ownerId_fkey",
+    "label": "Add foreign key \"Conversation_ownerId_fkey\" on \"Conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Conversation_ownerId_fkey",
+        "table": "Conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Conversation_ownerId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Conversation_ownerId_fkey",
+          "public",
+          "\"public\".\"Conversation\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Conversation_ownerId_fkey\" on \"Conversation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Conversation_ownerId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Conversation\"\nADD CONSTRAINT \"Conversation_ownerId_fkey\"\nFOREIGN KEY (\"ownerId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Conversation_ownerId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Conversation_ownerId_fkey",
+          "public",
+          "\"public\".\"Conversation\"",
+          "f",
+          "[\"ownerId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ConversationMessage.ConversationMessage_conversationId_fkey",
+    "label": "Add foreign key \"ConversationMessage_conversationId_fkey\" on \"ConversationMessage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ConversationMessage_conversationId_fkey",
+        "table": "ConversationMessage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ConversationMessage_conversationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationMessage_conversationId_fkey",
+          "public",
+          "\"public\".\"ConversationMessage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ConversationMessage_conversationId_fkey\" on \"ConversationMessage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ConversationMessage_conversationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationMessage\"\nADD CONSTRAINT \"ConversationMessage_conversationId_fkey\"\nFOREIGN KEY (\"conversationId\")\nREFERENCES \"public\".\"Conversation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ConversationMessage_conversationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ConversationMessage_conversationId_fkey",
+          "public",
+          "\"public\".\"ConversationMessage\"",
+          "f",
+          "[\"conversationId\"]",
+          "\"public\".\"Conversation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ConversationOutbox.ConversationOutbox_conversationId_fkey",
+    "label": "Add foreign key \"ConversationOutbox_conversationId_fkey\" on \"ConversationOutbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ConversationOutbox_conversationId_fkey",
+        "table": "ConversationOutbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ConversationOutbox_conversationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationOutbox_conversationId_fkey",
+          "public",
+          "\"public\".\"ConversationOutbox\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ConversationOutbox_conversationId_fkey\" on \"ConversationOutbox\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ConversationOutbox_conversationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationOutbox\"\nADD CONSTRAINT \"ConversationOutbox_conversationId_fkey\"\nFOREIGN KEY (\"conversationId\")\nREFERENCES \"public\".\"Conversation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ConversationOutbox_conversationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ConversationOutbox_conversationId_fkey",
+          "public",
+          "\"public\".\"ConversationOutbox\"",
+          "f",
+          "[\"conversationId\"]",
+          "\"public\".\"Conversation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ConversationTurnReceipt.ConversationTurnReceipt_conversationId_fkey",
+    "label": "Add foreign key \"ConversationTurnReceipt_conversationId_fkey\" on \"ConversationTurnReceipt\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ConversationTurnReceipt_conversationId_fkey",
+        "table": "ConversationTurnReceipt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ConversationTurnReceipt_conversationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ConversationTurnReceipt_conversationId_fkey",
+          "public",
+          "\"public\".\"ConversationTurnReceipt\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ConversationTurnReceipt_conversationId_fkey\" on \"ConversationTurnReceipt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ConversationTurnReceipt_conversationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ConversationTurnReceipt\"\nADD CONSTRAINT \"ConversationTurnReceipt_conversationId_fkey\"\nFOREIGN KEY (\"conversationId\")\nREFERENCES \"public\".\"Conversation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ConversationTurnReceipt_conversationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ConversationTurnReceipt_conversationId_fkey",
+          "public",
+          "\"public\".\"ConversationTurnReceipt\"",
+          "f",
+          "[\"conversationId\"]",
+          "\"public\".\"Conversation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoveryAnswer.DiscoveryAnswer_actorId_fkey",
+    "label": "Add foreign key \"DiscoveryAnswer_actorId_fkey\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoveryAnswer_actorId_fkey",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoveryAnswer_actorId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_actorId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoveryAnswer_actorId_fkey\" on \"DiscoveryAnswer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoveryAnswer_actorId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoveryAnswer\"\nADD CONSTRAINT \"DiscoveryAnswer_actorId_fkey\"\nFOREIGN KEY (\"actorId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoveryAnswer_actorId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_actorId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\"",
+          "f",
+          "[\"actorId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoveryAnswer.DiscoveryAnswer_respondentId_fkey",
+    "label": "Add foreign key \"DiscoveryAnswer_respondentId_fkey\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoveryAnswer_respondentId_fkey",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoveryAnswer_respondentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_respondentId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoveryAnswer_respondentId_fkey\" on \"DiscoveryAnswer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoveryAnswer_respondentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoveryAnswer\"\nADD CONSTRAINT \"DiscoveryAnswer_respondentId_fkey\"\nFOREIGN KEY (\"respondentId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoveryAnswer_respondentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_respondentId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\"",
+          "f",
+          "[\"respondentId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoveryAnswer.DiscoveryAnswer_sessionId_fkey",
+    "label": "Add foreign key \"DiscoveryAnswer_sessionId_fkey\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoveryAnswer_sessionId_fkey",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoveryAnswer_sessionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_sessionId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoveryAnswer_sessionId_fkey\" on \"DiscoveryAnswer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoveryAnswer_sessionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoveryAnswer\"\nADD CONSTRAINT \"DiscoveryAnswer_sessionId_fkey\"\nFOREIGN KEY (\"sessionId\")\nREFERENCES \"public\".\"DiscoverySession\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoveryAnswer_sessionId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_sessionId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\"",
+          "f",
+          "[\"sessionId\"]",
+          "\"public\".\"DiscoverySession\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoveryAnswer.DiscoveryAnswer_subjectId_fkey",
+    "label": "Add foreign key \"DiscoveryAnswer_subjectId_fkey\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoveryAnswer_subjectId_fkey",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoveryAnswer_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_subjectId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoveryAnswer_subjectId_fkey\" on \"DiscoveryAnswer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoveryAnswer_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoveryAnswer\"\nADD CONSTRAINT \"DiscoveryAnswer_subjectId_fkey\"\nFOREIGN KEY (\"subjectId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoveryAnswer_subjectId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_subjectId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\"",
+          "f",
+          "[\"subjectId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoveryAnswer.DiscoveryAnswer_supersedesId_fkey",
+    "label": "Add foreign key \"DiscoveryAnswer_supersedesId_fkey\" on \"DiscoveryAnswer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoveryAnswer_supersedesId_fkey",
+        "table": "DiscoveryAnswer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoveryAnswer_supersedesId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_supersedesId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoveryAnswer_supersedesId_fkey\" on \"DiscoveryAnswer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoveryAnswer_supersedesId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoveryAnswer\"\nADD CONSTRAINT \"DiscoveryAnswer_supersedesId_fkey\"\nFOREIGN KEY (\"supersedesId\")\nREFERENCES \"public\".\"DiscoveryAnswer\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoveryAnswer_supersedesId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoveryAnswer_supersedesId_fkey",
+          "public",
+          "\"public\".\"DiscoveryAnswer\"",
+          "f",
+          "[\"supersedesId\"]",
+          "\"public\".\"DiscoveryAnswer\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoverySession.DiscoverySession_respondentId_fkey",
+    "label": "Add foreign key \"DiscoverySession_respondentId_fkey\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoverySession_respondentId_fkey",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoverySession_respondentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoverySession_respondentId_fkey",
+          "public",
+          "\"public\".\"DiscoverySession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoverySession_respondentId_fkey\" on \"DiscoverySession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoverySession_respondentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoverySession\"\nADD CONSTRAINT \"DiscoverySession_respondentId_fkey\"\nFOREIGN KEY (\"respondentId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoverySession_respondentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoverySession_respondentId_fkey",
+          "public",
+          "\"public\".\"DiscoverySession\"",
+          "f",
+          "[\"respondentId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoverySession.DiscoverySession_subjectId_fkey",
+    "label": "Add foreign key \"DiscoverySession_subjectId_fkey\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoverySession_subjectId_fkey",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoverySession_subjectId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoverySession_subjectId_fkey",
+          "public",
+          "\"public\".\"DiscoverySession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoverySession_subjectId_fkey\" on \"DiscoverySession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoverySession_subjectId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoverySession\"\nADD CONSTRAINT \"DiscoverySession_subjectId_fkey\"\nFOREIGN KEY (\"subjectId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoverySession_subjectId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoverySession_subjectId_fkey",
+          "public",
+          "\"public\".\"DiscoverySession\"",
+          "f",
+          "[\"subjectId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.DiscoverySession.DiscoverySession_conversationId_fkey",
+    "label": "Add foreign key \"DiscoverySession_conversationId_fkey\" on \"DiscoverySession\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "DiscoverySession_conversationId_fkey",
+        "table": "DiscoverySession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"DiscoverySession_conversationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "DiscoverySession_conversationId_fkey",
+          "public",
+          "\"public\".\"DiscoverySession\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"DiscoverySession_conversationId_fkey\" on \"DiscoverySession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"DiscoverySession_conversationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"DiscoverySession\"\nADD CONSTRAINT \"DiscoverySession_conversationId_fkey\"\nFOREIGN KEY (\"conversationId\")\nREFERENCES \"public\".\"Conversation\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"DiscoverySession_conversationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "DiscoverySession_conversationId_fkey",
+          "public",
+          "\"public\".\"DiscoverySession\"",
+          "f",
+          "[\"conversationId\"]",
+          "\"public\".\"Conversation\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MemoryEvidence.MemoryEvidence_conversationMessageId_fkey",
+    "label": "Add foreign key \"MemoryEvidence_conversationMessageId_fkey\" on \"MemoryEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MemoryEvidence_conversationMessageId_fkey",
+        "table": "MemoryEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MemoryEvidence_conversationMessageId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MemoryEvidence_conversationMessageId_fkey",
+          "public",
+          "\"public\".\"MemoryEvidence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MemoryEvidence_conversationMessageId_fkey\" on \"MemoryEvidence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MemoryEvidence_conversationMessageId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MemoryEvidence\"\nADD CONSTRAINT \"MemoryEvidence_conversationMessageId_fkey\"\nFOREIGN KEY (\"conversationMessageId\")\nREFERENCES \"public\".\"ConversationMessage\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MemoryEvidence_conversationMessageId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MemoryEvidence_conversationMessageId_fkey",
+          "public",
+          "\"public\".\"MemoryEvidence\"",
+          "f",
+          "[\"conversationMessageId\"]",
+          "\"public\".\"ConversationMessage\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MemoryEvidence.MemoryEvidence_memoryItemId_fkey",
+    "label": "Add foreign key \"MemoryEvidence_memoryItemId_fkey\" on \"MemoryEvidence\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MemoryEvidence_memoryItemId_fkey",
+        "table": "MemoryEvidence"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MemoryEvidence_memoryItemId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MemoryEvidence_memoryItemId_fkey",
+          "public",
+          "\"public\".\"MemoryEvidence\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MemoryEvidence_memoryItemId_fkey\" on \"MemoryEvidence\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MemoryEvidence_memoryItemId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MemoryEvidence\"\nADD CONSTRAINT \"MemoryEvidence_memoryItemId_fkey\"\nFOREIGN KEY (\"memoryItemId\")\nREFERENCES \"public\".\"UserMemoryItem\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MemoryEvidence_memoryItemId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MemoryEvidence_memoryItemId_fkey",
+          "public",
+          "\"public\".\"MemoryEvidence\"",
+          "f",
+          "[\"memoryItemId\"]",
+          "\"public\".\"UserMemoryItem\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.UserMemoryItem.UserMemoryItem_userId_fkey",
+    "label": "Add foreign key \"UserMemoryItem_userId_fkey\" on \"UserMemoryItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "UserMemoryItem_userId_fkey",
+        "table": "UserMemoryItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"UserMemoryItem_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "UserMemoryItem_userId_fkey",
+          "public",
+          "\"public\".\"UserMemoryItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"UserMemoryItem_userId_fkey\" on \"UserMemoryItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"UserMemoryItem_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"UserMemoryItem\"\nADD CONSTRAINT \"UserMemoryItem_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"UserMemoryItem_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "UserMemoryItem_userId_fkey",
+          "public",
+          "\"public\".\"UserMemoryItem\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]
