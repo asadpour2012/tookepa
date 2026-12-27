@@ -6,6 +6,8 @@ import { ConversationModule } from '../conversation/conversation.module.js';
 import { DiscoveryModule } from '../discovery/discovery.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AssistantController } from './assistant.controller.js';
+import { ExpertKnowledgeController } from '../knowledge/expert-knowledge.controller.js';
+import { ExpertKnowledgeService } from '../knowledge/expert-knowledge.service.js';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
 import { AssistantMediaStore } from './assistant-media.store.js';
 import { AssistantRoutingService } from './assistant-routing.service.js';
@@ -26,7 +28,7 @@ import { AssistantAttachmentProcessor } from './assistant-attachment.processor.j
     ConversationModule,
     DiscoveryModule,
   ],
-  controllers: [AssistantController],
+  controllers: [AssistantController, ExpertKnowledgeController],
   providers: [
     AssistantRoutingService,
     AssistantDialogueManager,
@@ -38,6 +40,7 @@ import { AssistantAttachmentProcessor } from './assistant-attachment.processor.j
     UserMemoryService,
     LoopbackAudioTranscriber,
     AssistantAttachmentProcessor,
+    ExpertKnowledgeService,
   ],
   exports: [AssistantRoutingService, AssistantMediaStore],
 })
