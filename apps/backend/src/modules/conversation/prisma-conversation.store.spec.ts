@@ -211,6 +211,88 @@ describe('PrismaConversationStore', () => {
       .rejects.toThrow('CONVERSATION_COMMAND_RESERVATION_LOST');
   });
 
+  it('claims committed events with a lease and acknowledges them with the same token', async () => {
+    process.env.CONVERSATION_ENCRYPTION_KEYS = JSON.stringify({
+      v1: Buffer.alloc(32, 5).toString('base64'),
+    });
+    process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
+    const { store, tables } = makeStore();
+    const reservation = await reserve(store);
+    const result = { conversationId: 'conversation-1', assistantMessage: 'reply' };
+    await store.savePreparedResult(
+      'conversation-1',
+      'command-1',
+      'owner-1',
+      'fingerprint-secret',
+      result,
+      reservation.token,
+    );
+    await store.commitTurn(aggregate, {
+      commandId: 'command-1',
+      fingerprint: 'fingerprint-secret',
+      result,
+    }, 0, reservation.token);
+
+    const claimed = await store.claimCommittedOutboxEvents(5, 60_000, 3);
+    expect(claimed).toHaveLength(1);
+    expect(claimed[0].eventType).toBe('conversation.turn.committed.v1');
+    expect(claimed[0].payload).toEqual({
+      conversationVersion: 1,
+      commandId: 'command-1',
+    });
+    const row = tables.ConversationOutbox.find((event) =>
+      event.eventType === 'conversation.turn.committed.v1',
+    )!;
+    expect(row.status).toBe('PROCESSING');
+    expect(row.payload.dispatchTokenHash).not.toBe(claimed[0].token);
+
+    await expect(store.completeCommittedOutboxEvent(claimed[0].id, 'wrong-token'))
+      .rejects.toThrow('CONVERSATION_OUTBOX_LEASE_LOST');
+    await store.completeCommittedOutboxEvent(claimed[0].id, claimed[0].token);
+    expect(row.status).toBe('COMPLETED');
+    expect(row.payload).not.toHaveProperty('dispatchTokenHash');
+  });
+
+  it('retries failed delivery with backoff and dead-letters after the attempt limit', async () => {
+    process.env.CONVERSATION_ENCRYPTION_KEYS = JSON.stringify({
+      v1: Buffer.alloc(32, 5).toString('base64'),
+    });
+    process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
+    const { store, tables } = makeStore();
+    const reservation = await reserve(store);
+    const result = { conversationId: 'conversation-1', assistantMessage: 'reply' };
+    await store.savePreparedResult(
+      'conversation-1',
+      'command-1',
+      'owner-1',
+      'fingerprint-secret',
+      result,
+      reservation.token,
+    );
+    await store.commitTurn(aggregate, {
+      commandId: 'command-1',
+      fingerprint: 'fingerprint-secret',
+      result,
+    }, 0, reservation.token);
+
+    const first = (await store.claimCommittedOutboxEvents(1, 60_000, 2))[0];
+    await expect(store.failCommittedOutboxEvent(first.id, first.token, 'QUEUE_UNAVAILABLE', 2))
+      .resolves.toBe('PENDING');
+    const row = tables.ConversationOutbox.find((event) =>
+      event.eventType === 'conversation.turn.committed.v1',
+    )!;
+    expect(row.status).toBe('PENDING');
+    expect(row.payload.lastErrorCode).toBe('QUEUE_UNAVAILABLE');
+    expect(await store.claimCommittedOutboxEvents(1, 60_000, 2)).toEqual([]);
+
+    row.availableAt = new Date(Date.now() - 1);
+    const second = (await store.claimCommittedOutboxEvents(1, 60_000, 2))[0];
+    await expect(store.failCommittedOutboxEvent(second.id, second.token, 'QUEUE_UNAVAILABLE', 2))
+      .resolves.toBe('FAILED');
+    expect(row.status).toBe('FAILED');
+    expect(row.payload.dispatchTokenHash).toBeUndefined();
+  });
+
   it('rejects a second worker while the command lease is active', async () => {
     const { store } = makeStore();
     await reserve(store);
