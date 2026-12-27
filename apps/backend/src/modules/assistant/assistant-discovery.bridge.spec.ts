@@ -196,6 +196,67 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage.length).toBeGreaterThan(30);
   });
 
+  it('recognizes a paraphrased process question with high-confidence local classification', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"PROCESS_QUESTION","confidence":0.99}',
+      model: 'local-test',
+    });
+
+    const result = await bridge.execute({
+      ...input,
+      message: 'این ارزیابی چه کمکی به من می‌کند؟',
+    }, baseTurn);
+
+    expect(localModel.generate).toHaveBeenCalledOnce();
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('پرسش‌ها کمک می‌کنند');
+  });
+
+  it('maps a natural local-model omission classification to OMITTED', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"OMITTED","confidence":0.99}',
+      model: 'local-test',
+    });
+
+    await bridge.execute({
+      ...input,
+      message: 'فعلاً دوست ندارم به این مورد جواب بدهم',
+    }, baseTurn);
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({ type: 'OMITTED' });
+  });
+
+  it('ignores low-confidence local intent and preserves the user text as an answer', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"SKIP","confidence":0.72}',
+      model: 'local-test',
+    });
+
+    await bridge.execute({
+      ...input,
+      message: 'شاید بعداً از این موضوع بگذرم، اما فعلاً درباره طراحی می‌خواهم توضیح بدهم',
+    }, baseTurn);
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({
+      type: 'ANSWER',
+      value: 'شاید بعداً از این موضوع بگذرم، اما فعلاً درباره طراحی می‌خواهم توضیح بدهم',
+    });
+  });
+
   it('records free text as an answer only at an answer stage', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
