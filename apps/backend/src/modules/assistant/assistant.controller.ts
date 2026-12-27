@@ -19,7 +19,6 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { createReadStream } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import {
   AssistantRoutingService,
@@ -182,7 +181,7 @@ export class AssistantController {
       ),
     );
     const attachments = resolvedAttachments.map((stored) => stored.attachment);
-    const attachmentPaths = resolvedAttachments.map((stored) => stored.path);
+    const attachmentBuffers = resolvedAttachments.map((stored) => stored.buffer);
 
     if (!message.trim() && attachments.length === 0) {
       throw new BadRequestException('ASSISTANT_MESSAGE_REQUIRED');
@@ -279,7 +278,7 @@ export class AssistantController {
                 : [],
               attachmentsCount: attachments.length,
               attachments,
-              attachmentPaths,
+              attachmentBuffers,
               externalAiConsent: effectiveExternalAiConsent,
               consentAuditAvailable,
               accountEligibleForExternalAi,
@@ -491,7 +490,7 @@ export class AssistantController {
       throw new BadRequestException('ASSISTANT_ATTACHMENT_CONVERSATION_REQUIRED');
     }
     const stored = await this.media.get(id, token || '', ownerId, conversationId);
-    return new StreamableFile(createReadStream(stored.path), {
+    return new StreamableFile(stored.buffer, {
       type: stored.attachment.mimeType,
       disposition: `attachment; filename*=UTF-8''${encodeURIComponent(stored.attachment.name)}`,
     });
