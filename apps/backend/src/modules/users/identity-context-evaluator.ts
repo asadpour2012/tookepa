@@ -54,11 +54,11 @@ export class IdentityContextEvaluator {
     const locale = context?.locale ?? 'fa';
 
     if (THIRD_PARTY_PATTERNS.some((pattern) => pattern.test(answer))) {
-      return this.reject('unrelated_statement', 'third_party', 'unrelated_statement');
+      return this.reject('unrelated', 'third_party', 'unrelated_statement');
     }
 
     if (DEFER_PATTERNS.some((pattern) => pattern.test(answer))) {
-      return this.reject('ambiguous_response', 'account_owner', 'ambiguous_response');
+      return this.reject('ambiguous', 'account_owner', 'ambiguous_response');
     }
 
     // Classify the complete answer before removing polite prefixes; otherwise
@@ -161,7 +161,7 @@ export class IdentityContextEvaluator {
     }
 
     if (!fields[expectedField]) return null;
-    if (Object.keys(fields).length > 1 && !(['firstName', 'lastName'].every((field) => missingFields.includes(field)))) {
+    if (Object.keys(fields).length > 1 && !(['firstName', 'lastName'] as IdentityField[]).every((field) => missingFields.includes(field))) {
       return null;
     }
 
