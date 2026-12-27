@@ -297,8 +297,8 @@ export class AssistantController {
     ) {
       throw new BadRequestException('ASSISTANT_LOCALE_NOT_SUPPORTED');
     }
-    await this.consent.revoke(actorId, locale);
-    return { revoked: true };
+    await this.consent.recordRevocation(actorId, locale);
+    return { revocationRecorded: true };
   }
 
   @Post('attachments')
