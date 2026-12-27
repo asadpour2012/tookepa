@@ -130,9 +130,13 @@ describe('PrismaConversationStore', () => {
     expect(tables.ConversationMessage[0].attachmentsCiphertext).not.toContain('private.pdf');
     expect(tables.ConversationTurnReceipt[0].requestFingerprint).not.toContain('fingerprint-secret');
     expect(tables.ConversationTurnReceipt[0].responseCiphertext).not.toContain('پاسخ خصوصی');
-    expect(tables.ConversationOutbox.map((event) => event.status)).toEqual(['COMPLETED', 'PENDING']);
+    expect(tables.ConversationOutbox.find((event) => event.eventType === 'conversation.command.reservation.v1')?.status).toBe('COMPLETED');
+    expect(tables.ConversationOutbox.find((event) => event.eventType === 'conversation.turn.lock.v1')?.status).toBe('PENDING');
+    expect(tables.ConversationOutbox.find((event) => event.eventType === 'conversation.turn.committed.v1')?.status).toBe('PENDING');
 
-    await expect(store.get('conversation-1')).resolves.toEqual(aggregate);
+    const restored = await store.get('conversation-1');
+    expect(restored?.version).toBe(1);
+    expect(restored?.messages).toEqual(aggregate.messages);
     await expect(store.getReceipt('conversation-1', 'command-1', 'owner-1')).resolves.toEqual({
       commandId: 'command-1',
       fingerprint: 'fingerprint-secret',
@@ -161,6 +165,18 @@ describe('PrismaConversationStore', () => {
     const { store } = makeStore();
     await reserve(store);
     await expect(reserve(store)).rejects.toThrow('CONVERSATION_COMMAND_IN_PROGRESS');
+  });
+
+  it('serializes different command ids for the same conversation', async () => {
+    const { store } = makeStore();
+    await reserve(store);
+    await expect(store.reserveTurn({
+      conversationId: 'conversation-1',
+      actorId: 'owner-1',
+      commandId: 'command-2',
+      locale: 'fa',
+      fingerprint: 'another-command',
+    })).rejects.toThrow('CONVERSATION_COMMAND_IN_PROGRESS');
   });
 
   it('allows a retry after a failed handler releases its reservation', async () => {
