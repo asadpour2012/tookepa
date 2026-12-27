@@ -291,6 +291,54 @@ describe('AssistantRoutingService', () => {
     expect(routed.expertId).toBe('discovery-female');
   });
 
+  it('returns to the suspended Discovery specialist after a General side turn', async () => {
+    const routes = ['GENERAL', 'DISCOVERY'];
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({
+        text: JSON.stringify({ route: routes.shift() }),
+        model: 'local-test',
+      }),
+    };
+    const routed = new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any));
+    const sideQuestion = await routed.routeWithLocalModel(
+      'What is photosynthesis?',
+      'en',
+      'conversation-interruption-return',
+      'general',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+        ],
+      },
+    );
+    expect(sideQuestion.route).toBe('GENERAL');
+
+    const resumed = await routed.routeWithLocalModel(
+      'Let us return to exploring my interests.',
+      'en',
+      'conversation-interruption-return',
+      'general',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+          { role: 'USER', content: 'What is photosynthesis?' },
+          { role: 'ASSISTANT', content: 'Photosynthesis is the process...' },
+        ],
+      },
+    );
+    expect(resumed.route).toBe('DISCOVERY');
+    expect(resumed.expertId).toBe('discovery-female');
+  });
+
   it('requires a specialist choice when the local model routes to Discovery without an active specialist', async () => {
     const localModel = {
       isEnabled: () => true,
