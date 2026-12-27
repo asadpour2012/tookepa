@@ -299,3 +299,8 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - Backend validation run #522 (run ID: 52141178869) روی کد انتخاب متخصص صریح موفق شد: 43 فایل تست passed، 1 skipped؛ 402 تست passed، 9 skipped؛ identity benchmark، syntax check و backend build موفق.
 - این نتیجه، اصلاح activeDiscoverySpecialistId، بازگشت از General به Discovery، fallback قطعی و اولویت انتخاب صریح کاربر را پوشش می‌دهد.
 - head مستندسازی پس از این CI شامل commit f3524d989e8e8aee19cd69134bac58fc62805b2a است؛ تغییرات آن صرفاً مستندات‌اند و کد تأییدشده در commit cf12e014ca7a1e7b5f6c12aa3537dc8f7ae811d1 قرار دارد.
+### Workstream B — اطمینان در تفسیر مسیر مکالمه (2026-12-27)
+- خروجی route از مدل محلی اکنون باید شامل enum مجاز و confidence عددی بین 0.9 تا 1 باشد؛ خروجی فاقد confidence، نامعتبر یا کم‌اطمینان پذیرفته نمی‌شود و به fallback قطعی می‌رود.
+- قرارداد JSON در prompt به‌صورت نمونه‌های مستقل GENERAL/DISCOVERY/CLARIFY شفاف شد تا مقدار enum به‌اشتباه به‌صورت رشته ترکیبی تفسیر نشود.
+- آزمون‌های جدید پذیرش confidence بالا و رد confidence پایین/غایب را پوشش می‌دهند.
+- Backend validation run #528 (run ID: 52141345103) و run #530 (run ID: 52141386434) هر دو موفق شدند؛ روی نسخه نهایی این بسته 43 فایل تست passed، 1 skipped؛ 405 تست passed، 9 skipped؛ identity benchmark، syntax check و backend build موفق‌اند.
