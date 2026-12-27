@@ -132,8 +132,17 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
   }
 
   private isName(value: string): boolean {
+    const sentenceWords = new Set([
+      'و', 'که', 'توی', 'در', 'برای', 'اسم', 'نام', 'من', 'همان', 'همونیه',
+      'پروفایلمه', 'بعداً', 'بعدا', 'رو', 'را', 'است', 'هست', 'هستم', 'ام',
+      'my', 'name', 'is', 'the', 'same', 'profile', 'in', 'on', 'for', 'and',
+      'but', 'because', 'later', 'thanks', 'thank', 'you',
+      'لك', 'في', 'من', 'هذا', 'اسم', 'الاسم', 'هو', 'هي', 'على',
+    ]);
+    const words = value.toLocaleLowerCase().split(/\s+/u);
     return value.length > 0 &&
       value.length <= 80 &&
+      words.every((word) => !sentenceWords.has(word)) &&
       /^[\p{L}\p{M}]+(?:\u200c[\p{L}\p{M}]+|[ '\u2019-][\p{L}\p{M}]+){0,3}$/u.test(value);
   }
 
