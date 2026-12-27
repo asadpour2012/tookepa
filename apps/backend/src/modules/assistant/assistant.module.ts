@@ -17,6 +17,7 @@ import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
 import { AiConsentService } from './ai-consent.service.js';
 import { UserMemoryService } from './user-memory.service.js';
 import { LoopbackAudioTranscriber } from './loopback-audio-transcriber.js';
+import { LoopbackAudioSynthesizer } from './loopback-audio-synthesizer.js';
 import { AssistantAttachmentProcessor } from './assistant-attachment.processor.js';
 
 @Module({
@@ -39,6 +40,7 @@ import { AssistantAttachmentProcessor } from './assistant-attachment.processor.j
     AiConsentService,
     UserMemoryService,
     LoopbackAudioTranscriber,
+    LoopbackAudioSynthesizer,
     AssistantAttachmentProcessor,
     ExpertKnowledgeService,
   ],
