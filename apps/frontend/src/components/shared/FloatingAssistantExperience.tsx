@@ -80,6 +80,8 @@ const COPY = {
     file: 'پیوست',
     empty: 'گفت‌وگو را با نوشتن پیام آغاز کن.',
     remove: 'حذف',
+    externalAiConsent: 'أوافق على إرسال النصوص غير الحساسة المؤهلة إلى مزوّد ذكاء اصطناعي خارجي. يُرجى عدم تضمين معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً أو مرفقات.',
+    externalAiConsent: 'می‌پذیرم پیام متنی غیرحساس برای پاسخ‌گویی به ارائه‌دهنده بیرونی هوش مصنوعی ارسال شود. اطلاعات هویتی، حساس، مربوط به افراد زیر ۱۸ سال و پیوست‌ها نباید ارسال شوند.',
   },
   en: {
     audio: 'Voice message',
@@ -115,6 +117,7 @@ const COPY = {
     file: 'Attachment',
     empty: 'Start the conversation by writing a message.',
     remove: 'Remove',
+    externalAiConsent: 'I consent to sending eligible non-sensitive text to an external AI provider. Do not include identifying, sensitive, under-18-related information, or attachments.',
   },
   ar: {
     audio: 'رسالة صوتية',
@@ -185,6 +188,7 @@ const COPY = {
     file: '附件',
     empty: '输入消息，开始对话。',
     remove: '删除',
+    externalAiConsent: '我同意将符合条件的非敏感文本发送给外部 AI 服务商。请勿包含身份信息、敏感信息、未满 18 岁者的信息或附件。',
   },
 } as const;
 
@@ -283,6 +287,7 @@ export function FloatingAssistant() {
   const [availableExperts, setAvailableExperts] = useState<ExpertId[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
+  const [externalAiConsent, setExternalAiConsent] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -334,6 +339,7 @@ export function FloatingAssistant() {
     setMessages([]);
     setConversationId(null);
     setDraft('');
+    setExternalAiConsent(false);
     setError('');
     setView('chat');
   }
@@ -343,6 +349,7 @@ export function FloatingAssistant() {
     setConversationId(null);
     setAvailableExperts([]);
     setDraft('');
+    setExternalAiConsent(false);
     setError('');
     setView('experts');
   }
@@ -395,6 +402,7 @@ export function FloatingAssistant() {
           ...(turnConversationId ? { conversationId: turnConversationId } : {}),
           attachmentIds: attachments.map((attachment) => attachment.id),
           attachmentTokens: Object.fromEntries(attachments.map((attachment) => [attachment.id, attachment.accessToken])),
+          externalAiConsent,
         }),
       });
 
@@ -676,6 +684,15 @@ export function FloatingAssistant() {
               </div>
 
               <form className="tk-ai-assistant__composer" onSubmit={submitText}>
+                <label className="tk-ai-assistant__consent">
+                  <input
+                    type="checkbox"
+                    checked={externalAiConsent}
+                    onChange={(event) => setExternalAiConsent(event.target.checked)}
+                    disabled={sending || recording}
+                  />
+                  <span>{copy.externalAiConsent}</span>
+                </label>
                 <input
                   ref={fileInputRef}
                   type="file"
