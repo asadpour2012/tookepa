@@ -136,4 +136,27 @@ describe('IdentityContextEvaluator', () => {
     expect(result.fields).toEqual({});
   });
 
+
+  it('does not trust a model ownership claim without first-person or exact plain-name evidence', async () => {
+    const localModel = {
+      suggest: async () => ({
+        intent: 'identity_answer' as const,
+        subjectOwner: 'account_owner' as const,
+        fields: { firstName: 'Ashkan' },
+        confidence: 'high' as const,
+        evidence: ['Ashkan'],
+        abstain: false,
+      }),
+    };
+    const withModel = new IdentityContextEvaluator(new IdentitySemanticAnalyzer(), localModel);
+    const result = await withModel.evaluate(
+      'Ashkan is the person I am talking about',
+      'firstName',
+      ['firstName'],
+      { locale: 'en', turns: [{ role: 'assistant', content: 'What is your first name?' }] },
+    );
+    expect(result.abstain).toBe(true);
+    expect(result.fields).toEqual({});
+  });
+
 });
