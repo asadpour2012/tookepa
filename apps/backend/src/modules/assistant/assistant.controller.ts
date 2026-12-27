@@ -15,6 +15,7 @@ import {
   Patch,
   Req,
   StreamableFile,
+  ServiceUnavailableException,
   UnauthorizedException,
   UploadedFile,
   UseInterceptors,
@@ -39,6 +40,7 @@ import { AiConsentService } from './ai-consent.service.js';
 import { UserMemoryService, type UserMemoryCategory } from './user-memory.service.js';
 import { assessExternalAiEligibility } from './external-ai-data-policy.js';
 import { ExpertKnowledgeService, type ExpertKnowledgeRole } from '../knowledge/expert-knowledge.service.js';
+import { LoopbackAudioSynthesizer } from './loopback-audio-synthesizer.js';
 
 interface AssistantRequest {
   user?: {
@@ -78,6 +80,7 @@ export class AssistantController {
     private readonly consent: AiConsentService,
     private readonly memory: UserMemoryService,
     @Optional() private readonly knowledge?: ExpertKnowledgeService,
+    @Optional() private readonly speech?: LoopbackAudioSynthesizer,
   ) {}
 
   @Post('chat')
@@ -326,6 +329,47 @@ export class AssistantController {
         throw new ConflictException(error.message);
       }
 
+      throw error;
+    }
+  }
+
+  @Post('speech')
+  @HttpCode(200)
+  async speechResponse(@Body() body: unknown, @Req() request: AssistantRequest) {
+    requireActor(request);
+    const input = asRecord(body);
+    if (Object.keys(input).some((key) => !['text', 'locale'].includes(key))) {
+      throw new BadRequestException('ASSISTANT_TTS_UNKNOWN_REQUEST_FIELD');
+    }
+    const text = input.text;
+    const locale = input.locale ?? 'fa';
+    if (typeof text !== 'string' || !text.trim() || text.length > 4_000) {
+      throw new BadRequestException('ASSISTANT_TTS_INVALID_TEXT');
+    }
+    if (
+      typeof locale !== 'string' ||
+      !SUPPORTED_LOCALES.includes(locale as (typeof SUPPORTED_LOCALES)[number])
+    ) {
+      throw new BadRequestException('ASSISTANT_TTS_LOCALE_NOT_SUPPORTED');
+    }
+    if (!this.speech) throw new ServiceUnavailableException('ASSISTANT_TTS_NOT_CONFIGURED');
+
+    try {
+      const audio = await this.speech.synthesize(text, locale);
+      if (!audio) throw new ServiceUnavailableException('ASSISTANT_TTS_NOT_ENABLED');
+      return new StreamableFile(audio.buffer, {
+        type: audio.mimeType,
+        disposition: 'inline; filename="assistant-speech.mp3"',
+      });
+    } catch (error) {
+      if (error instanceof ServiceUnavailableException) throw error;
+      if (
+        error instanceof Error &&
+        (error.message.startsWith('ASSISTANT_TTS_INVALID_') ||
+          error.message === 'ASSISTANT_TTS_LOCALE_NOT_SUPPORTED')
+      ) {
+        throw new BadRequestException(error.message);
+      }
       throw error;
     }
   }
