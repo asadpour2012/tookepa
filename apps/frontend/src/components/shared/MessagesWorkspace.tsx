@@ -766,7 +766,7 @@ export function MessagesWorkspace() {
           setDraft('');
           setIdentityField(nextField);
           setIdentityReady(true);
-          appendAssistantMessage(thread.id, identityPrompt(nextField), nextField);
+          appendAssistantMessage(thread.id, identityPrompt(locale, nextField), nextField);
           if (files.length > 0) setError(copy.fileError);
           return;
         }
