@@ -13,6 +13,7 @@ import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 import { AssistantResponseGenerator } from './assistant-response-generator.js';
 import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
 import { AiConsentService } from './ai-consent.service.js';
+import { UserMemoryService } from './user-memory.service.js';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { AiConsentService } from './ai-consent.service.js';
     AssistantResponseGenerator,
     LoopbackAssistantLocalModel,
     AiConsentService,
+    UserMemoryService,
   ],
   exports: [AssistantRoutingService, AssistantMediaStore],
 })
