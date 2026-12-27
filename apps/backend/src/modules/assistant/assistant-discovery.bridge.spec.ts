@@ -299,7 +299,7 @@ describe('AssistantDiscoveryBridge', () => {
     expect(execute.mock.calls[0][0].event.type).toBe('SET_SUBJECT');
   });
 
-  it('uses the loopback model to keep third-party intent outside the self-assessment flow', async () => {
+  it('keeps an explicit third-party request outside the self-assessment flow without model classification', async () => {
     const { bridge, execute, input, baseTurn, localModel } = setup({
       state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
     });
@@ -308,6 +308,7 @@ describe('AssistantDiscoveryBridge', () => {
 
     const result = await bridge.execute({ ...input, message: 'می‌خواهم درباره یکی از نزدیکانم صحبت کنم' }, baseTurn);
 
+    expect(localModel.generate).not.toHaveBeenCalled();
     expect(execute).not.toHaveBeenCalled();
     expect(result.assistantMessage).toContain('درباره فرد دیگری');
   });
