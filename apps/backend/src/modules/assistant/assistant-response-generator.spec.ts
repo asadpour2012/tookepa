@@ -56,7 +56,8 @@ describe('AssistantResponseGenerator', () => {
       message: 'یک سؤال عمومی',
       recentMessages: [],
       attachmentsCount: 0,
-      externalAiConsent: false,\n      accountEligibleForExternalAi: true,
+      externalAiConsent: false,
+      accountEligibleForExternalAi: true,
     });
     expect(generateText).not.toHaveBeenCalled();
     expect(result.generationMode).toBe('consent-required');
@@ -70,7 +71,8 @@ describe('AssistantResponseGenerator', () => {
       message: 'برای پسرم راهنمایی می‌خواهم',
       recentMessages: [],
       attachmentsCount: 0,
-      externalAiConsent: true,\n      accountEligibleForExternalAi: true,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
     });
     expect(generateText).not.toHaveBeenCalled();
     expect(result.generationMode).toBe('policy-fallback');
@@ -87,7 +89,8 @@ describe('AssistantResponseGenerator', () => {
         { role: 'ASSISTANT', content: 'سلام، چطور کمک کنم؟' },
       ],
       attachmentsCount: 0,
-      externalAiConsent: true,\n      accountEligibleForExternalAi: true,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
     });
     expect(generateText).toHaveBeenCalledWith(expect.objectContaining({
       task: 'assistant.respond',
@@ -115,7 +118,8 @@ describe('AssistantResponseGenerator', () => {
       message: 'فتوسنتز چیست؟',
       recentMessages: [],
       attachmentsCount: 0,
-      externalAiConsent: true,\n      accountEligibleForExternalAi: true,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: true,
     });
     expect(result.generationMode).toBe('provider-unavailable');
     expect(result.assistantMessage).toContain('در دسترس نیست');
