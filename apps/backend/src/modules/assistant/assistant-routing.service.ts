@@ -117,11 +117,10 @@ const GENERAL_TERMS: Record<AssistantLocale, string[]> = {
 
 @Injectable()
 export class AssistantRoutingService {
-  private readonly dialogue: AssistantDialogueManager;
-
-  constructor(private readonly localModel: LoopbackAssistantLocalModel) {
-    this.dialogue = new AssistantDialogueManager(localModel);
-  }
+  constructor(
+    private readonly localModel: LoopbackAssistantLocalModel,
+    private readonly dialogue: AssistantDialogueManager,
+  ) {}
 
   async routeWithLocalModel(
     message: string,
