@@ -94,7 +94,6 @@ const OMITTED: Record<DiscoveryLocale, string[]> = {
 };
 
 const MESSAGES: Record<DiscoveryLocale, {
-  subject: string;
   subjectOther: string;
   correction: string;
   summary: string;
