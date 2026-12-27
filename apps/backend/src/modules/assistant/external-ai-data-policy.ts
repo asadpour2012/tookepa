@@ -47,11 +47,12 @@ export function assessExternalAiEligibility(
 ): ExternalAiDataDecision {
   if (!consent) return { allowed: false, reason: 'consent_required' };
   if (attachmentsCount > 0) return { allowed: false, reason: 'attachments_not_supported' };
-  const childPatterns = Object.values(CHILD_PATTERNS).flat();
+  const localesToScan: AssistantLocale[] = ['fa', 'en', 'ar', 'zh'];
+  const childPatterns = localesToScan.flatMap((item) => CHILD_PATTERNS[item]);
   if (childPatterns.some((pattern) => pattern.test(message))) {
     return { allowed: false, reason: 'child_related_content' };
   }
-  const sensitivePatterns = Object.values(SENSITIVE_PATTERNS).flat();
+  const sensitivePatterns = localesToScan.flatMap((item) => SENSITIVE_PATTERNS[item]);
   if (sensitivePatterns.some((pattern) => pattern.test(message))) {
     return { allowed: false, reason: 'sensitive_content' };
   }
