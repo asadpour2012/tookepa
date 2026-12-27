@@ -147,6 +147,33 @@ describe('PrismaDiscoverySessionStore', () => {
     }, 'fa');
   });
 
+  it('reuses the Conversation row reserved by the outer turn coordinator', async () => {
+    configureKeys();
+    const { store, tables } = makeStore();
+    const now = new Date('2026-12-27T10:00:00.000Z');
+    tables.Conversation.push({
+      id: 'session-1',
+      ownerId: 'respondent-1',
+      locale: 'fa',
+      status: 'ACTIVE',
+      version: 0,
+      specialistId: null,
+      activeDiscoverySpecialistId: null,
+      createdAt: now,
+      updatedAt: now,
+      archivedAt: null,
+    });
+
+    await store.withTransaction('session-1', async () => {
+      store.create(aggregate);
+    }, 'fa');
+
+    expect(tables.Conversation).toHaveLength(1);
+    expect(tables.Conversation[0].ownerId).toBe('respondent-1');
+    expect(tables.Conversation[0].specialistId).toBe('discovery');
+    expect(tables.DiscoverySession).toHaveLength(1);
+  });
+
   it('rolls back staged aggregate and receipt writes when the operation fails', async () => {
     configureKeys();
     const { store, tables } = makeStore();
