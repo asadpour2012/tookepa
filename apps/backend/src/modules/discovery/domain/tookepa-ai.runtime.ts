@@ -15,8 +15,6 @@ const MESSAGES = {
       'سلام! به توکپا خوش آمدی. در این گفت‌وگو قدم‌به‌قدم کمک می‌کنیم شناخت روشن‌تری از مسیر و توانایی‌هایت پیدا کنی.',
     ASK_INTENT:
       'دوست داری در این گفت‌وگو چه چیزی را درباره خودت بهتر بشناسی؟',
-    IDENTIFY_SUBJECT_AND_RESPONDENT:
-      'این گفت‌وگو برای شناخت خودت است یا می‌خواهی درباره فرد دیگری صحبت کنی؟',
     ASK_CURRENT_SITUATION:
       'این روزها مهم‌ترین موضوع یا شرایطی که در زندگی‌ات با آن روبه‌رو هستی چیست؟',
     ASK_INTERESTS:
@@ -41,8 +39,6 @@ const MESSAGES = {
       'Hello! Welcome to Tookepa. We will take this conversation step by step to help you better understand your interests, strengths, and direction.',
     ASK_INTENT:
       'What would you like to understand better about yourself in this conversation?',
-    IDENTIFY_SUBJECT_AND_RESPONDENT:
-      'Is this conversation about understanding yourself, or would you like to talk about another person?',
     ASK_CURRENT_SITUATION:
       'What is the most important situation or challenge you are facing these days?',
     ASK_INTERESTS:
@@ -67,8 +63,6 @@ const MESSAGES = {
       'مرحباً بك في توكپا. سنتقدم في هذه المحادثة خطوة بخطوة لمساعدتك على فهم اهتماماتك وقدراتك واتجاهك بصورة أوضح.',
     ASK_INTENT:
       'ما الذي ترغب في فهمه عن نفسك بشكل أفضل خلال هذه المحادثة؟',
-    IDENTIFY_SUBJECT_AND_RESPONDENT:
-      'هل هذه المحادثة لفهم نفسك أم ترغب في الحديث عن شخص آخر؟',
     ASK_CURRENT_SITUATION:
       'ما أهم ظرف أو تحدٍ تواجهه هذه الأيام؟',
     ASK_INTERESTS:
@@ -93,8 +87,6 @@ const MESSAGES = {
       '你好，欢迎来到 Tookepa。我们将循序渐进地交流，帮助你更清楚地认识自己的兴趣、优势和发展方向。',
     ASK_INTENT:
       '在这次交流中，你最希望进一步了解自己的哪一方面？',
-    IDENTIFY_SUBJECT_AND_RESPONDENT:
-      '这次交流是为了了解你自己，还是你想谈谈另一个人？',
     ASK_CURRENT_SITUATION:
       '最近你正在面对的最重要的情况或挑战是什么？',
     ASK_INTERESTS:
