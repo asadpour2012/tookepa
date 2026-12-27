@@ -85,18 +85,20 @@ export function resolveDiscoverySubjectIntent(
   const normalized = normalize(locale, value);
   if (!normalized) return 'UNKNOWN';
 
-  const hasOther = OTHER_PATTERNS[locale].some((pattern) =>
-    normalized.includes(normalize(locale, pattern)),
-  );
-  if (hasOther) return 'OTHER';
-
   const negatedSelf = NEGATED_SELF_PATTERNS[locale].some((pattern) =>
     normalized.includes(normalize(locale, pattern)),
   );
   if (negatedSelf) return 'OTHER';
 
+  const hasOther = OTHER_PATTERNS[locale].some((pattern) =>
+    normalized.includes(normalize(locale, pattern)),
+  );
   const hasSelf = SELF_PATTERNS[locale].some((pattern) =>
     normalized.includes(normalize(locale, pattern)),
   );
+
+  // Mixed self/third-party references are ambiguous, not proof of either intent.
+  if (hasSelf && hasOther) return 'UNKNOWN';
+  if (hasOther) return 'OTHER';
   return hasSelf ? 'SELF' : 'UNKNOWN';
 }
