@@ -34,6 +34,7 @@ function createController() {
   const memory = {
     getContextIfEnabled: vi.fn().mockResolvedValue([{ category: 'INTEREST', content: 'astronomy' }]),
     list: vi.fn().mockResolvedValue([]),
+    deleteAll: vi.fn().mockResolvedValue(2),
     createCandidate: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CANDIDATE' }),
     confirm: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CONFIRMED' }),
     correct: vi.fn().mockResolvedValue({ id: 'memory-1', status: 'CANDIDATE' }),
@@ -259,6 +260,12 @@ describe('AssistantController', () => {
     const { controller, memory } = createController();
     await controller.confirmMemory('memory-1', authenticated);
     expect(memory.confirm).toHaveBeenCalledWith('account-1', 'memory-1');
+  });
+
+  it('supports deletion of all memory for the authenticated account', async () => {
+    const { controller, memory } = createController();
+    await expect(controller.deleteAllMemory(authenticated)).resolves.toEqual({ deletedCount: 2 });
+    expect(memory.deleteAll).toHaveBeenCalledWith('account-1');
   });
 
   it('supports correction, rejection and deletion with authenticated ownership', async () => {
