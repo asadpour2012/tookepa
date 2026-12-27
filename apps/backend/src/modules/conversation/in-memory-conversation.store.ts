@@ -18,7 +18,12 @@ export class InMemoryConversationStore extends ConversationStore {
   async getReceipt<T = unknown>(
     conversationId: string,
     commandId: string,
+    actorId?: string,
   ): Promise<ConversationReceipt<T> | null> {
+    const conversation = this.conversations.get(conversationId);
+    if (actorId && conversation && conversation.actorId !== actorId) {
+      throw new Error('CONVERSATION_ACCESS_DENIED');
+    }
     const value = this.receipts.get(this.key(conversationId, commandId));
     return value ? structuredClone(value) as ConversationReceipt<T> : null;
   }
