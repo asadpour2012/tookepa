@@ -145,6 +145,19 @@ export class AssistantRoutingService {
       context.recentMessages.some((item) => item.role === 'ASSISTANT') &&
       followUps[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
 
+    const lastAssistantMessage = [...(context?.recentMessages ?? [])]
+      .reverse()
+      .find((item) => item.role === 'ASSISTANT')?.content.toLocaleLowerCase() ?? '';
+    const subjectPromptMarkers: Record<AssistantLocale, string[]> = {
+      fa: ['این گفت‌وگو برای شناخت خودت است'],
+      en: ['whether this conversation is about understanding yourself'],
+      ar: ['هل المحادثة لفهم نفسك'],
+      zh: ['这次交流是为了了解你自己'],
+    };
+    const awaitingSubjectSelection =
+      (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female') &&
+      subjectPromptMarkers[locale].some((marker) => lastAssistantMessage.includes(marker));
+
     const ambiguous = discoveryMatch && generalMatch;
     const needsSpecialistChoice =
       discoveryMatch && selectedExpertId === 'general';
@@ -158,9 +171,11 @@ export class AssistantRoutingService {
     } else if (generalMatch) {
       route = 'GENERAL';
       expertId = 'general';
-    } else if (discoveryMatch || contextualFollowUp) {
+    } else if (discoveryMatch || contextualFollowUp || awaitingSubjectSelection) {
       route = 'DISCOVERY';
-      expertId = contextualFollowUp && context ? context.specialistId as AssistantExpertId : selectedExpertId;
+      expertId = (contextualFollowUp || awaitingSubjectSelection) && context
+        ? context.specialistId as AssistantExpertId
+        : selectedExpertId;
     } else if (selectedExpertId !== 'general') {
       route = 'DISCOVERY';
       expertId = selectedExpertId;
