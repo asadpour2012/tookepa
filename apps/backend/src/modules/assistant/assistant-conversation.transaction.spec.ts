@@ -44,7 +44,8 @@ function createDiscovery() {
   );
   const runtime = new TookepaAiRuntime();
   const engine = new DiscoveryConversationEngine(orchestrator, runtime, sessions);
-  const bridge = new AssistantDiscoveryBridge(engine, sessions);
+  const localModel = { isEnabled: () => false, generate: async () => null };
+  const bridge = new AssistantDiscoveryBridge(engine, sessions, localModel as any);
   return { sessions, orchestrator, runtime, bridge };
 }
 
@@ -95,8 +96,8 @@ describe('Conversation and Discovery transaction coordination', () => {
 
     const result = await bridge.execute(input, turn);
     const committed = sessions.get(input.conversationId);
-    expect(result.assistantMessage).toContain('فرد');
-    expect(committed?.state.stage).toBe('S2');
+    expect(result.assistantMessage).toContain('این روزها مهم‌ترین موضوع');
+    expect(committed?.state.stage).toBe('S3');
     expect(committed?.answers).toHaveLength(1);
     expect(sessions.getReceipt(input.conversationId, input.commandId)).not.toBeNull();
   });
