@@ -222,7 +222,8 @@ export function UserMemoryPanel({
     setLoading(true);
     setError('');
     try {
-      setItems(await apiFetch<MemoryItem[]>('/assistant/memory'));
+      const response = await apiFetch<{ items: MemoryItem[] }>('/assistant/memory');
+      setItems(Array.isArray(response.items) ? response.items : []);
     } catch (caught) {
       setError(caught instanceof ApiError && caught.status === 503 ? copy.unavailable : copy.error);
     } finally {
