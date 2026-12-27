@@ -11,9 +11,7 @@ import {
   Post,
   Body,
   Req,
-  UseGuards,
 } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
 import type { Request } from 'express';
 import { DiscoveryConversationEngine } from './domain/discovery-conversation.engine.js';
 import type { DiscoveryLocale } from './domain/tookepa-ai.runtime.js';
@@ -22,6 +20,7 @@ import type {
   DiscoveryOrchestratorEvent,
 } from './domain/discovery-orchestrator.js';
 import { DiscoverySessionStore } from './domain/discovery-session.store.js';
+import { IdentityFirstAssistant } from '../users/identity-first-assistant.decorator.js';
 
 interface AuthenticatedRequest extends Request {
   user: { userId: string; phone: string; role: string };
@@ -203,8 +202,8 @@ function parseEvent(value: unknown): DiscoveryOrchestratorEvent {
   }
 }
 
+@IdentityFirstAssistant()
 @Controller('discovery/sessions')
-@UseGuards(AuthGuard('jwt'))
 export class DiscoveryController {
   constructor(
     private readonly conversation: DiscoveryConversationEngine,
