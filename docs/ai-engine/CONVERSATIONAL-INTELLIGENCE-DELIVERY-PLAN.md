@@ -334,3 +334,27 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 8. smoke زنده و ارزیابی کیفیت AvalAI/GapGPT اجرا نشده‌اند؛ provider flags همچنان خاموش هستند.
 
 **وضعیت:** قرارداد و migration آماده‌اند و adapterهای رمزنگاری‌شده در شاخه Feature وجود دارند؛ runtime همچنان با InMemory اجرا می‌شود و هیچ دیتابیسی تغییر نکرده است.
+
+
+## Workstream C — رزرو فرمان و Outbox تراکنشی (2026-12-27)
+
+- ممیزی کد نشان داد row lock داخل `commitTurn` به‌تنهایی کافی نیست؛ handler و فراخوانی احتمالی مدل پیش از ورود به تراکنش commit اجرا می‌شدند. بنابراین دو worker می‌توانستند برای یک مکالمه handler را هم‌زمان اجرا کنند.
+- پیش از اجرای handler، `ConversationCore` اکنون از قرارداد `reserveTurn` استفاده می‌کند. در adapter پایدار، رزرو فرمان با یک lease و fingerprint هش‌شده در `ConversationOutbox` ثبت می‌شود؛ متن پیام، پاسخ یا محتوای پیوست در payload رزرو ذخیره نمی‌شود.
+- علاوه بر رزرو commandId، یک turn-lock مستقل و یکتا برای هر Conversation ثبت می‌شود تا دو commandId متفاوت نیز نتوانند هم‌زمان روی snapshot یکسان handler/Provider را اجرا کنند.
+- مالکیت Conversation و وضعیت ACTIVE پیش از تحویل reservation کنترل می‌شود. commandId با fingerprint متفاوت رد می‌شود؛ درخواست هم‌زمان پاسخ Conflict می‌گیرد؛ پس از خطای handler، reservation آزاد می‌شود.
+- lease پیش‌فرض پنج دقیقه است. اگر worker پیش از پایان کار متوقف شود، پس از انقضای lease امکان reclaim وجود دارد. این طراحی اجرای هم‌زمان را مهار می‌کند، اما exactly-once برای فراخوانی خارجی پس از crash تضمین نمی‌کند: اگر Provider پاسخ داده باشد و process پیش از commit از بین برود، پس از انقضای lease ممکن است generation دوباره اجرا شود. برای جلوگیری قطعی از هزینه تکراری، Provider باید idempotency key پشتیبانی کند یا نتیجه خارجی در مرحله‌ای قابل‌بازیابی ذخیره شود.
+- در یک transaction، transcript رمزنگاری‌شده، receipt رمزنگاری‌شده، تکمیل رزرو command و رویداد حداقلی `conversation.turn.committed.v1` ثبت می‌شوند. بنابراین رویداد commit از پیام/receipt جدا و خارج از transaction تولید نمی‌شود.
+- adapter حافظه‌ای نیز قرارداد reservation و قفل در سطح Conversation را برای سازگاری تست‌ها پیاده می‌کند؛ این adapter همچنان durable یا multi-process نیست.
+- خطاهای `CONVERSATION_COMMAND_IN_PROGRESS` و `CONVERSATION_COMMAND_RESERVATION_LOST` در HTTP به Conflict نگاشت شده‌اند.
+- این پیاده‌سازی از جدول و enum موجود `ConversationOutbox` استفاده می‌کند و در این مرحله schema یا migration تازه‌ای تولید نکرده است.
+- migration تکراری `20261227T1726_add_conversation_memory_persistence` حذف شد؛ فایل‌های `migration.ts` و `ops.json` آن دقیقاً با migration نهایی `20261227T1723` یکسان بودند و فقط metadata زمان/Hash متفاوت داشت. workflow برنامه‌ریزی پس از حذف، `prisma migration check` را با پیام `All checks passed` اجرا کرد.
+- آزمون‌های جدید unit/mock، رزرو هم‌زمان یک command، جلوگیری از اجرای دو command متفاوت برای یک Conversation، آزادسازی پس از شکست و ثبت transactional outbox را پوشش می‌دهند. نتیجه CI روی آخرین head باید جداگانه بررسی شود.
+
+### Release Gateهای باقی‌مانده پس از رزرو فرمان
+
+1. PostgreSQL integration test واقعی با دو connection/worker برای race در ساخت Conversation اولیه، claim هم‌زمان، lease expiry/reclaim، commit/rollback و replay.
+2. تست restart و چند instance؛ mockهای فعلی رفتار قفل PostgreSQL را اثبات نمی‌کنند.
+3. افزودن heartbeat/lease renewal برای handlerهای طولانی و تعیین timeout هماهنگ با سقف Provider.
+4. پیاده‌سازی dispatcher برای رویدادهای PENDING با claim اتمیک، backoff، سقف retry، dead-letter و observability؛ فعلاً رویداد commit durable است اما مصرف‌کننده عمومی آن هنوز ساخته نشده.
+5. ارزیابی idempotency Provider یا ذخیره امن نتیجه generation برای کاهش احتمال درخواست تکراری پس از crash.
+6. تکمیل User Memory lifecycle، consent audit/revocation، multimodal pipeline، specialist knowledge و E2Eهای کامل همچنان باقی است.
