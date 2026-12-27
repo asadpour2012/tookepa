@@ -43,6 +43,7 @@ interface DiscoveryTransaction {
   aggregate: DiscoverySessionAggregate | null;
   receipts: Map<string, DiscoveryCommandReceipt>;
   originalReceiptIds: Set<string>;
+  originalAggregateJson: string | null;
   tx: TransactionClient;
 }
 
@@ -140,6 +141,7 @@ export class PrismaDiscoverySessionStore extends DiscoverySessionStore {
         aggregate,
         receipts,
         originalReceiptIds: new Set(receipts.keys()),
+        originalAggregateJson: aggregate ? JSON.stringify(aggregate) : null,
         tx,
       };
 
@@ -148,9 +150,17 @@ export class PrismaDiscoverySessionStore extends DiscoverySessionStore {
         if (!transaction.aggregate) {
           throw new Error('DISCOVERY_TRANSACTION_AGGREGATE_REQUIRED');
         }
-        await this.persistAggregate(transaction, locale);
-        await this.persistAnswers(transaction);
-        await this.persistNewReceipts(transaction);
+        const aggregateChanged =
+          JSON.stringify(transaction.aggregate) !== transaction.originalAggregateJson;
+        const receiptsChanged = [...transaction.receipts.keys()]
+          .some((commandId) => !transaction.originalReceiptIds.has(commandId));
+        if (aggregateChanged) {
+          await this.persistAggregate(transaction, locale);
+          await this.persistAnswers(transaction);
+        }
+        if (receiptsChanged) {
+          await this.persistNewReceipts(transaction);
+        }
         return result;
       });
     });
