@@ -411,3 +411,25 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 4. فعال‌سازی Memory/Consent فقط پس از migration apply و keyring provisioning؛ هر دو feature flag خاموش‌اند.
 5. پردازش واقعی PDF/Office، OCR/Vision و ASR/TTS محلی هنوز تکمیل نشده؛ مسیر فعلی attachment همچنان محدود است.
 6. live provider smoke/quality، failover، safety/red-team و end-to-end با حساب synthetic هنوز اجرا نشده‌اند.
+
+
+## Workstream F — پردازش محلی متن/تصویر/صوت و PostgreSQL integration (2026-12-27)
+
+- مسیر attachment عمومی اکنون metadata و مسیر فایل معتبر را از MediaStore جدا می‌کند؛ path و access token در Conversation metadata یا receipt ذخیره نمی‌شوند.
+- فایل‌های TXT/CSV به متن محدود و پاک‌سازی‌شده در backend تبدیل می‌شوند؛ تصاویر JPEG/PNG/WebP به‌صورت base64 فقط به مدل loopback فرستاده می‌شوند؛ صوت فقط از endpoint سازگار با Whisper در loopback به transcript تبدیل می‌شود.
+- endpoint محلی ASR فقط hostهای `127.0.0.1`، `::1` و `localhost` را می‌پذیرد، timeout و سقف اندازه دارد و `ASSISTANT_LOCAL_ASR_ENABLED=false` پیش‌فرض است. مدل local vision باید واقعاً از تصویر پشتیبانی کند؛ کد capability مدل را جعل نمی‌کند.
+- PDF، DOCX، XLSX و سایر فرمت‌های Office هنوز استخراج محلی ندارند و به‌صورت شفاف رد می‌شوند. اگر مدل محلی یا ASR فعال/در دسترس نباشد، پیوست به Provider بیرونی ارسال نمی‌شود. مسیر Discovery نیز پیوست را تحلیل یا به متخصص ارسال نمی‌کند.
+- تست‌های unit برای استخراج متن، payload تصویر، ASR loopback، محدودیت endpoint، فایل‌های پشتیبانی‌نشده و جداسازی Provider اضافه شده‌اند. Vision/ASR زنده با سرویس واقعی هنوز اجرا نشده است.
+- workflow مستقل `conversation-persistence-integration.yml` با PostgreSQL 15 موقت در GitHub Actions اضافه شد. script پیش از اجرای تست، URL را به hostname loopback و database name ثابت `tookepa_integration_test` محدود می‌کند و فقط همان دیتابیس disposable CI را از migration operationها آماده می‌کند؛ هیچ دیتابیس local/dev/prod کاربر تغییر نکرد.
+- PostgreSQL integration موفق: run `52151301326`؛ 9 تست واقعی PostgreSQL passed. پوشش شامل commit اتمیک transcript/receipt/outbox، رزرو هم‌زمان دو worker، prepared-result recovery، lease expiry و رد heartbeat worker قدیمی، rollback، owner isolation، consent audit و Discovery persistence/concurrency است.
+- Backend validation روی head `b4441e03dc44ed295bef34ed6380b7237fb168d1` موفق: run `52151301385`؛ 53 فایل تست passed، 2 skipped؛ 479 تست passed، 18 skipped؛ backend build موفق.
+- Frontend validation پس از آخرین تغییرات رابط حافظه (کد frontend روی head `60c4aebaa33c5f9f380f22636f8ed04778724960`) موفق: run `52150437811`؛ i18n، type-check و build موفق. commitهای بعدی فقط backend/docs بوده‌اند.
+
+### Release Gateهای باقی‌مانده پس از Workstream F
+
+1. اعمال migration روی دیتابیس واقعی Tookepa، انتخاب driver Prisma و فعال‌سازی feature flagها؛ این مرحله هنوز انجام نشده و مجوز مستقل لازم دارد.
+2. PDF/Office extraction امن، OCR برای تصویر در صورت نیاز، live test مدل vision و live test ASR محلی.
+3. PostgreSQL stress/restart tests گسترده‌تر و outbox dispatcher worker/publisher واقعی با observability.
+4. E2E کامل UI-to-API برای Memory/Consent/Discovery/General، consent revoke و attachment paths.
+5. live AvalAI/GapGPT smoke و quality benchmark؛ هیچ credential واقعی در CI/Git وجود ندارد.
+6. Specialist Routing و Expert Knowledge کامل، safety/red-team، پاسخ‌گویی چهارزبانه و ارزیابی مکالمه‌های ناشناخته هنوز تکمیل نهایی نشده‌اند.
