@@ -27,8 +27,13 @@ function createController() {
     },
     buffer: Buffer.from('file'),
   });
+  const mediaGetOwned = vi.fn().mockResolvedValue({
+    attachment: { id: '11111111-1111-4111-8111-111111111111', name: 'file.txt', mimeType: 'text/plain', size: 4, kind: 'file', url: '/assistant/attachments/11111111-1111-4111-8111-111111111111' },
+    buffer: Buffer.from('file'),
+  });
   const mediaSave = vi.fn();
   const mediaRevoke = vi.fn();
+  const mediaRevokeOwned = vi.fn().mockResolvedValue(undefined);
   const consentGrant = vi.fn().mockResolvedValue(true);
   const consentRevoke = vi.fn().mockResolvedValue(true);
   const memory = {
@@ -48,14 +53,14 @@ function createController() {
   }));
   const controller = new AssistantController(
     { routeWithLocalModel: route } as never,
-    { get: mediaGet, save: mediaSave, revoke: mediaRevoke } as never,
+    { get: mediaGet, getOwned: mediaGetOwned, save: mediaSave, revoke: mediaRevoke, revokeOwned: mediaRevokeOwned } as never,
     { executeTurn } as never,
     { execute: vi.fn() } as never,
     { generate } as never,
     { recordTurnGrant: consentGrant, recordRevocation: consentRevoke } as never,
     memory as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate, consentGrant, consentRevoke, memory };
+  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory };
 }
 
 const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
@@ -144,6 +149,21 @@ describe('AssistantController', () => {
     expect(mediaRevoke).not.toHaveBeenCalled();
   });
 
+  it('resolves attachments with owner and conversation scope when no bearer capability is supplied', async () => {
+    const { controller, mediaGetOwned, executeTurn } = createController();
+    await controller.chat({
+      message: '',
+      conversationId: 'owner-scoped-attachment',
+      attachmentIds: ['11111111-1111-4111-8111-111111111111'],
+    }, authenticated);
+    expect(mediaGetOwned).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      'account-1',
+      'owner-scoped-attachment',
+    );
+    expect(executeTurn.mock.calls[0][0].attachments).toHaveLength(1);
+  });
+
   it('downloads attachments using the authenticated owner and conversation scope', async () => {
     const { controller, mediaGet } = createController();
     await controller.download(
@@ -160,6 +180,21 @@ describe('AssistantController', () => {
     );
   });
 
+  it('downloads an attachment after reload using authenticated owner scope', async () => {
+    const { controller, mediaGetOwned } = createController();
+    await controller.download(
+      '11111111-1111-4111-8111-111111111111',
+      undefined,
+      'account-conversation',
+      authenticated,
+    );
+    expect(mediaGetOwned).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
+      'account-1',
+      'account-conversation',
+    );
+  });
+
   it('revokes an attachment with the same authenticated owner and scope', async () => {
     const { controller, mediaRevoke } = createController();
     await expect(controller.revoke(
@@ -171,6 +206,21 @@ describe('AssistantController', () => {
     expect(mediaRevoke).toHaveBeenCalledWith(
       '11111111-1111-4111-8111-111111111111',
       'A'.repeat(43),
+      'account-1',
+      'account-conversation',
+    );
+  });
+
+  it('revokes an attachment after reload using authenticated owner scope', async () => {
+    const { controller, mediaRevokeOwned } = createController();
+    await expect(controller.revoke(
+      '11111111-1111-4111-8111-111111111111',
+      undefined,
+      'account-conversation',
+      authenticated,
+    )).resolves.toEqual({ revoked: true });
+    expect(mediaRevokeOwned).toHaveBeenCalledWith(
+      '11111111-1111-4111-8111-111111111111',
       'account-1',
       'account-conversation',
     );
