@@ -1,7 +1,7 @@
 # طرح طراحی ذخیره‌سازی پایدار مکالمه، Context و Memory
 
 - شناسه: TKP-AI-PERSIST-001
-- نسخه: 0.1
+- نسخه: 0.2
 - تاریخ: 2026-12-27
 - وضعیت: **طرح مصوب برای افزودن قرارداد و migration افزایشی؛ اجرای migration روی دیتابیس نیازمند مجوز جداگانه است**
 - شاخه بررسی: `feature/conversational-intelligence-core`
@@ -138,9 +138,9 @@
 
 ## 8. وضعیت اجرا
 
-- این سند صرفاً طرح معماری است.
-- هیچ مدل Prisma، migration، DB، Secret یا داده واقعی تغییر نکرده است.
-- پیاده‌سازی durable store تا دریافت تأیید مستقل برای schema/migration متوقف نمی‌شود؛ اما **اعلام تکمیل حافظه پایدار یا استفاده production از Conversation فعلی ممنوع است**.
+- این سند مبنای معماری مصوب است و در 2026-12-27 کاربر افزودن مدل‌ها و ساخت migration افزایشی را جداگانه تأیید کرده است.
+- قرارداد Prisma و migration برنامه‌ریزی‌شده ایجاد شده‌اند؛ هیچ migration روی DB اجرا نشده و هیچ داده واقعی تغییر نکرده است.
+- **حافظه پایدار در runtime هنوز تکمیل نیست**: ConversationStore و DiscoverySessionStore همچنان InMemory هستند و adapterهای رمزنگاری‌شده/transactional باید پیش از cutover پیاده‌سازی و آزمون شوند.
 ## 9. اجرای مصوبه (2026-12-27)
 - کاربر افزودن مدل‌های پایدار Prisma و ساخت migration افزایشی را تأیید کرد.
 - مدل‌های Conversation، ConversationMessage، ConversationTurnReceipt، DiscoverySession، DiscoveryAnswer، AiConsentEvent، UserMemoryItem، MemoryEvidence و ConversationOutbox به قرارداد apps/backend/src/prisma/contract.prisma افزوده شدند؛ enumهای lifecycle و status نیز تعریف شدند.
@@ -150,3 +150,13 @@
 - workflow فقط contract emit، migration plan و migration check را اجرا می‌کند. هیچ دستور db migrate، db init، db update یا اتصال واقعی دیتابیس در آن وجود ندارد.
 - پس از تولید، باید migration و DDL preview بازبینی شود؛ این مصوبه به معنی مجوز اجرای آن روی دیتابیس توسعه یا production نیست.
 - adapterهای durable و cutover از InMemory به Prisma مرحله‌ای جدا هستند و تا تکمیل encryption service، transaction/optimistic concurrency و آزمون‌های isolation/restart فعال نمی‌شوند.
+## 10. نتیجه قرارداد و migration افزایشی (2026-12-27)
+- Contract hash: 0607cea851062708bf065b54fae6b9b1a84b7a09f8950cf7e3c825a8f9a7d8ab.
+- Migration: apps/backend/migrations/app/20261227T1709_add_conversation_memory_persistence.
+- زنجیره از contract hash `09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4` به contract hash جدید می‌رود.
+- Prisma ORM برنامه‌ریزی 62 operation افزایشی شامل 9 جدول، enum/check constraints، unique constraints، indexها و foreign keyها تولید کرد.
+- `ConversationMessage` متن و metadata پیوست را در دو فیلد ciphertext نگه می‌دارد؛ مقدار خام پیوست و metadata عمومی در ستون JSON plaintext ذخیره نمی‌شود.
+- `ConversationTurnReceipt`، `DiscoveryAnswer` و `UserMemoryItem` نیز برای محتوای حساس ciphertext و key version دارند؛ کلیدها در خارج از DB و Git باقی می‌مانند.
+- `npx prisma contract emit` موفق؛ `npx prisma migration plan` موفق؛ `npx prisma migration check` موفق (`All checks passed`).
+- workflow برنامه‌ریزی فقط contract emit، migration plan و migration check اجرا کرد و هیچ `db migrate`/`db init`/`db update` انجام نداد. `apps/backend/migrations/app/refs/db.json` دست‌نخورده باقی مانده است.
+- این migration صرفاً روی شاخه Feature ثبت شده و برای اجرا روی dev/staging/production نیازمند مجوز جداگانه است.
