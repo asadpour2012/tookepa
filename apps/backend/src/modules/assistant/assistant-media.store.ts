@@ -185,30 +185,25 @@ export class AssistantMediaStore {
   async get(
     id: string,
     accessToken: string,
-    ownerId: string | undefined,
+    ownerId: string,
     conversationId: string,
   ): Promise<{ attachment: StoredAssistantAttachment; buffer: Buffer }> {
     try {
-      const metadata = await this.readMetadata(id, accessToken, ownerId, conversationId);
-      const ciphertext = await readFile(join(this.directory, `${id}.enc`), 'utf8');
-      const plaintext = this.encryption.decrypt(
-        ciphertext,
-        this.aad(metadata),
-        metadata.encryptionKeyVersion,
-      );
-      const payload = JSON.parse(plaintext) as { name?: unknown; content?: unknown };
-      if (
-        typeof payload.name !== 'string' ||
-        !payload.name ||
-        payload.name.length > 120 ||
-        basename(payload.name) !== payload.name ||
-        typeof payload.content !== 'string'
-      ) throw new Error('INVALID_ATTACHMENT_CONTENT');
-      const buffer = Buffer.from(payload.content, 'base64');
-      if (buffer.length !== metadata.size || buffer.toString('base64') !== payload.content) {
-        throw new Error('INVALID_ATTACHMENT_CONTENT');
-      }
-      return { attachment: this.toPublicAttachment(metadata, payload.name), buffer };
+      const metadata = await this.readMetadata(id, ownerId, conversationId, accessToken);
+      return await this.readContent(metadata);
+    } catch {
+      throw new NotFoundException('ASSISTANT_ATTACHMENT_NOT_FOUND');
+    }
+  }
+
+  async getOwned(
+    id: string,
+    ownerId: string,
+    conversationId: string,
+  ): Promise<{ attachment: StoredAssistantAttachment; buffer: Buffer }> {
+    try {
+      const metadata = await this.readMetadata(id, ownerId, conversationId);
+      return await this.readContent(metadata);
     } catch {
       throw new NotFoundException('ASSISTANT_ATTACHMENT_NOT_FOUND');
     }
@@ -217,14 +212,51 @@ export class AssistantMediaStore {
   async revoke(
     id: string,
     accessToken: string,
-    ownerId: string | undefined,
+    ownerId: string,
     conversationId: string,
   ): Promise<void> {
     try {
-      await this.readMetadata(id, accessToken, ownerId, conversationId);
+      await this.readMetadata(id, ownerId, conversationId, accessToken);
     } catch {
       throw new NotFoundException('ASSISTANT_ATTACHMENT_NOT_FOUND');
     }
+    await this.removeFiles(id);
+  }
+
+  async revokeOwned(id: string, ownerId: string, conversationId: string): Promise<void> {
+    try {
+      await this.readMetadata(id, ownerId, conversationId);
+    } catch {
+      throw new NotFoundException('ASSISTANT_ATTACHMENT_NOT_FOUND');
+    }
+    await this.removeFiles(id);
+  }
+
+  private async readContent(
+    metadata: StoredMetadata,
+  ): Promise<{ attachment: StoredAssistantAttachment; buffer: Buffer }> {
+    const ciphertext = await readFile(join(this.directory, `${metadata.id}.enc`), 'utf8');
+    const plaintext = this.encryption.decrypt(
+      ciphertext,
+      this.aad(metadata),
+      metadata.encryptionKeyVersion,
+    );
+    const payload = JSON.parse(plaintext) as { name?: unknown; content?: unknown };
+    if (
+      typeof payload.name !== 'string' ||
+      !payload.name ||
+      payload.name.length > 120 ||
+      basename(payload.name) !== payload.name ||
+      typeof payload.content !== 'string'
+    ) throw new Error('INVALID_ATTACHMENT_CONTENT');
+    const buffer = Buffer.from(payload.content, 'base64');
+    if (buffer.length !== metadata.size || buffer.toString('base64') !== payload.content) {
+      throw new Error('INVALID_ATTACHMENT_CONTENT');
+    }
+    return { attachment: this.toPublicAttachment(metadata, payload.name), buffer };
+  }
+
+  private async removeFiles(id: string): Promise<void> {
     await Promise.all([
       rm(join(this.directory, `${id}.enc`), { force: true }),
       rm(join(this.directory, `${id}.json`), { force: true }),
@@ -233,11 +265,16 @@ export class AssistantMediaStore {
 
   private async readMetadata(
     id: string,
-    accessToken: string,
-    ownerId: string | undefined,
+    ownerId: string,
     conversationId: string,
+    accessToken?: string,
   ): Promise<StoredMetadata> {
-    if (!/^[0-9a-f-]{36}$/i.test(id) || !TOKEN_PATTERN.test(accessToken || '')) {
+    if (
+      !/^[0-9a-f-]{36}$/i.test(id) ||
+      !ownerId?.trim() ||
+      !conversationId?.trim() ||
+      (accessToken !== undefined && !TOKEN_PATTERN.test(accessToken))
+    ) {
       throw new NotFoundException('ASSISTANT_ATTACHMENT_NOT_FOUND');
     }
     const raw = await readFile(join(this.directory, `${id}.json`), 'utf8');
@@ -245,7 +282,7 @@ export class AssistantMediaStore {
     if (
       metadata.id !== id || !metadata.ownerId || !metadata.conversationId ||
       metadata.conversationId !== conversationId ||
-      (ownerId !== undefined && metadata.ownerId !== ownerId) ||
+      metadata.ownerId !== ownerId ||
       !Number.isSafeInteger(metadata.expiresAt) || metadata.expiresAt <= Date.now() ||
       !/^[a-f0-9]{64}$/.test(metadata.accessTokenHash) ||
       MIME_EXTENSIONS[metadata.mimeType] !== metadata.extension ||
@@ -254,9 +291,11 @@ export class AssistantMediaStore {
       metadata.kind !== (metadata.mimeType.startsWith('audio/') ? 'audio' : metadata.mimeType.startsWith('image/') ? 'image' : 'file') ||
       typeof metadata.encryptionKeyVersion !== 'string' || !metadata.encryptionKeyVersion
     ) throw new Error('INVALID_METADATA');
-    const suppliedHash = createHash('sha256').update(accessToken).digest();
-    const storedHash = Buffer.from(metadata.accessTokenHash, 'hex');
-    if (!timingSafeEqual(suppliedHash, storedHash)) throw new Error('INVALID_ATTACHMENT_CAPABILITY');
+    if (accessToken !== undefined) {
+      const suppliedHash = createHash('sha256').update(accessToken).digest();
+      const storedHash = Buffer.from(metadata.accessTokenHash, 'hex');
+      if (!timingSafeEqual(suppliedHash, storedHash)) throw new Error('INVALID_ATTACHMENT_CAPABILITY');
+    }
     return metadata;
   }
 
