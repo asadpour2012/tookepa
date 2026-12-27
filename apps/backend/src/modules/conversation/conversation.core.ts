@@ -98,10 +98,14 @@ export class ConversationCore {
       const currentExpertId = resultExpertId ?? input.specialistId ?? current?.specialistId ?? null;
       const isDiscoverySpecialist = (value: string | null): value is 'discovery-male' | 'discovery-female' =>
         value === 'discovery-male' || value === 'discovery-female';
-      const activeDiscoverySpecialistId = isDiscoverySpecialist(currentExpertId)
-        ? currentExpertId
-        : current?.activeDiscoverySpecialistId ??
-          (isDiscoverySpecialist(current?.specialistId ?? null) ? current!.specialistId : null);
+      const requestedDiscoverySpecialistId = isDiscoverySpecialist(input.specialistId ?? null)
+        ? input.specialistId!
+        : null;
+      const activeDiscoverySpecialistId = requestedDiscoverySpecialistId ??
+        (isDiscoverySpecialist(currentExpertId)
+          ? currentExpertId
+          : current?.activeDiscoverySpecialistId ??
+            (isDiscoverySpecialist(current?.specialistId ?? null) ? current!.specialistId : null));
       const aggregate: ConversationAggregate = {
         conversationId: input.conversationId,
         actorId,
