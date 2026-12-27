@@ -42,7 +42,7 @@ function createController() {
     { executeTurn } as never,
     { execute: vi.fn() } as never,
     { generate } as never,
-    { recordTurnGrant: consentGrant, revoke: consentRevoke } as never,
+    { recordTurnGrant: consentGrant, recordRevocation: consentRevoke } as never,
   );
   return { controller, route, executeTurn, mediaGet, mediaSave, mediaRevoke, generate, consentGrant, consentRevoke };
 }
@@ -222,7 +222,7 @@ describe('AssistantController', () => {
   it('supports an authenticated consent revocation event', async () => {
     const { controller, consentRevoke } = createController();
     await expect(controller.revokeExternalAiConsent(authenticated, 'en'))
-      .resolves.toEqual({ revoked: true });
+      .resolves.toEqual({ revocationRecorded: true });
     expect(consentRevoke).toHaveBeenCalledWith('account-1', 'en');
   });
 
