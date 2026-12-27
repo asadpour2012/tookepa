@@ -224,6 +224,14 @@ export class UserMemoryService {
     await this.terminalize(userId, itemId, 'DELETED');
   }
 
+  async getContextIfEnabled(userId: string): Promise<Array<{
+    category: UserMemoryCategory;
+    content: string;
+  }>> {
+    if (process.env.USER_MEMORY_ENABLED !== 'true') return [];
+    return this.getConfirmedContext(userId, 10);
+  }
+
   async getConfirmedContext(userId: string, limit = 10): Promise<Array<{
     category: UserMemoryCategory;
     content: string;
