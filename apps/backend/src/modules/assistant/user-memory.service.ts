@@ -88,7 +88,7 @@ export class UserMemoryService {
       .where({ userId })
       .all();
     return rows
-      .filter((row) => row.status !== 'DELETED' && row.status !== 'EXPIRED')
+      .filter((row) => row.status !== 'DELETED' && row.status !== 'EXPIRED' && row.status !== 'REJECTED')
       .sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
       .map((row) => this.toView(userId, row));
   }
@@ -150,6 +150,7 @@ export class UserMemoryService {
 
   async confirm(userId: string, itemId: string): Promise<UserMemoryItemView> {
     this.assertEnabled();
+    await this.expireDueItems(userId);
     const row = await this.ownedItem(userId, itemId);
     if (row.status !== 'CANDIDATE') throw new Error('USER_MEMORY_ITEM_NOT_CONFIRMABLE');
     const now = new Date();
@@ -186,6 +187,7 @@ export class UserMemoryService {
     locale: AssistantLocale,
   ): Promise<UserMemoryItemView> {
     this.assertEnabled();
+    await this.expireDueItems(userId);
     const row = await this.ownedItem(userId, itemId);
     if (row.status !== 'CANDIDATE' && row.status !== 'CONFIRMED') {
       throw new Error('USER_MEMORY_ITEM_NOT_CORRECTABLE');
