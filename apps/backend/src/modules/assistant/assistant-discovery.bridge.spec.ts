@@ -345,6 +345,21 @@ describe('AssistantDiscoveryBridge', () => {
     expect(execute.mock.calls[0][0].event.type).toBe('SET_SUBJECT');
   });
 
+  it('preserves a previously selected third-party subject instead of silently switching it to self', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: {
+        respondentId: 'actor-1',
+        subjectId: 'child-1',
+        stage: 'S2',
+        status: 'ACTIVE',
+      },
+    });
+    const result = await bridge.execute({ ...input, message: 'بله' }, baseTurn);
+
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('فقط برای خودِ صاحب حساب');
+  });
+
   it('explains the current self-only scope for a third-party subject request', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
