@@ -170,12 +170,12 @@ export class AssistantRoutingService {
     }
 
     const activeSpecialist =
-      context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
-        ? context.activeDiscoverySpecialistId
-        : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
-          ? context.specialistId
-          : selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
-            ? selectedExpertId
+      selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
+        ? selectedExpertId
+        : context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
+          ? context.activeDiscoverySpecialistId
+          : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
+            ? context.specialistId
             : null;
     if (!activeSpecialist) {
       return {
@@ -218,12 +218,12 @@ export class AssistantRoutingService {
     );
     const generalMatch = GENERAL_TERMS[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
     const activeDiscoverySpecialist =
-      context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
-        ? context.activeDiscoverySpecialistId
-        : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
-          ? context.specialistId
-          : selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
-            ? selectedExpertId
+      selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
+        ? selectedExpertId
+        : context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
+          ? context.activeDiscoverySpecialistId
+          : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
+            ? context.specialistId
             : null;
     const hasActiveDiscoveryContext =
       (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female') &&
