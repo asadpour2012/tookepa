@@ -253,3 +253,29 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 
 ## پیوند ممیزی و طرح ذخیره‌سازی پایدار
 - سند `docs/ai-engine/CONVERSATION-MEMORY-PERSISTENCE-DESIGN.md` یافته‌های فعلی Conversation/Discovery و طرح پیشنهادی مدل‌های پایدار، Consent و Memory را ثبت می‌کند. این سند هیچ مجوزی برای تغییر Prisma یا دیتابیس ایجاد نمی‌کند.
+
+## 11. بازبینی وضعیت اجرایی و CI (2026-12-27، بازبینی مجدد)
+
+### شواهد CI تأییدشده
+- Backend validation run #496 (run ID: 52136724356): موفق. مراحل syntax check دو smoke script، identity benchmark، آزمون‌های متمرکز Assistant، کل آزمون‌های Backend و build همگی با conclusion=success پایان یافته‌اند.
+- Frontend validation run #408 (run ID: 52136724333): موفق. بررسی i18n، type-check و build همگی با conclusion=success پایان یافته‌اند.
+- این شواهد فقط به commit اجراشده در همان runها تعلق دارند؛ از آن‌ها نمی‌توان موفقیت Provider واقعی، کیفیت مکالمه زنده، persistence، multimodal یا E2E را نتیجه گرفت.
+- اجرای موفق CI مجوز Merge یا فعال‌سازی Provider نیست؛ PR تا عبور Release Gateها Draft باقی می‌ماند.
+
+### وضعیت قابلیت‌ها پس از بازبینی کد
+- حذف پرسش تعیین موضوع Discovery در مسیر عادی و پیش‌فرض respondent برابر actor احراز‌شده در Bridge پیاده شده است. تشخیص صریح اشاره به شخص ثالث همچنان برای جلوگیری از جمع‌آوری اطلاعات او وجود دارد.
+- AssistantDialogueManager مشترک است، اما دامنه فعلی آن هنوز محدود به route intent، Discovery turn intent و تولید acknowledgement محلی با حفظ سؤال canonical است؛ این سرویس هنوز runtime کامل برای interruption، topic stack، resume، correction reconciliation و مدیریت تعارض چندنوبتی نیست.
+- ConversationCore و DiscoverySessionStore همچنان process-local هستند؛ restart durability و هماهنگی چند instance اثبات نشده‌اند.
+- مسیر عمومی Provider-backed پیاده شده اما Gateway و approvalها به‌صورت پیش‌فرض خاموش‌اند. هیچ آزمون زنده AvalAI/GapGPT در این محیط انجام نشده و کیفیت واقعی چهارزبان هنوز تأیید نشده است.
+- مسیر پیوست همچنان پردازش چندوجهی واقعی محسوب نمی‌شود؛ OCR/Vision، استخراج سند، STT/TTS و چرخه امن فایل هنوز Release Gate هستند.
+- consent فعلی per-turn است و ثبت durable نسخه سیاست، scope، زمان، revoke و audit باقی است.
+- privacy preflight مبتنی بر الگو است و تضمین کامل کشف/حذف PII نیست.
+
+### ترتیب ادامه کار و محدودیت مجوز
+1. تکمیل shared dialogue runtime و regression/E2Eهای چندنوبتی، بدون تغییر قرارداد DB.
+2. تکمیل privacy/data classification، consent lifecycle و ارزیابی کیفی synthetic چهارزبانه؛ Provider واقعی فقط پس از تنظیم Secret در محیط امن و approval مستقل قابل آزمایش است.
+3. طراحی و اجرای واقعی multimodal pipeline پس از تعیین parser/modelهای مجاز، کنترل داده و آزمون فایل‌های مصنوعی؛ upload به‌تنهایی معیار پذیرش نیست.
+4. persistence durable: طرح مفهومی در سند جداگانه ثبت شده است، اما افزودن مدل Prisma، migration یا تغییر DB همچنان نیازمند تأیید مستقل است. تا آن زمان نباید ادعای حافظه پایدار یا دوام Conversation مطرح شود.
+5. تکمیل specialist knowledge، evaluation corpus، امنیت و E2E و سپس بازبینی Release Gateها.
+
+هیچ Secret، credential، داده واقعی کاربر، Prisma schema، migration یا دیتابیس در این بازبینی تغییر نکرده است.
