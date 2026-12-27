@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { apiFetch, ApiError } from '@/lib/api';
-import { getUser, saveUser, type AuthUser } from '@/lib/auth';
+import { getToken, getUser, saveUser, type AuthUser } from '@/lib/auth';
 import { UserMemoryPanel, memoryButtonLabel } from './UserMemoryPanel';
 
 
@@ -25,6 +25,10 @@ interface Attachment {
   size: number;
   kind: 'image' | 'audio' | 'file';
   url: string;
+}
+
+interface UploadedAttachment extends Attachment {
+  accessToken: string;
 }
 
 interface Message {
@@ -588,15 +592,40 @@ export function MessagesWorkspace() {
     setError('');
   }
 
-  async function uploadFile(file: File): Promise<Attachment> {
+  async function uploadFile(file: File, conversationId: string): Promise<UploadedAttachment> {
     const data = new FormData();
     data.append('file', file);
-    const response = await fetch(`${API_URL}/assistant/attachments`, {
+    data.append('conversationId', conversationId);
+    return apiFetch<UploadedAttachment>('/assistant/attachments', {
       method: 'POST',
       body: data,
     });
-    if (!response.ok) throw new Error('ASSISTANT_UPLOAD_FAILED');
-    return (await response.json()) as Attachment;
+  }
+
+  async function openAttachment(attachment: Attachment, conversationId: string) {
+    const popup = window.open('about:blank', '_blank');
+    if (!popup) {
+      setError(copy.fileError);
+      return;
+    }
+    try {
+      const headers: Record<string, string> = {
+        'X-Assistant-Conversation-Id': conversationId,
+      };
+      const authToken = getToken();
+      if (authToken) headers.Authorization = `Bearer ${authToken}`;
+      const response = await fetch(`${API_URL}${attachment.url}`, { headers });
+      if (response.status === 401) {
+        window.dispatchEvent(new Event('tookepa-auth-required'));
+      }
+      if (!response.ok) throw new Error('ASSISTANT_ATTACHMENT_DOWNLOAD_FAILED');
+      const objectUrl = URL.createObjectURL(await response.blob());
+      popup.location.href = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch {
+      popup.close();
+      setError(copy.fileError);
+    }
   }
 
   function appendAssistantMessage(
@@ -705,8 +734,13 @@ export function MessagesWorkspace() {
 
     let displayedMessageId: string | null = null;
     try {
-      const attachments: Attachment[] = [];
-      for (const file of files) attachments.push(await uploadFile(file));
+      const conversationId = thread.conversationId ?? makeId();
+      if (!thread.conversationId) {
+        updateThread(thread.id, (current) => ({ ...current, conversationId }));
+      }
+      const uploadedAttachments: UploadedAttachment[] = [];
+      for (const file of files) uploadedAttachments.push(await uploadFile(file, conversationId));
+      const attachments: Attachment[] = uploadedAttachments.map(({ accessToken: _accessToken, ...attachment }) => attachment);
 
       const userMessage: Message = {
         id: makeId(),
@@ -732,7 +766,7 @@ export function MessagesWorkspace() {
           message,
           locale,
           expertId: thread.selectedExpertId,
-          ...(thread.conversationId ? { conversationId: thread.conversationId } : {}),
+          conversationId,
           attachmentIds: attachments.map((attachment) => attachment.id),
           externalAiConsent,
         }),
@@ -975,9 +1009,14 @@ export function MessagesWorkspace() {
                 <article key={message.id} className={`tk-inbox__bubble tk-inbox__bubble--${message.role}`}>
                   {message.content && <p>{message.content}</p>}
                   {message.attachments?.map((attachment) => (
-                    <a key={attachment.id} href={`${API_URL}${attachment.url}`} target="_blank" rel="noreferrer" className="tk-inbox__attachment">
+                    <button
+                      key={attachment.id}
+                      type="button"
+                      onClick={() => void openAttachment(attachment, thread.conversationId ?? '')}
+                      className="tk-inbox__attachment"
+                    >
                       {attachment.name}
-                    </a>
+                    </button>
                   ))}
                   {message.availableExperts && message.availableExperts.length > 0 && (
                     <div className="tk-inbox__expert-picker">
