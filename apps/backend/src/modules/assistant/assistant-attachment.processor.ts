@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { readFile } from 'node:fs/promises';
 import type { ConversationAttachment } from '../conversation/conversation.types.js';
 import { LoopbackAudioTranscriber } from './loopback-audio-transcriber.js';
 
@@ -11,6 +10,7 @@ export interface ProcessedAssistantAttachments {
 
 const MAX_TEXT_CHARS = 20_000;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_FILE_BYTES = 12 * 1024 * 1024;
 
 @Injectable()
 export class AssistantAttachmentProcessor {
@@ -18,10 +18,10 @@ export class AssistantAttachmentProcessor {
 
   async process(
     attachments: ConversationAttachment[],
-    paths: string[],
+    buffers: Buffer[],
   ): Promise<ProcessedAssistantAttachments> {
     if (attachments.length === 0) return { text: [], images: [], unsupported: false };
-    if (attachments.length !== paths.length || attachments.length > 5) {
+    if (attachments.length !== buffers.length || attachments.length > 5) {
       return { text: [], images: [], unsupported: true };
     }
 
@@ -29,18 +29,9 @@ export class AssistantAttachmentProcessor {
     const images: string[] = [];
     for (let index = 0; index < attachments.length; index += 1) {
       const attachment = attachments[index];
-      const path = paths[index];
-      if (!attachment || typeof path !== 'string' || !path) {
-        return { text: [], images: [], unsupported: true };
-      }
-
-      let buffer: Buffer;
-      try {
-        buffer = await readFile(path);
-      } catch {
-        return { text: [], images: [], unsupported: true };
-      }
-      if (!buffer.length || buffer.length > 12 * 1024 * 1024) {
+      const buffer = buffers[index];
+      if (!attachment || !Buffer.isBuffer(buffer) || !buffer.length ||
+        buffer.length !== attachment.size || buffer.length > MAX_FILE_BYTES) {
         return { text: [], images: [], unsupported: true };
       }
 
@@ -65,7 +56,7 @@ export class AssistantAttachmentProcessor {
 
       if (attachment.kind === 'audio' || attachment.mimeType?.startsWith('audio/')) {
         const transcript = await this.audio.transcribe(
-          path,
+          buffer,
           attachment.name ?? 'audio-message',
           attachment.mimeType ?? 'audio/webm',
         );
