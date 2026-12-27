@@ -23,12 +23,13 @@ class FailOnceConversationStore extends InMemoryConversationStore {
     aggregate: ConversationAggregate,
     receipt: ConversationReceipt<T>,
     expectedVersion: number | null,
+    reservationToken: string,
   ): Promise<void> {
     if (this.failNextCommit) {
       this.failNextCommit = false;
       throw new Error('CONVERSATION_COMMIT_FAILED');
     }
-    return super.commitTurn(aggregate, receipt, expectedVersion);
+    return super.commitTurn(aggregate, receipt, expectedVersion, reservationToken);
   }
 }
 
