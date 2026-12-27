@@ -159,6 +159,18 @@ describe('UserMemoryService', () => {
     expect(tables.MemoryEvidence[tables.MemoryEvidence.length - 1].provenance).toBe('USER_DELETED');
   });
 
+  it('deletes every active memory item for one owner and leaves other owners untouched', async () => {
+    configure();
+    const { service, tables } = makeService();
+    const first = await service.createCandidate('user-1', 'INTEREST', 'I enjoy astronomy.', 'en');
+    const second = await service.createCandidate('user-1', 'GOAL', 'I want to learn drawing.', 'en');
+    await service.createCandidate('user-2', 'PREFERENCE', 'I prefer concise explanations.', 'en');
+
+    await expect(service.deleteAll('user-1')).resolves.toBe(2);
+    expect(tables.UserMemoryItem.filter((item) => item.userId === 'user-1').every((item) => item.status === 'DELETED')).toBe(true);
+    expect(tables.UserMemoryItem.find((item) => item.id !== first.id && item.id !== second.id)?.status).toBe('CANDIDATE');
+  });
+
   it('expires candidates after their retention deadline', async () => {
     configure();
     const { service, tables } = makeService();
