@@ -189,7 +189,7 @@ export class IdentitySemanticAnalyzer implements IdentitySemanticClassifier {
     }> = [
       { pattern: /^(?:نام کوچک من|اسم کوچک من)\s+(.+?)(?:\s+(?:است|هست))?$/u, field: 'firstName' },
       { pattern: /^(?:نام خانوادگی من|فامیلی من)\s+(.+?)(?:\s+(?:است|هست))?$/u, field: 'lastName' },
-      { pattern: /^(?:اسمم|نامم)\s+(.+?)(?:\s+(?:است|هست|می باشد|می‌باشد))?$/u, field: 'firstName' },
+      { pattern: /^(?:اسمم|نامم|اسم من|نام من)\s+(.+?)(?:\s+(?:است|هست|می باشد|می‌باشد))?$/u, field: 'firstName' },
       { pattern: /^(?:من)\s+(.+?)\s+(?:هستم|ام)$/u, field: 'firstName' },
       { pattern: /^(?:my first name is|first name is)\s+(.+)$/iu, field: 'firstName' },
       { pattern: /^(?:my last name is|my surname is|last name is)\s+(.+)$/iu, field: 'lastName' },
