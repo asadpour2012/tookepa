@@ -184,3 +184,29 @@
 9. تست واقعی AvalAI/GapGPT و کیفیت پاسخ در چهار locale هنوز انجام نشده؛ provider flags همچنان غیرفعال‌اند.
 
 **نتیجه:** مدل‌ها، migration افزایشی و adapterهای رمزنگاری‌شدهٔ Conversation و Discovery در شاخه Feature موجودند؛ اما runtime عمداً روی InMemory باقی مانده و migration اجرا نشده است. این مرحله را نباید به‌عنوان فعال شدن حافظهٔ پایدار در production معرفی کرد.
+
+
+## 13. الحاقیه اجرایی: رزرو فرمان، checkpoint نتیجه و Outbox (2026-12-27)
+
+این بخش وضعیت اجرایی جدید را بر بندهای قدیمی‌تر بخش 12 مقدم می‌داند:
+
+- `ConversationCore` پیش از اجرای handler از `ConversationStore.reserveTurn` استفاده می‌کند. در adapter Prisma، رکورد reservation فرمان و یک turn-lock یکتا برای کل Conversation در `ConversationOutbox` نگهداری می‌شوند؛ بنابراین هم command تکراری و هم دو command متفاوت روی یک مکالمه از اجرای هم‌زمان جلوگیری می‌شوند.
+- fingerprint درخواست و token رزرو فقط به‌شکل hash در payload ذخیره می‌شوند؛ متن پیام، پیوست یا پاسخ خام در payload رزرو قرار نمی‌گیرد.
+- پس از اجرای موفق handler، نتیجه کامل turn قبل از commit نهایی با AES-256-GCM و AAD مالک/Conversation/command در یک رکورد `conversation.turn.prepared.v1` checkpoint می‌شود. در retry پس از توقف process، اگر checkpoint موجود و fingerprint مطابق باشد، handler و فراخوانی مدل دوباره اجرا نمی‌شوند.
+- commit نهایی در یک transaction، Conversation version و transcript رمزنگاری‌شده، receipt رمزنگاری‌شده، وضعیت COMPLETED رزرو command و رویداد حداقلی `conversation.turn.committed.v1` را ثبت می‌کند. turn-lock در همان transaction آزاد می‌شود.
+- در شکست handler یا commit، reservation آزاد می‌شود اما prepared result باقی می‌ماند تا retry بتواند آن را بازیابی کند. InMemory adapter نیز قرارداد مشابه را برای رفتار تستی پیاده می‌کند، ولی durability آن فقط در همان process است.
+- lease پیش‌فرض پنج دقیقه است. در صورت توقف worker، پس از انقضای lease امکان reclaim وجود دارد؛ اما اگر process پس از دریافت پاسخ Provider و پیش از ذخیره prepared checkpoint از بین برود، درخواست مدل ممکن است تکرار شود. بنابراین این سازوکار exactly-once برای فراخوانی خارجی تضمین نمی‌کند؛ heartbeat/lease renewal و پشتیبانی idempotency در Provider یا checkpoint قابل‌بازیابی قبل از این پنجره همچنان نیازمند بررسی‌اند.
+- Discovery durable adapter اکنون در ایجاد جلسه، اگر Conversation shell از قبل توسط command reservation ساخته شده باشد، همان رکورد را با کنترل مالکیت به‌روزرسانی می‌کند و رکورد تکراری نمی‌سازد.
+- از جدول و enum موجود استفاده شده است؛ هیچ مدل Prisma، contract hash یا migration جدیدی به‌خاطر این تغییر لازم نشد.
+- پوشه تکراری `20261227T1726_add_conversation_memory_persistence` حذف شد؛ `migration.ts` و `ops.json` آن از نظر blob دقیقاً با migration نهایی `20261227T1723` یکسان بودند. Prisma planning workflow پس از حذف دوباره اجرا شد و `migration check` موفق بود.
+- Backend CI روی commit `d264597614e531cf15bac95c4b85d67da91bc6e7` موفق شد: 48 فایل تست passed، 1 skipped؛ 430 تست passed، 9 skipped؛ identity benchmark، syntax checks و backend build موفق. Frontend validation نیز روی head جاری موفق شد.
+
+### وضعیت اصلاح‌شده موارد باقی‌مانده
+
+1. PostgreSQL integration با دو connection/worker، race ساخت Conversation، claim هم‌زمان، lease expiry/reclaim، prepared-result recovery، rollback و replay هنوز اجرا نشده است؛ unit/mock به‌تنهایی اثبات کافی نیست.
+2. heartbeat برای handler طولانی، تنظیم lease با timeout Provider و آزمون از دست رفتن worker باقی است.
+3. dispatcher عمومی برای رویدادهای PENDING با claim اتمیک، retry/backoff، dead-letter و observability هنوز پیاده‌سازی نشده؛ رویداد commit فعلاً durable ثبت می‌شود.
+4. migration روی محیط هدف و cutover از InMemory نیازمند مجوز جداگانه و آزمون PostgreSQL است.
+5. User Memory CRUD/lifecycle، consent audit/revocation/enforcement، retention و deletion/export کامل، multimodal واقعی، provider live evaluation و E2E کامل همچنان باز هستند.
+
+**مرز ادعا:** reservation و prepared-result recovery اکنون در کد وجود دارند و unit/mock CI را گذرانده‌اند؛ اما تا قبل از PostgreSQL integration، اجرای واقعی چند worker و live provider evaluation، نمی‌توان آن‌ها را در production اثبات‌شده یا exactly-once معرفی کرد.
