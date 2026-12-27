@@ -39,7 +39,7 @@ export class AiConsentService {
     return true;
   }
 
-  async revoke(userId: string, locale: string): Promise<boolean> {
+  async recordRevocation(userId: string, locale: string): Promise<boolean> {
     if (!this.isEnabled()) {
       throw new ServiceUnavailableException('AI_CONSENT_AUDIT_NOT_ENABLED');
     }
