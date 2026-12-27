@@ -108,6 +108,28 @@ describe('AssistantDiscoveryBridge', () => {
     });
   });
 
+  it.each([
+    ['fa', 'نمی‌دونم', 'UNKNOWN'],
+    ['en', "i don't know", 'UNKNOWN'],
+    ['ar', 'لا أعرف', 'UNKNOWN'],
+    ['zh', '我不知道', 'UNKNOWN'],
+    ['fa', 'از این سؤال بگذر', 'SKIP'],
+    ['en', 'skip this question', 'SKIP'],
+    ['ar', 'تخطي السؤال', 'SKIP'],
+    ['zh', '跳过这个问题', 'SKIP'],
+    ['fa', 'ترجیح می‌دهم پاسخ ندهم', 'OMITTED'],
+    ['en', 'i prefer not to answer', 'OMITTED'],
+    ['ar', 'أفضل عدم الإجابة', 'OMITTED'],
+    ['zh', '我不想回答', 'OMITTED'],
+  ] as const)('maps a natural %s response to the correct answer event', async (locale, message, expectedEvent) => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
+    });
+    await bridge.execute({ ...input, locale, message }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe(expectedEvent);
+  });
+
   it('pauses an active discovery session only for an explicit pause command', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S4', status: 'ACTIVE' },
