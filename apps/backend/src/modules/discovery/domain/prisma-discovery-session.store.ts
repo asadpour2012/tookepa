@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { ConversationEncryptionService } from '../../conversation/conversation-encryption.service.js';
@@ -236,10 +237,11 @@ export class PrismaDiscoverySessionStore extends DiscoverySessionStore {
     const existingIds = new Set(existing.map((row) => row.id));
 
     for (const answer of aggregate.answers) {
+      const storageId = this.answerStorageId(transaction.sessionId, answer.id);
       const aad = this.answerAad(
         aggregate.state.respondentId,
         transaction.sessionId,
-        answer.id,
+        storageId,
       );
       const encrypted = this.encryption.encrypt(JSON.stringify({
         value: answer.value ?? null,
@@ -255,16 +257,18 @@ export class PrismaDiscoverySessionStore extends DiscoverySessionStore {
         encryptionKeyVersion: encrypted.keyVersion,
         sourceType: answer.sourceType,
         revision: answer.revision,
-        supersedesId: answer.supersedesId,
+        supersedesId: answer.supersedesId
+          ? this.answerStorageId(transaction.sessionId, answer.supersedesId)
+          : null,
         validity: answer.validity,
         recordedAt: new Date(answer.recordedAt),
       };
 
-      if (existingIds.has(answer.id)) {
-        await database.where({ id: answer.id, sessionId: transaction.sessionId }).update(data);
+      if (existingIds.has(storageId)) {
+        await database.where({ id: storageId, sessionId: transaction.sessionId }).update(data);
       } else {
         await database.create({
-          id: answer.id,
+          id: storageId,
           sessionId: transaction.sessionId,
           ...data,
         });
@@ -342,6 +346,12 @@ export class PrismaDiscoverySessionStore extends DiscoverySessionStore {
 
   private aggregateAad(respondentId: string, sessionId: string): string {
     return `discovery:${respondentId}:${sessionId}:aggregate`;
+  }
+
+  private answerStorageId(sessionId: string, answerId: string): string {
+    return createHash('sha256')
+      .update(`tookepa:discovery-answer:${sessionId}:${answerId}`, 'utf8')
+      .digest('hex');
   }
 
   private answerAad(respondentId: string, sessionId: string, answerId: string): string {
