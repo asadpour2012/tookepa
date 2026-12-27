@@ -205,7 +205,7 @@ export class AssistantController {
           metadata: { externalAiConsent },
         },
         async ({ conversation }) => {
-          const routed = this.routing.route(
+          const routed = await this.routing.routeWithLocalModel(
             message,
             locale as AssistantLocale,
             conversationId,
