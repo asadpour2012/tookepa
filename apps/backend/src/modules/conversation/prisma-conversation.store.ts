@@ -506,6 +506,32 @@ export class PrismaConversationStore extends ConversationStore {
         throw new Error('CONVERSATION_COMMAND_RESERVATION_LOST');
       }
 
+      const prepared = await database.ConversationOutbox
+        .where({
+          conversationId: aggregate.conversationId,
+          commandId: receipt.commandId,
+          eventType: PREPARED_EVENT,
+        })
+        .forUpdate()
+        .first();
+      if (
+        !prepared ||
+        prepared.status !== 'COMPLETED' ||
+        payloadOf(prepared.payload).fingerprintHash !== sha256(receipt.fingerprint) ||
+        typeof payloadOf(prepared.payload).resultCiphertext !== 'string' ||
+        typeof payloadOf(prepared.payload).encryptionKeyVersion !== 'string'
+      ) {
+        throw new Error('CONVERSATION_PREPARED_RESULT_MISSING');
+      }
+      const preparedJson = this.encryption.decrypt(
+        payloadOf(prepared.payload).resultCiphertext as string,
+        this.preparedResultAad(aggregate.actorId, aggregate.conversationId, receipt.commandId),
+        payloadOf(prepared.payload).encryptionKeyVersion as string,
+      );
+      if (preparedJson !== JSON.stringify(receipt.result)) {
+        throw new Error('CONVERSATION_PREPARED_RESULT_CONFLICT');
+      }
+
       const reservation = await database.ConversationOutbox
         .where({
           conversationId: aggregate.conversationId,
