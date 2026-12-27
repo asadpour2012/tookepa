@@ -133,15 +133,12 @@ const MESSAGES: Record<DiscoveryLocale, {
 
 @Injectable()
 export class AssistantDiscoveryBridge {
-  private readonly dialogue: AssistantDialogueManager;
-
   constructor(
     private readonly engine: DiscoveryConversationEngine,
     private readonly sessions: DiscoverySessionStore,
     private readonly localModel: LoopbackAssistantLocalModel,
-  ) {
-    this.dialogue = new AssistantDialogueManager(localModel);
-  }
+    private readonly dialogue: AssistantDialogueManager,
+  ) {}
 
   async execute(input: AssistantDiscoveryTurnInput, baseTurn: AssistantTurn): Promise<AssistantTurn> {
     // A bridge turn may issue multiple Discovery commands. Keep the whole
