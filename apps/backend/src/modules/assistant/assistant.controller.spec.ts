@@ -198,6 +198,18 @@ describe('AssistantController', () => {
     expect(executeTurn.mock.calls[0][0].metadata).toEqual({ externalAiConsent: true });
   });
 
+  it('does not make student accounts eligible for external AI processing', async () => {
+    const { controller, generate } = createController();
+    await controller.chat(
+      { message: 'What is photosynthesis?', conversationId: 'student-account', externalAiConsent: true },
+      { user: { userId: 'student-1', role: 'STUDENT' } },
+    );
+    expect(generate).toHaveBeenCalledWith(expect.objectContaining({
+      externalAiConsent: true,
+      accountEligibleForExternalAi: false,
+    }));
+  });
+
   it('rejects non-boolean external AI consent values', async () => {
     const { controller, generate, executeTurn } = createController();
     await expect(controller.chat(
