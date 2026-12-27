@@ -27,7 +27,7 @@ function setup(session: any = null) {
   }));
   const localModel = {
     isEnabled: vi.fn().mockReturnValue(false),
-    generate: vi.fn().mockResolvedValue(null),
+    generate: vi.fn(async () => null as { text: string; model: string } | null),
   };
   const bridge = new AssistantDiscoveryBridge(
     { execute } as unknown as DiscoveryConversationEngine,
