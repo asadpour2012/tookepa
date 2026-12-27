@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import type { ConversationAggregate } from './conversation.types.js';
+import { ConversationOutboxDispatcher } from './conversation-outbox.dispatcher.js';
 import type { DiscoverySessionAggregate } from '../discovery/domain/discovery.types.js';
 import type { PrismaDiscoverySessionStore as DiscoveryStoreType } from '../discovery/domain/prisma-discovery-session.store.js';
 import type { PrismaConversationStore as StoreType } from './prisma-conversation.store.js';
@@ -156,9 +157,13 @@ function makeAggregate(input: {
 }
 
 async function completePendingEvents(store: StoreType): Promise<void> {
-  const events = await store.claimCommittedOutboxEvents(100, 60_000, 8);
-  for (const event of events) {
-    await store.completeCommittedOutboxEvent(event.id, event.token);
+  const dispatcher = new ConversationOutboxDispatcher(store);
+  const published: string[] = [];
+  const result = await dispatcher.dispatchBatch(async (event) => {
+    published.push(event.id);
+  }, 100);
+  if (result.completed !== published.length || result.leaseLost > 0) {
+    throw new Error('POSTGRES_OUTBOX_DISPATCH_FAILED');
   }
 }
 
