@@ -97,7 +97,9 @@ async function apiFetchInternal<T>(
       res.status === 401 &&
       (path.startsWith('/assistant') || path.startsWith('/discovery'))
     ) {
-      window.dispatchEvent(new Event('tookepa-auth-required'));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('tookepa-auth-required'));
+      }
     }
 
     throw new ApiError(res.status, message);
