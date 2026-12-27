@@ -390,3 +390,24 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - شکست انتشار با backoff نمایی و سقف تلاش مدیریت می‌شود؛ پس از رسیدن به سقف، رویداد به وضعیت `FAILED` (dead-letter) می‌رود. متن خطا ذخیره نمی‌شود و فقط error code محدود و پاک‌سازی‌شده ثبت می‌شود.
 - `ConversationOutboxDispatcher` یک dispatcher از نوع pull است و callback ناشر را از worker دریافت می‌کند. هیچ webhook، صف خارجی یا مصرف‌کننده ضمنی فعال نشده است؛ تا زمانی که مقصد/مصرف‌کننده مشخص و تأیید نشود، dispatcher به‌صورت خودکار اجرا نمی‌شود.
 - آزمون‌های unit برای claim، complete، retry، dead-letter، token isolation و رفتار dispatcher افزوده شده‌اند. آزمون واقعی multi-worker PostgreSQL همچنان release gate است.
+
+
+## Workstream E — تمدید lease، Outbox dispatcher و رابط حافظه (2026-12-27)
+
+- `ConversationCore` برای handlerهای طولانی، heartbeat داخلی با فاصله ۱۰۰ ثانیه اجرا می‌کند و lease پنج‌دقیقه‌ای command/turn-lock را تمدید می‌کند. در صورت شکست renewal، ادامهٔ commit fail-closed است؛ در نهایت lease منقضی و قابل reclaim می‌شود.
+- `ConversationOutboxDispatcher` به‌صورت pull-based اضافه شد. claim اتمیک رویدادهای committed، token lease، retry با exponential backoff، سقف تلاش و dead-letter به status FAILED را مدیریت می‌کند. token داخلی به publisher تحویل داده نمی‌شود.
+- Dispatcher عمداً publisher بیرونی/queue/webhook یا مصرف‌کنندهٔ خودکار ندارد؛ مصرف‌کننده باید publisher مجاز و مشخص خود را inject کند. بنابراین outbox ثبت و dispatch framework دارد، ولی worker زمان‌بندی‌شده و consumer واقعی هنوز release gate است.
+- UI مدیریت حافظه در `MessagesWorkspace` به‌صورت پنل چندزبانه fa/en/ar/zh اضافه شد: ساخت candidate، مشاهده، تأیید، اصلاح، رد، حذف تکی و حذف همه. پنل فقط با `NEXT_PUBLIC_USER_MEMORY_ENABLED=true` نمایش داده می‌شود و backend نیز `USER_MEMORY_ENABLED=true` می‌خواهد.
+- Consent audit اکنون قبل از هر فراخوانی Provider بررسی می‌شود: فقط متن واجد شرایط، رضایت صریح همین نوبت، حساب مجاز و ثبت موفق GRANTED در `AiConsentEvent` اجازه عبور دارد. اگر audit غیرفعال/ناموفق باشد، Provider فراخوانی نمی‌شود و پیام محلی توضیحی برمی‌گردد. بنابراین با پیش‌فرض `AI_CONSENT_AUDIT_ENABLED=false` مسیر Provider عمداً بسته است.
+- Memory context فقط برای مسیر local loopback در system prompt قرار می‌گیرد؛ به Provider خارجی یا Discovery ارسال نمی‌شود. تست مسیر Provider این جداسازی را بررسی می‌کند.
+- Backend CI روی head `60c4aebaa33c5f9f380f22636f8ed04778724960` موفق شد: 51 فایل تست passed، 1 skipped؛ 464 تست passed، 9 skipped؛ benchmark، syntax checks و backend build موفق.
+- Frontend CI روی همان head موفق شد: i18n check، type-check و build موفق.
+
+### Release Gateهای باقی‌مانده پس از Workstream E
+
+1. PostgreSQL integration واقعی برای reservation/heartbeat/outbox/dispatcher، دو worker، SKIP LOCKED یا claim locking، restart و lease expiry؛ mockها اثبات DB concurrency نیستند.
+2. ثبت publisher واقعی و worker زمان‌بندی‌شده با observability؛ فعلاً dispatcher pull-based و publisher-injected است.
+3. UI مدیریت consent/revocation و status؛ فعلاً audit writer و endpoint ثبت revocation event موجود است و رضایت هر نوبت همچنان الزامی است.
+4. فعال‌سازی Memory/Consent فقط پس از migration apply و keyring provisioning؛ هر دو feature flag خاموش‌اند.
+5. پردازش واقعی PDF/Office، OCR/Vision و ASR/TTS محلی هنوز تکمیل نشده؛ مسیر فعلی attachment همچنان محدود است.
+6. live provider smoke/quality، failover، safety/red-team و end-to-end با حساب synthetic هنوز اجرا نشده‌اند.
