@@ -124,9 +124,11 @@ export class AssistantResponseGenerator {
         maxOutputTokens: 1200,
         deadlineMs: 30_000,
       });
+      const output = result.text.trim();
+      if (!output || output.length > 12000) throw new Error('AI_PROVIDER_OUTPUT_INVALID');
       return {
         ...turn,
-        assistantMessage: result.text,
+        assistantMessage: output,
         generationMode: 'provider',
         aiProvider: result.provider,
         aiModel: result.model,
