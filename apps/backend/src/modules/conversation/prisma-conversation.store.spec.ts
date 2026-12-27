@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ConversationEncryptionService } from './conversation-encryption.service.js';
 import { PrismaConversationStore } from './prisma-conversation.store.js';
@@ -11,6 +12,7 @@ function makeStore() {
     Conversation: [],
     ConversationMessage: [],
     ConversationTurnReceipt: [],
+    ConversationOutbox: [],
   };
 
   const model = (name: string) => ({
@@ -30,7 +32,7 @@ function makeStore() {
       return query;
     },
     async create(data: Record<string, unknown>) {
-      const row = { ...data };
+      const row = { id: randomUUID(), ...data };
       tables[name].push(row);
       return row;
     },
@@ -42,6 +44,7 @@ function makeStore() {
         Conversation: model('Conversation'),
         ConversationMessage: model('ConversationMessage'),
         ConversationTurnReceipt: model('ConversationTurnReceipt'),
+        ConversationOutbox: model('ConversationOutbox'),
       },
     },
   };
@@ -88,6 +91,18 @@ const aggregate: ConversationAggregate = {
   updatedAt: '2026-12-27T10:00:01.000Z',
 };
 
+async function reserve(store: PrismaConversationStore, commandId = 'command-1') {
+  const result = await store.reserveTurn({
+    conversationId: aggregate.conversationId,
+    actorId: aggregate.actorId,
+    commandId,
+    locale: aggregate.locale,
+    fingerprint: 'fingerprint-secret',
+  });
+  if (!result) throw new Error('TEST_RESERVATION_NOT_ACQUIRED');
+  return result;
+}
+
 afterEach(() => {
   if (originalKeys === undefined) delete process.env.CONVERSATION_ENCRYPTION_KEYS;
   else process.env.CONVERSATION_ENCRYPTION_KEYS = originalKeys;
@@ -102,23 +117,25 @@ describe('PrismaConversationStore', () => {
     });
     process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
     const { store, tables } = makeStore();
+    const reservation = await reserve(store);
 
     await store.commitTurn(aggregate, {
       commandId: 'command-1',
-      fingerprint: '{"message":"secret"}',
+      fingerprint: 'fingerprint-secret',
       result: { conversationId: 'conversation-1', assistantMessage: 'پاسخ خصوصی' },
-    }, null);
+    }, 0, reservation.token);
 
     expect(tables.ConversationMessage).toHaveLength(2);
     expect(tables.ConversationMessage[0].contentCiphertext).not.toContain('اطلاعات خصوصی کاربر');
     expect(tables.ConversationMessage[0].attachmentsCiphertext).not.toContain('private.pdf');
-    expect(tables.ConversationTurnReceipt[0].requestFingerprint).not.toContain('secret');
+    expect(tables.ConversationTurnReceipt[0].requestFingerprint).not.toContain('fingerprint-secret');
     expect(tables.ConversationTurnReceipt[0].responseCiphertext).not.toContain('پاسخ خصوصی');
+    expect(tables.ConversationOutbox.map((event) => event.status)).toEqual(['COMPLETED', 'PENDING']);
 
     await expect(store.get('conversation-1')).resolves.toEqual(aggregate);
     await expect(store.getReceipt('conversation-1', 'command-1', 'owner-1')).resolves.toEqual({
       commandId: 'command-1',
-      fingerprint: '{"message":"secret"}',
+      fingerprint: 'fingerprint-secret',
       result: { conversationId: 'conversation-1', assistantMessage: 'پاسخ خصوصی' },
     });
   });
@@ -129,13 +146,40 @@ describe('PrismaConversationStore', () => {
     });
     process.env.CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION = 'v1';
     const { store } = makeStore();
+    const reservation = await reserve(store);
     await store.commitTurn(aggregate, {
       commandId: 'command-1',
-      fingerprint: 'fingerprint',
+      fingerprint: 'fingerprint-secret',
       result: { conversationId: 'conversation-1', assistantMessage: 'reply' },
-    }, null);
+    }, 0, reservation.token);
 
     await expect(store.getReceipt('conversation-1', 'command-1', 'other-user'))
       .rejects.toThrow('CONVERSATION_ACCESS_DENIED');
+  });
+
+  it('rejects a second worker while the command lease is active', async () => {
+    const { store } = makeStore();
+    await reserve(store);
+    await expect(reserve(store)).rejects.toThrow('CONVERSATION_COMMAND_IN_PROGRESS');
+  });
+
+  it('allows a retry after a failed handler releases its reservation', async () => {
+    const { store } = makeStore();
+    const first = await reserve(store);
+    await store.releaseTurn('conversation-1', 'command-1', first.token);
+    const second = await reserve(store);
+    expect(second.token).not.toBe(first.token);
+  });
+
+  it('rejects reuse of a command id with a different request fingerprint', async () => {
+    const { store } = makeStore();
+    await reserve(store);
+    await expect(store.reserveTurn({
+      conversationId: 'conversation-1',
+      actorId: 'owner-1',
+      commandId: 'command-1',
+      locale: 'fa',
+      fingerprint: 'different-request',
+    })).rejects.toThrow('CONVERSATION_COMMAND_ID_CONFLICT');
   });
 });
