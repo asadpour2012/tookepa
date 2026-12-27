@@ -335,7 +335,8 @@ export class UserMemoryService {
     return this.client().transaction(async (rawTx) => {
       const database = (rawTx as TransactionClient).orm.public;
       const row = await database.UserMemoryItem.where({ id: itemId, userId }).forUpdate().first();
-      if (!row || row.status === 'DELETED' || row.status === 'EXPIRED' || row.status === 'REJECTED') {
+      if (!row) throw new Error('USER_MEMORY_ITEM_NOT_FOUND');
+      if (row.status === 'DELETED' || row.status === 'EXPIRED' || row.status === 'REJECTED') {
         return false;
       }
       const now = new Date();
