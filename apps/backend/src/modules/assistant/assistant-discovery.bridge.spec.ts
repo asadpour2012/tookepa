@@ -85,6 +85,24 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('درباره فرد دیگری');
   });
 
+  it('reports local-model metadata when natural Discovery wording is generated', async () => {
+    const { bridge, input, baseTurn, localModel } = setup();
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate
+      .mockResolvedValueOnce({ text: '{"intent":"ANSWER","confidence":0.99}', model: 'test-local' })
+      .mockResolvedValueOnce({ text: 'متوجه شدم. دوست داری چه چیزی را بشناسی؟', model: 'test-local' });
+
+    const result = await bridge.execute({
+      ...input,
+      message: 'می‌خواهم علایقم را بهتر بشناسم',
+    }, baseTurn);
+
+    expect(result.generationMode).toBe('local-model');
+    expect(result.aiProvider).toBe('local');
+    expect(result.aiModel).toBe('test-local');
+    expect(result.assistantMessage).toContain('دوست داری چه چیزی را بشناسی؟');
+  });
+
   it('replays the complete bridge turn when the outer conversation commit is retried', async () => {
     const { bridge, execute, input, baseTurn } = setup();
     const first = await bridge.execute(input, baseTurn);

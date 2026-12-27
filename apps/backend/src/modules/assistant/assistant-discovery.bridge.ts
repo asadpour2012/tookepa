@@ -187,6 +187,7 @@ export class AssistantDiscoveryBridge {
         },
       };
       let result = await this.engine.execute(start, input.locale);
+      let localGeneration: { text: string; model: string } | null = null;
 
       if (!this.matches(input.locale, GREETINGS, normalized) && normalized) {
         result = await this.engine.execute(this.event(
@@ -205,7 +206,7 @@ export class AssistantDiscoveryBridge {
         result = await this.engine.execute(this.event(
           input, 'answer', this.answerEvent(input.locale, input.message, localIntent),
         ), input.locale);
-        const naturalResponse = await this.dialogue.generateDiscoveryResponse({
+        localGeneration = await this.dialogue.generateDiscoveryResponse({
           locale: input.locale,
           stage: result.state.stage,
           userMessage: input.message,
@@ -214,7 +215,7 @@ export class AssistantDiscoveryBridge {
             questionId, status, value,
           })),
         });
-        if (naturalResponse) result = { ...result, assistantMessage: naturalResponse.text };
+        if (localGeneration) result = { ...result, assistantMessage: localGeneration.text };
       }
 
       const firstName = input.accountFirstName?.trim();
@@ -227,7 +228,14 @@ export class AssistantDiscoveryBridge {
               ? `مرحباً ${firstName}، ${result.assistantMessage}`
               : `${firstName}，${result.assistantMessage}`
         : result.assistantMessage;
-      return { ...baseTurn, route: 'DISCOVERY', assistantMessage };
+      return {
+        ...baseTurn,
+        route: 'DISCOVERY',
+        assistantMessage,
+        ...(localGeneration
+          ? { generationMode: 'local-model' as const, aiProvider: 'local' as const, aiModel: localGeneration.model }
+          : {}),
+      };
     }
 
     if (existing.state.respondentId !== input.actorId) {
