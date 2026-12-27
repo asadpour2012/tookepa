@@ -41,7 +41,7 @@ export class AssistantDialogueManager {
       locale: input.locale,
       systemPrompt: [
         'You are Tookepa local dialogue intent router.',
-        'Classify only the next conversational route. Return exactly JSON with route and confidence: {"route":"GENERAL|DISCOVERY|CLARIFY","confidence":0.0}. Confidence must reflect certainty from the full supplied context.',
+        'Classify only the next conversational route. Return exactly one of these JSON objects: {"route":"GENERAL","confidence":0.99}, {"route":"DISCOVERY","confidence":0.99}, or {"route":"CLARIFY","confidence":0.99}. Confidence must reflect certainty from the full supplied context; use at least 0.9 only when the route is clear.',
         'GENERAL means answer a general question or a side question unrelated to the active self-discovery task.',
         'DISCOVERY means continue the active self-discovery task, answer its current question, or return to it after a side question.',
         'CLARIFY means the user wants self-discovery but no discovery specialist is selected and no active discovery specialist exists.',
@@ -78,7 +78,7 @@ export class AssistantDialogueManager {
       locale: input.locale,
       systemPrompt: [
         'Classify the user message in the current self-discovery conversation.',
-        'Return exactly one JSON object with intent and confidence: {"intent":"PROCESS_QUESTION|SKIP|UNKNOWN|OMITTED|ANSWER","confidence":0.0}.',
+        'Return exactly one JSON object with one intent value from PROCESS_QUESTION, SKIP, UNKNOWN, OMITTED, ANSWER and a numeric confidence from 0.0 to 1.0. Example: {"intent":"ANSWER","confidence":0.99}.',
         'PROCESS_QUESTION means the user asks about the purpose, reason, method, or meaning of the current discovery question rather than answering it.',
         'SKIP means the user clearly wants to skip the current question.',
         'UNKNOWN means the user explicitly does not know or is unsure of the answer.',
