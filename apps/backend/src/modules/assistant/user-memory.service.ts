@@ -226,6 +226,18 @@ export class UserMemoryService {
     });
   }
 
+  async deleteAll(userId: string): Promise<number> {
+    this.assertEnabled();
+    const rows = await this.client().orm.public.UserMemoryItem.where({ userId }).all();
+    const active = rows.filter((row) =>
+      row.status !== 'DELETED' && row.status !== 'EXPIRED' && row.status !== 'REJECTED',
+    );
+    for (const row of active) {
+      await this.terminalize(userId, row.id, 'DELETED');
+    }
+    return active.length;
+  }
+
   async reject(userId: string, itemId: string): Promise<void> {
     await this.terminalize(userId, itemId, 'REJECTED');
   }
