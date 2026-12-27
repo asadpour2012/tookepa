@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AssistantRoutingService } from './assistant-routing.service.js';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 
 describe('AssistantRoutingService', () => {
   const disabledLocalModel = { isEnabled: () => false, generate: async () => null };
-  const service = new AssistantRoutingService(disabledLocalModel as any);
+  const service = new AssistantRoutingService(disabledLocalModel as any, new AssistantDialogueManager(disabledLocalModel as any));
 
   it('routes a selected discovery expert to discovery', () => {
     const result = service.route(
@@ -247,7 +248,7 @@ describe('AssistantRoutingService', () => {
       isEnabled: () => true,
       generate: async () => ({ text: '{"route":"GENERAL"}', model: 'local-test' }),
     };
-    const routed = await new AssistantRoutingService(localModel as any).routeWithLocalModel(
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
       'What is photosynthesis?',
       'en',
       'conversation-side-question',
