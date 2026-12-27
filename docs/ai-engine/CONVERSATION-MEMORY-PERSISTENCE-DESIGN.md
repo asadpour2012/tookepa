@@ -146,8 +146,8 @@
 ## 9. قرارداد Prisma و migration نهایی
 
 - 10 مدل افزوده شده‌اند: `Conversation`، `ConversationMessage`، `ConversationTurnReceipt`، `DiscoverySession`، `DiscoveryAnswer`، `DiscoveryCommandReceipt`، `AiConsentEvent`، `UserMemoryItem`، `MemoryEvidence` و `ConversationOutbox`.
-- Contract storage hash نهایی: `b8c4117b4d085e4e80a9699e823077e79774b5a7594593780c66de0072f8b31a`.
-- تنها migration نهایی و برنامه‌ریزی‌شده: `apps/backend/migrations/app/20261227T1844_add_conversation_memory_persistence`.
+- Contract storage hash نهایی: `289c0c09b6ea6cfcddc2b95d3c1ac1781b0cf890ed67dd12c5628b65fd4c1dbc`.
+- تنها migration نهایی و برنامه‌ریزی‌شده: `apps/backend/migrations/app/20261227T1847_add_conversation_memory_persistence`.
 - Migration از hash پایه `09f27b256d80d8e031bff3f00081c3462503b8b34cdaaf8af7fb977a61eb8fe4` به hash نهایی می‌رود و شامل 67 عملیات افزایشی است: 10 جدول، unique/indexها و foreign keyها.
 - migration اولیه `20261227T1723` پس از افزودن Expert Knowledge به‌عنوان یک شاخه موازی از همان baseline حذف شد؛ migration نهایی `20261227T1844` تنها migration برنامه‌ریزی‌شده از baseline است و شامل همه مدل‌های مکالمه، حافظه، رضایت و دانش تخصصی است.
 - workflow برنامه‌ریزی Prisma، contract emit و migration check را با موفقیت اجرا کرد؛ check نتیجهٔ `All checks passed` داد. پس از تولید migration، workflow طوری اصلاح شد که اگر migration موجودی دقیقاً به contract hash جاری می‌رسد، migration تکراری نسازد.
@@ -198,7 +198,7 @@
 - lease پیش‌فرض پنج دقیقه است. در صورت توقف worker، پس از انقضای lease امکان reclaim وجود دارد؛ اما اگر process پس از دریافت پاسخ Provider و پیش از ذخیره prepared checkpoint از بین برود، درخواست مدل ممکن است تکرار شود. بنابراین این سازوکار exactly-once برای فراخوانی خارجی تضمین نمی‌کند؛ heartbeat/lease renewal و پشتیبانی idempotency در Provider یا checkpoint قابل‌بازیابی قبل از این پنجره همچنان نیازمند بررسی‌اند.
 - Discovery durable adapter اکنون در ایجاد جلسه، اگر Conversation shell از قبل توسط command reservation ساخته شده باشد، همان رکورد را با کنترل مالکیت به‌روزرسانی می‌کند و رکورد تکراری نمی‌سازد.
 - از جدول و enum موجود استفاده شده است؛ هیچ مدل Prisma، contract hash یا migration جدیدی به‌خاطر این تغییر لازم نشد.
-- migration موازی `20261227T1723` که از همان baseline با contract قدیمی‌تر ساخته شده بود، به‌همراه snapshot متناظر حذف شد تا گراف migration شاخه‌ای نشود. migration نهایی `20261227T1844` شامل 81 عملیات افزایشی برای 12 جدول است؛ Prisma planning و `migration check` روی این طرح موفق شدند.
+- migration موازی `20261227T1723` که از همان baseline با contract قدیمی‌تر ساخته شده بود، به‌همراه snapshot متناظر حذف شد تا گراف migration شاخه‌ای نشود. migration نهایی `20261227T1844` شامل 83 عملیات افزایشی برای 12 جدول است؛ Prisma planning و `migration check` روی این طرح موفق شدند.
 - Backend CI روی commit `d264597614e531cf15bac95c4b85d67da91bc6e7` موفق شد: 48 فایل تست passed، 1 skipped؛ 430 تست passed، 9 skipped؛ identity benchmark، syntax checks و backend build موفق. Frontend validation نیز روی head جاری موفق شد.
 
 ### وضعیت اصلاح‌شده موارد باقی‌مانده
