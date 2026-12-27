@@ -33,6 +33,21 @@ function setup() {
 }
 
 describe('AssistantResponseGenerator', () => {
+  it('blocks student or unknown account roles even when consent is asserted', async () => {
+    const { generator, generateText, turn } = setup();
+    const result = await generator.generate({
+      turn: turn as never,
+      locale: 'fa',
+      message: 'فتوسنتز چیست؟',
+      recentMessages: [],
+      attachmentsCount: 0,
+      externalAiConsent: true,
+      accountEligibleForExternalAi: false,
+    });
+    expect(generateText).not.toHaveBeenCalled();
+    expect(result.generationMode).toBe('policy-fallback');
+  });
+
   it('does not contact a provider without explicit consent', async () => {
     const { generator, generateText, turn } = setup();
     const result = await generator.generate({
@@ -41,7 +56,7 @@ describe('AssistantResponseGenerator', () => {
       message: 'یک سؤال عمومی',
       recentMessages: [],
       attachmentsCount: 0,
-      externalAiConsent: false,
+      externalAiConsent: false,\n      accountEligibleForExternalAi: true,
     });
     expect(generateText).not.toHaveBeenCalled();
     expect(result.generationMode).toBe('consent-required');
@@ -55,7 +70,7 @@ describe('AssistantResponseGenerator', () => {
       message: 'برای پسرم راهنمایی می‌خواهم',
       recentMessages: [],
       attachmentsCount: 0,
-      externalAiConsent: true,
+      externalAiConsent: true,\n      accountEligibleForExternalAi: true,
     });
     expect(generateText).not.toHaveBeenCalled();
     expect(result.generationMode).toBe('policy-fallback');
@@ -72,7 +87,7 @@ describe('AssistantResponseGenerator', () => {
         { role: 'ASSISTANT', content: 'سلام، چطور کمک کنم؟' },
       ],
       attachmentsCount: 0,
-      externalAiConsent: true,
+      externalAiConsent: true,\n      accountEligibleForExternalAi: true,
     });
     expect(generateText).toHaveBeenCalledWith(expect.objectContaining({
       task: 'assistant.respond',
@@ -100,7 +115,7 @@ describe('AssistantResponseGenerator', () => {
       message: 'فتوسنتز چیست؟',
       recentMessages: [],
       attachmentsCount: 0,
-      externalAiConsent: true,
+      externalAiConsent: true,\n      accountEligibleForExternalAi: true,
     });
     expect(result.generationMode).toBe('provider-unavailable');
     expect(result.assistantMessage).toContain('در دسترس نیست');
