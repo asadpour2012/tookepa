@@ -27,7 +27,7 @@ export class LoopbackIdentityLocalModel implements IdentityLocalModel {
     try {
       const base = new URL(baseUrl);
       const host = base.hostname.toLowerCase().replace(/^\[|\]$/gu, '');
-      const loopback = host === 'localhost' || host === '127.0.0.1' || host === '::1';
+      const loopback = host === '127.0.0.1' || host === '::1';
       if (
         !loopback ||
         !['http:', 'https:'].includes(base.protocol) ||
@@ -56,7 +56,11 @@ export class LoopbackIdentityLocalModel implements IdentityLocalModel {
     ].join(' ');
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1800);
+    const configuredTimeout = Number(process.env.IDENTITY_LOCAL_MODEL_TIMEOUT_MS ?? 12000);
+    const timeoutMs = Number.isFinite(configuredTimeout)
+      ? Math.min(15000, Math.max(1000, configuredTimeout))
+      : 12000;
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
