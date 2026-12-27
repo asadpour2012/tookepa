@@ -221,10 +221,20 @@ export class ExpertKnowledgeService {
       if (!initial) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_FOUND');
       // Lock every version for the same source in one consistent query before
       // checking or activating one; concurrent approvals cannot both go ACTIVE.
-      const sourceVersions = await database.ExpertKnowledgeDocument
+      const candidates = await database.ExpertKnowledgeDocument
         .where({ sourceKey: initial.sourceKey })
-        .forUpdate()
         .all();
+      // Lock each version with a single-row SELECT FOR UPDATE in stable order.
+      // Refresh each row after the lock is acquired so a concurrent approval
+      // is observed before checking the active-version invariant.
+      const sourceVersions: Record<string, any>[] = [];
+      for (const candidate of [...candidates].sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
+        const locked = await database.ExpertKnowledgeDocument
+          .where({ id: candidate.id })
+          .forUpdate()
+          .first();
+        if (locked) sourceVersions.push(locked);
+      }
       const row = sourceVersions.find((item) => item.id === documentId);
       if (!row) throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_FOUND');
       if (row.status !== 'DRAFT') throw new Error('EXPERT_KNOWLEDGE_DOCUMENT_NOT_APPROVABLE');
