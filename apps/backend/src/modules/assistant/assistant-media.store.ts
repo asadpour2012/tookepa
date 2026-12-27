@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { ConversationEncryptionService } from '../conversation/conversation-encryption.service.js';
 
@@ -69,8 +69,66 @@ const MIME_EXTENSIONS: Record<string, string> = {
 @Injectable()
 export class AssistantMediaStore {
   private readonly directory: string;
+  private cleanupTimer: ReturnType<typeof setInterval> | null = null;
   constructor(private readonly encryption: ConversationEncryptionService) {
     this.directory = process.env.ASSISTANT_UPLOAD_DIR || join(process.cwd(), 'var', 'assistant-uploads');
+  }
+
+  async onModuleInit(): Promise<void> {
+    await this.pruneExpired();
+    this.cleanupTimer = setInterval(() => {
+      void this.pruneExpired().catch(() => undefined);
+    }, 15 * 60 * 1000);
+    this.cleanupTimer.unref?.();
+  }
+
+  onModuleDestroy(): void {
+    if (this.cleanupTimer) clearInterval(this.cleanupTimer);
+    this.cleanupTimer = null;
+  }
+
+  async pruneExpired(): Promise<number> {
+    let names: string[];
+    try {
+      names = await readdir(this.directory);
+    } catch {
+      return 0;
+    }
+    const now = Date.now();
+    const metadataIds = new Set(
+      names.filter((name) => name.endsWith('.json')).map((name) => name.slice(0, -5)),
+    );
+    let removed = 0;
+    for (const id of metadataIds) {
+      if (!/^[0-9a-f-]{36}$/i.test(id)) continue;
+      const metadataPath = join(this.directory, `${id}.json`);
+      try {
+        const metadata = JSON.parse(await readFile(metadataPath, 'utf8')) as Partial<StoredMetadata>;
+        if (Number.isSafeInteger(metadata.expiresAt) && Number(metadata.expiresAt) <= now) {
+          await Promise.all([
+            rm(join(this.directory, `${id}.enc`), { force: true }),
+            rm(metadataPath, { force: true }),
+          ]);
+          removed += 1;
+        }
+      } catch {
+        // A corrupt metadata record cannot safely authorize access; delete its
+        // ciphertext as well so damaged metadata does not retain user content.
+        await Promise.all([
+          rm(join(this.directory, `${id}.enc`), { force: true }),
+          rm(metadataPath, { force: true }),
+        ]);
+        removed += 1;
+      }
+    }
+    for (const name of names.filter((entry) => entry.endsWith('.enc'))) {
+      const id = name.slice(0, -4);
+      if (!metadataIds.has(id)) {
+        await rm(join(this.directory, name), { force: true });
+        removed += 1;
+      }
+    }
+    return removed;
   }
 
   async save(file: AssistantUploadFile, ownerId: string, conversationId: string): Promise<UploadedAssistantAttachment> {
@@ -84,6 +142,7 @@ export class AssistantMediaStore {
       throw new BadRequestException('ASSISTANT_FILE_SIGNATURE_INVALID');
     }
 
+    await this.pruneExpired();
     const id = randomUUID();
     const accessToken = randomBytes(32).toString('base64url');
     const accessTokenHash = createHash('sha256').update(accessToken).digest('hex');
