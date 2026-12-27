@@ -11,6 +11,7 @@ import {
 import { useLocale } from '@/i18n/LocaleProvider';
 import { apiFetch, ApiError } from '@/lib/api';
 import { getUser, saveUser, type AuthUser } from '@/lib/auth';
+import { UserMemoryPanel, memoryButtonLabel } from './UserMemoryPanel';
 
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
@@ -66,6 +67,7 @@ interface IdentityAnswerResponse {
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
+const USER_MEMORY_UI_ENABLED = process.env.NEXT_PUBLIC_USER_MEMORY_ENABLED === 'true';
 
 const COPY = {
   fa: {
@@ -347,6 +349,7 @@ export function MessagesWorkspace() {
   const [historyReady, setHistoryReady] = useState(false);
   const [draft, setDraft] = useState('');
   const [externalAiConsent, setExternalAiConsent] = useState(false);
+  const [showMemory, setShowMemory] = useState(false);
   const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
@@ -954,6 +957,15 @@ export function MessagesWorkspace() {
               <button type="button" className="tk-inbox__archive" onClick={() => toggleArchive(activeThread)}>
                 {activeThread.archived ? copy.restore : copy.archive}
               </button>
+              {USER_MEMORY_UI_ENABLED && (
+                <button
+                  type="button"
+                  className="tk-inbox__memory"
+                  onClick={() => setShowMemory(true)}
+                >
+                  {memoryButtonLabel(locale)}
+                </button>
+              )}
             </header>
 
             <div className="tk-inbox__messages" ref={scrollRef} aria-live="polite">
@@ -1028,5 +1040,13 @@ export function MessagesWorkspace() {
         )}
       </main>
     </section>
+    {showMemory && (
+      <UserMemoryPanel
+        locale={locale}
+        direction={direction}
+        onClose={() => setShowMemory(false)}
+      />
+    )}
+  </>
   );
 }
