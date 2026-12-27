@@ -39,7 +39,19 @@ jobs:
         working-directory: apps/backend
         run: |
           CONTRACT_HASH=$(grep -m1 -oE "StorageHashBase<'[0-9a-f]{64}'>" src/prisma/contract.d.ts | sed -E "s/.*'([0-9a-f]{64})'.*/\\1/")
-          if grep -R -q '"to": "'"$CONTRACT_HASH"'" migrations/app/*/migration.json; then
+          if node - "$CONTRACT_HASH" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const hash = process.argv[2];
+          const dir = 'migrations/app';
+          const found = fs.readdirSync(dir).some((name) => {
+            const file = path.join(dir, name, 'migration.json');
+            if (!fs.existsSync(file)) return false;
+            return JSON.parse(fs.readFileSync(file, 'utf8')).to === hash;
+          });
+          process.exit(found ? 0 : 1);
+          NODE
+          then
             echo "A planned migration already targets contract $CONTRACT_HASH."
           else
             npx prisma migration plan --name add_conversation_memory_persistence
