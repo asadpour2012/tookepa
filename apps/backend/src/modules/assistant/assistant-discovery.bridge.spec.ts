@@ -355,13 +355,27 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('متوقف');
   });
 
-  it('requires an exact self-subject choice before advancing from subject selection', async () => {
+  it('blocks a legacy subject-selection session only when the user explicitly mentions another person', async () => {
     const { bridge, execute, input, baseTurn } = setup({
       state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
     });
     const result = await bridge.execute({ ...input, message: 'برای دوستم' }, baseTurn);
     expect(execute).not.toHaveBeenCalled();
     expect(result.assistantMessage).toContain('فقط برای خودِ صاحب حساب');
+  });
+
+  it('defaults a legacy subject-selection session to the authenticated account holder without asking who the subject is', async () => {
+    const { bridge, execute, input, baseTurn } = setup({
+      state: { respondentId: 'actor-1', stage: 'S2', status: 'ACTIVE' },
+    });
+    const result = await bridge.execute({ ...input, message: 'به طراحی علاقه دارم' }, baseTurn);
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event).toEqual({
+      type: 'SET_SUBJECT',
+      subjectId: 'actor-1',
+    });
+    expect(result.assistantMessage).toContain('دوست داری');
+    expect(result.assistantMessage).not.toContain('این گفت‌وگو برای شناخت خودت');
   });
 
   it('accepts a natural self-subject reply instead of requiring an exact phrase', async () => {
