@@ -20,11 +20,11 @@ interface JobRecord {
   cluster: string;
   description: string;
   riasecCode: string;
-  keySkills: string[];
+  keySkills: readonly string[];
   entryPath: string;
   salaryRange: unknown;
   demandStatus: string;
-  tools: string[];
+  tools: readonly string[];
   restrictions: string | null;
 }
 
@@ -121,11 +121,11 @@ export class MatchingService {
       riasecCode: code.join(''),
       matchedDimensions: code,
       interestScore,
-      keySkills: Array.isArray(job.keySkills) ? job.keySkills : [],
+      keySkills: Array.isArray(job.keySkills) ? [...job.keySkills] : [],
       entryPath: job.entryPath,
       salaryRange: job.salaryRange,
       demandStatus: job.demandStatus,
-      tools: Array.isArray(job.tools) ? job.tools : [],
+      tools: Array.isArray(job.tools) ? [...job.tools] : [],
       restrictions: job.restrictions ?? null,
     };
   }
