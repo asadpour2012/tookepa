@@ -18,4 +18,8 @@ export class CreateChildProfileDto {
 
   @Equals(true)
   consentAccepted!: boolean;
+
+  @IsString()
+  @IsIn(['fa', 'en', 'ar', 'zh'])
+  locale!: 'fa' | 'en' | 'ar' | 'zh';
 }
