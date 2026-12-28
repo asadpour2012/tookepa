@@ -45,10 +45,6 @@ export default function DashboardPage() {
     ? DIMENSIONS.reduce((a, b) => (scores[a] > scores[b] ? a : b))
     : null;
 
-  const totalScore = scores
-    ? Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / DIMENSIONS.length)
-    : null;
-
   return (
     <div dir={direction} className="mx-auto max-w-4xl space-y-6">
       <h1 className="text-3xl font-light">{t('dashboard', 'dashboardPage')}</h1>
@@ -75,26 +71,32 @@ export default function DashboardPage() {
         </div>
 
         <div className="liquid-glass rounded-2xl p-6">
-          <p className="text-xs text-white/40">{t('dashboard', 'totalScore')}</p>
-          <p className="mt-2 text-2xl font-light" dir="ltr">
-            {totalScore === null ? '—' : formatNumber(totalScore, locale)}
-          </p>
+          <p className="text-xs text-white/40">{t('dashboard', 'scoreScale')}</p>
+          <p className="mt-2 text-2xl font-light" dir="ltr">{t('dashboard', 'scoreScaleValue')}</p>
+          <p className="mt-1 text-xs leading-5 text-white/45">{t('dashboard', 'scoreScaleNote')}</p>
         </div>
       </div>
 
       <div className="liquid-glass rounded-2xl p-8">
-        <h2 className="mb-6 text-lg font-light">{t('dashboard', 'sixDimensions')}</h2>
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
+          <h2 className="text-lg font-light">{t('dashboard', 'sixDimensions')}</h2>
+          <p className="text-xs text-white/45">{t('dashboard', 'relativeHighestNote')}</p>
+        </div>
 
         {scores ? (
-          <div className="flex h-48 items-end gap-3">
+          <div className="grid grid-cols-6 items-end gap-3">
             {DIMENSIONS.map((dim) => (
-              <div key={dim} className="flex flex-1 flex-col items-center gap-2">
-                <div
-                  className="w-full rounded-t-md bg-white/20 transition-all"
-                  style={{ height: `${Math.max(4, scores[dim])}%` }}
-                  title={`${t('dashboard', DIMENSION_KEYS[dim])}: ${formatNumber(scores[dim], locale)}`}
-                />
+              <div key={dim} className="flex min-w-0 flex-col items-center gap-2">
+                <span className="text-xs tabular-nums text-white/75" dir="ltr">{formatNumber(scores[dim], locale)}</span>
+                <div className="flex h-44 w-full items-end overflow-hidden rounded-t-md bg-white/5">
+                  <div
+                    className="w-full rounded-t-md bg-white/25 transition-all"
+                    style={{ height: `${(Math.max(1, Math.min(5, scores[dim])) / 5) * 100}%` }}
+                    title={`${t('dashboard', DIMENSION_KEYS[dim])}: ${formatNumber(scores[dim], locale)} / 5`}
+                  />
+                </div>
                 <span className="text-[10px] text-white/60">{dim}</span>
+                <span className="max-w-full truncate text-center text-[10px] text-white/45">{t('dashboard', DIMENSION_KEYS[dim])}</span>
               </div>
             ))}
           </div>

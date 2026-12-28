@@ -112,6 +112,9 @@ export class ReportService {
         text: output.text,
         model: output.model,
         tokensUsed: output.tokensUsed,
+        scores,
+        scoreScale: SCORE_SCALE,
+        scoringAlgorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
       },
     });
 

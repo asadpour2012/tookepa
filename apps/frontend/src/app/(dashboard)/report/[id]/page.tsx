@@ -3,10 +3,23 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { formatDate } from '@/i18n/format';
+import { formatDate, formatNumber } from '@/i18n/format';
 import { getToken } from '@/lib/auth';
 
-type ReportPayload = { text?: string; model?: string; tokensUsed?: number };
+const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
+type Dimension = (typeof DIMENSIONS)[number];
+const DIMENSION_KEYS: Record<Dimension, string> = {
+  R: 'dimensionR', I: 'dimensionI', A: 'dimensionA',
+  S: 'dimensionS', E: 'dimensionE', C: 'dimensionC',
+};
+type ReportPayload = {
+  text?: string;
+  model?: string;
+  tokensUsed?: number;
+  scores?: Partial<Record<Dimension, number>>;
+  scoreScale?: { minimum: 1; maximum: 5; aggregation: 'mean' };
+  scoringAlgorithmVersion?: string;
+};
 type Report = {
   id: string;
   status: 'PENDING' | 'GENERATED' | 'PAID' | 'FAILED';
@@ -75,6 +88,30 @@ export default function ReportPage() {
               </span>
             </p>
           </div>
+
+          {report.payload.scores && report.payload.scoreScale?.minimum === 1 &&
+            report.payload.scoreScale.maximum === 5 &&
+            report.payload.scoreScale.aggregation === 'mean' && (
+            <section className="mb-5 rounded-xl border border-gray-200 p-4">
+              <h2 className="mb-2 text-base font-semibold">{t('dashboard', 'reportScoresTitle')}</h2>
+              <p className="mb-4 text-xs leading-6 text-gray-500">{t('dashboard', 'reportScoreNote')}</p>
+              <div className="space-y-3">
+                {DIMENSIONS.map((dimension) => {
+                  const value = report.payload.scores?.[dimension];
+                  if (typeof value !== 'number' || !Number.isFinite(value) || value < 1 || value > 5) return null;
+                  return (
+                    <div key={dimension} className="grid grid-cols-[minmax(5rem,1fr)_3fr_2.5rem] items-center gap-3">
+                      <span className="text-xs text-gray-700">{t('dashboard', DIMENSION_KEYS[dimension])}</span>
+                      <div className="h-2 overflow-hidden rounded-full bg-gray-100" dir="ltr">
+                        <div className="h-full rounded-full bg-[#39296a]" style={{ width: `${(value / 5) * 100}%` }} />
+                      </div>
+                      <span className="text-xs tabular-nums text-gray-700" dir="ltr">{formatNumber(value, locale)} / 5</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <div dir={direction} className="whitespace-pre-wrap rounded bg-gray-50 p-4 text-sm leading-7">
             {report.payload.text || t('dashboard', 'noReportText')}

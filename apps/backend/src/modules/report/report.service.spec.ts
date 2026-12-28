@@ -120,6 +120,11 @@ describe('ReportService ownership, lifecycle and score contract', () => {
         userId: 'user-1',
         algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
         status: 'GENERATED',
+        payload: expect.objectContaining({
+          scores: { R: 4.2, I: 3.8, A: 3.1, S: 4.5, E: 2.9, C: 3.6 },
+          scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
+          scoringAlgorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
+        }),
       }),
     );
   });
