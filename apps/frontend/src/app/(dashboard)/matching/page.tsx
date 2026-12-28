@@ -153,7 +153,7 @@ export default function MatchingPage() {
                   </div>
                   <div className="min-w-28 rounded-xl border border-white/10 bg-black/10 px-4 py-3 text-center">
                     <p className="text-[10px] leading-5 text-white/45">{t('dashboard', 'matchingInterestScore')}</p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-white" dir="ltr">{formatNumber(job.interestScore, locale)} / 5</p>
+                    <p className="mt-1 text-lg font-semibold tabular-nums text-white" dir="ltr">{formatNumber(job.interestScore, locale) + ' / ' + formatNumber(5, locale)}</p>
                   </div>
                 </div>
 
