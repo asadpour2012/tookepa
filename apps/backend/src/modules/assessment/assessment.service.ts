@@ -44,10 +44,8 @@ interface AssessmentTransactionClient {
       };
       Response: {
         where(filter: Record<string, unknown>): {
-          first(): Promise<any>;
           all(): Promise<any[]>;
           update(data: Record<string, unknown>): Promise<unknown>;
-          aggregate(selector: (a: any) => any): Promise<{ n: number }>;
         };
         create(data: Record<string, unknown>): Promise<unknown>;
       };
@@ -68,14 +66,20 @@ export class AssessmentService {
     private readonly scoring: ScoringService,
   ) {}
 
-  async start(userId: string, band: string): Promise<{ id: string; items: RiasecItem[] }> {
+  async start(
+    userId: string,
+    band: string,
+    newAttempt = false,
+  ): Promise<{ id: string; items: RiasecItem[] }> {
     const bandEnum = BAND_MAP[band] ?? 'BAND_11_14';
-    const existing = await this.prisma.orm.public.Assessment
-      .where({ userId, band: bandEnum, formId: FORM_ID, status: 'IN_PROGRESS' })
-      .orderBy((a) => a.startedAt.desc())
-      .first();
-    if (existing) {
-      return { id: existing.id, items: this.items };
+    if (!newAttempt) {
+      const existing = await this.prisma.orm.public.Assessment
+        .where({ userId, band: bandEnum, formId: FORM_ID, status: 'IN_PROGRESS' })
+        .orderBy((a) => a.startedAt.desc())
+        .first();
+      if (existing) {
+        return { id: existing.id, items: this.items };
+      }
     }
 
     const created = await this.prisma.orm.public.Assessment.create({
@@ -128,18 +132,31 @@ export class AssessmentService {
         throw new ConflictException('Assessment is not accepting answers');
       }
 
-      const existing = await database.Response.where({ assessmentId: id, itemId }).first();
+      const responses = await database.Response.where({ assessmentId: id }).all();
+      const countsByItem = new Map<string, number>();
+      for (const response of responses) {
+        countsByItem.set(response.itemId, (countsByItem.get(response.itemId) ?? 0) + 1);
+      }
+      if ([...countsByItem.values()].some((count) => count > 1)) {
+        throw new ConflictException('Assessment contains duplicate answer records');
+      }
+
+      const existing = responses.find((response) => response.itemId === itemId);
       if (existing) {
         await database.Response
           .where({ id: existing.id, assessmentId: id })
           .update({ valueNum });
       } else {
+        const answered = new Set(responses.map((response) => response.itemId));
+        if (answered.size >= this.items.length) {
+          throw new ConflictException('Assessment already contains all supported answers');
+        }
         await database.Response.create({ assessmentId: id, itemId, valueNum });
       }
-      const aggregate = await database.Response
-        .where({ assessmentId: id })
-        .aggregate((a) => ({ n: a.count() }));
-      return { ok: true, answered: aggregate.n, total: this.items.length };
+
+      const answeredItems = new Set(responses.map((response) => response.itemId));
+      answeredItems.add(itemId);
+      return { ok: true, answered: answeredItems.size, total: this.items.length };
     });
   }
 
