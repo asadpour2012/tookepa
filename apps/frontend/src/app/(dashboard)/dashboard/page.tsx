@@ -36,7 +36,7 @@ function ArrowIcon({ direction }: { direction: 'rtl' | 'ltr' }) {
   );
 }
 
-function ActionIcon({ kind }: { kind: 'profile' | 'report' | 'explore' }) {
+function ActionIcon({ kind }: { kind: 'profile' | 'explore' }) {
   const common = {
     fill: 'none',
     stroke: 'currentColor',
@@ -48,7 +48,6 @@ function ActionIcon({ kind }: { kind: 'profile' | 'report' | 'explore' }) {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" {...common}>
       {kind === 'profile' && <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-1.5a7 7 0 0 1 14 0V21" /></>}
-      {kind === 'report' && <><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" /></>}
       {kind === 'explore' && <><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z" /></>}
     </svg>
   );
@@ -187,17 +186,6 @@ export default function DashboardPage() {
           <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
         </Link>
 
-        {assessmentState === 'completed' && (
-          <Link href="/report/latest" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#83205e]/45 text-white ring-1 ring-white/10"><ActionIcon kind="report" /></span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-white">{t('dashboard', 'reportShortcutTitle')}</span>
-              <span className="mt-1 block text-xs leading-5 text-white/55">{t('dashboard', 'reportShortcutDescription')}</span>
-            </span>
-            <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
-          </Link>
-        )}
-
         <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
           <span className="min-w-0 flex-1">
@@ -236,7 +224,7 @@ export default function DashboardPage() {
                   <div key={dimension} className="grid grid-cols-[minmax(5.5rem,0.8fr)_minmax(0,2fr)_2.5rem] items-center gap-3 sm:grid-cols-[minmax(7rem,0.9fr)_minmax(0,2fr)_3rem]">
                     <span className="truncate text-xs text-white/75">{t('dashboard', DIMENSION_KEYS[dimension])}</span>
                     <div className="h-2.5 overflow-hidden rounded-full bg-white/10" dir="ltr">
-                      <div className="h-full rounded-full bg-gradient-to-r from-[#39296a] to-[#b45a91] transition-[width] duration-700" style={{ width: ((scores[dimension] / 5) * 100) + '%' }} role="img" aria-label={t('dashboard', DIMENSION_KEYS[dimension]) + ': ' + formatNumber(scores[dimension], locale) + ' / 5'} />
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] transition-[width] duration-700" style={{ width: ((scores[dimension] / 5) * 100) + '%' }} role="img" aria-label={t('dashboard', DIMENSION_KEYS[dimension]) + ': ' + formatNumber(scores[dimension], locale) + ' / 5'} />
                     </div>
                     <span className="text-end text-xs tabular-nums text-white/75" dir="ltr">{formatNumber(scores[dimension], locale)}/5</span>
                   </div>
