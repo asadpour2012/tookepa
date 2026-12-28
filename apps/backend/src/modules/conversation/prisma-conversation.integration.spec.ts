@@ -843,6 +843,37 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
     );
   });
 
+  it('serializes a burst of twelve Discovery workers without losing aggregate updates', async () => {
+    const setupStore = createDiscoveryStore();
+    const actorId = await createOwner();
+    const sessionId = randomUUID();
+    const aggregate = makeDiscoveryAggregate(sessionId, actorId);
+    await setupStore.withTransaction(sessionId, async () => {
+      setupStore.create(aggregate);
+    }, 'en');
+
+    const workers = Array.from({ length: 12 }, () => createDiscoveryStore());
+    await Promise.all(workers.map((store) =>
+      store.withTransaction(sessionId, async () => {
+        const current = store.get(sessionId);
+        if (!current) throw new Error('DISCOVERY_SESSION_NOT_FOUND');
+        store.save({
+          ...current,
+          clarificationCount: current.clarificationCount + 1,
+        });
+      }, 'en'),
+    ));
+
+    const finalAggregate = await setupStore.load(sessionId);
+    expect(finalAggregate?.clarificationCount).toBe(12);
+    const sessionRows = await pool!.query(
+      'SELECT "version", "clarificationCount" FROM "DiscoverySession" WHERE "id" = $1',
+      [sessionId],
+    );
+    expect(sessionRows.rows[0].version).toBe(13);
+    expect(sessionRows.rows[0].clarificationCount).toBe(12);
+  });
+
   it('rolls back Discovery aggregate changes when normalized answer persistence violates a foreign key', async () => {
     const discoveryStore = createDiscoveryStore();
     const actorId = await createOwner();
