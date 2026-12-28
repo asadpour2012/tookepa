@@ -1,11 +1,10 @@
-import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit, Optional } from '@nestjs/common';
+import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import {
   ConversationOutboxDispatcher,
   type ConversationOutboxDispatchResult,
-  type ConversationOutboxPublisher,
 } from './conversation-outbox.dispatcher.js';
 
-export const CONVERSATION_OUTBOX_PUBLISHER = Symbol('CONVERSATION_OUTBOX_PUBLISHER');
+import { ConversationOutboxPublisherRegistry } from './conversation-outbox.publisher-registry.js';
 
 export interface ConversationOutboxWorkerSnapshot {
   enabled: boolean;
@@ -39,7 +38,7 @@ function errorCode(error: unknown): string {
  * a crash after downstream acceptance but before acknowledgement can replay an event.
  */
 @Injectable()
-export class ConversationOutboxWorker implements OnModuleInit, OnModuleDestroy {
+export class ConversationOutboxWorker implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(ConversationOutboxWorker.name);
   private readonly enabled = process.env.CONVERSATION_OUTBOX_WORKER_ENABLED === 'true';
   private readonly pollIntervalMs = boundedInteger(
@@ -56,6 +55,7 @@ export class ConversationOutboxWorker implements OnModuleInit, OnModuleDestroy {
   );
   private stopped = true;
   private timer: NodeJS.Timeout | null = null;
+  private wakeResolve: (() => void) | null = null;
   private loopPromise: Promise<void> | null = null;
   private readonly totals = {
     batches: 0,
@@ -70,13 +70,14 @@ export class ConversationOutboxWorker implements OnModuleInit, OnModuleDestroy {
 
   constructor(
     private readonly dispatcher: ConversationOutboxDispatcher,
-    @Optional() @Inject(CONVERSATION_OUTBOX_PUBLISHER)
-    private readonly publisher?: ConversationOutboxPublisher,
+    private readonly publishers: ConversationOutboxPublisherRegistry,
   ) {}
 
-  onModuleInit(): void {
+  onApplicationBootstrap(): void {
     if (!this.enabled) return;
-    if (!this.publisher) throw new Error('CONVERSATION_OUTBOX_PUBLISHER_REQUIRED');
+    if (!this.publishers.hasPublisher()) {
+      throw new Error('CONVERSATION_OUTBOX_PUBLISHER_REQUIRED');
+    }
     this.stopped = false;
     this.loopPromise = this.runLoop();
   }
@@ -85,14 +86,20 @@ export class ConversationOutboxWorker implements OnModuleInit, OnModuleDestroy {
     this.stopped = true;
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
+    const wake = this.wakeResolve;
+    this.wakeResolve = null;
+    wake?.();
     await this.loopPromise;
     this.loopPromise = null;
   }
 
   async dispatchOnce(): Promise<ConversationOutboxDispatchResult> {
-    if (!this.publisher) throw new Error('CONVERSATION_OUTBOX_PUBLISHER_REQUIRED');
+    if (!this.publishers.hasPublisher()) throw new Error('CONVERSATION_OUTBOX_PUBLISHER_REQUIRED');
     try {
-      const result = await this.dispatcher.dispatchBatch(this.publisher, this.batchSize);
+      const result = await this.dispatcher.dispatchBatch(
+        (event) => this.publishers.publish(event),
+        this.batchSize,
+      );
       this.totals.batches += 1;
       this.totals.claimed += result.claimed;
       this.totals.completed += result.completed;
@@ -132,9 +139,13 @@ export class ConversationOutboxWorker implements OnModuleInit, OnModuleDestroy {
       }
       if (this.stopped) break;
       await new Promise<void>((resolve) => {
-        this.timer = setTimeout(resolve, this.pollIntervalMs);
+        this.wakeResolve = resolve;
+        this.timer = setTimeout(() => {
+          this.timer = null;
+          this.wakeResolve = null;
+          resolve();
+        }, this.pollIntervalMs);
       });
-      this.timer = null;
     }
   }
 }
