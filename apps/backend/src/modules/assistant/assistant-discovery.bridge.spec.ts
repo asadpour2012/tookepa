@@ -103,6 +103,106 @@ describe('AssistantDiscoveryBridge', () => {
     expect(result.assistantMessage).toContain('دوست داری چه چیزی را بشناسی؟');
   });
 
+  it('applies a natural-language pause intent without consuming an answer', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"PAUSE","confidence":0.99}',
+      model: 'local-test',
+    });
+
+    await bridge.execute({
+      ...input,
+      locale: 'en',
+      message: 'I need to step away for a moment and come back later.',
+    }, baseTurn);
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('PAUSE');
+  });
+
+  it('resumes a paused session from a natural-language continuation request', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'PAUSED' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"RESUME","confidence":0.99}',
+      model: 'local-test',
+    });
+
+    await bridge.execute({
+      ...input,
+      locale: 'en',
+      message: 'I am ready to pick up where we left off.',
+    }, baseTurn);
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('RESUME');
+  });
+
+  it('allows a natural-language cancellation while a session is paused', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'PAUSED' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"CANCEL","confidence":0.99}',
+      model: 'local-test',
+    });
+
+    await bridge.execute({
+      ...input,
+      locale: 'en',
+      message: 'I do not want to continue this session anymore.',
+    }, baseTurn);
+
+    expect(execute).toHaveBeenCalledOnce();
+    expect(execute.mock.calls[0][0].event.type).toBe('CANCEL');
+  });
+
+  it('does not treat a resume request as an answer while the session is already active', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S5', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"RESUME","confidence":0.99}',
+      model: 'local-test',
+    });
+
+    const result = await bridge.execute({
+      ...input,
+      locale: 'en',
+      message: 'I am ready to pick up where we left off.',
+    }, baseTurn);
+
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage).toContain('already active');
+  });
+
+  it('does not store a correction intent before a prior answer exists', async () => {
+    const { bridge, execute, input, baseTurn, localModel } = setup({
+      state: { respondentId: 'actor-1', stage: 'S1', status: 'ACTIVE' },
+    });
+    localModel.isEnabled.mockReturnValue(true);
+    localModel.generate.mockResolvedValue({
+      text: '{"intent":"CORRECT","confidence":0.99}',
+      model: 'local-test',
+    });
+
+    const result = await bridge.execute({
+      ...input,
+      locale: 'en',
+      message: 'I need to correct something I said earlier.',
+    }, baseTurn);
+
+    expect(execute).not.toHaveBeenCalled();
+    expect(result.assistantMessage.length).toBeGreaterThan(30);
+  });
+
   it('replays the complete bridge turn when the outer conversation commit is retried', async () => {
     const { bridge, execute, input, baseTurn } = setup();
     const first = await bridge.execute(input, baseTurn);
