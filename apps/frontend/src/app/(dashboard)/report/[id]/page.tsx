@@ -131,16 +131,6 @@ export default function ReportPage() {
             </div>
           </section>
 
-          <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
-              <p className="text-xs text-white/45">{t('dashboard', 'modelLabel')}</p>
-              <p dir="ltr" className="mt-2 break-all text-sm font-medium text-white">{payload.model ?? '—'}</p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
-              <p className="text-xs text-white/45">{t('dashboard', 'statusLabel')}</p>
-              <p className="mt-2 text-sm font-medium text-white">{statusLabels[report.status] ?? report.status}</p>
-            </div>
-          </section>
 
           {validScores && (
             <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-7">
@@ -187,7 +177,7 @@ export default function ReportPage() {
           )}
 
           {Array.isArray(payload.sections) && payload.sections.length > 0 ? (
-            <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-8">
+            <article dir={reportDirection} className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-8">
               <h2 className="mb-5 text-lg font-semibold text-white">{t('dashboard', 'reportSectionsHeading')}</h2>
               <div className="space-y-6">
                 {payload.sections.map((section) => (
