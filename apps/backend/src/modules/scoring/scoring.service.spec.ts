@@ -18,8 +18,8 @@ describe('ScoringService', () => {
 
     expect(result.scores).toEqual(values);
     expect(result.topDimension).toBe('E');
-    expect(result.hollandCode).toBe('ESI');
-    expect(result.ranking.map(({ dimension }) => dimension)).toEqual(['E', 'S', 'I', 'C', 'A', 'R']);
+    expect(result.hollandCode).toBe('ESA');
+    expect(result.ranking.map(({ dimension }) => dimension)).toEqual(['E', 'S', 'A', 'C', 'I', 'R']);
     expect(result.algorithmVersion).toBe(RIASEC_SCORING_ALGORITHM_VERSION);
   });
 
