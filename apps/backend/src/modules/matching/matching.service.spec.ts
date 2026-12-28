@@ -46,14 +46,16 @@ const jobCatalog = [
 describe('MatchingService', () => {
   let get: ReturnType<typeof vi.fn>;
   let all: ReturnType<typeof vi.fn>;
+  let where: ReturnType<typeof vi.fn>;
   let service: MatchingService;
 
   beforeEach(() => {
     get = vi.fn(async () => ({ id: 'assessment-1', status: 'COMPLETED', scores: completeScores }));
     all = vi.fn(async () => jobCatalog);
+    where = vi.fn(() => ({ all }));
     const assessments = { get } as unknown as AssessmentService;
     const prisma = {
-      orm: { public: { Job: { all } } },
+      orm: { public: { Job: { where } } },
     } as unknown as PrismaService;
     service = new MatchingService(assessments, prisma);
   });
@@ -62,6 +64,7 @@ describe('MatchingService', () => {
     const result = await service.findJobs('assessment-1', 'user-1');
 
     expect(get).toHaveBeenCalledWith('assessment-1', 'user-1');
+    expect(where).toHaveBeenCalledWith({});
     expect(all).toHaveBeenCalled();
     expect(result.catalogStatus).toBe('READY');
     expect(result.jobs[0]).toMatchObject({
