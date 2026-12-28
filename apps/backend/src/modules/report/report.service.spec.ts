@@ -130,6 +130,32 @@ describe('ReportService ownership, lifecycle and quality contract', () => {
     expect(harness.reportCreate).not.toHaveBeenCalled();
   });
 
+  it('rebuilds failed or legacy report payloads instead of returning them as cached', async () => {
+    const existing = {
+      id: 'report-legacy',
+      userId: 'user-1',
+      status: 'FAILED',
+      payload: { schemaVersion: 'riasec-report-v0', locale: 'fa' },
+    };
+    const updated = {
+      id: 'report-legacy',
+      userId: 'user-1',
+      status: 'GENERATED',
+      payload: { schemaVersion: 'riasec-report-v1', locale: 'fa' },
+    };
+    harness.reportFirst.mockResolvedValueOnce(existing).mockResolvedValueOnce(updated);
+    harness.assessmentFirst.mockResolvedValue(completedAssessment());
+    harness.reportUpdate.mockResolvedValue(undefined);
+
+    await expect(harness.service.generate('assessment-1', 'user-1', 'fa')).resolves.toBe(updated);
+
+    expect(harness.generate).toHaveBeenCalledOnce();
+    expect(harness.reportUpdate).toHaveBeenCalledWith(expect.objectContaining({
+      status: 'GENERATED',
+      payload: expect.objectContaining({ schemaVersion: 'riasec-report-v1', locale: 'fa' }),
+    }));
+  });
+
   it('does not generate a report for an assessment that is not completed', async () => {
     harness.assessmentFirst.mockResolvedValue(completedAssessment({ status: 'IN_PROGRESS', scores: [] }));
 
