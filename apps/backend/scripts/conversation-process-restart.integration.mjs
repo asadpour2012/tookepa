@@ -70,6 +70,7 @@ async function workerProcess(
         result,
         reservation.token,
       );
+      await store.renewTurn(input.conversationId, input.commandId, reservation.token, 1_000);
       process.stdout.write('Prepared encrypted response in worker process.\n');
       return;
     }
