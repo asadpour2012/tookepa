@@ -41,6 +41,15 @@ export class ChildProfileService {
     if (input.consentAccepted !== true) {
       throw new BadRequestException('CHILD_PROFILE_PARENT_CONSENT_REQUIRED');
     }
+    if (!['fa', 'en', 'ar', 'zh'].includes(input.locale)) {
+      throw new BadRequestException('CHILD_PROFILE_LOCALE_INVALID');
+    }
+    if (!['BAND_7_10', 'BAND_11_14', 'BAND_15_18'].includes(input.band)) {
+      throw new BadRequestException('CHILD_PROFILE_BAND_INVALID');
+    }
+    if (typeof input.name !== 'string') {
+      throw new BadRequestException('CHILD_PROFILE_NAME_INVALID');
+    }
 
     const name = input.name.normalize('NFC').trim();
     if (!name || name.length > 80) {
