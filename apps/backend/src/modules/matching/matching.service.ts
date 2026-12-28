@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { AssessmentService } from '../assessment/assessment.service.js';
 
 @Injectable()
 export class MatchingService {
-  async findJobs(assessmentId: string) {
-    // TODO: موتور تطبیق شغلی
+  constructor(private readonly assessments: AssessmentService) {}
+
+  async findJobs(assessmentId: string, userId: string) {
+    await this.assessments.get(assessmentId, userId);
     return { assessmentId, jobs: [] };
   }
 }

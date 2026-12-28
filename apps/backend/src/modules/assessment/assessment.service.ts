@@ -1,16 +1,20 @@
-import { Injectable, NotFoundException, Logger } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { RIASEC_ITEMS, type RiasecItem } from './riasec-items.js';
 import { ScoringService } from '../scoring/scoring.service.js';
 
-// P136a: Prisma 8 + `db.orm.public.Assessment` (L237)
-// L238: `algorithmVersion`, `toneProfileId`, `modelVersion` در Report — ولی این‌جا `algorithmVersion` در Score
 const FORM_ID = 'riasec-form-1';
 const BAND_MAP: Record<string, 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18'> = {
   '7-10': 'BAND_7_10',
   '11-14': 'BAND_11_14',
   '15-18': 'BAND_15_18',
 };
+const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
 
 export interface AssessmentRecord {
   id: string;
@@ -20,6 +24,27 @@ export interface AssessmentRecord {
   startedAt: string;
   answers: { itemId: string; valueNum: number }[];
   scores: { dimension: string; value: number; algorithmVersion: string }[];
+}
+
+interface AssessmentTransactionClient {
+  orm: {
+    public: {
+      Assessment: {
+        where(filter: Record<string, unknown>): {
+          forUpdate(): any;
+          include(relation: string): any;
+          update(data: Record<string, unknown>): Promise<unknown>;
+        };
+      };
+      Score: {
+        where(filter: Record<string, unknown>): { all(): Promise<any[]> };
+        create(data: Record<string, unknown>): Promise<unknown>;
+      };
+    };
+  };
+}
+interface TransactionCapableClient {
+  transaction<T>(operation: (tx: AssessmentTransactionClient) => Promise<T>): Promise<T>;
 }
 
 @Injectable()
@@ -33,19 +58,14 @@ export class AssessmentService {
   ) {}
 
   async start(userId: string, band: string): Promise<{ id: string; items: RiasecItem[] }> {
-    // P136a: Prisma 8 — `.create({...})` بدون `data` (L236)
     const bandEnum = BAND_MAP[band] ?? 'BAND_11_14';
     const created = await this.prisma.orm.public.Assessment.create({
-      userId,
-      band: bandEnum,
-      formId: FORM_ID,
-      status: 'IN_PROGRESS',
+      userId, band: bandEnum, formId: FORM_ID, status: 'IN_PROGRESS',
     });
     return { id: created.id, items: this.items };
   }
 
   async get(id: string, userId: string): Promise<AssessmentRecord> {
-    // P136a: Prisma 8 — `.include('responses')` + `.include('scores')` (L236)
     const record = await this.prisma.orm.public.Assessment
       .include('responses')
       .include('scores')
@@ -57,7 +77,6 @@ export class AssessmentService {
   }
 
   async getLatestForUser(userId: string): Promise<AssessmentRecord | null> {
-    // P136a: Prisma 8 — `.where({...}).orderBy(...).first()`
     const record = await this.prisma.orm.public.Assessment
       .where({ userId })
       .include('responses')
@@ -68,26 +87,21 @@ export class AssessmentService {
   }
 
   async submitAnswer(
-    id: string,
-    userId: string,
-    itemId: string,
-    valueNum: number,
+    id: string, userId: string, itemId: string, valueNum: number,
   ): Promise<{ ok: boolean; answered: number; total: number }> {
-    await this.get(id, userId); // ownership check
-    // P136a: upsert — Prisma 8 `.where().first()` + `.update()` یا `.create()`
-    const existing = await this.prisma.orm.public.Response
-      .where({ assessmentId: id, itemId })
-      .first();
+    const assessment = await this.get(id, userId);
+    if (assessment.status !== 'IN_PROGRESS') {
+      throw new ConflictException('Assessment is not accepting answers');
+    }
+    if (!this.items.some((item) => item.id === itemId)) {
+      throw new ConflictException('Assessment item is not part of this form');
+    }
+
+    const existing = await this.prisma.orm.public.Response.where({ assessmentId: id, itemId }).first();
     if (existing) {
-      await this.prisma.orm.public.Response
-        .where({ id: existing.id })
-        .update({ valueNum });
+      await this.prisma.orm.public.Response.where({ id: existing.id }).update({ valueNum });
     } else {
-      await this.prisma.orm.public.Response.create({
-        assessmentId: id,
-        itemId,
-        valueNum,
-      });
+      await this.prisma.orm.public.Response.create({ assessmentId: id, itemId, valueNum });
     }
     const aggregate = await this.prisma.orm.public.Response
       .where({ assessmentId: id })
@@ -96,31 +110,69 @@ export class AssessmentService {
   }
 
   async complete(id: string, userId: string): Promise<AssessmentRecord> {
-    const record = await this.get(id, userId);
-    // P136a: محاسبه scores با ScoringService (P86c)
-    const answers = record.answers;
-    const { scores, algorithmVersion } = this.scoring.calculate(answers);
+    const client = this.prisma.client as unknown as TransactionCapableClient;
+    return client.transaction(async (rawTx) => {
+      const database = rawTx.orm.public;
+      const record = await database.Assessment
+        .where({ id, userId })
+        .forUpdate()
+        .include('responses')
+        .include('scores')
+        .first();
 
-    // P136a: Score.createMany — Prisma 8 (اگر createMany نبود، حلقه create)
-    for (const dim of Object.keys(scores) as Array<keyof typeof scores>) {
-      await this.prisma.orm.public.Score.create({
-        assessmentId: id,
-        dimension: dim,
-        value: scores[dim],
-        algorithmVersion,
-      });
-    }
+      if (!record) throw new NotFoundException('ارزیابی یافت نشد');
+      if (record.status === 'COMPLETED') return this.toRecord(record);
+      if (record.status !== 'IN_PROGRESS') {
+        throw new ConflictException('Assessment cannot be completed in its current state');
+      }
 
-    // P136a: Assessment.update — Prisma 8
-    await this.prisma.orm.public.Assessment
-      .where({ id })
-      .update({ status: 'COMPLETED', completedAt: new Date() });
+      const answers = (record.responses ?? []).map((response: any) => ({
+        itemId: response.itemId,
+        valueNum: response.valueNum,
+      }));
+      const answeredIds = new Set(answers.map((answer: { itemId: string }) => answer.itemId));
+      if (
+        answers.length !== this.items.length ||
+        answeredIds.size !== this.items.length ||
+        this.items.some((item) => !answeredIds.has(item.id))
+      ) {
+        throw new ConflictException('Assessment answers are incomplete');
+      }
 
-    this.logger.log(`Assessment ${id} completed — top dimension computed`);
-    return this.get(id, userId);
+      const existingScores = await database.Score.where({ assessmentId: id }).all();
+      if (existingScores.length > 0) {
+        throw new ConflictException('Assessment contains pre-existing partial scores');
+      }
+
+      const { scores, algorithmVersion } = this.scoring.calculate(answers);
+      if (DIMENSIONS.some((dimension) =>
+        !Number.isFinite(scores[dimension]) || scores[dimension] < 1 || scores[dimension] > 5,
+      )) {
+        throw new ConflictException('Assessment scores are incomplete or outside the supported scale');
+      }
+
+      for (const dimension of DIMENSIONS) {
+        await database.Score.create({
+          assessmentId: id, dimension, value: scores[dimension], algorithmVersion,
+        });
+      }
+      await database.Assessment
+        .where({ id, userId, status: 'IN_PROGRESS' })
+        .update({ status: 'COMPLETED', completedAt: new Date() });
+
+      const completed = await database.Assessment
+        .where({ id, userId })
+        .include('responses')
+        .include('scores')
+        .first();
+      if (!completed || completed.status !== 'COMPLETED') {
+        throw new ConflictException('Assessment completion could not be confirmed');
+      }
+      this.logger.log(`Assessment ${id} completed`);
+      return this.toRecord(completed);
+    });
   }
 
-  // P136a: تبدیل رکورد Prisma 8 به AssessmentRecord
   private toRecord(r: any): AssessmentRecord {
     return {
       id: r.id,
@@ -128,14 +180,11 @@ export class AssessmentService {
       band: r.band,
       status: r.status,
       startedAt: r.startedAt instanceof Date ? r.startedAt.toISOString() : String(r.startedAt),
-      answers: (r.responses ?? []).map((resp: any) => ({
-        itemId: resp.itemId,
-        valueNum: resp.valueNum ?? 0,
+      answers: (r.responses ?? []).map((response: any) => ({
+        itemId: response.itemId, valueNum: response.valueNum ?? 0,
       })),
-      scores: (r.scores ?? []).map((s: any) => ({
-        dimension: s.dimension,
-        value: s.value,
-        algorithmVersion: s.algorithmVersion,
+      scores: (r.scores ?? []).map((score: any) => ({
+        dimension: score.dimension, value: score.value, algorithmVersion: score.algorithmVersion,
       })),
     };
   }
