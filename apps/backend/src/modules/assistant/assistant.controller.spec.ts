@@ -103,7 +103,9 @@ describe('AssistantController', () => {
   it('retrieves expert knowledge only for the local general-assistant route', async () => {
     const { controller, knowledge, dialogue } = createController();
     const previous = process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
+    const previousKnowledge = process.env.EXPERT_KNOWLEDGE_ENABLED;
     process.env.ASSISTANT_LOCAL_MODEL_ENABLED = 'true';
+    process.env.EXPERT_KNOWLEDGE_ENABLED = 'true';
     try {
       await controller.chat({ message: 'What is career planning?', conversationId: 'knowledge-local' }, authenticated);
       expect(knowledge.search).toHaveBeenCalledWith(expect.objectContaining({
@@ -120,6 +122,26 @@ describe('AssistantController', () => {
     } finally {
       if (previous === undefined) delete process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
       else process.env.ASSISTANT_LOCAL_MODEL_ENABLED = previous;
+      if (previousKnowledge === undefined) delete process.env.EXPERT_KNOWLEDGE_ENABLED;
+      else process.env.EXPERT_KNOWLEDGE_ENABLED = previousKnowledge;
+    }
+  });
+
+  it('does not classify a specialist domain while expert knowledge is disabled', async () => {
+    const { controller, knowledge, dialogue } = createController();
+    const previousLocal = process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
+    const previousKnowledge = process.env.EXPERT_KNOWLEDGE_ENABLED;
+    process.env.ASSISTANT_LOCAL_MODEL_ENABLED = 'true';
+    process.env.EXPERT_KNOWLEDGE_ENABLED = 'false';
+    try {
+      await controller.chat({ message: 'What is career planning?', conversationId: 'knowledge-disabled-flag' }, authenticated);
+      expect(dialogue.resolveKnowledgeSpecialist).not.toHaveBeenCalled();
+      expect(knowledge.search).not.toHaveBeenCalled();
+    } finally {
+      if (previousLocal === undefined) delete process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
+      else process.env.ASSISTANT_LOCAL_MODEL_ENABLED = previousLocal;
+      if (previousKnowledge === undefined) delete process.env.EXPERT_KNOWLEDGE_ENABLED;
+      else process.env.EXPERT_KNOWLEDGE_ENABLED = previousKnowledge;
     }
   });
 
