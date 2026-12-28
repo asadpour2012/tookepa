@@ -36,6 +36,7 @@ function createController() {
   const mediaRevokeOwned = vi.fn().mockResolvedValue(undefined);
   const consentGrant = vi.fn().mockResolvedValue(true);
   const consentRevoke = vi.fn().mockResolvedValue(true);
+  const consentStatus = vi.fn().mockResolvedValue({ auditEnabled: true, perTurnConsentRequired: true, lastEvent: null });
   const knowledge = { search: vi.fn().mockResolvedValue([]) };
   const dialogue = { resolveKnowledgeSpecialist: vi.fn().mockResolvedValue('career') };
   const speech = { synthesize: vi.fn().mockResolvedValue({ buffer: Buffer.from([1, 2, 3]), mimeType: 'audio/mpeg' }) };
@@ -61,12 +62,12 @@ function createController() {
     { executeTurn } as never,
     { execute: vi.fn() } as never,
     { generate } as never,
-    { recordTurnGrant: consentGrant, recordRevocation: consentRevoke } as never,
+    { recordTurnGrant: consentGrant, recordRevocation: consentRevoke, getStatus: consentStatus } as never,
     memory as never,
     knowledge as never,
     speech as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory, knowledge, dialogue, speech };
+  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, consentStatus, memory, knowledge, dialogue, speech };
 }
 
 const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
@@ -440,6 +441,19 @@ describe('AssistantController', () => {
     expect(memory.correct).toHaveBeenCalledWith('account-1', 'memory-1', 'Updated preference', 'en');
     expect(memory.reject).toHaveBeenCalledWith('account-1', 'memory-1');
     expect(memory.delete).toHaveBeenCalledWith('account-1', 'memory-1');
+  });
+
+  it('returns only the authenticated owner consent audit status', async () => {
+    const { controller, consentStatus } = createController();
+    const expected = {
+      auditEnabled: true,
+      perTurnConsentRequired: true,
+      lastEvent: { decision: 'REVOKED', locale: 'en', policyVersion: 'assistant-external-ai-v1', source: 'USER_SETTINGS', createdAt: '2026-12-28T00:00:00.000Z' },
+    };
+    consentStatus.mockResolvedValueOnce(expected);
+
+    await expect(controller.externalAiConsentStatus(authenticated)).resolves.toEqual(expected);
+    expect(consentStatus).toHaveBeenCalledWith('account-1');
   });
 
   it('supports an authenticated consent revocation event', async () => {
