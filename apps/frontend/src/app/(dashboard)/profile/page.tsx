@@ -156,6 +156,7 @@ export default function ProfilePage() {
       {loading && !user ? (
         <div className="animate-pulse rounded-2xl border border-white/10 bg-white/[0.045] p-8">
           <div className="h-5 w-40 rounded bg-white/10" />
+          <p className="mt-3 text-xs text-white/40">{t('common', 'loading')}</p>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="h-12 rounded-xl bg-white/10" />
             <div className="h-12 rounded-xl bg-white/10" />
