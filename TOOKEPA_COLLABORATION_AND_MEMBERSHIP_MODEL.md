@@ -1,17 +1,17 @@
-# Tookepa — Collaboration, Membership & Child Domain
+# Tookepa — Relationships, Membership & Collaboration Domain
 
 **Status:** Product-domain decision approved by the founder on 2026-12-28  
 **Version:** 0.1 — conceptual/product specification  
 **Scope:** Product semantics, collaboration UX, logical domain boundaries and phased delivery  
 **Related documents:** `PROJECT_CONTEXT.md`, `TOOKEPA_PROFILE_UX.md`, `TOOKEPA_PROFILE_ARCHITECTURE_DECISIONS.md`, `TOOKEPA_PROFILE_CONCEPTUAL_DATA_MODEL.md`, `TOOKEPA_PROFILE_DATA_CONTRACT.md`
 
-> This document records the founder's clarification that “Child” is not a synonym for a family child. It describes a member/dependent relationship inside a collaboration context. This is a product and conceptual-domain decision only; it does not authorize API, Prisma, migration, database, or production permission changes.
+> This document defines a general membership and collaboration model across personal connections, families, organizations and teams. “Child / فرزند” is reserved for an actual family or guardianship context; it is not the universal name for a person connected to or participating in Tookepa. This is a product and conceptual-domain decision only; it does not authorize API, Prisma, migration, database, or production permission changes.
 
 ## 1. Product decision
 
-In Tookepa, **Child is a contextual member concept, not a family-only identity type**. A person remains one independent Tookepa user/profile and may participate in several relationships and collaboration spaces.
+In Tookepa, **Member is the general concept for a person participating in a relationship or collaboration space**. A person remains one independent Tookepa user/profile and may participate in several relationships and collaboration spaces. Family/guardian relationships are one specific context, not the definition of membership.
 
-The word “Child” may remain in legacy technical names temporarily, but user-facing language should be selected by context:
+User-facing terminology must be selected by context:
 - Family context: child / فرزند, where legally and socially appropriate.
 - Personal or friend network: connected member / عضو متصل.
 - Organization: employee or organization member / کارمند یا عضو سازمان.
@@ -28,7 +28,7 @@ Do not force all contexts to use the family term in the UI.
 | Relationship | A typed connection between two users or an organization and a user | Permission to read personal data |
 | Collaboration Space | A bounded group/workspace with its own purpose and membership | Ownership of members' personal accounts |
 | Membership | A user's participation in a space with a scoped role and status | Global authority outside that space |
-| Child / Member | A contextual member managed or collaborated with inside a specific relationship/space | A separate human identity or necessarily a minor |
+| Member | A person participating in a specific relationship or collaboration space | A separate human identity, a subordinate account or necessarily a minor |
 | Task Assignment | A scoped delegation of work to a member | Transfer of account ownership or personal profile access |
 
 Family guardianship, referral/invitation, organizational employment and friend/team connections are distinct relationship types. Authorization must be derived from an explicit permission policy for the requested resource and action, not merely from the existence of a relationship.
@@ -51,7 +51,7 @@ A referral code is a discovery/connection mechanism, not an authorization token.
 2. The organization is verified/approved according to a future-defined policy before it can manage a workspace.
 3. Personnel are invited or registered through a controlled organization workflow.
 4. Each employee joins using their own account and accepts the membership and relevant data-use terms.
-5. Employees appear as organization members (the broad Child/member concept) within that organization's workspace.
+5. Employees appear as organization members within that organization's workspace.
 6. Authorized organization roles can create, assign, reassign and monitor work tasks within the organization's scope.
 
 Organization membership must not silently grant access to personal assessment results, private conversations, personal memories or unrelated profile domains. Any workforce analytics must use a separately defined purpose, minimum necessary data, transparency and lawful basis/consent where required.
@@ -97,7 +97,7 @@ Minimum invariants:
 ### Phase A — foundation and current product UX
 - Clarify dashboard navigation so personal profile and collaboration spaces are separate.
 - Introduce a conceptual “Connections & Workspaces” area without exposing nonfunctional controls as completed features.
-- Keep the existing family child-profile behavior clearly labeled as family context until the generalized membership implementation is separately designed.
+- Keep any existing family/guardian profile behavior clearly labeled as family context; do not reuse it as the generalized membership implementation.
 - Define dashboard states for no workspace, invitation pending, active membership and organization workspace.
 
 ### Phase B — referral connections and organization onboarding
@@ -137,7 +137,7 @@ Minimum invariants:
 - Organization administrators can manage only organization-scoped membership and tasks, subject to approved permissions.
 - Family guardian relationships remain separate from organization/team memberships.
 - Multiple future workgroups can include people outside the referral network.
-- The legacy term `ChildProfile` is not treated as the final universal membership model.
+- The legacy technical model `ChildProfile` is not treated as the final universal membership model; general collaboration uses Member and Membership concepts.
 
 ## 9. Explicitly not approved by this document
 
