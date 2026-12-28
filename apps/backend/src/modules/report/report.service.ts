@@ -6,6 +6,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import {
+  RIASEC_SCORING_ALGORITHM_VERSION,
+} from '../scoring/scoring.service.js';
 import { LLM_PROVIDER } from './llm/llm.provider.js';
 import type { LlmProvider } from './llm/llm.provider.js';
 
@@ -17,7 +20,12 @@ const BAND_TO_AGE: Record<BandEnum, AgeBandStr> = {
   BAND_15_18: '15-18',
 };
 
-const ALGORITHM_VERSION = 'scoring-v1';
+const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
+const SCORE_SCALE = {
+  minimum: 1,
+  maximum: 5,
+  aggregation: 'mean',
+} as const;
 const TONE_PROFILE_ID = 'default-fa-v1';
 const MODEL_VERSION = 'mock-v1';
 
@@ -53,28 +61,50 @@ export class ReportService {
       throw new ConflictException('Assessment must be completed before report generation');
     }
 
-    const scores: Record<string, number> = {};
-    for (const score of assessment.scores ?? []) {
-      scores[score.dimension] = score.value;
+    const scoreRows = assessment.scores ?? [];
+    const dimensions = new Set(scoreRows.map((score: { dimension: string }) => score.dimension));
+    const algorithmVersions = new Set(
+      scoreRows.map((score: { algorithmVersion: string }) => score.algorithmVersion),
+    );
+
+    if (
+      scoreRows.length !== DIMENSIONS.length ||
+      dimensions.size !== DIMENSIONS.length ||
+      DIMENSIONS.some((dimension) => !dimensions.has(dimension)) ||
+      algorithmVersions.size !== 1 ||
+      !algorithmVersions.has(RIASEC_SCORING_ALGORITHM_VERSION)
+    ) {
+      throw new ConflictException(
+        'Assessment scores are incomplete or use an unsupported scoring version',
+      );
     }
 
-    const labels: Record<string, string[]> = {};
-    for (const [dimension, value] of Object.entries(scores)) {
-      labels[dimension] = value >= 70 ? ['HIGH'] : value <= 30 ? ['LOW'] : ['MID'];
+    const scores: Record<string, number> = {};
+    for (const score of scoreRows) {
+      if (
+        typeof score.value !== 'number' ||
+        !Number.isFinite(score.value) ||
+        score.value < SCORE_SCALE.minimum ||
+        score.value > SCORE_SCALE.maximum
+      ) {
+        throw new ConflictException('Assessment score is outside the supported 1-to-5 scale');
+      }
+      scores[score.dimension] = score.value;
     }
 
     const ageBand = BAND_TO_AGE[assessment.band as BandEnum];
     const output = await this.llm.generate({
       assessmentId,
       scores,
-      labels,
+      algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
+      scoreScale: SCORE_SCALE,
       ageBand,
     });
 
     const created = await this.prisma.orm.public.Report.create({
       assessmentId,
       userId,
-      algorithmVersion: ALGORITHM_VERSION,
+      algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
       toneProfileId: TONE_PROFILE_ID,
       modelVersion: output.model || MODEL_VERSION,
       status: 'GENERATED',

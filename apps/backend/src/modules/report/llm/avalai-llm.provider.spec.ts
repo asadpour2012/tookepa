@@ -9,7 +9,7 @@ describe('AvalAiLlmProvider', () => {
     delete process.env.AVALAI_MODEL;
   });
 
-  it('sends the report contract to the configured OpenAI-compatible endpoint', async () => {
+  it('sends the raw score scale and version without categorical labels', async () => {
     process.env.AVALAI_API_KEY = 'synthetic-test-key';
     process.env.AVALAI_BASE_URL = 'https://api.avalai.ir/v1/';
     process.env.AVALAI_MODEL = 'gpt-6.1-terra';
@@ -28,8 +28,9 @@ describe('AvalAiLlmProvider', () => {
     const provider = new AvalAiLlmProvider();
     const result = await provider.generate({
       assessmentId: 'synthetic-assessment',
-      scores: { interest: 74 },
-      labels: { interest: ['HIGH'] },
+      scores: { R: 4.2 },
+      algorithmVersion: 'riasec-v1.0.0',
+      scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
       ageBand: '15-18',
     });
 
@@ -47,5 +48,11 @@ describe('AvalAiLlmProvider', () => {
         }),
       }),
     );
+
+    const requestBody = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    const userContent = JSON.parse(requestBody.messages[1].content);
+    expect(userContent.scoreScale).toEqual({ minimum: 1, maximum: 5, aggregation: 'mean' });
+    expect(userContent.algorithmVersion).toBe('riasec-v1.0.0');
+    expect(userContent).not.toHaveProperty('labels');
   });
 });

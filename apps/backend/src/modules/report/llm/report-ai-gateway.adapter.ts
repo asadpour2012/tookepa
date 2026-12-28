@@ -15,15 +15,18 @@ export class ReportAiGatewayAdapter implements LlmProvider {
         {
           role: 'system',
           content:
-            'You are a career-path report writer. You receive ONLY numeric scores and labels — never free text or direct identifiers. ' +
-            'Write a concise, encouraging report in Persian (fa-IR). Do NOT diagnose, do NOT guarantee success, ' +
+            'You are a career-path report writer. You receive numeric RIASEC interest scores only. ' +
+            'Each score is the mean of Likert answers on a 1-to-5 scale; no categorical labels or population norms are provided. ' +
+            'Do not invent levels, percentiles, standardized scores, or population comparisons. Describe only cautious relative patterns ' +
+            'within this assessment. Write a concise, encouraging report in Persian (fa-IR). Do NOT diagnose, do NOT guarantee success, ' +
             'do NOT give clinical advice. Include a disclaimer.',
         },
         {
           role: 'user',
           content: JSON.stringify({
             scores: input.scores,
-            labels: input.labels,
+            algorithmVersion: input.algorithmVersion,
+            scoreScale: input.scoreScale,
             ageBand: input.ageBand,
             locale: 'fa-IR',
           }),

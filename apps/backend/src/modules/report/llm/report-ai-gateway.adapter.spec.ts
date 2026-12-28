@@ -3,7 +3,7 @@ import type { AiGatewayService } from '../../ai-gateway/ai-gateway.service.js';
 import { ReportAiGatewayAdapter } from './report-ai-gateway.adapter.js';
 
 describe('ReportAiGatewayAdapter', () => {
-  it('sends only minimized numeric scores, labels and age band through the shared gateway', async () => {
+  it('sends only numeric scores and explicit scale metadata through the shared gateway', async () => {
     const generateText = vi.fn().mockResolvedValue({
       text: 'synthetic report',
       provider: 'avalai',
@@ -19,8 +19,9 @@ describe('ReportAiGatewayAdapter', () => {
     const adapter = new ReportAiGatewayAdapter({ generateText } as unknown as AiGatewayService);
     const result = await adapter.generate({
       assessmentId: 'must-not-be-sent',
-      scores: { interest: 72 },
-      labels: { interest: ['HIGH'] },
+      scores: { R: 4.2 },
+      algorithmVersion: 'riasec-v1.0.0',
+      scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
       ageBand: '15-18',
     });
 
@@ -29,5 +30,8 @@ describe('ReportAiGatewayAdapter', () => {
     expect(request.task).toBe('report.generate');
     expect(request.dataClassification).toBe('internal');
     expect(JSON.stringify(request)).not.toContain('must-not-be-sent');
+    expect(JSON.stringify(request)).not.toContain('labels');
+    expect(JSON.stringify(request)).toContain('"minimum":1');
+    expect(JSON.stringify(request)).toContain('riasec-v1.0.0');
   });
 });

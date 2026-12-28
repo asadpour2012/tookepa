@@ -1,8 +1,18 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { RIASEC_SCORING_ALGORITHM_VERSION } from '../scoring/scoring.service.js';
 import type { LlmProvider } from './llm/llm.provider.js';
 import { ReportService } from './report.service.js';
+
+const validScores = [
+  { dimension: 'R', value: 4.2 },
+  { dimension: 'I', value: 3.8 },
+  { dimension: 'A', value: 3.1 },
+  { dimension: 'S', value: 4.5 },
+  { dimension: 'E', value: 2.9 },
+  { dimension: 'C', value: 3.6 },
+].map((score) => ({ ...score, algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION }));
 
 function createHarness() {
   const reportFirst = vi.fn();
@@ -36,7 +46,7 @@ function createHarness() {
   };
 }
 
-describe('ReportService ownership and lifecycle', () => {
+describe('ReportService ownership, lifecycle and score contract', () => {
   let harness: ReturnType<typeof createHarness>;
 
   beforeEach(() => {
@@ -86,24 +96,68 @@ describe('ReportService ownership and lifecycle', () => {
     expect(harness.reportCreate).not.toHaveBeenCalled();
   });
 
-  it('creates a report with the authenticated owner id for a completed assessment', async () => {
+  it('sends raw 1-to-5 mean scores and their scale to the report provider', async () => {
     harness.assessmentFirst.mockResolvedValue({
       id: 'assessment-1',
       userId: 'user-1',
       band: 'BAND_15_18',
       status: 'COMPLETED',
-      scores: [{ dimension: 'R', value: 4.2 }],
+      scores: validScores,
     });
 
     await harness.service.generate('assessment-1', 'user-1');
 
+    expect(harness.generate).toHaveBeenCalledWith({
+      assessmentId: 'assessment-1',
+      scores: { R: 4.2, I: 3.8, A: 3.1, S: 4.5, E: 2.9, C: 3.6 },
+      algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
+      scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
+      ageBand: '15-18',
+    });
     expect(harness.reportCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         assessmentId: 'assessment-1',
         userId: 'user-1',
+        algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
         status: 'GENERATED',
       }),
     );
+  });
+
+  it('rejects score rows from an unknown or mixed algorithm version', async () => {
+    harness.assessmentFirst.mockResolvedValue({
+      id: 'assessment-1',
+      userId: 'user-1',
+      band: 'BAND_15_18',
+      status: 'COMPLETED',
+      scores: validScores.map((score, index) =>
+        index === 0 ? { ...score, algorithmVersion: 'unknown-v2' } : score,
+      ),
+    });
+
+    await expect(
+      harness.service.generate('assessment-1', 'user-1'),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(harness.generate).not.toHaveBeenCalled();
+    expect(harness.reportCreate).not.toHaveBeenCalled();
+  });
+
+  it('rejects scores outside the raw 1-to-5 scale', async () => {
+    harness.assessmentFirst.mockResolvedValue({
+      id: 'assessment-1',
+      userId: 'user-1',
+      band: 'BAND_15_18',
+      status: 'COMPLETED',
+      scores: validScores.map((score, index) =>
+        index === 0 ? { ...score, value: 70 } : score,
+      ),
+    });
+
+    await expect(
+      harness.service.generate('assessment-1', 'user-1'),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(harness.generate).not.toHaveBeenCalled();
+    expect(harness.reportCreate).not.toHaveBeenCalled();
   });
 
   it('returns a report only when its owner matches the authenticated user', async () => {
