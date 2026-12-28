@@ -36,7 +36,7 @@ function ArrowIcon({ direction }: { direction: 'rtl' | 'ltr' }) {
   );
 }
 
-function ActionIcon({ kind }: { kind: 'profile' | 'explore' }) {
+function ActionIcon({ kind }: { kind: 'profile' | 'explore' | 'assessment' }) {
   const common = {
     fill: 'none',
     stroke: 'currentColor',
@@ -48,7 +48,8 @@ function ActionIcon({ kind }: { kind: 'profile' | 'explore' }) {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" {...common}>
       {kind === 'profile' && <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-1.5a7 7 0 0 1 14 0V21" /></>}
-      {kind === 'explore' && <><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z" /></>}
+      {kind === 'explore' && <><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z" /> </>}
+      {kind === 'assessment' && <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="M9 8h6M9 12h6M9 16h3m3-1 1.5 1.5L20 13" /></>}
     </svg>
   );
 }
@@ -59,6 +60,7 @@ export default function DashboardPage() {
   const [assessmentState, setAssessmentState] = useState<AssessmentState>('loading');
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState('');
+  const [assessmentId, setAssessmentId] = useState<string | null>(null);
 
   useEffect(() => {
     const user = getUser();
@@ -81,8 +83,9 @@ export default function DashboardPage() {
         if (!response.ok) throw response.status;
         return response.json();
       })
-      .then((data: { status?: string; scores?: Array<{ dimension: string; value: number }> } | null) => {
+      .then((data: { id?: string; status?: string; scores?: Array<{ dimension: string; value: number }> } | null) => {
         if (!data) return;
+        if (typeof data.id === 'string') setAssessmentId(data.id);
         if (data.status === 'IN_PROGRESS') {
           setAssessmentState('inProgress');
           return;
@@ -185,6 +188,20 @@ export default function DashboardPage() {
           </span>
           <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
         </Link>
+
+        {(assessmentState === 'none' || assessmentState === 'inProgress' || assessmentState === 'abandoned') && (
+          <Link
+            href={assessmentState === 'inProgress' && assessmentId ? '/assessment/' + encodeURIComponent(assessmentId) : '/assessment'}
+            className="group flex min-h-28 items-center gap-4 rounded-2xl border border-[#83205e]/25 bg-gradient-to-br from-[#39296a]/35 to-[#83205e]/20 p-5 transition hover:-translate-y-0.5 hover:border-[#83205e]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#83205e]/35 text-white ring-1 ring-white/10"><ActionIcon kind="assessment" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-white">{t('dashboard', 'assessmentShortcutTitle')}</span>
+              <span className="mt-1 block text-xs leading-5 text-white/60">{t('dashboard', 'assessmentShortcutDescription')}</span>
+            </span>
+            <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+          </Link>
+        )}
 
         <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
