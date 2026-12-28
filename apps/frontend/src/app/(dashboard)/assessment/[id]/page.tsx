@@ -31,10 +31,11 @@ export default function AssessmentRunPage() {
   const [retryCount, setRetryCount] = useState(0);
 
   const token = getToken();
-  const headers = useMemo(
-    () => token ? { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' },
-    [token],
-  );
+  const headers = useMemo<HeadersInit>(() => {
+    const value: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) value.Authorization = 'Bearer ' + token;
+    return value;
+  }, [token]);
 
   useEffect(() => {
     if (!token) {
