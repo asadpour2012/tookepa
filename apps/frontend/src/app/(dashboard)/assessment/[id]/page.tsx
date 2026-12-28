@@ -73,7 +73,7 @@ export default function AssessmentRunPage() {
         setItems(rows);
         setAnswers(saved);
         const firstUnanswered = rows.findIndex((item) => saved[item.id] === undefined);
-        setCurrentIndex(firstUnanswered >= 0 ? firstUnanswered : 0);
+        setCurrentIndex(firstUnanswered >= 0 ? firstUnanswered : Math.max(0, rows.length - 1));
         setPageState('ready');
       })
       .catch(() => {
