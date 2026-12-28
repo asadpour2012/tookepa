@@ -18,6 +18,8 @@ describe('ScoringService', () => {
 
     expect(result.scores).toEqual(values);
     expect(result.topDimension).toBe('E');
+    expect(result.hollandCode).toBe('ESI');
+    expect(result.ranking.map(({ dimension }) => dimension)).toEqual(['E', 'S', 'I', 'C', 'A', 'R']);
     expect(result.algorithmVersion).toBe(RIASEC_SCORING_ALGORITHM_VERSION);
   });
 
@@ -35,18 +37,28 @@ describe('ScoringService', () => {
     expect(result.scores.C).toBe(3);
   });
 
-  it('uses a stable dimension order when multiple dimensions share the highest score', () => {
+  it('uses the canonical dimension order for tied scores and Holland code', () => {
     const service = new ScoringService();
     const answers = RIASEC_ITEMS.map((item) => ({
       itemId: item.id,
-      valueNum: item.dimension === 'R' || item.dimension === 'I' ? 5 : 2,
+      valueNum: item.dimension === 'R' || item.dimension === 'I' ? 5 : item.dimension === 'A' ? 4 : 2,
     }));
 
     const result = service.calculate(answers);
 
     expect(result.topDimension).toBe('R');
-    expect(result.scores.R).toBe(5);
-    expect(result.scores.I).toBe(5);
+    expect(result.hollandCode).toBe('RIA');
+    expect(result.ranking.slice(0, 3).map(({ dimension }) => dimension)).toEqual(['R', 'I', 'A']);
+  });
+
+  it('uses a stable full ranking when all six dimensions are tied', () => {
+    const service = new ScoringService();
+    const answers = RIASEC_ITEMS.map((item) => ({ itemId: item.id, valueNum: 3 }));
+
+    const result = service.calculate(answers);
+
+    expect(result.hollandCode).toBe('RIA');
+    expect(result.ranking.map(({ dimension }) => dimension)).toEqual(['R', 'I', 'A', 'S', 'E', 'C']);
   });
 
   it('ignores unknown item identifiers instead of assigning them to a dimension', () => {
