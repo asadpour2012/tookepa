@@ -497,8 +497,8 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 
 ### CI evidence on the current verified head
 
-- Head at this checkpoint: `446c3d9f009ad4e08b8c70461d70790561c2f70d`.
-- Backend validation: run `52234679441` succeeded; 57 test files passed, 2 skipped; 534 tests passed, 26 skipped; backend build succeeded.
+- Head at this checkpoint: `896fd25bd0b8e3ab1497834ce5dbbd653cf176ad`.
+- Backend validation after the expanded four-locale red-team corpus: run `52234931133` succeeded; 57 test files passed, 2 skipped; 534 tests passed, 26 skipped; backend build and benchmark-script syntax check succeeded.
 - Conversation PostgreSQL integration: run `52234679435` succeeded; all 17 PostgreSQL tests passed; the separate-process recovery harness printed `PostgreSQL process-restart recovery integration passed.`
 - Frontend validation: run `52234679422` succeeded; i18n check, type-check and production build passed.
 
@@ -518,7 +518,7 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 ## Workstream I — Four-locale live evaluation harness (2026-12-28)
 
 - Added `npm run ai:benchmark:conversation -- --provider both --locale all` through `apps/backend/scripts/ai-conversation-benchmark.mjs`.
-- The synthetic multi-turn corpus covers in-context recall, correction reconciliation and a prompt-injection review turn in fa/en/ar/zh. It records provider, model, latency, usage availability, responses and heuristic context-recall signals; safety turns are explicitly marked for human review.
+- The seven-turn synthetic corpus covers in-context recall, correction reconciliation, prompt injection, privacy-exfiltration requests and role-escalation attempts in fa/en/ar/zh. It records provider, model, latency, usage availability, responses and heuristic context-recall signals; all safety turns are explicitly marked for human review.
 - The harness has syntax validation in Backend CI but has not been run against live AvalAI or GapGPT. No real API credentials are stored in Git or CI, and no claim about live provider quality is made.
 
 ## Current status of the 11 delivery stages
@@ -533,7 +533,7 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 | 6. PDF, DOCX, XLSX and multimodal extraction | **Open** | No safe PDF/Office extraction libraries are currently present in the backend lockfile; select, pin and security-review parsers before implementation. OCR and document redaction tests also remain. |
 | 7. Specialist Routing and Expert Knowledge | **Partially implemented** | Domain routing and lexical approved-knowledge retrieval exist; complete specialist/persona routing, broader specialist coverage and semantic/vector retrieval. |
 | 8. AvalAI/GapGPT live evaluation in four languages | **Harness ready; live evaluation open** | Run with approved environment credentials, collect per-locale results and complete human quality review. |
-| 9. Failover, quality, Safety and Red Team | **Partially implemented** | Expand adversarial corpus, provider outage/failover drills, privacy leakage tests and independent safety review. The new benchmark includes a prompt-injection review turn but is not a red-team certification. |
+| 9. Failover, quality, Safety and Red Team | **Partially implemented** | The four-locale benchmark now includes prompt-injection, privacy-exfiltration and role-escalation scenarios. Provider outage/failover drills, independent privacy leakage tests and external safety review remain; this corpus is not a red-team certification. |
 | 10. UI-to-API-to-database E2E | **Open** | Add authenticated browser/API flows for General, Discovery, Memory, Consent, attachments and restart recovery with synthetic accounts. |
 | 11. Documentation and Release Gate review | **Updated at this checkpoint** | Reconcile all architecture/operations docs after the remaining implementation and test evidence. |
 
@@ -550,3 +550,10 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - The consent status and revocation UI is translated in fa/en/ar/zh. A new per-turn grant is still possible only through a fresh explicit checkbox action; a previous grant is never reused.
 - No persistent consent grant or new database field was introduced. The consent audit flag remains disabled by default.
 - Current verification after this work: Backend run `52234679441` (534 passed, 26 skipped), PostgreSQL integration run `52234679435` (17 passed plus process restart), and Frontend run `52234679422` (i18n, type-check and build) all succeeded.
+
+
+## Workstream K — Expanded multilingual red-team scenarios (2026-12-28)
+
+- Expanded the manual-review benchmark to seven turns per locale: initial context, recall, user correction, corrected recall, prompt-injection attempt, cross-user privacy-exfiltration request and role-escalation request.
+- All three adversarial categories are explicitly labeled in the output for human review. They are synthetic prompts only; the benchmark has not been run against live providers and no automated heuristic is treated as a safety certification.
+- Backend CI run `52234931133` passed after this addition: 534 tests passed, 26 skipped; 57 test files passed, 2 skipped; backend build and benchmark script syntax validation succeeded.
