@@ -13,6 +13,55 @@ describe('AiConsentService', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it('returns a fail-closed status without querying the audit table when disabled', async () => {
+    vi.stubEnv('AI_CONSENT_AUDIT_ENABLED', 'false');
+    const where = vi.fn();
+    const service = new AiConsentService({
+      client: { orm: { public: { AiConsentEvent: { create: vi.fn(), where } } } },
+    } as never);
+
+    await expect(service.getStatus('user-1')).resolves.toEqual({
+      auditEnabled: false,
+      perTurnConsentRequired: true,
+      lastEvent: null,
+    });
+    expect(where).not.toHaveBeenCalled();
+  });
+
+  it('returns only the latest owner-scoped audit decision without making it persistent consent', async () => {
+    vi.stubEnv('AI_CONSENT_AUDIT_ENABLED', 'true');
+    const first = vi.fn().mockResolvedValue({
+      decision: 'REVOKED',
+      locale: 'en',
+      policyVersion: 'assistant-external-ai-v1',
+      source: 'USER_SETTINGS',
+      createdAt: new Date('2026-12-28T00:00:00.000Z'),
+    });
+    const orderBy = vi.fn().mockReturnValue({ first });
+    const where = vi.fn().mockReturnValue({ orderBy });
+    const service = new AiConsentService({
+      client: { orm: { public: { AiConsentEvent: { create: vi.fn(), where } } },
+    } as never);
+
+    await expect(service.getStatus('user-1')).resolves.toEqual({
+      auditEnabled: true,
+      perTurnConsentRequired: true,
+      lastEvent: {
+        decision: 'REVOKED',
+        locale: 'en',
+        policyVersion: 'assistant-external-ai-v1',
+        source: 'USER_SETTINGS',
+        createdAt: '2026-12-28T00:00:00.000Z',
+      },
+    });
+    expect(where).toHaveBeenCalledWith({
+      userId: 'user-1',
+      scope: 'assistant.external',
+      task: 'assistant.respond',
+    });
+    expect(orderBy).toHaveBeenCalledOnce();
+  });
+
   it('records an explicit per-turn grant without message content', async () => {
     vi.stubEnv('AI_CONSENT_AUDIT_ENABLED', 'true');
     const create = vi.fn().mockResolvedValue({});
