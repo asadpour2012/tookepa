@@ -77,15 +77,18 @@ function createCompletionHarness(
   };
   const scoreRows: any[] = record.scores;
   const assessmentQuery = {
-    forUpdate: vi.fn(() => assessmentQuery),
-    include: vi.fn(() => assessmentQuery),
-    first: vi.fn(async () => record),
+    forUpdate: vi.fn(() => ({
+      first: vi.fn(async () => record),
+    })),
     update: vi.fn(async (data: any) => {
       Object.assign(record, data);
       return record;
     }),
   };
   const assessmentWhere = vi.fn(() => assessmentQuery);
+  const responseWhere = vi.fn(() => ({
+    all: vi.fn(async () => record.responses),
+  }));
   const scoreQuery = { all: vi.fn(async () => scoreRows) };
   const scoreWhere = vi.fn(() => scoreQuery);
   const scoreCreate = vi.fn(async (data: any) => {
@@ -94,6 +97,7 @@ function createCompletionHarness(
   });
   const publicClient = {
     Assessment: { where: assessmentWhere },
+    Response: { where: responseWhere },
     Score: { where: scoreWhere, create: scoreCreate },
   };
   const prisma = {
@@ -215,9 +219,10 @@ describe('AssessmentService lifecycle', () => {
 
     expect(result.status).toBe('COMPLETED');
     expect(result.scores).toHaveLength(6);
+    expect(harness.scoreWhere).toHaveBeenCalledOnce();
     expect(harness.scoring.calculate).not.toHaveBeenCalled();
     expect(harness.scoreCreate).not.toHaveBeenCalled();
-    expect(harness.scoreWhere).not.toHaveBeenCalled();
+    expect(harness.scoreWhere).toHaveBeenCalledOnce();
   });
 
   it('does not persist partial scores when the scoring result is invalid', async () => {
