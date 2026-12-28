@@ -35,6 +35,11 @@ function createHarness(ownerId = 'user-1') {
 
   const responseUpdate = vi.fn();
   const responseWhere = vi.fn((filter: Record<string, unknown>) => ({
+    all: vi.fn(async () => (
+      filter.assessmentId === 'assessment-1'
+        ? [{ id: 'response-1', itemId: 'r-1', valueNum: 4 }]
+        : []
+    )),
     first: vi.fn(async () => (
       filter.itemId === 'r-1' ? { id: 'response-1' } : null
     )),
