@@ -94,6 +94,7 @@ describe('ReportService ownership, lifecycle and quality contract', () => {
     const existing = {
       id: 'report-existing',
       userId: 'user-1',
+      status: 'GENERATED',
       payload: { schemaVersion: 'riasec-report-v1', locale: 'fa' },
     };
     harness.reportFirst.mockResolvedValue(existing);
