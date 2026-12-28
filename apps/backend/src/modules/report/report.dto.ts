@@ -10,9 +10,9 @@ export class ReportResponseDto {
   status!: 'PENDING' | 'GENERATED' | 'PAID' | 'FAILED';
   payload!: {
     schemaVersion: string;
-    locale: ReportLocale;
+    locale?: ReportLocale;
     text: string;
-    sections: Array<{
+    sections?: Array<{
       id: string;
       title: string;
       body: string;
@@ -21,8 +21,8 @@ export class ReportResponseDto {
     model: string;
     tokensUsed: number;
     scores: Record<string, number>;
-    ranking: Array<{ dimension: string; score: number; rank: number }>;
-    hollandCode: string;
+    ranking?: Array<{ dimension: string; score: number; rank: number }>;
+    hollandCode?: string;
     scoreScale: { minimum: 1; maximum: 5; aggregation: 'mean' };
     scoringAlgorithmVersion: string;
   };
