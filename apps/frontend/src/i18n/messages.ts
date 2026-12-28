@@ -2141,7 +2141,7 @@ const zh = {
     relativeHighestNote: '仅表示本次测评中的最高平均值，并非人群排名或常模',
     sixDimensions: '六维度概览',
     reportScoresTitle: '六个维度的原始得分',
-    reportScoreNote: '每个数值均为 1 至 5 分量表的回答平均值，未与人群常模进行比较。
+    reportScoreNote: '每个数值均为 1 至 5 分量表的回答平均值，未与人群常模进行比较。',
     loadingAssessment: '正在加载测评数据...',
     viewFullReport: '查看完整报告',
     dimensionR: '现实型',
