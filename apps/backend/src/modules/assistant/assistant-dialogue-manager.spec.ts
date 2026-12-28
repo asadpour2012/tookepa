@@ -41,6 +41,49 @@ describe('AssistantDialogueManager route confidence', () => {
   });
 });
 
+describe('AssistantDialogueManager specialist-domain routing', () => {
+  it('routes a high-confidence career query to career knowledge', async () => {
+    const { manager } = setup(true, '{"specialist":"career","confidence":0.98}');
+    await expect(manager.resolveKnowledgeSpecialist({
+      locale: 'fa',
+      message: 'برای انتخاب مسیر شغلی و شناخت مهارت‌های موردنیاز راهنمایی می‌خواهم.',
+    })).resolves.toBe('career');
+  });
+
+  it('supports educational, business and personal-growth domains', async () => {
+    for (const specialist of ['educational', 'business', 'personal-growth'] as const) {
+      const { manager } = setup(true, JSON.stringify({ specialist, confidence: 0.97 }));
+      await expect(manager.resolveKnowledgeSpecialist({
+        locale: 'en',
+        message: 'Help me with this topic.',
+      })).resolves.toBe(specialist);
+    }
+  });
+
+  it('rejects invalid domains and low-confidence classifications', async () => {
+    const invalid = setup(true, '{"specialist":"medical","confidence":0.99}');
+    await expect(invalid.manager.resolveKnowledgeSpecialist({
+      locale: 'en',
+      message: 'Please help.',
+    })).resolves.toBeNull();
+
+    const uncertain = setup(true, '{"specialist":"career","confidence":0.62}');
+    await expect(uncertain.manager.resolveKnowledgeSpecialist({
+      locale: 'ar',
+      message: 'أحتاج إلى مساعدة.',
+    })).resolves.toBeNull();
+  });
+
+  it('does not classify knowledge domains when local inference is disabled', async () => {
+    const { manager, localModel } = setup(false, '{"specialist":"career","confidence":0.99}');
+    await expect(manager.resolveKnowledgeSpecialist({
+      locale: 'zh',
+      message: '我想了解职业规划。',
+    })).resolves.toBeNull();
+    expect(localModel.generate).not.toHaveBeenCalled();
+  });
+});
+
 describe('AssistantDialogueManager natural Discovery controls', () => {
   it('recognizes a high-confidence pause request', async () => {
     const { manager } = setup(true, '{"intent":"PAUSE","confidence":0.99}');
