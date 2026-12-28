@@ -100,7 +100,9 @@ export class AssessmentService {
 
     const existing = await this.prisma.orm.public.Response.where({ assessmentId: id, itemId }).first();
     if (existing) {
-      await this.prisma.orm.public.Response.where({ id: existing.id }).update({ valueNum });
+      await this.prisma.orm.public.Response
+        .where({ id: existing.id, assessmentId: id })
+        .update({ valueNum });
     } else {
       await this.prisma.orm.public.Response.create({ assessmentId: id, itemId, valueNum });
     }
