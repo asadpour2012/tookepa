@@ -20,6 +20,7 @@ on:
   pull_request:
     branches: ["feature/**"]
     paths:
+      - "apps/backend/src/modules/assessment/**"
       - "apps/backend/src/modules/report/**"
       - "apps/backend/src/modules/scoring/**"
       - "apps/backend/.env.example"
