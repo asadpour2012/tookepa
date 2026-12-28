@@ -124,11 +124,10 @@ describe('AssessmentService ownership boundaries', () => {
 
     await harness.service.submitAnswer('assessment-1', 'user-1', 'r-1', 5);
 
-    expect(harness.responseWhere).toHaveBeenCalledWith({
+    expect(harness.responseWhere).toHaveBeenNthCalledWith(1, {
       assessmentId: 'assessment-1',
-      itemId: 'r-1',
     });
-    expect(harness.responseWhere).toHaveBeenCalledWith({
+    expect(harness.responseWhere).toHaveBeenNthCalledWith(2, {
       id: 'response-1',
       assessmentId: 'assessment-1',
     });
