@@ -59,6 +59,7 @@ export class ReportService {
     } | undefined;
     if (
       existing &&
+      (existing.status === 'GENERATED' || existing.status === 'PAID') &&
       existingPayload?.schemaVersion === REPORT_SCHEMA_VERSION &&
       existingPayload.locale === locale
     ) {
@@ -150,7 +151,7 @@ export class ReportService {
     if (existing) {
       // The schema supports one report per assessment. Reuse its stable ID and
       // refresh the payload when the requested locale or report schema changes.
-      return this.prisma.orm.public.Report
+      await this.prisma.orm.public.Report
         .where({ id: existing.id, userId })
         .update({
           algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
@@ -159,6 +160,13 @@ export class ReportService {
           status: existing.status === 'PAID' ? 'PAID' : 'GENERATED',
           payload,
         });
+      const refreshed = await this.prisma.orm.public.Report
+        .where({ id: existing.id, userId })
+        .first();
+      if (!refreshed) {
+        throw new InternalServerErrorException('Updated report could not be reloaded');
+      }
+      return refreshed;
     }
 
     try {
