@@ -23,7 +23,22 @@ describe('ReportController authentication boundary', () => {
       { assessmentId: 'assessment-1' },
     );
 
-    expect(generate).toHaveBeenCalledWith('assessment-1', 'user-1');
+    expect(generate).toHaveBeenCalledWith('assessment-1', 'user-1', 'fa');
+  });
+
+  it('uses the Accept-Language header to select a supported report locale', async () => {
+    const generate = vi.fn().mockResolvedValue({ id: 'report-2' });
+    const controller = new ReportController({ generate, findOne: vi.fn() } as never);
+
+    await controller.generate(
+      {
+        user: { userId: 'user-4', phone: 'private', role: 'STUDENT' },
+        headers: { 'accept-language': 'zh-CN,zh;q=0.9,en;q=0.8' },
+      } as never,
+      { assessmentId: 'assessment-2' },
+    );
+
+    expect(generate).toHaveBeenCalledWith('assessment-2', 'user-4', 'zh');
   });
 
   it('uses the authenticated actor when reading the latest report', async () => {
