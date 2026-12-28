@@ -34,6 +34,7 @@ import {
 import { ConversationCore } from '../conversation/conversation.core.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 import { IdentityFirstAssistant } from '../users/identity-first-assistant.decorator.js';
 import { AssistantResponseGenerator } from './assistant-response-generator.js';
 import { AiConsentService } from './ai-consent.service.js';
@@ -73,6 +74,7 @@ function asRecord(value: unknown): Record<string, unknown> {
 export class AssistantController {
   constructor(
     private readonly routing: AssistantRoutingService,
+    private readonly dialogue: AssistantDialogueManager,
     private readonly media: AssistantMediaStore,
     private readonly conversation: ConversationCore,
     private readonly discoveryBridge: AssistantDiscoveryBridge,
@@ -281,7 +283,10 @@ export class AssistantController {
               this.knowledge &&
               ['STUDENT', 'PARENT', 'SCHOOL', 'ADMIN'].includes(actorRole ?? '')
               ? await this.knowledge.search({
-                  specialistId: 'general',
+                  specialistId: (await this.dialogue.resolveKnowledgeSpecialist({
+                    locale: locale as AssistantLocale,
+                    message,
+                  })) ?? 'general',
                   language: locale as AssistantLocale,
                   role: actorRole as ExpertKnowledgeRole,
                   query: message,
