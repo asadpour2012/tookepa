@@ -75,7 +75,7 @@ function createCompletionHarness(
         }))
       : [],
   };
-  const scoreRows: any[] = [...record.scores];
+  const scoreRows: any[] = record.scores;
   const assessmentQuery = {
     forUpdate: vi.fn(() => assessmentQuery),
     include: vi.fn(() => assessmentQuery),
