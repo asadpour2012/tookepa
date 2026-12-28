@@ -114,9 +114,9 @@ describe('ReportService ownership, lifecycle and quality contract', () => {
       payload: { schemaVersion: 'riasec-report-v1', locale: 'fa' },
     };
     const updated = { id: 'report-existing', userId: 'user-1', payload: { locale: 'en' } };
-    harness.reportFirst.mockResolvedValue(existing);
+    harness.reportFirst.mockResolvedValueOnce(existing).mockResolvedValueOnce(updated);
     harness.assessmentFirst.mockResolvedValue(completedAssessment());
-    harness.reportUpdate.mockResolvedValue(updated);
+    harness.reportUpdate.mockResolvedValue(undefined);
 
     await expect(harness.service.generate('assessment-1', 'user-1', 'en')).resolves.toBe(updated);
 
