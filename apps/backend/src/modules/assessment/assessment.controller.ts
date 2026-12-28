@@ -28,7 +28,7 @@ export class AssessmentController {
   @Post('start')
   @HttpCode(201)
   start(@Req() req: AuthenticatedRequest, @Body() dto: StartAssessmentDto) {
-    return this.assessment.start(req.user.userId, dto.band);
+    return this.assessment.start(req.user.userId, dto.band, dto.newAttempt === true);
   }
 
   // P136a: GET /assessment/me — آخرین assessment کاربر (برای داشبورد P134)
