@@ -50,6 +50,10 @@ jobs:
           src/modules/report/llm/report-output.validator.spec.ts
           src/modules/report/llm/resilient-report.provider.spec.ts
           src/modules/report/llm/report-locale.spec.ts
+          src/modules/report/llm/avalai-llm.provider.spec.ts
+          src/modules/report/llm/gapgpt-llm.provider.spec.ts
+          src/modules/report/llm/failover-llm.provider.spec.ts
+          src/modules/report/llm/llm-provider.error.spec.ts
       - run: npm run build --workspace=apps/backend
 
   frontend-report:
