@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { LlmProvider, LlmReportInput, LlmReportOutput } from './llm.provider.js';
+import type { LlmProvider, LlmReportInput, LlmReportOutput, ReportContentSection } from './llm.provider.js';
 import { LlmProviderError, classifyProviderHttpError } from './llm-provider.error.js';
 import { assertValidReportOutput } from './report-output.validator.js';
 
@@ -91,12 +91,12 @@ export class OllamaReportProvider implements LlmProvider {
       throw new LlmProviderError('Ollama returned invalid report JSON', 'ollama', 'invalid_response', response.status);
     }
 
-    const sections = parsed.sections;
-    if (!Array.isArray(sections)) {
+    if (!Array.isArray(parsed.sections)) {
       throw new LlmProviderError('Ollama omitted report sections', 'ollama', 'invalid_response', response.status);
     }
 
-    const text = sections.map((section: any) => {
+    const sections = parsed.sections as ReportContentSection[];
+    const text = sections.map((section) => {
       const bullets = Array.isArray(section.bullets)
         ? '\n' + section.bullets.map((item: string) => '- ' + item).join('\n')
         : '';
@@ -104,10 +104,10 @@ export class OllamaReportProvider implements LlmProvider {
     }).join('\n\n');
 
     const output: LlmReportOutput = {
-      text: text.length > 30_000 ? text.slice(0, 30_000) : text,
+      text,
       model: body.model ?? this.model,
       tokensUsed: (body.prompt_eval_count ?? 0) + (body.eval_count ?? 0),
-      sections: sections as LlmReportOutput['sections'],
+      sections,
     };
     try {
       assertValidReportOutput(output);
