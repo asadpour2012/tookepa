@@ -5,8 +5,21 @@ const POLICY_VERSION = 'assistant-external-ai-v1';
 const SCOPE = 'assistant.external';
 const TASK = 'assistant.respond';
 
+type ConsentEventRecord = {
+  decision: 'GRANTED' | 'REVOKED';
+  locale: string;
+  policyVersion: string;
+  source: string;
+  createdAt: Date | string;
+};
+
 type ConsentEventModel = {
   create(data: Record<string, unknown>): Promise<unknown>;
+  where(filter: Record<string, unknown>): {
+    orderBy(order: (row: any) => unknown): {
+      first(): Promise<ConsentEventRecord | undefined>;
+    };
+  };
 };
 
 type DatabaseClient = {
@@ -27,6 +40,46 @@ type DatabaseClient = {
 @Injectable()
 export class AiConsentService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async getStatus(userId: string): Promise<{
+    auditEnabled: boolean;
+    perTurnConsentRequired: true;
+    lastEvent: {
+      decision: 'GRANTED' | 'REVOKED';
+      locale: string;
+      policyVersion: string;
+      source: string;
+      createdAt: string;
+    } | null;
+  }> {
+    if (!this.isEnabled()) {
+      return {
+        auditEnabled: false,
+        perTurnConsentRequired: true,
+        lastEvent: null,
+      };
+    }
+
+    const database = this.prisma.client as unknown as DatabaseClient;
+    const event = await database.orm.public.AiConsentEvent
+      .where({ userId, scope: SCOPE, task: TASK })
+      .orderBy((row) => row.createdAt.desc())
+      .first();
+
+    return {
+      auditEnabled: true,
+      perTurnConsentRequired: true,
+      lastEvent: event ? {
+        decision: event.decision,
+        locale: event.locale,
+        policyVersion: event.policyVersion,
+        source: event.source,
+        createdAt: event.createdAt instanceof Date
+          ? event.createdAt.toISOString()
+          : new Date(event.createdAt).toISOString(),
+      } : null,
+    };
+  }
 
   async recordTurnGrant(userId: string, locale: string): Promise<boolean> {
     if (!this.isEnabled()) return false;
