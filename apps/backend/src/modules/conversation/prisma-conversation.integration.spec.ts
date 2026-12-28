@@ -262,11 +262,17 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       result,
     });
 
-    const events = await store.claimCommittedOutboxEvents(10);
-    const committed = events.find((event) => event.conversationId === conversationId);
-    expect(committed).toBeDefined();
-    expect(committed?.payload).toEqual({ conversationVersion: 1, commandId });
-    await store.completeCommittedOutboxEvent(committed!.id, committed!.token);
+    const published: Array<{ id: string; conversationId: string; commandId: string }> = [];
+    const dispatch = await new ConversationOutboxDispatcher(store).dispatchBatch(async (event) => {
+      published.push({
+        id: event.id,
+        conversationId: event.conversationId,
+        commandId: event.commandId,
+      });
+    }, 10);
+    expect(dispatch).toMatchObject({ claimed: 1, completed: 1, retried: 0, deadLettered: 0, leaseLost: 0 });
+    expect(published).toHaveLength(1);
+    expect(published[0]).toMatchObject({ conversationId, commandId });
   });
 
   it('serializes simultaneous first-turn reservations across independent store instances', async () => {
@@ -293,6 +299,42 @@ describe.skipIf(!enabled)('PrismaConversationStore PostgreSQL integration', () =
       .toBe('CONVERSATION_COMMAND_IN_PROGRESS');
     const reservation = (acquired[0] as PromiseFulfilledResult<{ token: string }>).value;
     await firstStore.releaseTurn(input.conversationId, input.commandId, reservation.token);
+  });
+
+  it('serializes a burst of independent workers against one conversation row', async () => {
+    const actorId = await createOwner();
+    const conversationId = randomUUID();
+    const stores = Array.from({ length: 12 }, () => createStore());
+    const inputs = stores.map(() => ({
+      conversationId,
+      actorId,
+      commandId: randomUUID(),
+      locale: 'en',
+      fingerprint: 'burst-' + randomUUID(),
+    }));
+
+    const results = await Promise.allSettled(
+      stores.map((store, index) => store.reserveTurn(inputs[index])),
+    );
+    const acquired = results.flatMap((result, index) =>
+      result.status === 'fulfilled' && result.value
+        ? [{ store: stores[index], input: inputs[index], reservation: result.value }]
+        : [],
+    );
+    const rejected = results.filter((result) => result.status === 'rejected');
+
+    expect(acquired).toHaveLength(1);
+    expect(rejected).toHaveLength(11);
+    for (const result of rejected) {
+      expect((result as PromiseRejectedResult).reason.message)
+        .toBe('CONVERSATION_COMMAND_IN_PROGRESS');
+    }
+
+    await acquired[0].store.releaseTurn(
+      conversationId,
+      acquired[0].input.commandId,
+      acquired[0].reservation.token,
+    );
   });
 
   it('recovers a prepared response after worker interruption without rerunning generation', async () => {
