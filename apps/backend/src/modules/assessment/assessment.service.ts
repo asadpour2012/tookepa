@@ -133,6 +133,9 @@ export class AssessmentService {
       }
 
       const responses = await database.Response.where({ assessmentId: id }).all();
+      if (responses.some((response) => !this.items.some((item) => item.id === response.itemId))) {
+        throw new ConflictException('Assessment contains unsupported answer records');
+      }
       const countsByItem = new Map<string, number>();
       for (const response of responses) {
         countsByItem.set(response.itemId, (countsByItem.get(response.itemId) ?? 0) + 1);
