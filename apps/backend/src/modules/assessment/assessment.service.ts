@@ -34,8 +34,7 @@ interface AssessmentTransactionClient {
     public: {
       Assessment: {
         where(filter: Record<string, unknown>): {
-          forUpdate(): any;
-          include(relation: string): any;
+          forUpdate(): { first(): Promise<any> };
           update(data: Record<string, unknown>): Promise<unknown>;
         };
       };
@@ -46,6 +45,7 @@ interface AssessmentTransactionClient {
       Response: {
         where(filter: Record<string, unknown>): {
           first(): Promise<any>;
+          all(): Promise<any[]>;
           update(data: Record<string, unknown>): Promise<unknown>;
           aggregate(selector: (a: any) => any): Promise<{ n: number }>;
         };
@@ -147,20 +147,27 @@ export class AssessmentService {
     const client = this.prisma.client as unknown as TransactionCapableClient;
     return client.transaction(async (rawTx) => {
       const database = rawTx.orm.public;
-      const record = await database.Assessment
+
+      // Lock only the parent row. This ORM does not allow relation includes
+      // on a locking query, so load responses and scores with separate queries
+      // inside the same transaction.
+      const assessment = await database.Assessment
         .where({ id, userId })
         .forUpdate()
-        .include('responses')
-        .include('scores')
         .first();
 
-      if (!record) throw new NotFoundException('ارزیابی یافت نشد');
+      if (!assessment) throw new NotFoundException('ارزیابی یافت نشد');
+
+      const responses = await database.Response.where({ assessmentId: id }).all();
+      const existingScores = await database.Score.where({ assessmentId: id }).all();
+      const record = { ...assessment, responses, scores: existingScores };
+
       if (record.status === 'COMPLETED') return this.toRecord(record);
       if (record.status !== 'IN_PROGRESS') {
         throw new ConflictException('Assessment cannot be completed in its current state');
       }
 
-      const answers = (record.responses ?? []).map((response: any) => ({
+      const answers = responses.map((response: any) => ({
         itemId: response.itemId,
         valueNum: response.valueNum,
       }));
@@ -176,7 +183,6 @@ export class AssessmentService {
         throw new ConflictException('Assessment answers are incomplete');
       }
 
-      const existingScores = await database.Score.where({ assessmentId: id }).all();
       if (existingScores.length > 0) {
         throw new ConflictException('Assessment contains pre-existing partial scores');
       }
@@ -188,25 +194,28 @@ export class AssessmentService {
         throw new ConflictException('Assessment scores are incomplete or outside the supported scale');
       }
 
-      for (const dimension of DIMENSIONS) {
+      const completedScores = DIMENSIONS.map((dimension) => ({
+        dimension,
+        value: scores[dimension],
+        algorithmVersion,
+      }));
+      for (const score of completedScores) {
         await database.Score.create({
-          assessmentId: id, dimension, value: scores[dimension], algorithmVersion,
+          assessmentId: id,
+          ...score,
         });
       }
+
       await database.Assessment
         .where({ id, userId, status: 'IN_PROGRESS' })
         .update({ status: 'COMPLETED', completedAt: new Date() });
 
-      const completed = await database.Assessment
-        .where({ id, userId })
-        .include('responses')
-        .include('scores')
-        .first();
-      if (!completed || completed.status !== 'COMPLETED') {
-        throw new ConflictException('Assessment completion could not be confirmed');
-      }
       this.logger.log(`Assessment ${id} completed`);
-      return this.toRecord(completed);
+      return this.toRecord({
+        ...record,
+        status: 'COMPLETED',
+        scores: completedScores,
+      });
     });
   }
 
