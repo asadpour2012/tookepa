@@ -4585,3 +4585,10 @@ body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"]
 body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]:hover {
   border-color: #b8a8d0 !important;
 }
+
+/* Preserve contrast for intentionally dark inset panels inside light cards. */
+body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+  :is([class*="bg-black"], [class*="bg-[#39296a"], [class*="bg-[#83205e"], [class*="bg-gradient-to-"])
+  :is(h1, h2, h3, h4, p, span, label, small, strong, li)[class*="text-white"] {
+  color: #fff !important;
+}
