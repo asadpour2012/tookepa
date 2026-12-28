@@ -6,7 +6,7 @@ import { Pool } from 'pg';
 const scriptPath = fileURLToPath(import.meta.url);
 const mode = process.argv[2];
 
-function assertEphemeralDatabase(): string {
+function assertEphemeralDatabase() {
   const connectionString = process.env.TEST_DATABASE_URL;
   if (!connectionString) throw new Error('TEST_DATABASE_URL_REQUIRED');
   const url = new URL(connectionString);
@@ -24,20 +24,20 @@ function assertEphemeralDatabase(): string {
   return connectionString;
 }
 
-async function closeDatabase(prisma: { client: Record<string, unknown> }): Promise<void> {
+async function closeDatabase(prisma) {
   for (const method of ['$disconnect', 'disconnect', 'end', 'close']) {
     const close = prisma.client[method];
     if (typeof close === 'function') {
-      await (close as () => Promise<void>).call(prisma.client);
+      await close.call(prisma.client);
       return;
     }
   }
 }
 
 async function workerProcess(
-  action: 'prepare' | 'recover',
-  input: { conversationId: string; actorId: string; commandId: string; fingerprint: string },
-): Promise<void> {
+  action,
+  input,
+) {
   assertEphemeralDatabase();
   const [{ PrismaService }, { PrismaConversationStore }, { ConversationEncryptionService }] =
     await Promise.all([
@@ -151,7 +151,7 @@ if (mode === 'prepare' || mode === 'recover') {
     await pool.end();
   }
 
-  for (const action of ['prepare', 'recover'] as const) {
+  for (const action of ['prepare', 'recover']) {
     const child = spawnSync(process.execPath, [scriptPath, action, ...Object.values(input)], {
       env: process.env,
       stdio: 'inherit',
