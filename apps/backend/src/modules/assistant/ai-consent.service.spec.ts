@@ -40,7 +40,7 @@ describe('AiConsentService', () => {
     const orderBy = vi.fn().mockReturnValue({ first });
     const where = vi.fn().mockReturnValue({ orderBy });
     const service = new AiConsentService({
-      client: { orm: { public: { AiConsentEvent: { create: vi.fn(), where } } },
+      client: { orm: { public: { AiConsentEvent: { create: vi.fn(), where } } } },
     } as never);
 
     await expect(service.getStatus('user-1')).resolves.toEqual({
