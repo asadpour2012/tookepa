@@ -268,6 +268,13 @@ export class AssistantDiscoveryBridge {
         message: input.message,
         sessionStatus: 'PAUSED',
       });
+      if (pausedIntent === 'CANCEL' || this.matches(input.locale, CANCEL, normalized)) {
+        const cancelled = await this.engine.execute(
+          this.event(input, 'cancel', { type: 'CANCEL' }),
+          input.locale,
+        );
+        return { ...baseTurn, route: 'DISCOVERY', assistantMessage: cancelled.assistantMessage };
+      }
       if (pausedIntent !== 'RESUME' && !this.matches(input.locale, RESUME, normalized)) {
         return { ...baseTurn, route: 'DISCOVERY', assistantMessage: MESSAGES[input.locale].paused };
       }
