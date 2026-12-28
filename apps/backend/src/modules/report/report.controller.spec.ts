@@ -26,6 +26,17 @@ describe('ReportController authentication boundary', () => {
     expect(generate).toHaveBeenCalledWith('assessment-1', 'user-1');
   });
 
+  it('uses the authenticated actor when reading the latest report', async () => {
+    const findLatestForUser = vi.fn().mockResolvedValue({ id: 'report-1' });
+    const controller = new ReportController({ generate: vi.fn(), findLatestForUser, findOne: vi.fn() } as never);
+
+    await controller.findLatestForUser(
+      { user: { userId: 'user-3', phone: '491700000002', role: 'STUDENT' } } as never,
+    );
+
+    expect(findLatestForUser).toHaveBeenCalledWith('user-3');
+  });
+
   it('uses the authenticated actor when reading a report', async () => {
     const generate = vi.fn();
     const findOne = vi.fn().mockResolvedValue({ id: 'report-1' });
