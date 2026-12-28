@@ -1,4 +1,4 @@
-import { Equals, IsIn, IsInt, IsString, Max, Min, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsBoolean, IsIn, IsInt, IsString, Max, Min, MaxLength, MinLength } from 'class-validator';
 import type { ChildProfileBand } from './child-profile.service.js';
 
 export class CreateChildProfileDto {
@@ -16,6 +16,7 @@ export class CreateChildProfileDto {
   @IsIn(['BAND_7_10', 'BAND_11_14', 'BAND_15_18'])
   band!: ChildProfileBand;
 
+  @IsBoolean()
   @Equals(true)
   consentAccepted!: boolean;
 
