@@ -478,6 +478,12 @@ export class AssistantController {
     return { deleted: true };
   }
 
+  @Get('consent/status')
+  async externalAiConsentStatus(@Req() request: AssistantRequest) {
+    const actorId = requireActor(request);
+    return this.consent.getStatus(actorId);
+  }
+
   @Post('consent/revoke')
   @HttpCode(200)
   async revokeExternalAiConsent(
