@@ -59,7 +59,7 @@ async function workerProcess(
       const reservation = await store.reserveTurn({
         ...input,
         locale: 'en',
-        leaseMs: 75,
+        leaseMs: 30_000,
       });
       if (!reservation) throw new Error('RESTART_TEST_RESERVATION_NOT_ACQUIRED');
       await store.savePreparedResult(
@@ -74,7 +74,7 @@ async function workerProcess(
       return;
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
     const reservation = await store.reserveTurn({
       ...input,
       locale: 'en',
