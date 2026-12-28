@@ -409,6 +409,18 @@ export default function DashboardPage() {
             )}
           </section>
 
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'insightProfileTitle')}</p>
+            <p className="mt-3 text-sm leading-6 text-white/55">{t('dashboard', 'insightProfileUnavailable')}</p>
+            <span className="mt-4 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/45">{t('dashboard', 'collaborationPlanned')}</span>
+          </section>
+
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'growthPlanSummaryTitle')}</p>
+            <p className="mt-3 text-sm leading-6 text-white/55">{t('dashboard', 'growthPlanUnavailable')}</p>
+            <span className="mt-4 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/45">{t('dashboard', 'collaborationPlanned')}</span>
+          </section>
+
         </aside>
       </section>
     </main>
