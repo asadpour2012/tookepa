@@ -62,3 +62,5 @@ jobs:
       - run: node apps/backend/scripts/prepare-conversation-integration-db.mjs
       - run: npm test --workspace=apps/backend -- src/modules/conversation/prisma-conversation.integration.spec.ts
       - run: npm run build --workspace=apps/backend
+      - run: node --check apps/backend/scripts/conversation-process-restart.integration.mjs
+      - run: node apps/backend/scripts/conversation-process-restart.integration.mjs
