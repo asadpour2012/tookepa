@@ -243,7 +243,7 @@ export default function DashboardPage() {
                     <div className="h-2.5 overflow-hidden rounded-full bg-white/10" dir="ltr">
                       <div className="h-full rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] transition-[width] duration-700" style={{ width: ((scores[dimension] / 5) * 100) + '%' }} role="img" aria-label={t('dashboard', DIMENSION_KEYS[dimension]) + ': ' + formatNumber(scores[dimension], locale) + ' / 5'} />
                     </div>
-                    <span className="text-end text-xs tabular-nums text-white/75" dir="ltr">{formatNumber(scores[dimension], locale)}/5</span>
+                    <span className="text-end text-xs tabular-nums text-white/75" dir="ltr">{formatNumber(scores[dimension], locale) + ' / ' + formatNumber(5, locale)}</span>
                   </div>
                 ))}
               </div>
