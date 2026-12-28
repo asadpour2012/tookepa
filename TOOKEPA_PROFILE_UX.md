@@ -47,7 +47,7 @@ The underlying experience must remain extensible to:
 
 The profile should therefore have a shared foundation and context-dependent sections. Different audiences must not be forced through an identical questionnaire.
 
-When a parent manages a child's profile, the system must clearly distinguish the account owner from the person whose information is being collected. Child-related access, consent, and visibility rules must be designed before implementation.
+When a parent or guardian manages a child's profile, the system must clearly distinguish the account owner from the person whose information is being collected. These family-specific access, consent and visibility rules must be designed before implementation. They must not define the general membership model used for peers, employees or team members.
 
 ## 4. Information architecture
 
@@ -204,7 +204,7 @@ The experience must support the following principles:
 - Appropriate deletion, retention, and access policies.
 - Collection of only the information necessary for a defined purpose.
 
-Do not expose a child's personal insight profile to a parent or another account merely because of an assumed relationship. Access must follow explicit authorization and applicable consent rules.
+Do not expose a person's personal insight profile to a parent, guardian, referrer, manager or another account merely because of an assumed relationship or membership. Access must follow explicit, purpose-specific authorization and applicable consent rules.
 
 ## 10. Visual and interaction direction
 
@@ -286,3 +286,18 @@ After the UX structure is reviewed and approved:
 6. Implement the backend and frontend incrementally.
 
 No database or API changes should be made solely on the basis of this UX document.
+
+## 12. Collaboration context and member terminology — founder decision, 2026-12-28
+
+The profile experience must distinguish the person's private insight profile from their participation in family, referral, organization and team contexts.
+
+- “Child” is a contextual member concept, not a family-only identity category.
+- Use “فرزند” only in a family/guardian context. Use “عضو متصل”, “عضو گروه” or “کارمند” in referral, peer and organization contexts.
+- A user/referral code connects people only after the applicable acceptance flow. It does not grant access to the other person's personal insight profile, assessment, report, memory or conversations.
+- Organization onboarding is a separate workflow: organization application/verification, personnel invitation or registration, each person's own account and acceptance, then scoped membership.
+- Personal dashboard, family management and collaboration workspaces must be separate navigation contexts.
+- Workspace membership and workspace roles must not be inferred from global account roles or family relationships.
+- Task assignment/reassignment belongs to a workspace and must not transfer ownership of a person's profile data.
+- Future versions may support multiple independent workgroups, including invitees who are not connected through a referral chain.
+
+See `TOOKEPA_COLLABORATION_AND_MEMBERSHIP_MODEL.md` for the domain boundaries and phased delivery. This is a product/UX decision; it does not approve API, Prisma, migration or database changes.

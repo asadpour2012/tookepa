@@ -122,6 +122,14 @@ export class ReportService {
     return created;
   }
 
+  async findLatestForUser(userId: string) {
+    const report = await this.prisma.orm.public.Report
+      .where({ userId })
+      .orderBy((report) => report.createdAt.desc())
+      .first();
+    return report ?? null;
+  }
+
   async findOne(id: string, userId: string) {
     const report = await this.prisma.orm.public.Report
       .where({ id, userId })

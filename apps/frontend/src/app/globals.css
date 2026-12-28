@@ -4539,3 +4539,57 @@ html[dir="ltr"] .tk-persistent-chat-content {
     padding-inline: 0.55rem;
   }
 }
+
+/* P757: Give translucent card-like surfaces a clear, independent form.
+   Keep the site's dark ambient background, but make content panels opaque
+   and readable instead of letting them disappear into the page. */
+:root {
+  --tk-surface: #fbfaff;
+  --tk-surface-border: #d8d0e5;
+  --tk-surface-foreground: #2b2440;
+  --tk-surface-muted: #655d76;
+}
+
+body {
+  background-color: #120d1d !important;
+  color: #fff !important;
+}
+
+/* Shared cards and panels across public, account, and dashboard pages. */
+body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"] {
+  border-color: var(--tk-surface-border) !important;
+  background-color: var(--tk-surface) !important;
+  box-shadow:
+    0 8px 24px rgba(18, 13, 29, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Text utilities authored for the former dark translucent cards must
+   remain readable after those cards become light surfaces. */
+body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+  :is(h1, h2, h3, h4, p, span, label, small, strong, li)[class*="text-white"] {
+  color: var(--tk-surface-foreground) !important;
+}
+
+body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+  :is(p, small, label)[class*="text-white/"] {
+  color: var(--tk-surface-muted) !important;
+}
+
+/* Keep nested brand-colored controls and their white labels intact. */
+body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+  :is(button, a)[class*="bg-[#"] {
+  color: #fff;
+}
+
+/* The light surface must remain distinct in keyboard focus and hover states. */
+body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]:hover {
+  border-color: #b8a8d0 !important;
+}
+
+/* Preserve contrast for intentionally dark inset panels inside light cards. */
+body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+  :is([class*="bg-black"], [class*="bg-[#39296a"], [class*="bg-[#83205e"], [class*="bg-gradient-to-"])
+  :is(h1, h2, h3, h4, p, span, label, small, strong, li)[class*="text-white"] {
+  color: #fff !important;
+}

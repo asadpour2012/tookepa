@@ -29,6 +29,11 @@ export class ReportController {
     return this.reportService.generate(body.assessmentId, req.user.userId);
   }
 
+  @Get('me')
+  findLatestForUser(@Req() req: AuthenticatedRequest) {
+    return this.reportService.findLatestForUser(req.user.userId);
+  }
+
   @Get(':id')
   findOne(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
     return this.reportService.findOne(id, req.user.userId);
