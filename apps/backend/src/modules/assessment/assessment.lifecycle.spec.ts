@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ScoringService } from '../scoring/scoring.service.js';
 import { AssessmentService } from './assessment.service.js';
+import { RIASEC_ITEMS } from './riasec-items.js';
 
 function createHarness(existing: { id: string } | null = null) {
   const query = {
@@ -54,6 +55,63 @@ function createAnswerHarness(status: 'IN_PROGRESS' | 'COMPLETED') {
     responseUpdate,
     responseCreate,
   };
+}
+
+
+function createCompletionHarness(
+  initialStatus: 'IN_PROGRESS' | 'COMPLETED' = 'IN_PROGRESS',
+  calculatedScores = { R: 3, I: 3, A: 3, S: 3, E: 3, C: 3 },
+) {
+  const record: any = {
+    id: 'assessment-1',
+    userId: 'user-1',
+    band: 'BAND_15_18',
+    status: initialStatus,
+    startedAt: new Date('2026-01-01T00:00:00.000Z'),
+    responses: RIASEC_ITEMS.map((item) => ({ itemId: item.id, valueNum: 3 })),
+    scores: initialStatus === 'COMPLETED'
+      ? Object.entries(calculatedScores).map(([dimension, value]) => ({
+          dimension, value, algorithmVersion: 'riasec-v1.0.0',
+        }))
+      : [],
+  };
+  const scoreRows: any[] = [...record.scores];
+  const assessmentQuery = {
+    forUpdate: vi.fn(() => assessmentQuery),
+    include: vi.fn(() => assessmentQuery),
+    first: vi.fn(async () => record),
+    update: vi.fn(async (data: any) => {
+      Object.assign(record, data);
+      return record;
+    }),
+  };
+  const assessmentWhere = vi.fn(() => assessmentQuery);
+  const scoreQuery = { all: vi.fn(async () => scoreRows) };
+  const scoreWhere = vi.fn(() => scoreQuery);
+  const scoreCreate = vi.fn(async (data: any) => {
+    scoreRows.push(data);
+    return data;
+  });
+  const publicClient = {
+    Assessment: { where: assessmentWhere },
+    Score: { where: scoreWhere, create: scoreCreate },
+  };
+  const prisma = {
+    orm: { public: publicClient },
+    client: {
+      transaction: vi.fn(async (operation: (tx: any) => Promise<unknown>) =>
+        operation({ orm: { public: publicClient } }),
+      ),
+    },
+  } as unknown as PrismaService;
+  const scoring = {
+    calculate: vi.fn(() => ({
+      scores: calculatedScores,
+      topDimension: 'R',
+      algorithmVersion: 'riasec-v1.0.0',
+    })),
+  } as unknown as ScoringService;
+  return { service: new AssessmentService(prisma, scoring), record, assessmentQuery, scoreWhere, scoreCreate, scoring };
 }
 
 describe('AssessmentService lifecycle', () => {
@@ -131,6 +189,48 @@ describe('AssessmentService lifecycle', () => {
     expect(harness.responseWhere).not.toHaveBeenCalled();
     expect(harness.responseUpdate).not.toHaveBeenCalled();
     expect(harness.responseCreate).not.toHaveBeenCalled();
+  });
+
+
+  it('creates exactly six dimension scores and completes only after all answers are valid', async () => {
+    const harness = createCompletionHarness();
+
+    const result = await harness.service.complete('assessment-1', 'user-1');
+
+    expect(harness.assessmentQuery.forUpdate).toHaveBeenCalledOnce();
+    expect(harness.scoring.calculate).toHaveBeenCalledWith(
+      RIASEC_ITEMS.map((item) => ({ itemId: item.id, valueNum: 3 })),
+    );
+    expect(harness.scoreCreate).toHaveBeenCalledTimes(6);
+    expect(harness.scoreCreate.mock.calls.map(([score]) => score.dimension).sort())
+      .toEqual(['A', 'C', 'E', 'I', 'R', 'S']);
+    expect(result.status).toBe('COMPLETED');
+    expect(result.scores).toHaveLength(6);
+  });
+
+  it('returns an already completed assessment without recalculating or duplicating scores', async () => {
+    const harness = createCompletionHarness('COMPLETED');
+
+    const result = await harness.service.complete('assessment-1', 'user-1');
+
+    expect(result.status).toBe('COMPLETED');
+    expect(result.scores).toHaveLength(6);
+    expect(harness.scoring.calculate).not.toHaveBeenCalled();
+    expect(harness.scoreCreate).not.toHaveBeenCalled();
+    expect(harness.scoreWhere).not.toHaveBeenCalled();
+  });
+
+  it('does not persist partial scores when the scoring result is invalid', async () => {
+    const harness = createCompletionHarness('IN_PROGRESS', {
+      R: 3, I: 3, A: 3, S: 3, E: 3, C: 0,
+    });
+
+    await expect(
+      harness.service.complete('assessment-1', 'user-1'),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(harness.scoreCreate).not.toHaveBeenCalled();
+    expect(harness.record.status).toBe('IN_PROGRESS');
   });
 
 });
