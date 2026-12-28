@@ -16,6 +16,8 @@ import { ReportService } from '../src/modules/report/report.service.js';
 import { ParentGuard } from '../src/modules/auth/guards/parent.guard.js';
 import { ChildProfileController } from '../src/modules/child-profile/child-profile.controller.js';
 import { ChildProfileService } from '../src/modules/child-profile/child-profile.service.js';
+import { MatchingController } from '../src/modules/matching/matching.controller.js';
+import { MatchingService } from '../src/modules/matching/matching.service.js';
 
 const TEST_SECRET = 'test-only-secret-with-at-least-32-characters';
 const dashboardService = {
@@ -31,6 +33,9 @@ const reportService = {
   }),
 };
 const adminService = { getStats: vi.fn(async () => ({ users: 0, assessments: 0, reports: 0 })) };
+const matchingService = {
+  findJobs: vi.fn(async (assessmentId: string, userId: string) => ({ assessmentId, userId, jobs: [] })),
+};
 const childProfileService = {
   create: vi.fn(async (data: { parentId: string; name: string; birthYear: number; band: string; consentAccepted: boolean; locale: string }) => ({
     id: 'child-test', ...data,
@@ -50,12 +55,13 @@ describe('Authenticated API boundaries (HTTP)', () => {
         PassportModule,
         JwtModule.register({ secret: TEST_SECRET, signOptions: { expiresIn: '5m' } }),
       ],
-      controllers: [DashboardController, ReportController, AdminController, ChildProfileController],
+      controllers: [DashboardController, ReportController, AdminController, ChildProfileController, MatchingController],
       providers: [
         JwtStrategy,
         AdminGuard,
         ParentGuard,
         { provide: ChildProfileService, useValue: childProfileService },
+        { provide: MatchingService, useValue: matchingService },
         { provide: DashboardService, useValue: dashboardService },
         { provide: ReportService, useValue: reportService },
         { provide: AdminService, useValue: adminService },
@@ -123,6 +129,25 @@ describe('Authenticated API boundaries (HTTP)', () => {
       .set('Authorization', `Bearer ${bearer}`)
       .send({ assessmentId: 'in-progress-assessment' })
       .expect(409);
+  });
+
+  it('rejects job matching without a bearer token', async () => {
+    await request(app.getHttpServer())
+      .post('/matching/find-jobs')
+      .send({ assessmentId: 'assessment-1' })
+      .expect(401);
+  });
+
+  it('binds job matching to the authenticated user from the JWT', async () => {
+    const bearer = await token('STUDENT', 'matching-user');
+    await request(app.getHttpServer())
+      .post('/matching/find-jobs')
+      .set('Authorization', `Bearer ${bearer}`)
+      .send({ assessmentId: 'assessment-1' })
+      .expect(201)
+      .expect(({ body }) => expect(body.userId).toBe('matching-user'));
+
+    expect(matchingService.findJobs).toHaveBeenCalledWith('assessment-1', 'matching-user');
   });
 
   it('denies admin endpoints to non-admin users', async () => {
