@@ -14,7 +14,7 @@ type AssessmentRecord = { id: string; status: 'IN_PROGRESS' | 'COMPLETED' | 'ABA
 type PageState = 'loading' | 'ready' | 'completed' | 'abandoned' | 'error';
 
 function apiUrl(path: string): string {
-  return (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000') + path;
+  return (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101') + path;
 }
 
 export default function AssessmentRunPage() {
