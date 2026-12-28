@@ -18,6 +18,7 @@ export default function AssessmentStartPage() {
   const router = useRouter();
   const { direction, t } = useLocale();
   const [band, setBand] = useState<AssessmentBand | null>(null);
+  const [newAttempt, setNewAttempt] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState(false);
 
@@ -34,14 +35,14 @@ export default function AssessmentStartPage() {
     setStarting(true);
     setError(false);
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+      const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
       const response = await fetch(apiBase + '/assessment/start', {
         method: 'POST',
         headers: {
           Authorization: 'Bearer ' + token,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ band }),
+        body: JSON.stringify({ band, newAttempt }),
       });
       if (!response.ok) throw new Error('ASSESSMENT_START_FAILED');
       const result = (await response.json()) as { id?: string };
@@ -77,6 +78,18 @@ export default function AssessmentStartPage() {
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-white">{t('dashboard', 'assessmentChooseAge')}</h2>
           <p className="mt-2 text-sm leading-6 text-white/55">{t('dashboard', 'assessmentBandHelp')}</p>
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-white/10 bg-black/10 p-4">
+            <input
+              type="checkbox"
+              checked={newAttempt}
+              onChange={(event) => setNewAttempt(event.target.checked)}
+              className="mt-1 h-4 w-4 accent-[#83205e]"
+            />
+            <span>
+              <span className="block text-sm font-medium text-white">{t('dashboard', 'assessmentNewAttempt')}</span>
+              <span className="mt-1 block text-xs leading-6 text-white/55">{t('dashboard', 'assessmentNewAttemptDescription')}</span>
+            </span>
+          </label>
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">

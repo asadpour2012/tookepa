@@ -35,6 +35,11 @@ function createHarness(ownerId = 'user-1') {
 
   const responseUpdate = vi.fn();
   const responseWhere = vi.fn((filter: Record<string, unknown>) => ({
+    all: vi.fn(async () => (
+      filter.assessmentId === 'assessment-1'
+        ? [{ id: 'response-1', itemId: 'r-1', valueNum: 4 }]
+        : []
+    )),
     first: vi.fn(async () => (
       filter.itemId === 'r-1' ? { id: 'response-1' } : null
     )),
@@ -119,11 +124,10 @@ describe('AssessmentService ownership boundaries', () => {
 
     await harness.service.submitAnswer('assessment-1', 'user-1', 'r-1', 5);
 
-    expect(harness.responseWhere).toHaveBeenCalledWith({
+    expect(harness.responseWhere).toHaveBeenNthCalledWith(1, {
       assessmentId: 'assessment-1',
-      itemId: 'r-1',
     });
-    expect(harness.responseWhere).toHaveBeenCalledWith({
+    expect(harness.responseWhere).toHaveBeenNthCalledWith(2, {
       id: 'response-1',
       assessmentId: 'assessment-1',
     });

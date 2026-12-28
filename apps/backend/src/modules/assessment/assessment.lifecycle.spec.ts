@@ -20,21 +20,33 @@ function createHarness(existing: { id: string } | null = null) {
 }
 
 
-function createAnswerHarness(status: 'IN_PROGRESS' | 'COMPLETED') {
+function createAnswerHarness(
+  status: 'IN_PROGRESS' | 'COMPLETED',
+  initialResponses: any[] = [{ id: 'response-1', itemId: RIASEC_ITEMS[0].id, valueNum: 2 }],
+) {
   const record = { id: 'assessment-1', userId: 'user-1', status };
+  const responses = [...initialResponses];
   const assessmentQuery = {
     forUpdate: vi.fn(() => assessmentQuery),
     first: vi.fn(async () => record),
   };
   const assessmentWhere = vi.fn(() => assessmentQuery);
-  const responseUpdate = vi.fn();
-  const responseCreate = vi.fn();
-  const responseQuery = {
-    first: vi.fn(async () => ({ id: 'response-1' })),
+  const responseUpdate = vi.fn(async (data: any) => {
+    const row = responses.find((item) => item.id === 'response-1');
+    if (row) Object.assign(row, data);
+    return 1;
+  });
+  const responseCreate = vi.fn(async (data: any) => {
+    responses.push({ id: 'response-new-' + responses.length, ...data });
+    return data;
+  });
+  const responseWhere = vi.fn((filter: any) => ({
+    all: vi.fn(async () => responses.filter((row) =>
+      filter.assessmentId === 'assessment-1' &&
+      (!filter.id || filter.id === row.id)
+    )),
     update: responseUpdate,
-    aggregate: vi.fn(async () => ({ n: 1 })),
-  };
-  const responseWhere = vi.fn(() => responseQuery);
+  }));
   const publicClient = {
     Assessment: { where: assessmentWhere },
     Response: { where: responseWhere, create: responseCreate },
@@ -54,6 +66,7 @@ function createAnswerHarness(status: 'IN_PROGRESS' | 'COMPLETED') {
     responseWhere,
     responseUpdate,
     responseCreate,
+    responses,
   };
 }
 
@@ -77,15 +90,18 @@ function createCompletionHarness(
   };
   const scoreRows: any[] = record.scores;
   const assessmentQuery = {
-    forUpdate: vi.fn(() => assessmentQuery),
-    include: vi.fn(() => assessmentQuery),
-    first: vi.fn(async () => record),
+    forUpdate: vi.fn(() => ({
+      first: vi.fn(async () => record),
+    })),
     update: vi.fn(async (data: any) => {
       Object.assign(record, data);
       return record;
     }),
   };
   const assessmentWhere = vi.fn(() => assessmentQuery);
+  const responseWhere = vi.fn(() => ({
+    all: vi.fn(async () => record.responses),
+  }));
   const scoreQuery = { all: vi.fn(async () => scoreRows) };
   const scoreWhere = vi.fn(() => scoreQuery);
   const scoreCreate = vi.fn(async (data: any) => {
@@ -94,6 +110,7 @@ function createCompletionHarness(
   });
   const publicClient = {
     Assessment: { where: assessmentWhere },
+    Response: { where: responseWhere },
     Score: { where: scoreWhere, create: scoreCreate },
   };
   const prisma = {
@@ -136,7 +153,7 @@ describe('AssessmentService lifecycle', () => {
     expect(result.items).toHaveLength(60);
   });
 
-  it('resumes the latest matching in-progress assessment instead of creating a duplicate', async () => {
+  it('resumes the latest matching in-progress assessment by default', async () => {
     const harness = createHarness({ id: 'assessment-existing' });
 
     const result = await harness.service.start('user-1', 'BAND_15_18');
@@ -145,6 +162,16 @@ describe('AssessmentService lifecycle', () => {
     expect(result.items).toHaveLength(60);
     expect(harness.create).not.toHaveBeenCalled();
     expect(harness.query.orderBy).toHaveBeenCalledOnce();
+  });
+
+  it('creates a separate assessment when the user explicitly requests a new attempt', async () => {
+    const harness = createHarness({ id: 'assessment-existing' });
+
+    const result = await harness.service.start('user-1', 'BAND_15_18', true);
+
+    expect(result.id).toBe('assessment-new');
+    expect(harness.create).toHaveBeenCalledOnce();
+    expect(harness.query.orderBy).not.toHaveBeenCalled();
   });
 
   it('maps the supported age-band values without falling back to another band', async () => {
@@ -166,11 +193,66 @@ describe('AssessmentService lifecycle', () => {
     });
   });
 
+  it('updates the same response row for repeated submissions and counts distinct questions', async () => {
+    const harness = createAnswerHarness('IN_PROGRESS');
+
+    for (let index = 0; index < 151; index += 1) {
+      const result = await harness.service.submitAnswer(
+        'assessment-1', 'user-1', RIASEC_ITEMS[0].id, (index % 5) + 1,
+      );
+      expect(result.answered).toBe(1);
+      expect(result.total).toBe(60);
+    }
+
+    expect(harness.responseCreate).not.toHaveBeenCalled();
+    expect(harness.responseUpdate).toHaveBeenCalledTimes(151);
+    expect(harness.responses).toHaveLength(1);
+  });
+
+  it('creates one row for a newly answered question and reports unique answered count', async () => {
+    const harness = createAnswerHarness('IN_PROGRESS', []);
+
+    const result = await harness.service.submitAnswer(
+      'assessment-1', 'user-1', RIASEC_ITEMS[0].id, 4,
+    );
+
+    expect(harness.responseCreate).toHaveBeenCalledOnce();
+    expect(result.answered).toBe(1);
+  });
+
+  it('rejects pre-existing duplicate rows for the same question', async () => {
+    const duplicateRows = [
+      { id: 'response-1', itemId: RIASEC_ITEMS[0].id, valueNum: 2 },
+      { id: 'response-2', itemId: RIASEC_ITEMS[0].id, valueNum: 4 },
+    ];
+    const harness = createAnswerHarness('IN_PROGRESS', duplicateRows);
+
+    await expect(
+      harness.service.submitAnswer('assessment-1', 'user-1', RIASEC_ITEMS[0].id, 5),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(harness.responseCreate).not.toHaveBeenCalled();
+    expect(harness.responseUpdate).not.toHaveBeenCalled();
+  });
+
+  it('rejects pre-existing answers for unsupported question IDs', async () => {
+    const harness = createAnswerHarness('IN_PROGRESS', [
+      { id: 'response-corrupt', itemId: 'unknown-question', valueNum: 3 },
+    ]);
+
+    await expect(
+      harness.service.submitAnswer('assessment-1', 'user-1', RIASEC_ITEMS[0].id, 4),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(harness.responseCreate).not.toHaveBeenCalled();
+    expect(harness.responseUpdate).not.toHaveBeenCalled();
+  });
+
   it('rejects values outside the supported 1-to-5 integer scale before database writes', async () => {
     const harness = createAnswerHarness('IN_PROGRESS');
 
     await expect(
-      harness.service.submitAnswer('assessment-1', 'user-1', 'r-1', 6),
+      harness.service.submitAnswer('assessment-1', 'user-1', RIASEC_ITEMS[0].id, 6),
     ).rejects.toBeInstanceOf(ConflictException);
 
     expect(harness.assessmentQuery.forUpdate).not.toHaveBeenCalled();
@@ -182,7 +264,7 @@ describe('AssessmentService lifecycle', () => {
     const harness = createAnswerHarness('COMPLETED');
 
     await expect(
-      harness.service.submitAnswer('assessment-1', 'user-1', 'r-1', 5),
+      harness.service.submitAnswer('assessment-1', 'user-1', RIASEC_ITEMS[0].id, 5),
     ).rejects.toBeInstanceOf(ConflictException);
 
     expect(harness.assessmentQuery.forUpdate).toHaveBeenCalledOnce();
@@ -215,9 +297,10 @@ describe('AssessmentService lifecycle', () => {
 
     expect(result.status).toBe('COMPLETED');
     expect(result.scores).toHaveLength(6);
+    expect(harness.scoreWhere).toHaveBeenCalledOnce();
     expect(harness.scoring.calculate).not.toHaveBeenCalled();
     expect(harness.scoreCreate).not.toHaveBeenCalled();
-    expect(harness.scoreWhere).not.toHaveBeenCalled();
+    expect(harness.scoreWhere).toHaveBeenCalledOnce();
   });
 
   it('does not persist partial scores when the scoring result is invalid', async () => {

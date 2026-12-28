@@ -33,11 +33,11 @@ function createHarness() {
 describe('AssessmentController authenticated actor provenance', () => {
   it('starts an assessment for the JWT user, not a request-body user id', async () => {
     const { controller, assessment, request } = createHarness();
-    const dto = { band: 'BAND_15_18' } as StartAssessmentDto;
+    const dto = { band: 'BAND_15_18', newAttempt: true } as StartAssessmentDto;
 
     await controller.start(request, dto);
 
-    expect(assessment.start).toHaveBeenCalledWith('jwt-user-1', 'BAND_15_18');
+    expect(assessment.start).toHaveBeenCalledWith('jwt-user-1', 'BAND_15_18', true);
   });
 
   it('loads the current user assessment using the JWT user id', async () => {

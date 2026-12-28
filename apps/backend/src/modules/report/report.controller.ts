@@ -11,6 +11,7 @@ import { AuthGuard } from '@nestjs/passport';
 import type { Request } from 'express';
 import { ReportService } from './report.service.js';
 import { GenerateReportDto } from './report.dto.js';
+import { normalizeReportLocale } from './llm/report-locale.js';
 
 interface AuthenticatedRequest extends Request {
   user: { userId: string; phone: string; role: string };
@@ -26,7 +27,8 @@ export class ReportController {
     @Req() req: AuthenticatedRequest,
     @Body() body: GenerateReportDto,
   ) {
-    return this.reportService.generate(body.assessmentId, req.user.userId);
+    const locale = normalizeReportLocale(req.headers['accept-language']);
+    return this.reportService.generate(body.assessmentId, req.user.userId, locale);
   }
 
   @Get('me')

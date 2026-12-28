@@ -1,6 +1,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AvalAiLlmProvider } from './avalai-llm.provider.js';
 
+const input = {
+  scores: { R: 4.2, I: 3.1, A: 2.5, S: 3.7, E: 4.0, C: 2.9 },
+  ranking: [
+    { dimension: 'R', score: 4.2, rank: 1 },
+    { dimension: 'E', score: 4.0, rank: 2 },
+    { dimension: 'S', score: 3.7, rank: 3 },
+    { dimension: 'I', score: 3.1, rank: 4 },
+    { dimension: 'C', score: 2.9, rank: 5 },
+    { dimension: 'A', score: 2.5, rank: 6 },
+  ],
+  hollandCode: 'RES',
+  algorithmVersion: 'riasec-v1.0.0',
+  scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
+  ageBand: '15-18' as const,
+  locale: 'fa' as const,
+};
+
+
 describe('AvalAiLlmProvider', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -26,13 +44,7 @@ describe('AvalAiLlmProvider', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const provider = new AvalAiLlmProvider();
-    const result = await provider.generate({
-      assessmentId: 'synthetic-assessment',
-      scores: { R: 4.2 },
-      algorithmVersion: 'riasec-v1.0.0',
-      scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
-      ageBand: '15-18',
-    });
+    const result = await provider.generate(input);
 
     expect(result).toEqual({
       text: 'synthetic response',
@@ -53,6 +65,9 @@ describe('AvalAiLlmProvider', () => {
     const userContent = JSON.parse(requestBody.messages[1].content);
     expect(userContent.scoreScale).toEqual({ minimum: 1, maximum: 5, aggregation: 'mean' });
     expect(userContent.algorithmVersion).toBe('riasec-v1.0.0');
+    expect(userContent.hollandCode).toBe('RES');
+    expect(userContent.ranking).toHaveLength(6);
+    expect(userContent.locale).toBe('fa');
     expect(userContent).not.toHaveProperty('labels');
   });
 });

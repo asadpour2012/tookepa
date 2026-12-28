@@ -34,8 +34,7 @@ interface AssessmentTransactionClient {
     public: {
       Assessment: {
         where(filter: Record<string, unknown>): {
-          forUpdate(): any;
-          include(relation: string): any;
+          forUpdate(): { first(): Promise<any> };
           update(data: Record<string, unknown>): Promise<unknown>;
         };
       };
@@ -45,9 +44,8 @@ interface AssessmentTransactionClient {
       };
       Response: {
         where(filter: Record<string, unknown>): {
-          first(): Promise<any>;
+          all(): Promise<any[]>;
           update(data: Record<string, unknown>): Promise<unknown>;
-          aggregate(selector: (a: any) => any): Promise<{ n: number }>;
         };
         create(data: Record<string, unknown>): Promise<unknown>;
       };
@@ -68,14 +66,20 @@ export class AssessmentService {
     private readonly scoring: ScoringService,
   ) {}
 
-  async start(userId: string, band: string): Promise<{ id: string; items: RiasecItem[] }> {
+  async start(
+    userId: string,
+    band: string,
+    newAttempt = false,
+  ): Promise<{ id: string; items: RiasecItem[] }> {
     const bandEnum = BAND_MAP[band] ?? 'BAND_11_14';
-    const existing = await this.prisma.orm.public.Assessment
-      .where({ userId, band: bandEnum, formId: FORM_ID, status: 'IN_PROGRESS' })
-      .orderBy((a) => a.startedAt.desc())
-      .first();
-    if (existing) {
-      return { id: existing.id, items: this.items };
+    if (!newAttempt) {
+      const existing = await this.prisma.orm.public.Assessment
+        .where({ userId, band: bandEnum, formId: FORM_ID, status: 'IN_PROGRESS' })
+        .orderBy((a) => a.startedAt.desc())
+        .first();
+      if (existing) {
+        return { id: existing.id, items: this.items };
+      }
     }
 
     const created = await this.prisma.orm.public.Assessment.create({
@@ -128,18 +132,37 @@ export class AssessmentService {
         throw new ConflictException('Assessment is not accepting answers');
       }
 
-      const existing = await database.Response.where({ assessmentId: id, itemId }).first();
+      const responses = await database.Response.where({ assessmentId: id }).all();
+      if (responses.some((response) => !this.items.some((item) => item.id === response.itemId))) {
+        throw new ConflictException('Assessment contains unsupported answer records');
+      }
+      const countsByItem = new Map<string, number>();
+      for (const response of responses) {
+        countsByItem.set(response.itemId, (countsByItem.get(response.itemId) ?? 0) + 1);
+      }
+      if ([...countsByItem.values()].some((count) => count > 1)) {
+        throw new ConflictException('Assessment contains duplicate answer records');
+      }
+
+      const existing = responses.find((response) => response.itemId === itemId);
       if (existing) {
         await database.Response
           .where({ id: existing.id, assessmentId: id })
           .update({ valueNum });
       } else {
+        const answered = new Set(responses.map((response) => response.itemId));
+        if (answered.size >= this.items.length) {
+          throw new ConflictException('Assessment already contains all supported answers');
+        }
         await database.Response.create({ assessmentId: id, itemId, valueNum });
       }
-      const aggregate = await database.Response
-        .where({ assessmentId: id })
-        .aggregate((a) => ({ n: a.count() }));
-      return { ok: true, answered: aggregate.n, total: this.items.length };
+
+      const validAnsweredItems = responses
+        .map((response) => response.itemId)
+        .filter((responseItemId) => this.items.some((item) => item.id === responseItemId));
+      const answeredItems = new Set(validAnsweredItems);
+      answeredItems.add(itemId);
+      return { ok: true, answered: answeredItems.size, total: this.items.length };
     });
   }
 
@@ -147,20 +170,27 @@ export class AssessmentService {
     const client = this.prisma.client as unknown as TransactionCapableClient;
     return client.transaction(async (rawTx) => {
       const database = rawTx.orm.public;
-      const record = await database.Assessment
+
+      // Lock only the parent row. This ORM does not allow relation includes
+      // on a locking query, so load responses and scores with separate queries
+      // inside the same transaction.
+      const assessment = await database.Assessment
         .where({ id, userId })
         .forUpdate()
-        .include('responses')
-        .include('scores')
         .first();
 
-      if (!record) throw new NotFoundException('ارزیابی یافت نشد');
+      if (!assessment) throw new NotFoundException('ارزیابی یافت نشد');
+
+      const responses = await database.Response.where({ assessmentId: id }).all();
+      const existingScores = await database.Score.where({ assessmentId: id }).all();
+      const record = { ...assessment, responses, scores: existingScores };
+
       if (record.status === 'COMPLETED') return this.toRecord(record);
       if (record.status !== 'IN_PROGRESS') {
         throw new ConflictException('Assessment cannot be completed in its current state');
       }
 
-      const answers = (record.responses ?? []).map((response: any) => ({
+      const answers = responses.map((response: any) => ({
         itemId: response.itemId,
         valueNum: response.valueNum,
       }));
@@ -176,7 +206,6 @@ export class AssessmentService {
         throw new ConflictException('Assessment answers are incomplete');
       }
 
-      const existingScores = await database.Score.where({ assessmentId: id }).all();
       if (existingScores.length > 0) {
         throw new ConflictException('Assessment contains pre-existing partial scores');
       }
@@ -188,25 +217,28 @@ export class AssessmentService {
         throw new ConflictException('Assessment scores are incomplete or outside the supported scale');
       }
 
-      for (const dimension of DIMENSIONS) {
+      const completedScores = DIMENSIONS.map((dimension) => ({
+        dimension,
+        value: scores[dimension],
+        algorithmVersion,
+      }));
+      for (const score of completedScores) {
         await database.Score.create({
-          assessmentId: id, dimension, value: scores[dimension], algorithmVersion,
+          assessmentId: id,
+          ...score,
         });
       }
+
       await database.Assessment
         .where({ id, userId, status: 'IN_PROGRESS' })
         .update({ status: 'COMPLETED', completedAt: new Date() });
 
-      const completed = await database.Assessment
-        .where({ id, userId })
-        .include('responses')
-        .include('scores')
-        .first();
-      if (!completed || completed.status !== 'COMPLETED') {
-        throw new ConflictException('Assessment completion could not be confirmed');
-      }
       this.logger.log(`Assessment ${id} completed`);
-      return this.toRecord(completed);
+      return this.toRecord({
+        ...record,
+        status: 'COMPLETED',
+        scores: completedScores,
+      });
     });
   }
 
