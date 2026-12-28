@@ -135,6 +135,19 @@ const COPY: Record<ReportLocale, Copy> = {
   },
 };
 
+function formatScore(score: number, locale: ReportLocale): string {
+  const languageTag = {
+    fa: 'fa-IR',
+    en: 'en-US',
+    ar: 'ar',
+    zh: 'zh-CN',
+  }[locale];
+  return new Intl.NumberFormat(languageTag, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(score);
+}
+
 function ageGuidance(ageBand: LlmReportInput['ageBand'], locale: ReportLocale): string {
   const copy: Record<ReportLocale, Record<LlmReportInput['ageBand'], string>> = {
     fa: {
@@ -181,14 +194,14 @@ export class DeterministicReportProvider implements LlmProvider {
         title: copy.summaryTitle,
         body: copy.intro + ' ' + ageGuidance(input.ageBand, input.locale),
         bullets: [copy.codeLabel + ': ' + input.hollandCode, ...top.map(({ dimension, score }) =>
-          copy.dimensions[dimension].name + ': ' + score.toFixed(2) + ' / 5')],
+          copy.dimensions[dimension].name + ': ' + formatScore(score, input.locale) + ' / ' + formatScore(5, input.locale))],
       },
       {
         id: 'score-pattern',
         title: copy.patternTitle,
         body: copy.noNorms,
         bullets: input.ranking.map(({ dimension, score, rank }) =>
-          rank + '. ' + copy.dimensions[dimension].name + ' — ' + score.toFixed(2) + ' / 5'),
+          rank + '. ' + copy.dimensions[dimension].name + ' — ' + formatScore(score, input.locale) + ' / ' + formatScore(5, input.locale)),
       },
       {
         id: 'leading-interests',
