@@ -101,7 +101,7 @@ describe('AssistantController', () => {
   });
 
   it('retrieves expert knowledge only for the local general-assistant route', async () => {
-    const { controller, knowledge } = createController();
+    const { controller, knowledge, dialogue } = createController();
     const previous = process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
     process.env.ASSISTANT_LOCAL_MODEL_ENABLED = 'true';
     try {
