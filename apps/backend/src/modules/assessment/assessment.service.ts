@@ -168,7 +168,10 @@ export class AssessmentService {
       if (
         answers.length !== this.items.length ||
         answeredIds.size !== this.items.length ||
-        this.items.some((item) => !answeredIds.has(item.id))
+        this.items.some((item) => !answeredIds.has(item.id)) ||
+        answers.some(({ valueNum }: { valueNum: number }) =>
+          !Number.isInteger(valueNum) || valueNum < 1 || valueNum > 5,
+        )
       ) {
         throw new ConflictException('Assessment answers are incomplete');
       }
