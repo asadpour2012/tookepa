@@ -41,6 +41,44 @@ describe('AssistantDialogueManager route confidence', () => {
   });
 });
 
+describe('AssistantDialogueManager natural Discovery controls', () => {
+  it('recognizes a high-confidence pause request', async () => {
+    const { manager } = setup(true, '{"intent":"PAUSE","confidence":0.99}');
+    await expect(manager.resolveDiscoveryIntent({
+      locale: 'fa',
+      message: 'فعلاً می‌خواهم گفت‌وگو را متوقف کنیم.',
+      sessionStatus: 'ACTIVE',
+    })).resolves.toBe('PAUSE');
+  });
+
+  it('recognizes resume only as a distinct high-confidence intent', async () => {
+    const { manager } = setup(true, '{"intent":"RESUME","confidence":0.98}');
+    await expect(manager.resolveDiscoveryIntent({
+      locale: 'en',
+      message: 'I am ready to pick up where we left off.',
+      sessionStatus: 'PAUSED',
+    })).resolves.toBe('RESUME');
+  });
+
+  it('recognizes a natural correction request without selecting the answer to change', async () => {
+    const { manager } = setup(true, '{"intent":"CORRECT","confidence":0.99}');
+    await expect(manager.resolveDiscoveryIntent({
+      locale: 'zh',
+      message: '我刚才说得不准确，想改一下。',
+      sessionStatus: 'ACTIVE',
+    })).resolves.toBe('CORRECT');
+  });
+
+  it('rejects low-confidence control classification', async () => {
+    const { manager } = setup(true, '{"intent":"CANCEL","confidence":0.71}');
+    await expect(manager.resolveDiscoveryIntent({
+      locale: 'ar',
+      message: 'ربما نُنهي الحديث لاحقاً.',
+      sessionStatus: 'ACTIVE',
+    })).resolves.toBeNull();
+  });
+});
+
 describe('AssistantDialogueManager Discovery response wording', () => {
   const input = {
     locale: 'fa' as const,
