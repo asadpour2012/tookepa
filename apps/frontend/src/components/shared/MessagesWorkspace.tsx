@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -70,6 +71,19 @@ interface IdentityAnswerResponse {
   missingFields: IdentityField[];
 }
 
+interface ConsentAuditStatus {
+  auditEnabled: boolean;
+  perTurnConsentRequired: true;
+  lastEvent: {
+    decision: 'GRANTED' | 'REVOKED';
+    locale: string;
+    policyVersion: string;
+    source: string;
+    createdAt: string;
+  } | null;
+}
+
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
 const USER_MEMORY_UI_ENABLED = process.env.NEXT_PUBLIC_USER_MEMORY_ENABLED === 'true';
 const ASSISTANT_TTS_UI_ENABLED = process.env.NEXT_PUBLIC_ASSISTANT_TTS_ENABLED === 'true';
@@ -122,6 +136,13 @@ const COPY = {
     collapse: 'جمع کردن پنل گفتگو',
     expand: 'باز کردن پنل گفتگو',
     externalAiConsent: 'با ارسال پیام فعلی و بخش محدودی از پیام‌های مرتبط اخیر همین گفت‌وگو به ارائه‌دهنده بیرونی هوش مصنوعی موافقم. این مسیر فقط برای متن‌های غیرحساسِ واجد شرایط است؛ اطلاعات هویتی، حساس، مربوط به افراد زیر ۱۸ سال یا پیوست‌ها را وارد نکن.',
+    consentAuditLoading: 'در حال بررسی وضعیت ثبت رضایت...',
+    consentAuditDisabled: 'ثبت پایدار رضایت در این محیط غیرفعال است؛ پردازش بیرونی مجاز نیست.',
+    consentAuditNoEvents: 'هنوز رویدادی ثبت نشده است. برای هر پیام، رضایت جداگانه لازم است.',
+    consentAuditGranted: 'آخرین موافقت فقط برای همان پیام بوده و برای پیام‌های بعدی معتبر نیست.',
+    consentAuditRevoked: 'لغو آخرین موافقت ثبت شده است. هر پیام جدید همچنان به رضایت جداگانه نیاز دارد.',
+    consentAuditError: 'وضعیت ثبت رضایت در دسترس نیست؛ پردازش بیرونی غیرفعال می‌ماند.',
+    revokeConsent: 'ثبت لغو موافقت قبلی',
   },
   en: {
 
@@ -170,6 +191,13 @@ const COPY = {
     collapse: 'Collapse chat panel',
     expand: 'Expand chat panel',
     externalAiConsent: 'I consent to sending this message and a limited amount of relevant recent chat text to an external AI provider. This route is only for eligible non-sensitive text; do not include identifying, sensitive, under-18-related information, or attachments.',
+    consentAuditLoading: 'Checking consent audit status...',
+    consentAuditDisabled: 'Durable consent auditing is disabled here; external processing is unavailable.',
+    consentAuditNoEvents: 'No consent event is recorded yet. Consent is required separately for every message.',
+    consentAuditGranted: 'The latest grant applied only to that message; it does not carry over to future messages.',
+    consentAuditRevoked: 'The latest grant was revoked. Every new message still requires separate consent.',
+    consentAuditError: 'Consent audit status is unavailable; external processing remains disabled.',
+    revokeConsent: 'Record revocation of the previous grant',
   },
   ar: {
 
@@ -218,6 +246,13 @@ const COPY = {
     collapse: 'طي لوحة المحادثات',
     expand: 'فتح لوحة المحادثات',
     externalAiConsent: 'أوافق على إرسال هذه الرسالة ومقدار محدود من النصوص الحديثة ذات الصلة من المحادثة إلى مزوّد ذكاء اصطناعي خارجي. هذا المسار مخصص للنصوص المؤهلة غير الحساسة فقط؛ يُرجى عدم تضمين معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً أو مرفقات.',
+    consentAuditLoading: 'جارٍ التحقق من حالة سجل الموافقة...',
+    consentAuditDisabled: 'تسجيل الموافقة الدائم غير مفعّل هنا؛ المعالجة الخارجية غير متاحة.',
+    consentAuditNoEvents: 'لم يُسجّل أي حدث موافقة بعد. الموافقة مطلوبة بشكل مستقل لكل رسالة.',
+    consentAuditGranted: 'تنطبق أحدث موافقة على تلك الرسالة فقط ولا تنتقل إلى الرسائل التالية.',
+    consentAuditRevoked: 'تم تسجيل إلغاء أحدث موافقة. تظل كل رسالة جديدة بحاجة إلى موافقة منفصلة.',
+    consentAuditError: 'حالة سجل الموافقة غير متاحة؛ ستظل المعالجة الخارجية معطّلة.',
+    revokeConsent: 'تسجيل إلغاء الموافقة السابقة',
   },
   zh: {
 
@@ -266,6 +301,13 @@ const COPY = {
     collapse: '收起聊天面板',
     expand: '展开聊天面板',
     externalAiConsent: '我同意将当前消息及少量相关的近期对话文本发送给外部 AI 服务商。此路径仅适用于符合条件的非敏感文本；请勿包含身份信息、敏感信息、未满 18 岁者的信息或附件。',
+    consentAuditLoading: '正在检查同意审计状态...',
+    consentAuditDisabled: '当前环境未启用持久化同意审计；外部处理不可用。',
+    consentAuditNoEvents: '尚无同意记录。每条消息都需要单独授权。',
+    consentAuditGranted: '最近一次授权仅适用于当条消息，不会延续到后续消息。',
+    consentAuditRevoked: '最近一次授权已记录撤销。每条新消息仍需单独授权。',
+    consentAuditError: '无法获取同意审计状态；外部处理将保持禁用。',
+    revokeConsent: '记录撤销此前的授权',
   },
 } as const;
 
@@ -366,6 +408,9 @@ export function MessagesWorkspace() {
   const [historyReady, setHistoryReady] = useState(false);
   const [draft, setDraft] = useState('');
   const [externalAiConsent, setExternalAiConsent] = useState(false);
+  const [consentAuditStatus, setConsentAuditStatus] = useState<ConsentAuditStatus | null>(null);
+  const [consentAuditBusy, setConsentAuditBusy] = useState(false);
+  const [consentAuditError, setConsentAuditError] = useState('');
   const [showMemory, setShowMemory] = useState(false);
   const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -384,6 +429,21 @@ export function MessagesWorkspace() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+
+  const refreshConsentAuditStatus = useCallback(async () => {
+    try {
+      const status = await apiFetch<ConsentAuditStatus>('/assistant/consent/status');
+      setConsentAuditStatus(status);
+      setConsentAuditError('');
+    } catch {
+      setConsentAuditStatus(null);
+      setConsentAuditError(copy.consentAuditError);
+    }
+  }, [copy.consentAuditError]);
+
+  useEffect(() => {
+    void refreshConsentAuditStatus();
+  }, [refreshConsentAuditStatus]);
 
   const activeThread = threads.find((thread) => thread.id === activeId) ?? null;
   const activeExpert = EXPERTS.find((expert) => expert.id === activeThread?.expertId) ?? EXPERTS[0];
@@ -737,6 +797,30 @@ export function MessagesWorkspace() {
       ],
       updatedAt: Date.now(),
     }));
+  }
+
+  async function revokeConsent() {
+    if (
+      !consentAuditStatus?.auditEnabled ||
+      consentAuditStatus.lastEvent?.decision !== 'GRANTED' ||
+      consentAuditBusy
+    ) return;
+
+    setConsentAuditBusy(true);
+    setConsentAuditError('');
+    try {
+      await apiFetch('/assistant/consent/revoke', {
+        method: 'POST',
+        body: JSON.stringify({ locale }),
+      });
+      void refreshConsentAuditStatus();
+      setExternalAiConsent(false);
+      await refreshConsentAuditStatus();
+    } catch {
+      setConsentAuditError(copy.consentAuditError);
+    } finally {
+      setConsentAuditBusy(false);
+    }
   }
 
   async function sendMessage(text: string, files: File[] = []) {
@@ -1152,15 +1236,38 @@ export function MessagesWorkspace() {
 
             <form className="tk-inbox__composer" onSubmit={submit}>
               {(activeThread.selectedExpertId ?? activeThread.expertId) === 'general' && (
-                <label className="tk-inbox__consent">
-                  <input
-                    type="checkbox"
-                    checked={externalAiConsent}
-                    onChange={(event) => setExternalAiConsent(event.target.checked)}
-                    disabled={sending || recording || identityChecking || Boolean(identityField)}
-                  />
-                  <span>{copy.externalAiConsent}</span>
-                </label>
+                <>
+                  <label className="tk-inbox__consent">
+                    <input
+                      type="checkbox"
+                      checked={externalAiConsent}
+                      onChange={(event) => setExternalAiConsent(event.target.checked)}
+                      disabled={sending || recording || identityChecking || Boolean(identityField) || consentAuditStatus?.auditEnabled !== true}
+                    />
+                    <span>{copy.externalAiConsent}</span>
+                  </label>
+                  <div className="tk-inbox__consent-audit" aria-live="polite">
+                    {!consentAuditStatus ? (
+                      <small>{consentAuditError || copy.consentAuditLoading}</small>
+                    ) : !consentAuditStatus.auditEnabled ? (
+                      <small>{copy.consentAuditDisabled}</small>
+                    ) : consentAuditStatus.lastEvent?.decision === 'GRANTED' ? (
+                      <>
+                        <small>{copy.consentAuditGranted}</small>
+                        <button type="button" onClick={() => void revokeConsent()} disabled={consentAuditBusy || sending}>
+                          {copy.revokeConsent}
+                        </button>
+                      </>
+                    ) : consentAuditStatus.lastEvent?.decision === 'REVOKED' ? (
+                      <small>{copy.consentAuditRevoked}</small>
+                    ) : (
+                      <small>{copy.consentAuditNoEvents}</small>
+                    )}
+                    {consentAuditError && consentAuditStatus?.auditEnabled && (
+                      <small role="alert">{consentAuditError}</small>
+                    )}
+                  </div>
+                </>
               )}
               <input ref={fileRef} type="file" hidden multiple accept=".pdf,.txt,.csv,.docx,.xlsx,.jpg,.jpeg,.png,.webp,audio/*" onChange={selectFiles} />
               <button type="button" aria-label={copy.attach} title={copy.attach} disabled={sending || recording || identityChecking || !identityReady || Boolean(identityField)} onClick={() => fileRef.current?.click()}>＋</button>
