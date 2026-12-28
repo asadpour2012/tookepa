@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../../prisma/prisma.service.js';
 
 export type ChildProfileBand = 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
+export type ConsentLocale = 'fa' | 'en' | 'ar' | 'zh';
 
 export interface ChildProfileInput {
   parentId: string;
@@ -13,6 +14,7 @@ export interface ChildProfileInput {
   birthYear: number;
   band: ChildProfileBand;
   consentAccepted: boolean;
+  locale: ConsentLocale;
 }
 
 export interface ChildProfileRecord {
@@ -24,8 +26,12 @@ export interface ChildProfileRecord {
   createdAt: string;
 }
 
-const PARENT_CONSENT_TEXT =
-  'parent-child-profile-consent-v1: parent confirms authority to create and manage this child profile.';
+const PARENT_CONSENT_TEXT: Record<ConsentLocale, string> = {
+  fa: 'من به‌عنوان والد یا سرپرست قانونی، تأیید می‌کنم که مجاز به ایجاد این پروفایل هستم و با ثبت اطلاعات فرزندم موافقم.',
+  en: "I confirm that I am the child's parent or legal guardian, have authority to create this profile, and consent to recording the child's information.",
+  ar: 'أؤكد بصفتي الوالد أو الوصي القانوني أنني مخوّل بإنشاء هذا الملف وأوافق على تسجيل معلومات طفلي.',
+  zh: '我确认自己是孩子的父母或法定监护人，有权创建此档案，并同意记录孩子的信息。',
+};
 
 @Injectable()
 export class ChildProfileService {
@@ -52,7 +58,7 @@ export class ChildProfileService {
       name,
       birthYear: input.birthYear,
       band: input.band,
-      consentText: PARENT_CONSENT_TEXT,
+      consentText: PARENT_CONSENT_TEXT[input.locale],
       consentAt: new Date(),
     });
 
