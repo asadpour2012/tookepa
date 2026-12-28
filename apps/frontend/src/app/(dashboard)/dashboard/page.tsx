@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { formatNumber } from '@/i18n/format';
+import { formatDate, formatNumber } from '@/i18n/format';
 import { getToken, getUser } from '@/lib/auth';
 
 const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
@@ -397,7 +397,7 @@ export default function DashboardPage() {
             ) : reportState === 'available' && latestReport ? (
               <>
                 <p className="mt-3 text-sm font-semibold text-white">{t('dashboard', 'status' + latestReport.status.charAt(0) + latestReport.status.slice(1).toLowerCase())}</p>
-                <p className="mt-2 text-xs text-white/45">{t('dashboard', 'createdAt')}: {new Date(latestReport.createdAt).toLocaleDateString(locale)}</p>
+                <p className="mt-2 text-xs text-white/45">{t('dashboard', 'createdAt')}: {formatDate(latestReport.createdAt, locale, { dateStyle: 'medium' })}</p>
                 <Link href={'/report/' + encodeURIComponent(latestReport.id)} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   {t('dashboard', 'reportSummaryOpen')} <ArrowIcon direction={direction} />
                 </Link>
