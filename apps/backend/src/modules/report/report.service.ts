@@ -10,9 +10,9 @@ import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   RIASEC_SCORING_ALGORITHM_VERSION,
   rankRiasecScores,
-  type RiasecDimension,
   type RiasecScores,
 } from '../scoring/scoring.service.js';
+import type { RiasecDimension } from '../assessment/riasec-items.js';
 import { REPORT_CONTENT_PROVIDER } from './llm/llm.provider.js';
 import type { LlmProvider, ReportLocale } from './llm/llm.provider.js';
 import { assertValidReportOutput } from './llm/report-output.validator.js';
@@ -118,8 +118,8 @@ export class ReportService {
     const ranking = rankRiasecScores(scores);
     const hollandCode = ranking.slice(0, 3).map(({ dimension }) => dimension).join('');
     const output = await this.provider.generate({
-      scores,
-      ranking,
+      scores: { R: scores.R, I: scores.I, A: scores.A, S: scores.S, E: scores.E, C: scores.C },
+      ranking: ranking.map(({ dimension, score, rank }) => ({ dimension, score, rank })),
       hollandCode,
       algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
       scoreScale: SCORE_SCALE,
@@ -138,7 +138,12 @@ export class ReportService {
       schemaVersion: REPORT_SCHEMA_VERSION,
       locale,
       text: output.text,
-      sections: output.sections,
+      sections: output.sections!.map((section) => ({
+        id: section.id,
+        title: section.title,
+        body: section.body,
+        ...(section.bullets ? { bullets: [...section.bullets] } : {}),
+      })),
       model: output.model,
       tokensUsed: output.tokensUsed,
       scores,
