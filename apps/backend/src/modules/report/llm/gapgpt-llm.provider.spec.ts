@@ -65,6 +65,9 @@ describe('GapGptLlmProvider', () => {
     const userContent = JSON.parse(requestBody.messages[1].content);
     expect(userContent.scoreScale).toEqual({ minimum: 1, maximum: 5, aggregation: 'mean' });
     expect(userContent.algorithmVersion).toBe('riasec-v1.0.0');
+    expect(userContent.hollandCode).toBe('RES');
+    expect(userContent.ranking).toHaveLength(6);
+    expect(userContent.locale).toBe('fa');
     expect(userContent).not.toHaveProperty('labels');
   });
 
