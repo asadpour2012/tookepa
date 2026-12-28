@@ -154,7 +154,10 @@ export class AssessmentService {
         await database.Response.create({ assessmentId: id, itemId, valueNum });
       }
 
-      const answeredItems = new Set(responses.map((response) => response.itemId));
+      const validAnsweredItems = responses
+        .map((response) => response.itemId)
+        .filter((responseItemId) => this.items.some((item) => item.id === responseItemId));
+      const answeredItems = new Set(validAnsweredItems);
       answeredItems.add(itemId);
       return { ok: true, answered: answeredItems.size, total: this.items.length };
     });
