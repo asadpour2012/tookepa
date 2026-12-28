@@ -1,16 +1,22 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatNumber } from '@/i18n/format';
-import { getToken } from '@/lib/auth';
+import { getToken, getUser } from '@/lib/auth';
 
 const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
 type Dimension = (typeof DIMENSIONS)[number];
 const DIMENSION_KEYS: Record<Dimension, string> = {
-  R: 'dimensionR', I: 'dimensionI', A: 'dimensionA',
-  S: 'dimensionS', E: 'dimensionE', C: 'dimensionC',
+  R: 'dimensionR',
+  I: 'dimensionI',
+  A: 'dimensionA',
+  S: 'dimensionS',
+  E: 'dimensionE',
+  C: 'dimensionC',
 };
+
 type AssessmentState = 'loading' | 'none' | 'inProgress' | 'abandoned' | 'completed' | 'error';
 
 function errorKeyForStatus(status: number): string {
@@ -22,16 +28,51 @@ function errorKeyForStatus(status: number): string {
   return 'httpGeneric';
 }
 
+function ArrowIcon({ direction }: { direction: 'rtl' | 'ltr' }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {direction === 'rtl' ? <path d="M19 12H5m7 7-7-7 7-7" /> : <path d="M5 12h14m-7-7 7 7-7 7" />}
+    </svg>
+  );
+}
+
+function ActionIcon({ kind }: { kind: 'profile' | 'report' | 'explore' }) {
+  const common = {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.65,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+  };
+
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" {...common}>
+      {kind === 'profile' && <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-1.5a7 7 0 0 1 14 0V21" /></>}
+      {kind === 'report' && <><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" /></>}
+      {kind === 'explore' && <><circle cx="12" cy="12" r="9" /><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z" /></>}
+    </svg>
+  );
+}
+
 export default function DashboardPage() {
   const { locale, direction, t } = useLocale();
   const [scores, setScores] = useState<Record<Dimension, number> | null>(null);
   const [assessmentState, setAssessmentState] = useState<AssessmentState>('loading');
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState('');
 
   useEffect(() => {
+    const user = getUser();
+    const name = [user?.firstName, user?.lastName].filter(Boolean).join(' ').trim();
+    setDisplayName(name);
+
     const token = getToken();
-    fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'}/assessment/me`, {
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    const controller = new AbortController();
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+
+    fetch(apiBase + '/assessment/me', {
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      signal: controller.signal,
     })
       .then(async (response) => {
         if (response.status === 404) {
@@ -83,14 +124,18 @@ export default function DashboardPage() {
         setAssessmentState('completed');
       })
       .catch((status: unknown) => {
+        if (controller.signal.aborted) return;
         setAssessmentState('error');
         setErrorKey(errorKeyForStatus(typeof status === 'number' ? status : 0));
       });
+
+    return () => controller.abort();
   }, []);
 
   const topDim = scores
     ? DIMENSIONS.reduce((a, b) => (scores[a] > scores[b] ? a : b))
     : null;
+
   const stateLabels: Record<Exclude<AssessmentState, 'loading' | 'error'>, string> = {
     none: t('dashboard', 'assessmentNoResult'),
     inProgress: t('dashboard', 'assessmentInProgress'),
@@ -99,64 +144,149 @@ export default function DashboardPage() {
   };
 
   return (
-    <div dir={direction} className="mx-auto max-w-4xl space-y-6">
-      <h1 className="text-3xl font-light">{t('dashboard', 'dashboardPage')}</h1>
+    <main dir={direction} className="mx-auto w-full max-w-6xl space-y-6 pb-8">
+      <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-[#39296a] via-[#49306f] to-[#83205e] px-5 py-7 shadow-[0_24px_70px_rgba(27,17,58,0.22)] sm:px-8 sm:py-9">
+        <div className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -end-4 -top-12 h-44 w-44 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -bottom-28 start-1/3 h-64 w-64 rounded-full bg-white/[0.045] blur-2xl" />
+        <div className="relative grid gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="max-w-2xl">
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-white/65">{t('dashboard', 'welcomeEyebrow')}</p>
+            <h1 className="text-2xl font-semibold leading-relaxed text-white sm:text-3xl">
+              {displayName ? t('dashboard', 'welcomeBack') + ' ' + displayName : t('dashboard', 'welcomeTitle')}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-white/75 sm:text-base">{t('dashboard', 'welcomeDescription')}</p>
+          </div>
+          <div className="flex flex-col items-start gap-2 md:items-end">
+            <span className="text-xs text-white/60">{t('dashboard', 'lastAssessment')}</span>
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/10 px-4 py-2 text-sm text-white backdrop-blur">
+              <span className={'h-2 w-2 rounded-full ' + (assessmentState === 'completed' ? 'bg-emerald-300' : assessmentState === 'error' ? 'bg-rose-300' : 'bg-white/60')} />
+              {assessmentState === 'loading'
+                ? t('dashboard', 'loadingAssessment')
+                : assessmentState === 'error'
+                  ? t('dashboard', 'httpGeneric')
+                  : stateLabels[assessmentState]}
+            </span>
+          </div>
+        </div>
+      </section>
+
       {errorKey && (
-        <div role="alert" className="liquid-glass rounded-xl p-4 text-sm text-red-400">
+        <div role="alert" className="rounded-2xl border border-rose-300/20 bg-rose-300/10 px-4 py-3 text-sm text-rose-100">
           {t('dashboard', errorKey)}
         </div>
       )}
-      <div className="grid gap-4 md:grid-cols-3">
-        <div className="liquid-glass rounded-2xl p-6">
-          <p className="text-xs text-white/40">{t('dashboard', 'lastAssessment')}</p>
-          <p className="mt-2 text-2xl font-light">
-            {assessmentState === 'loading' || assessmentState === 'error' ? '—' : stateLabels[assessmentState]}
-          </p>
-        </div>
-        <div className="liquid-glass rounded-2xl p-6">
-          <p className="text-xs text-white/40">{t('dashboard', 'topDimension')}</p>
-          <p className="mt-2 text-2xl font-light">{topDim ? t('dashboard', DIMENSION_KEYS[topDim]) : '—'}</p>
-        </div>
-        <div className="liquid-glass rounded-2xl p-6">
-          <p className="text-xs text-white/40">{t('dashboard', 'scoreScale')}</p>
-          <p className="mt-2 text-2xl font-light" dir="ltr">{t('dashboard', 'scoreScaleValue')}</p>
-          <p className="mt-1 text-xs leading-5 text-white/45">{t('dashboard', 'scoreScaleNote')}</p>
-        </div>
-      </div>
-      <div className="liquid-glass rounded-2xl p-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-2">
-          <h2 className="text-lg font-light">{t('dashboard', 'sixDimensions')}</h2>
-          <p className="text-xs text-white/45">{t('dashboard', 'relativeHighestNote')}</p>
-        </div>
-        {assessmentState === 'completed' && scores ? (
-          <div className="grid grid-cols-6 items-end gap-3">
-            {DIMENSIONS.map((dim) => (
-              <div key={dim} className="flex min-w-0 flex-col items-center gap-2">
-                <span className="text-xs tabular-nums text-white/75" dir="ltr">{formatNumber(scores[dim], locale)}</span>
-                <div className="flex h-44 w-full items-end overflow-hidden rounded-t-md bg-white/5">
-                  <div className="w-full rounded-t-md bg-white/25 transition-all" style={{ height: `${(scores[dim] / 5) * 100}%` }} title={`${t('dashboard', DIMENSION_KEYS[dim])}: ${formatNumber(scores[dim], locale)} / 5`} />
-                </div>
-                <span className="text-[10px] text-white/60">{dim}</span>
-                <span className="max-w-full truncate text-center text-[10px] text-white/45">{t('dashboard', DIMENSION_KEYS[dim])}</span>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <p className="text-white/40">
-            {assessmentState === 'loading' ? t('dashboard', 'loadingAssessment')
-              : assessmentState === 'inProgress' ? t('dashboard', 'assessmentInProgress')
-              : assessmentState === 'abandoned' ? t('dashboard', 'assessmentAbandoned')
-              : assessmentState === 'none' ? t('dashboard', 'assessmentNoResult')
-              : t('dashboard', 'httpGeneric')}
-          </p>
+
+      <section aria-label={t('dashboard', 'dashboardActions')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <Link href="/profile" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#39296a]/70 text-white ring-1 ring-white/10"><ActionIcon kind="profile" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-white">{t('dashboard', 'profileShortcutTitle')}</span>
+            <span className="mt-1 block text-xs leading-5 text-white/55">{t('dashboard', 'profileShortcutDescription')}</span>
+          </span>
+          <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+        </Link>
+
+        {assessmentState === 'completed' && (
+          <Link href="/report/latest" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#83205e]/45 text-white ring-1 ring-white/10"><ActionIcon kind="report" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-white">{t('dashboard', 'reportShortcutTitle')}</span>
+              <span className="mt-1 block text-xs leading-5 text-white/55">{t('dashboard', 'reportShortcutDescription')}</span>
+            </span>
+            <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+          </Link>
         )}
-      </div>
-      <a href="/report/latest" className="liquid-glass-strong inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm">
-        <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-5 5" />
-        </svg>
-        <span>{t('dashboard', 'viewFullReport')}</span>
-      </a>
-    </div>
+
+        <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-white">{t('dashboard', 'exploreShortcutTitle')}</span>
+            <span className="mt-1 block text-xs leading-5 text-white/55">{t('dashboard', 'exploreShortcutDescription')}</span>
+          </span>
+          <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+        </Link>
+      </section>
+
+      <section className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.85fr)]">
+        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-7">
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-semibold text-white">{t('dashboard', 'journeyTitle')}</h2>
+              <p className="mt-1 text-xs leading-6 text-white/50">{t('dashboard', 'journeyDescription')}</p>
+            </div>
+            {assessmentState === 'completed' && <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs text-emerald-100">{t('dashboard', 'completed')}</span>}
+          </div>
+
+          {assessmentState === 'completed' && scores ? (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-white/10 bg-black/10 p-4">
+                  <p className="text-xs text-white/50">{t('dashboard', 'topDimension')}</p>
+                  <p className="mt-2 text-lg font-semibold text-white">{topDim ? t('dashboard', DIMENSION_KEYS[topDim]) : '—'}</p>
+                </div>
+                <div className="rounded-xl border border-white/10 bg-black/10 p-4">
+                  <p className="text-xs text-white/50">{t('dashboard', 'scoreScale')}</p>
+                  <p className="mt-2 text-lg font-semibold text-white" dir="ltr">{t('dashboard', 'scoreScaleValue')}</p>
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-2">
+                {DIMENSIONS.map((dimension) => (
+                  <div key={dimension} className="grid grid-cols-[minmax(5.5rem,0.8fr)_minmax(0,2fr)_2.5rem] items-center gap-3 sm:grid-cols-[minmax(7rem,0.9fr)_minmax(0,2fr)_3rem]">
+                    <span className="truncate text-xs text-white/75">{t('dashboard', DIMENSION_KEYS[dimension])}</span>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-white/10" dir="ltr">
+                      <div className="h-full rounded-full bg-gradient-to-r from-[#39296a] to-[#b45a91] transition-[width] duration-700" style={{ width: ((scores[dimension] / 5) * 100) + '%' }} role="img" aria-label={t('dashboard', DIMENSION_KEYS[dimension]) + ': ' + formatNumber(scores[dimension], locale) + ' / 5'} />
+                    </div>
+                    <span className="text-end text-xs tabular-nums text-white/75" dir="ltr">{formatNumber(scores[dimension], locale)}/5</span>
+                  </div>
+                ))}
+              </div>
+              <p className="border-t border-white/10 pt-4 text-xs leading-6 text-white/45">{t('dashboard', 'relativeHighestNote')}</p>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-white/15 bg-black/[0.08] px-5 py-8 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] text-white/75"><ActionIcon kind="explore" /></div>
+              <h3 className="mt-4 text-base font-semibold text-white">
+                {assessmentState === 'loading'
+                  ? t('dashboard', 'loadingAssessment')
+                  : assessmentState === 'none'
+                    ? t('dashboard', 'assessmentEmptyTitle')
+                    : assessmentState === 'inProgress'
+                      ? t('dashboard', 'assessmentProgressTitle')
+                      : assessmentState === 'abandoned'
+                        ? t('dashboard', 'assessmentAbandonedTitle')
+                        : t('dashboard', 'assessmentEmptyTitle')}
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-white/55">
+                {assessmentState === 'none'
+                  ? t('dashboard', 'assessmentEmptyDescription')
+                  : assessmentState === 'inProgress'
+                    ? t('dashboard', 'assessmentProgressDescription')
+                    : assessmentState === 'abandoned'
+                      ? t('dashboard', 'assessmentAbandonedDescription')
+                      : t('dashboard', 'journeyDescription')}
+              </p>
+            </div>
+          )}
+        </div>
+
+        <aside className="space-y-5">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <h2 className="text-base font-semibold text-white">{t('dashboard', 'dashboardTipTitle')}</h2>
+            <p className="mt-2 text-sm leading-7 text-white/55">{t('dashboard', 'dashboardTipDescription')}</p>
+          </div>
+
+          <div className="rounded-2xl border border-[#83205e]/25 bg-gradient-to-br from-[#39296a]/35 to-[#83205e]/20 p-5">
+            <p className="text-xs font-semibold text-white/60">{t('dashboard', 'profileShortcutTitle')}</p>
+            <h2 className="mt-2 text-base font-semibold text-white">{t('dashboard', 'yourProfile')}</h2>
+            <p className="mt-2 text-sm leading-7 text-white/60">{t('dashboard', 'profileShortcutDescription')}</p>
+            <Link href="/profile" className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+              {t('dashboard', 'profileShortcutAction')} <ArrowIcon direction={direction} />
+            </Link>
+          </div>
+        </aside>
+      </section>
+    </main>
   );
 }
