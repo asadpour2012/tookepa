@@ -45,12 +45,13 @@ export class AssessmentService {
   }
 
   async get(id: string, userId: string): Promise<AssessmentRecord> {
-    // P136a: Prisma 8 — `.include('responses')` + `.include('scores')` (L236)
+    // Scope the database lookup to the authenticated owner to prevent cross-account access.
     const record = await this.prisma.orm.public.Assessment
+      .where({ id, userId })
       .include('responses')
       .include('scores')
-      .first({ id });
-    if (!record || record.userId !== userId) {
+      .first();
+    if (!record) {
       throw new NotFoundException('ارزیابی یافت نشد');
     }
     return this.toRecord(record);
