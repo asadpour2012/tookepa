@@ -8,6 +8,7 @@ on:
   push:
     branches: [feature/assessment-report-engine]
     paths:
+      - "apps/backend/src/modules/assessment/**"
       - "apps/backend/src/modules/report/**"
       - "apps/backend/src/modules/scoring/**"
       - "apps/backend/.env.example"
@@ -42,6 +43,10 @@ jobs:
       - name: Run assessment and report tests only
         run: >-
           npm run test --workspace=apps/backend --
+          src/modules/assessment/assessment.service.spec.ts
+          src/modules/assessment/assessment.lifecycle.spec.ts
+          src/modules/assessment/assessment.controller.spec.ts
+          src/modules/assessment/assessment.ownership.spec.ts
           src/modules/scoring/scoring.service.spec.ts
           src/modules/report/report.service.spec.ts
           src/modules/report/report.controller.spec.ts
