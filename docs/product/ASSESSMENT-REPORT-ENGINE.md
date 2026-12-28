@@ -109,7 +109,7 @@ RIASEC scores describe stated interests in this assessment. They do not establis
 Run the following after syncing the feature branch:
 
 ```powershell
-npm run test --workspace=apps/backend -- src/modules/scoring/scoring.service.spec.ts src/modules/report/report.service.spec.ts src/modules/report/llm/deterministic-report.provider.spec.ts src/modules/report/llm/report-output.validator.spec.ts src/modules/report/llm/resilient-report.provider.spec.ts src/modules/report/llm/ollama-report.provider.spec.ts src/modules/report/llm/report-locale.spec.ts
+npm run test --workspace=apps/backend -- src/modules/scoring/scoring.service.spec.ts src/modules/report/report.service.spec.ts src/modules/report/report.controller.spec.ts src/modules/report/llm/deterministic-report.provider.spec.ts src/modules/report/llm/report-output.validator.spec.ts src/modules/report/llm/resilient-report.provider.spec.ts src/modules/report/llm/ollama-report.provider.spec.ts src/modules/report/llm/report-locale.spec.ts src/modules/report/llm/avalai-llm.provider.spec.ts src/modules/report/llm/gapgpt-llm.provider.spec.ts src/modules/report/llm/failover-llm.provider.spec.ts src/modules/report/llm/llm-provider.error.spec.ts
 npm run build --workspace=apps/backend
 npm run type-check --workspace=apps/frontend
 npm run build --workspace=apps/frontend
