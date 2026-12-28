@@ -3,14 +3,7 @@ import { RIASEC_ITEMS, type RiasecDimension } from '../assessment/riasec-items.j
 
 export const RIASEC_SCORING_ALGORITHM_VERSION = 'riasec-v1.0.0';
 
-export interface RiasecScores {
-  R: number;
-  I: number;
-  A: number;
-  S: number;
-  E: number;
-  C: number;
-}
+export type RiasecScores = Record<RiasecDimension, number>;
 
 export interface RiasecRankedDimension {
   dimension: RiasecDimension;
