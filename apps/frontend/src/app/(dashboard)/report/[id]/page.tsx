@@ -6,7 +6,6 @@ import { useParams } from 'next/navigation';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatDate, formatNumber } from '@/i18n/format';
 import { getToken } from '@/lib/auth';
-import { apiUrl } from '@/lib/api';
 
 const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
 type Dimension = (typeof DIMENSIONS)[number];
@@ -57,7 +56,9 @@ export default function ReportPage() {
     if (!params?.id) return;
     const token = getToken();
     const controller = new AbortController();
-    fetch(apiUrl('/reports/' + encodeURIComponent(params.id)), {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+
+    fetch(apiBase + '/reports/' + encodeURIComponent(params.id), {
       headers: token ? { Authorization: 'Bearer ' + token } : {},
       signal: controller.signal,
     })
