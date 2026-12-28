@@ -294,7 +294,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     {
       title: 'خانواده',
       commands: [
-        { label: 'فرزندان من', description: 'مدیریت پروفایل فرزندان', disabled: true },
+        { label: 'فرزندان من', description: 'مدیریت پروفایل فرزندان', href: '/children' },
         { label: 'دسترسی والدین', description: 'مدیریت دسترسی‌های خانوادگی', disabled: true },
       ],
     },
