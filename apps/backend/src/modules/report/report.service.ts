@@ -53,7 +53,7 @@ export class ReportService {
     const existing = await this.prisma.orm.public.Report
       .where({ assessmentId, userId })
       .first();
-    const existingPayload = existing?.payload as {
+    const existingPayload = existing?.payload as unknown as {
       schemaVersion?: unknown;
       locale?: unknown;
     } | undefined;
