@@ -285,11 +285,15 @@ export class AssistantDiscoveryBridge {
       return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
     }
 
-    const localIntent = await this.dialogue.resolveDiscoveryIntent({
-      locale: input.locale,
-      message: input.message,
-      sessionStatus: 'ACTIVE',
-    });
+    // Legacy subject-selection sessions are handled deterministically below;
+    // do not send subject/identity wording to the dialogue classifier.
+    const localIntent = existing.state.stage === 'S2'
+      ? null
+      : await this.dialogue.resolveDiscoveryIntent({
+          locale: input.locale,
+          message: input.message,
+          sessionStatus: 'ACTIVE',
+        });
 
     if (localIntent === 'PAUSE' || this.matches(input.locale, PAUSE, normalized)) {
       const result = await this.engine.execute(
