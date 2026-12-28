@@ -37,6 +37,23 @@ describe('DeterministicReportProvider', () => {
     expect(output.sections?.find(({ id }) => id === 'limitations')?.body.length).toBeGreaterThan(30);
   });
 
+  it.each(['7-10', '11-14', '15-18'] as const)('uses an age-appropriate 90-day plan for %s', async (ageBand) => {
+    const provider = new DeterministicReportProvider();
+    const output = await provider.generate({ ...baseInput, ageBand });
+    const plan = output.sections?.find(({ id }) => id === '90-day-plan');
+    expect(plan?.bullets).toHaveLength(3);
+    expect(plan?.body).toContain(plan?.bullets?.[0] ?? '');
+  });
+
+  it('explains equal score ties in the score pattern', async () => {
+    const provider = new DeterministicReportProvider();
+    const output = await provider.generate({ ...baseInput, ranking: [
+      { dimension: 'R', score: 4, rank: 1 }, { dimension: 'I', score: 4, rank: 2 },
+      { dimension: 'A', score: 4, rank: 3 }, { dimension: 'S', score: 3, rank: 4 },
+      { dimension: 'E', score: 2, rank: 5 }, { dimension: 'C', score: 1, rank: 6 },
+    ] });
+    expect(output.sections?.find(({ id }) => id === 'score-pattern')?.body).toContain('امتیاز یکسان');
+  });
   it('changes age guidance for the selected age band', async () => {
     const provider = new DeterministicReportProvider();
     const younger = await provider.generate({ ...baseInput, ageBand: '7-10' });
