@@ -40,14 +40,20 @@ export function assertValidReportOutput(value: unknown): asserts value is LlmRep
     if (
       !section ||
       typeof section.id !== 'string' ||
+      typeof section.id !== 'string' ||
+      section.id.length > 64 ||
       typeof section.title !== 'string' ||
       section.title.trim().length === 0 ||
+      section.title.length > 180 ||
       typeof section.body !== 'string' ||
       section.body.trim().length === 0 ||
+      section.body.length > 8_000 ||
       ids.has(section.id) ||
       (section.bullets !== undefined &&
         (!Array.isArray(section.bullets) ||
-          section.bullets.some((item) => typeof item !== 'string' || item.trim().length === 0)))
+          section.bullets.length > 20 ||
+          section.bullets.some((item) =>
+            typeof item !== 'string' || item.trim().length === 0 || item.length > 1_000)))
     ) {
       throw new Error('Report provider returned an invalid section');
     }
@@ -56,5 +62,11 @@ export function assertValidReportOutput(value: unknown): asserts value is LlmRep
 
   if (REQUIRED_REPORT_SECTION_IDS.some((id) => !ids.has(id))) {
     throw new Error('Report provider omitted a required report section');
+  }
+
+  if (sections.some((section) =>
+    !output.text?.includes(section.title) || !output.text.includes(section.body),
+  )) {
+    throw new Error('Report text does not match its structured sections');
   }
 }
