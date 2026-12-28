@@ -12,7 +12,7 @@ export const LLM_PROVIDER = REPORT_CONTENT_PROVIDER;
 export type ReportLocale = 'fa' | 'en' | 'ar' | 'zh';
 
 export interface LlmReportInput {
-  scores: Record<string, number>;
+  scores: { R: number; I: number; A: number; S: number; E: number; C: number };
   ranking: Array<{ dimension: string; score: number; rank: number }>;
   hollandCode: string;
   algorithmVersion: string;
