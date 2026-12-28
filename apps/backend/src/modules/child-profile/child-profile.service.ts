@@ -1,9 +1,95 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service.js';
+
+export type ChildProfileBand = 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
+
+export interface ChildProfileInput {
+  parentId: string;
+  name: string;
+  birthYear: number;
+  band: ChildProfileBand;
+  consentAccepted: boolean;
+}
+
+export interface ChildProfileRecord {
+  id: string;
+  parentId: string;
+  name: string;
+  birthYear: number;
+  band: ChildProfileBand;
+  createdAt: string;
+}
+
+const PARENT_CONSENT_TEXT =
+  'parent-child-profile-consent-v1: parent confirms authority to create and manage this child profile.';
 
 @Injectable()
 export class ChildProfileService {
-  async create(data: { userId: string; name: string; birthYear: number; band: string }) {
-    // TODO: persist with userId as the parent/owner foreign key.
-    return { id: 'child_1', ...data };
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(input: ChildProfileInput): Promise<ChildProfileRecord> {
+    if (input.consentAccepted !== true) {
+      throw new BadRequestException('CHILD_PROFILE_PARENT_CONSENT_REQUIRED');
+    }
+
+    const name = input.name.normalize('NFC').trim();
+    if (!name || name.length > 80) {
+      throw new BadRequestException('CHILD_PROFILE_NAME_INVALID');
+    }
+
+    const currentYear = new Date().getFullYear();
+    const ageByBirthYear = currentYear - input.birthYear;
+    if (!Number.isInteger(input.birthYear) || ageByBirthYear < 6 || ageByBirthYear > 18) {
+      throw new BadRequestException('CHILD_PROFILE_BIRTH_YEAR_OUT_OF_RANGE');
+    }
+
+    const created = await this.prisma.orm.public.ChildProfile.create({
+      parentId: input.parentId,
+      name,
+      birthYear: input.birthYear,
+      band: input.band,
+      consentText: PARENT_CONSENT_TEXT,
+      consentAt: new Date(),
+    });
+
+    return this.toRecord(created);
+  }
+
+  async findAll(parentId: string): Promise<ChildProfileRecord[]> {
+    const records = await this.prisma.orm.public.ChildProfile
+      .where({ parentId })
+      .orderBy((profile) => profile.createdAt.desc())
+      .all();
+
+    return records.map((record: any) => this.toRecord(record));
+  }
+
+  async findOne(id: string, parentId: string): Promise<ChildProfileRecord> {
+    const record = await this.prisma.orm.public.ChildProfile
+      .where({ id, parentId })
+      .first();
+
+    if (!record) {
+      throw new NotFoundException('CHILD_PROFILE_NOT_FOUND');
+    }
+
+    return this.toRecord(record);
+  }
+
+  private toRecord(record: any): ChildProfileRecord {
+    return {
+      id: record.id,
+      parentId: record.parentId,
+      name: record.name,
+      birthYear: record.birthYear,
+      band: record.band,
+      createdAt: record.createdAt instanceof Date
+        ? record.createdAt.toISOString()
+        : String(record.createdAt),
+    };
   }
 }
