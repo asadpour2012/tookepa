@@ -687,6 +687,8 @@
 
 **مسیر موازی برنامه‌ریزی محصول آزمون‌ها و روتین (2026-12-28):** دامنه جامع آزمون‌ها و روتین و نقشه انتشار آن‌ها در اسناد `docs/product/ASSESSMENT-PLATFORM-STRATEGY.md`، `docs/product/ROUTINE-PLATFORM-STRATEGY.md` و `docs/product/PRODUCT-CAPABILITY-RELEASE-ROADMAP.md` ثبت شده است. تصمیم 41 به نام و دامنه «روتین» توسعه یافته و تصمیم 43 سیاست نمایش همه قابلیت‌ها از نسخه اولیه با فعال‌سازی مرحله‌ای را تثبیت می‌کند. این مسیر مستنداتی است؛ هیچ کد، API، Prisma، migration یا feature flag در این ثبت تغییر نمی‌کند. NEXT اصلی G3 و سایر تصمیم‌های قفل‌شده بدون تغییر باقی می‌مانند.
 
+**فاز صفر تکمیلی آزمون‌ها و روتین (2026-12-28):** ممیزی read-only سورس Git و بسته‌های اجرایی در `docs/product/PHASE-0-READONLY-AUDIT-AND-EXECUTION-BACKLOG.md` ثبت شد. یافته‌های اصلی شامل ریسک authorization در Report/Dashboard، نقص‌های lifecycle و idempotency آزمون، ناسازگاری مقیاس scoring/report، و نبود هسته عملیاتی Routine در ماژول‌ها و Prisma contract است. این گزارش بر مبنای سورس است و اجرای runtime/DB/security test را ادعا نمی‌کند. ترتیب پیشنهادی: امنیت و مالکیت داده، صحت چرخه Assessment، قرارداد عمومی آزمون/گزارش، تثبیت RIASEC، سپس Item Bank و IQ؛ مسیر Routine از طراحی دامنه/UX و هسته شخصی به سمت sync، هوشمندسازی، خانواده و سازمان. این مسیر موازی محصولی است؛ NEXT اصلی G3/P656 تغییر نمی‌کند و هیچ مجوزی برای تغییر کد، API، Prisma، migration، DB یا feature flag صادر نشده است.
+
 
 **برنامه فاز ۰ (اعتبارسنجی):**
 
