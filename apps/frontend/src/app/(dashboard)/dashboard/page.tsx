@@ -18,6 +18,9 @@ const DIMENSION_KEYS: Record<Dimension, string> = {
 };
 
 type AssessmentState = 'loading' | 'none' | 'inProgress' | 'abandoned' | 'completed' | 'error';
+type ReportState = 'loading' | 'none' | 'available' | 'error';
+type DashboardUser = { id: string; phone: string; role: string; firstName?: string | null; lastName?: string | null };
+type DashboardReport = { id: string; status: 'PENDING' | 'GENERATED' | 'PAID' | 'FAILED'; createdAt: string };
 
 function errorKeyForStatus(status: number): string {
   if (status === 401) return 'httpUnauthorized';
@@ -61,6 +64,9 @@ export default function DashboardPage() {
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [displayName, setDisplayName] = useState('');
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
+  const [profileUser, setProfileUser] = useState<DashboardUser | null>(null);
+  const [latestReport, setLatestReport] = useState<DashboardReport | null>(null);
+  const [reportState, setReportState] = useState<ReportState>('loading');
 
   useEffect(() => {
     const user = getUser();
@@ -70,6 +76,42 @@ export default function DashboardPage() {
     const token = getToken();
     const controller = new AbortController();
     const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+
+    fetch(apiBase + '/auth/me', {
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (!response.ok) throw response.status;
+        return response.json();
+      })
+      .then((data: { user?: DashboardUser }) => {
+        if (!data.user) return;
+        setProfileUser(data.user);
+        const fullName = [data.user.firstName, data.user.lastName].filter(Boolean).join(' ').trim();
+        if (fullName) setDisplayName(fullName);
+      })
+      .catch(() => {
+        // Keep the cached account name if the profile endpoint is temporarily unavailable.
+      });
+
+    fetch(apiBase + '/reports/me', {
+      headers: token ? { Authorization: 'Bearer ' + token } : {},
+      signal: controller.signal,
+    })
+      .then(async (response) => {
+        if (response.status === 404) return null;
+        if (!response.ok) throw response.status;
+        return response.json();
+      })
+      .then((data: DashboardReport | null) => {
+        if (controller.signal.aborted) return;
+        setLatestReport(data);
+        setReportState(data?.id ? 'available' : 'none');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReportState('error');
+      });
 
     fetch(apiBase + '/assessment/me', {
       headers: token ? { Authorization: 'Bearer ' + token } : {},
@@ -336,6 +378,36 @@ export default function DashboardPage() {
             <h2 className="text-base font-semibold text-white">{t('dashboard', 'dashboardTipTitle')}</h2>
             <p className="mt-2 text-sm leading-7 text-white/55">{t('dashboard', 'dashboardTipDescription')}</p>
           </div>
+
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'profileSummaryTitle')}</p>
+            <h3 className="mt-2 text-base font-semibold text-white">
+              {profileUser ? [profileUser.firstName, profileUser.lastName].filter(Boolean).join(' ') || displayName || '—' : displayName || '—'}
+            </h3>
+            <p dir="ltr" className="mt-2 text-xs text-white/50">{profileUser?.phone ?? '—'}</p>
+            <Link href="/profile" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-white/80 transition hover:text-white">
+              {t('dashboard', 'profileShortcutAction')} <ArrowIcon direction={direction} />
+            </Link>
+          </section>
+
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'reportSummaryTitle')}</p>
+            {reportState === 'loading' ? (
+              <p className="mt-3 text-sm text-white/55">{t('dashboard', 'reportLoading')}</p>
+            ) : reportState === 'available' && latestReport ? (
+              <>
+                <p className="mt-3 text-sm font-semibold text-white">{t('dashboard', 'status' + latestReport.status.charAt(0) + latestReport.status.slice(1).toLowerCase())}</p>
+                <p className="mt-2 text-xs text-white/45">{t('dashboard', 'createdAt')}: {new Date(latestReport.createdAt).toLocaleDateString(locale)}</p>
+                <Link href={'/report/' + encodeURIComponent(latestReport.id)} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                  {t('dashboard', 'reportSummaryOpen')} <ArrowIcon direction={direction} />
+                </Link>
+              </>
+            ) : (
+              <p className="mt-3 text-sm leading-6 text-white/55">
+                {t('dashboard', reportState === 'error' ? 'reportSummaryError' : 'reportSummaryEmpty')}
+              </p>
+            )}
+          </section>
 
           <div className="rounded-2xl border border-[#83205e]/25 bg-gradient-to-br from-[#39296a]/35 to-[#83205e]/20 p-5">
             <p className="text-xs font-semibold text-white/60">{t('dashboard', 'profileShortcutTitle')}</p>
