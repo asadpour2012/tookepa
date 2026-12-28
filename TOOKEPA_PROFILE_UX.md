@@ -286,3 +286,18 @@ After the UX structure is reviewed and approved:
 6. Implement the backend and frontend incrementally.
 
 No database or API changes should be made solely on the basis of this UX document.
+
+## 12. Collaboration context and member terminology — founder decision, 2026-12-28
+
+The profile experience must distinguish the person's private insight profile from their participation in family, referral, organization and team contexts.
+
+- “Child” is a contextual member concept, not a family-only identity category.
+- Use “فرزند” only in a family/guardian context. Use “عضو متصل”, “عضو گروه” or “کارمند” in referral, peer and organization contexts.
+- A user/referral code connects people only after the applicable acceptance flow. It does not grant access to the other person's personal insight profile, assessment, report, memory or conversations.
+- Organization onboarding is a separate workflow: organization application/verification, personnel invitation or registration, each person's own account and acceptance, then scoped membership.
+- Personal dashboard, family management and collaboration workspaces must be separate navigation contexts.
+- Workspace membership and workspace roles must not be inferred from global account roles or family relationships.
+- Task assignment/reassignment belongs to a workspace and must not transfer ownership of a person's profile data.
+- Future versions may support multiple independent workgroups, including invitees who are not connected through a referral chain.
+
+See `TOOKEPA_COLLABORATION_AND_MEMBERSHIP_MODEL.md` for the domain boundaries and phased delivery. This is a product/UX decision; it does not approve API, Prisma, migration or database changes.
