@@ -47,7 +47,7 @@ The underlying experience must remain extensible to:
 
 The profile should therefore have a shared foundation and context-dependent sections. Different audiences must not be forced through an identical questionnaire.
 
-When a parent manages a child's profile, the system must clearly distinguish the account owner from the person whose information is being collected. Child-related access, consent, and visibility rules must be designed before implementation.
+When a parent or guardian manages a child's profile, the system must clearly distinguish the account owner from the person whose information is being collected. These family-specific access, consent and visibility rules must be designed before implementation. They must not define the general membership model used for peers, employees or team members.
 
 ## 4. Information architecture
 
@@ -204,7 +204,7 @@ The experience must support the following principles:
 - Appropriate deletion, retention, and access policies.
 - Collection of only the information necessary for a defined purpose.
 
-Do not expose a child's personal insight profile to a parent or another account merely because of an assumed relationship. Access must follow explicit authorization and applicable consent rules.
+Do not expose a person's personal insight profile to a parent, guardian, referrer, manager or another account merely because of an assumed relationship or membership. Access must follow explicit, purpose-specific authorization and applicable consent rules.
 
 ## 10. Visual and interaction direction
 
