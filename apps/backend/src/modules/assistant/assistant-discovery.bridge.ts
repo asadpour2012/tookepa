@@ -202,6 +202,17 @@ export class AssistantDiscoveryBridge {
         if (localIntent === 'PROCESS_QUESTION') {
           return { ...baseTurn, route: 'DISCOVERY', assistantMessage: PROCESS_QUESTION_ANSWERS[input.locale] };
         }
+        if (localIntent === 'PAUSE') {
+          const paused = await this.engine.execute(this.event(input, 'pause', { type: 'PAUSE' }), input.locale);
+          return { ...baseTurn, route: 'DISCOVERY', assistantMessage: paused.assistantMessage };
+        }
+        if (localIntent === 'CANCEL') {
+          const cancelled = await this.engine.execute(this.event(input, 'cancel', { type: 'CANCEL' }), input.locale);
+          return { ...baseTurn, route: 'DISCOVERY', assistantMessage: cancelled.assistantMessage };
+        }
+        if (localIntent === 'CORRECT' || localIntent === 'RESUME') {
+          return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
+        }
 
         result = await this.engine.execute(this.event(
           input, 'answer', this.answerEvent(input.locale, input.message, localIntent),
@@ -247,7 +258,12 @@ export class AssistantDiscoveryBridge {
     }
 
     if (existing.state.status === 'PAUSED') {
-      if (!this.matches(input.locale, RESUME, normalized)) {
+      const pausedIntent = await this.dialogue.resolveDiscoveryIntent({
+        locale: input.locale,
+        message: input.message,
+        sessionStatus: 'PAUSED',
+      });
+      if (pausedIntent !== 'RESUME' && !this.matches(input.locale, RESUME, normalized)) {
         return { ...baseTurn, route: 'DISCOVERY', assistantMessage: MESSAGES[input.locale].paused };
       }
       const result = await this.engine.execute(
@@ -257,7 +273,13 @@ export class AssistantDiscoveryBridge {
       return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
     }
 
-    if (this.matches(input.locale, PAUSE, normalized)) {
+    const localIntent = await this.dialogue.resolveDiscoveryIntent({
+      locale: input.locale,
+      message: input.message,
+      sessionStatus: 'ACTIVE',
+    });
+
+    if (localIntent === 'PAUSE' || this.matches(input.locale, PAUSE, normalized)) {
       const result = await this.engine.execute(
         this.event(input, 'pause', { type: 'PAUSE' }),
         input.locale,
@@ -265,7 +287,7 @@ export class AssistantDiscoveryBridge {
       return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
     }
 
-    if (this.matches(input.locale, CANCEL, normalized)) {
+    if (localIntent === 'CANCEL' || this.matches(input.locale, CANCEL, normalized)) {
       const result = await this.engine.execute(
         this.event(input, 'cancel', { type: 'CANCEL' }),
         input.locale,
@@ -273,7 +295,7 @@ export class AssistantDiscoveryBridge {
       return { ...baseTurn, route: 'DISCOVERY', assistantMessage: result.assistantMessage };
     }
 
-    if (this.matches(input.locale, PROCESS_QUESTIONS, normalized)) {
+    if (localIntent === 'PROCESS_QUESTION' || this.matches(input.locale, PROCESS_QUESTIONS, normalized)) {
       return {
         ...baseTurn,
         route: 'DISCOVERY',
@@ -283,7 +305,7 @@ export class AssistantDiscoveryBridge {
 
     if (
       ['S3', 'S4', 'S5', 'S6'].includes(existing.state.stage) &&
-      this.containsAnyPhrase(input.locale, CORRECTION_REQUESTS, normalized)
+      (localIntent === 'CORRECT' || this.containsAnyPhrase(input.locale, CORRECTION_REQUESTS, normalized))
     ) {
       const revision = await this.resolveCorrection(input, existing);
       if (!revision) {
@@ -331,7 +353,6 @@ export class AssistantDiscoveryBridge {
 
     const current = this.sessions.get(input.conversationId);
     if (current?.state.stage === 'S1' || ['S3', 'S4', 'S5', 'S6'].includes(current?.state.stage ?? '')) {
-      const localIntent = await this.dialogue.resolveDiscoveryIntent({ locale: input.locale, message: input.message });
       if (localIntent === 'PROCESS_QUESTION') {
         return { ...baseTurn, route: 'DISCOVERY', assistantMessage: PROCESS_QUESTION_ANSWERS[input.locale] };
       }
@@ -427,7 +448,7 @@ export class AssistantDiscoveryBridge {
   private answerEvent(
     locale: DiscoveryLocale,
     value: string,
-    localIntent: 'PROCESS_QUESTION' | 'SKIP' | 'UNKNOWN' | 'OMITTED' | 'ANSWER' | null = null,
+    localIntent: 'PROCESS_QUESTION' | 'SKIP' | 'UNKNOWN' | 'OMITTED' | 'ANSWER' | 'PAUSE' | 'RESUME' | 'CANCEL' | 'CORRECT' | null = null,
   ): DiscoveryOrchestratorEvent {
     const normalized = this.normalizePhrase(value);
     if (localIntent === 'SKIP' || SKIP[locale].some((item) => this.normalizePhrase(item) === normalized)) {
