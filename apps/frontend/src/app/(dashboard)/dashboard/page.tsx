@@ -224,6 +224,50 @@ export default function DashboardPage() {
         </Link>
       </section>
 
+
+      <section aria-labelledby="collaboration-spaces-title" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 id="collaboration-spaces-title" className="text-lg font-semibold text-white">{t('dashboard', 'collaborationTitle')}</h2>
+            <p className="mt-1 max-w-2xl text-xs leading-6 text-white/55">{t('dashboard', 'collaborationDescription')}</p>
+          </div>
+          <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/55">{t('dashboard', 'collaborationPlanned')}</span>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#39296a]/60 text-white ring-1 ring-white/10">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m1-5a5 5 0 0 1 5 5" />
+              </svg>
+            </div>
+            <h3 className="text-sm font-semibold text-white">{t('dashboard', 'referralSpaceTitle')}</h3>
+            <p className="mt-2 text-xs leading-6 text-white/55">{t('dashboard', 'referralSpaceDescription')}</p>
+          </article>
+
+          <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#83205e]/35 text-white ring-1 ring-white/10">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v4h8V4M7 13h3m4 0h3m-10 3h10" />
+              </svg>
+            </div>
+            <h3 className="text-sm font-semibold text-white">{t('dashboard', 'organizationSpaceTitle')}</h3>
+            <p className="mt-2 text-xs leading-6 text-white/55">{t('dashboard', 'organizationSpaceDescription')}</p>
+          </article>
+
+          <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.08] text-white ring-1 ring-white/10">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="8" y="14" width="8" height="7" rx="1.5" />
+              </svg>
+            </div>
+            <h3 className="text-sm font-semibold text-white">{t('dashboard', 'teamSpaceTitle')}</h3>
+            <p className="mt-2 text-xs leading-6 text-white/55">{t('dashboard', 'teamSpaceDescription')}</p>
+          </article>
+        </div>
+        <p className="text-[11px] leading-5 text-white/40">{t('dashboard', 'collaborationPrivacyNote')}</p>
+      </section>
+
       <section className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.85fr)]">
         <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-7">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
