@@ -19,6 +19,7 @@ function createHarness(ownerId = 'user-1') {
   const assessmentQuery = {
     include: vi.fn(() => assessmentQuery),
     orderBy: vi.fn(() => assessmentQuery),
+    forUpdate: vi.fn(() => assessmentQuery),
     first: vi.fn(async () => (
       lastAssessmentFilter?.id === record.id &&
       lastAssessmentFilter?.userId === record.userId
@@ -47,13 +48,17 @@ function createHarness(ownerId = 'user-1') {
     algorithmVersion: 'test-v1',
   }));
 
+  const publicClient = {
+    Assessment: { where: assessmentWhere },
+    Response: { where: responseWhere, create: responseCreate },
+    Score: { create: scoreCreate },
+  };
   const prisma = {
-    orm: {
-      public: {
-        Assessment: { where: assessmentWhere },
-        Response: { where: responseWhere, create: responseCreate },
-        Score: { create: scoreCreate },
-      },
+    orm: { public: publicClient },
+    client: {
+      transaction: vi.fn(async (operation: (tx: any) => Promise<unknown>) =>
+        operation({ orm: { public: publicClient } }),
+      ),
     },
   } as unknown as PrismaService;
   const scoring = { calculate: scoringCalculate } as unknown as ScoringService;
