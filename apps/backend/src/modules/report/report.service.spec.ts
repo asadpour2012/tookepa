@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { RIASEC_SCORING_ALGORITHM_VERSION } from '../scoring/scoring.service.js';
 import { DeterministicReportProvider } from './llm/deterministic-report.provider.js';
-import type { LlmProvider } from './llm/llm.provider.js';
+import type { LlmProvider, LlmReportInput } from './llm/llm.provider.js';
 import { ReportService } from './report.service.js';
 
 const validScores = [
@@ -25,7 +25,8 @@ function createHarness() {
   const reportOrderBy = vi.fn(() => ({ first: reportLatestFirst }));
   const assessmentFirst = vi.fn();
   const reportCreate = vi.fn();
-  const reportWhere = vi.fn(() => ({ first: reportFirst, orderBy: reportOrderBy }));
+  const reportUpdate = vi.fn();
+  const reportWhere = vi.fn(() => ({ first: reportFirst, orderBy: reportOrderBy, update: reportUpdate }));
   const assessmentInclude = vi.fn(() => ({ first: assessmentFirst }));
   const assessmentWhere = vi.fn(() => ({ include: assessmentInclude }));
 
@@ -44,7 +45,7 @@ function createHarness() {
 
   return {
     service, reportFirst, reportLatestFirst, reportOrderBy, assessmentFirst,
-    reportWhere, assessmentWhere, reportCreate, generate,
+    reportWhere, assessmentWhere, reportCreate, reportUpdate, generate,
   };
 }
 
@@ -66,7 +67,7 @@ describe('ReportService ownership, lifecycle and quality contract', () => {
     harness = createHarness();
     harness.reportFirst.mockResolvedValue(null);
     const deterministic = new DeterministicReportProvider();
-    harness.generate.mockImplementation((input) => deterministic.generate(input));
+    harness.generate.mockImplementation((input: LlmReportInput) => deterministic.generate(input));
     harness.reportCreate.mockResolvedValue({ id: 'report-1' });
   });
 
@@ -90,13 +91,41 @@ describe('ReportService ownership, lifecycle and quality contract', () => {
   });
 
   it('returns an existing owner-scoped report without regenerating content', async () => {
-    const existing = { id: 'report-existing', userId: 'user-1' };
+    const existing = {
+      id: 'report-existing',
+      userId: 'user-1',
+      payload: { schemaVersion: 'riasec-report-v1', locale: 'fa' },
+    };
     harness.reportFirst.mockResolvedValue(existing);
 
-    await expect(harness.service.generate('assessment-1', 'user-1')).resolves.toBe(existing);
+    await expect(harness.service.generate('assessment-1', 'user-1', 'fa')).resolves.toBe(existing);
 
     expect(harness.assessmentFirst).not.toHaveBeenCalled();
     expect(harness.generate).not.toHaveBeenCalled();
+    expect(harness.reportCreate).not.toHaveBeenCalled();
+    expect(harness.reportUpdate).not.toHaveBeenCalled();
+  });
+
+  it('refreshes the same report when the requested locale changes', async () => {
+    const existing = {
+      id: 'report-existing',
+      userId: 'user-1',
+      status: 'PAID',
+      payload: { schemaVersion: 'riasec-report-v1', locale: 'fa' },
+    };
+    const updated = { id: 'report-existing', userId: 'user-1', payload: { locale: 'en' } };
+    harness.reportFirst.mockResolvedValue(existing);
+    harness.assessmentFirst.mockResolvedValue(completedAssessment());
+    harness.reportUpdate.mockResolvedValue(updated);
+
+    await expect(harness.service.generate('assessment-1', 'user-1', 'en')).resolves.toBe(updated);
+
+    expect(harness.reportUpdate).toHaveBeenCalledWith(expect.objectContaining({
+      algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
+      modelVersion: 'deterministic-report-v1',
+      status: 'PAID',
+      payload: expect.objectContaining({ locale: 'en', schemaVersion: 'riasec-report-v1' }),
+    }));
     expect(harness.reportCreate).not.toHaveBeenCalled();
   });
 
