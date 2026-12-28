@@ -18,13 +18,13 @@ function createHarness() {
   const scores: any[] = [];
   const assessmentWhere = vi.fn((filter: Record<string, unknown>) => {
     const query: any = {
-      forUpdate: () => query,
-      include: () => query,
-      first: vi.fn(async () => (
-        filter.id === record.id && filter.userId === record.userId
-          ? { ...record, responses: [...record.responses], scores: [...scores] }
-          : null
-      )),
+      forUpdate: () => ({
+        first: vi.fn(async () => (
+          filter.id === record.id && filter.userId === record.userId
+            ? { ...record }
+            : null
+        )),
+      }),
       update: vi.fn(async (data: Record<string, unknown>) => {
         Object.assign(record, data);
         return 1;
@@ -38,6 +38,9 @@ function createHarness() {
   });
   const database = {
     Assessment: { where: assessmentWhere },
+    Response: {
+      where: vi.fn(() => ({ all: async () => [...record.responses] })),
+    },
     Score: {
       where: vi.fn(() => ({ all: async () => [...scores] })),
       create: scoreCreate,
