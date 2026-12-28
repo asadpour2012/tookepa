@@ -409,14 +409,6 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <div className="rounded-2xl border border-[#83205e]/25 bg-gradient-to-br from-[#39296a]/35 to-[#83205e]/20 p-5">
-            <p className="text-xs font-semibold text-white/60">{t('dashboard', 'profileShortcutTitle')}</p>
-            <h2 className="mt-2 text-base font-semibold text-white">{t('dashboard', 'yourProfile')}</h2>
-            <p className="mt-2 text-sm leading-7 text-white/60">{t('dashboard', 'profileShortcutDescription')}</p>
-            <Link href="/profile" className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              {t('dashboard', 'profileShortcutAction')} <ArrowIcon direction={direction} />
-            </Link>
-          </div>
         </aside>
       </section>
     </main>
