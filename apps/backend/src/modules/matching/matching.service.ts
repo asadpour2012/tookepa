@@ -62,7 +62,7 @@ export class MatchingService {
       throw new ConflictException('Assessment scores are incomplete or invalid');
     }
 
-    const catalog = await this.prisma.orm.public.Job.all() as JobRecord[];
+    const catalog = await this.prisma.orm.public.Job.where({}).all() as JobRecord[];
     const jobs = catalog
       .map((job) => this.scoreJob(job, scores))
       .filter((job): job is NonNullable<typeof job> => job !== null)
