@@ -30,8 +30,9 @@ describe('ReportAiGatewayAdapter', () => {
     expect(request.task).toBe('report.generate');
     expect(request.dataClassification).toBe('internal');
     expect(JSON.stringify(request)).not.toContain('must-not-be-sent');
-    expect(JSON.stringify(request)).not.toContain('labels');
-    expect(JSON.stringify(request)).toContain('"minimum":1');
-    expect(JSON.stringify(request)).toContain('riasec-v1.0.0');
+    const reportInput = JSON.parse(request.messages[1].content);
+    expect(reportInput.scoreScale).toEqual({ minimum: 1, maximum: 5, aggregation: 'mean' });
+    expect(reportInput.algorithmVersion).toBe('riasec-v1.0.0');
+    expect(reportInput).not.toHaveProperty('labels');
   });
 });
