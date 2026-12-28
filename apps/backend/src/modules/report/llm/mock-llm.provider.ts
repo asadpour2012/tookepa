@@ -1,30 +1,23 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { LlmProvider, LlmReportInput, LlmReportOutput } from './llm.provider.js';
 
 /**
- * MockLlmProvider — فقط برای dev. تصمیم ۱۰: کش در ReportService، نه اینجا.
- * خروجی قطعی، بدون شبکه، برای تست‌های integration.
+ * MockLlmProvider — test/development fixture only.
+ * Production defaults to DeterministicReportProvider.
  */
 @Injectable()
 export class MockLlmProvider implements LlmProvider {
-  private readonly logger = new Logger(MockLlmProvider.name);
-
   async generate(input: LlmReportInput): Promise<LlmReportOutput> {
-    this.logger.log(`MockLlmProvider.generate(assessmentId=${input.assessmentId})`);
-    const top = Object.entries(input.scores)
-      .sort(([, a], [, b]) => b - a)
-      .slice(0, 2)
-      .map(([dim, score]) => `${dim}=${score}`)
+    const top = input.ranking.slice(0, 2)
+      .map(({ dimension, score }) => dimension + '=' + score)
       .join(', ');
 
     return {
-      text:
-        `[MOCK REPORT — dev only]\n` +
-        `گزارش مسیرسنجی برای ارزیابی ${input.assessmentId}.\n` +
-        `ابعاد برتر: ${top}.\n` +
-        `این یک گزارش آزمایشی است و مبنای تصمیم‌گیری واقعی نیست.\n` +
-        `(سلب مسئولیت: این ابزار آموزشی است و نه ارزیابی روان‌شناختی معتبر — Section 15-2.)`,
-      model: 'mock-v1',
+      text: '[MOCK REPORT — test only]\n' +
+        'Holland code: ' + input.hollandCode + '.\n' +
+        'Leading dimensions: ' + top + '.\n' +
+        'This is a test fixture and must not be used for real user decisions.\n',
+      model: 'mock-v2',
       tokensUsed: 0,
     };
   }
