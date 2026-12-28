@@ -24,6 +24,9 @@ on:
 
 jobs:
   validate:
+    # The report-engine branch is validated by its scoped workflow so the paused
+    # conversational-assistant test suite is not run as a side effect.
+    if: github.head_ref != 'feature/assessment-report-engine' && github.ref_name != 'feature/assessment-report-engine'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
