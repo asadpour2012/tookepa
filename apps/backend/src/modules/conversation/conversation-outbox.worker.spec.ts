@@ -59,7 +59,7 @@ describe('ConversationOutboxWorker', () => {
     await expect(worker.dispatchOnce()).resolves.toEqual(result);
 
     expect(dispatcher.dispatchBatch).toHaveBeenCalledWith(expect.any(Function), 7);
-    await dispatcher.mock.calls[0][0]({ id: 'event-1' } as never);
+    await dispatcher.dispatchBatch.mock.calls[0][0]({ id: 'event-1' } as never);
     expect(publisher).toHaveBeenCalledOnce();
     expect(worker.snapshot()).toMatchObject({
       batches: 1,
