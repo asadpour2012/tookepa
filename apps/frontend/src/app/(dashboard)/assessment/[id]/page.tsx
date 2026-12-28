@@ -28,6 +28,7 @@ export default function AssessmentRunPage() {
   const [pageState, setPageState] = useState<PageState>('loading');
   const [saving, setSaving] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
   const token = getToken();
   const headers = useMemo(
@@ -80,7 +81,7 @@ export default function AssessmentRunPage() {
       });
 
     return () => controller.abort();
-  }, [assessmentId, headers, router, token]);
+  }, [assessmentId, headers, retryCount, router, token]);
 
   const currentItem = items[currentIndex];
   const answeredCount = Object.keys(answers).length;
@@ -173,7 +174,7 @@ export default function AssessmentRunPage() {
       {pageState === 'error' && (
         <section role="alert" className="rounded-2xl border border-rose-300/20 bg-rose-300/10 p-6 text-sm text-rose-100">
           {t('dashboard', errorKey ?? 'assessmentQuestionLoadError')}
-          <button type="button" onClick={() => router.refresh()} className="ms-3 underline underline-offset-4">{t('dashboard', 'retry')}</button>
+          <button type="button" onClick={() => { setErrorKey(null); setPageState('loading'); setRetryCount((count) => count + 1); }} className="ms-3 underline underline-offset-4">{t('dashboard', 'retry')}</button>
         </section>
       )}
 
