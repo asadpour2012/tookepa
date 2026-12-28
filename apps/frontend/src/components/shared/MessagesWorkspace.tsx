@@ -813,7 +813,6 @@ export function MessagesWorkspace() {
         method: 'POST',
         body: JSON.stringify({ locale }),
       });
-      void refreshConsentAuditStatus();
       setExternalAiConsent(false);
       await refreshConsentAuditStatus();
     } catch {
@@ -952,6 +951,7 @@ export function MessagesWorkspace() {
           externalAiConsent,
         }),
       });
+      void refreshConsentAuditStatus();
 
       const assistantMessage: Message = {
         id: makeId(),
