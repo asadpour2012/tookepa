@@ -47,6 +47,8 @@ export class GapGptLlmProvider implements LlmProvider {
           role: 'user',
           content: JSON.stringify({
             scores: input.scores,
+            ranking: input.ranking,
+            hollandCode: input.hollandCode,
             algorithmVersion: input.algorithmVersion,
             scoreScale: input.scoreScale,
             ageBand: input.ageBand,
