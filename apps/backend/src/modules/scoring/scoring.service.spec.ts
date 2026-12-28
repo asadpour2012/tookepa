@@ -23,9 +23,9 @@ describe('ScoringService', () => {
 
   it('rounds each dimension mean to two decimal places', () => {
     const service = new ScoringService();
-    const answers = RIASEC_ITEMS.map((item, index) => ({
+    const answers = RIASEC_ITEMS.map((item) => ({
       itemId: item.id,
-      valueNum: item.dimension === 'R' ? (index % 2 === 0 ? 1 : 2) : 3,
+      valueNum: item.dimension === 'R' ? (Number(item.id.split('-')[1]) % 2 === 1 ? 1 : 2) : 3,
     }));
 
     const result = service.calculate(answers);
