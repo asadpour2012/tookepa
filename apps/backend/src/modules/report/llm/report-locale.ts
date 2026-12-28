@@ -18,7 +18,7 @@ export function normalizeReportLocale(acceptLanguage?: string | string[]): Repor
   }).sort((left, right) => right.quality - left.quality || left.index - right.index);
 
   for (const candidate of candidates) {
-    if (SUPPORTED_LOCALES.includes(candidate.language as ReportLocale)) {
+    if (candidate.quality > 0 && SUPPORTED_LOCALES.includes(candidate.language as ReportLocale)) {
       return candidate.language as ReportLocale;
     }
   }
