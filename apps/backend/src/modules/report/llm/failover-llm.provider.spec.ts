@@ -4,11 +4,20 @@ import { FailoverLlmProvider } from './failover-llm.provider.js';
 import { LlmProviderError } from './llm-provider.error.js';
 
 const input: LlmReportInput = {
-  assessmentId: 'synthetic-assessment',
-  scores: { R: 4.2 },
+  scores: { R: 4.2, I: 3.1, A: 2.5, S: 3.7, E: 4.0, C: 2.9 },
+  ranking: [
+    { dimension: 'R', score: 4.2, rank: 1 },
+    { dimension: 'E', score: 4.0, rank: 2 },
+    { dimension: 'S', score: 3.7, rank: 3 },
+    { dimension: 'I', score: 3.1, rank: 4 },
+    { dimension: 'C', score: 2.9, rank: 5 },
+    { dimension: 'A', score: 2.5, rank: 6 },
+  ],
+  hollandCode: 'RES',
   algorithmVersion: 'riasec-v1.0.0',
   scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
   ageBand: '15-18',
+  locale: 'fa',
 };
 
 const output: LlmReportOutput = {
