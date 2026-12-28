@@ -32,9 +32,11 @@ const reportService = {
 };
 const adminService = { getStats: vi.fn(async () => ({ users: 0, assessments: 0, reports: 0 })) };
 const childProfileService = {
-  create: vi.fn(async (data: { userId: string; name: string; birthYear: number; band: string }) => ({
+  create: vi.fn(async (data: { parentId: string; name: string; birthYear: number; band: string; consentAccepted: boolean; locale: string }) => ({
     id: 'child-test', ...data,
   })),
+  findAll: vi.fn(async (parentId: string) => [{ id: 'child-test', parentId, name: 'Child' }]),
+  findOne: vi.fn(async (id: string, parentId: string) => ({ id, parentId, name: 'Child' })),
 };
 
 describe('Authenticated API boundaries (HTTP)', () => {
@@ -148,17 +150,44 @@ describe('Authenticated API boundaries (HTTP)', () => {
       .expect(403);
   });
 
+  it('lists only the authenticated parent’s child profiles', async () => {
+    const bearer = await token('PARENT', 'parent-list');
+    await request(app.getHttpServer())
+      .get('/child-profiles')
+      .set('Authorization', `Bearer ${bearer}`)
+      .expect(200)
+      .expect(({ body }) => expect(body[0].parentId).toBe('parent-list'));
+
+    expect(childProfileService.findAll).toHaveBeenCalledWith('parent-list');
+  });
+
+  it('loads a child profile within the authenticated parent scope', async () => {
+    const bearer = await token('PARENT', 'parent-detail');
+    await request(app.getHttpServer())
+      .get('/child-profiles/child-test')
+      .set('Authorization', `Bearer ${bearer}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.parentId).toBe('parent-detail'));
+
+    expect(childProfileService.findOne).toHaveBeenCalledWith('child-test', 'parent-detail');
+  });
+
   it('binds a child profile to the authenticated parent', async () => {
     const bearer = await token('PARENT', 'parent-3');
     await request(app.getHttpServer())
       .post('/child-profiles')
       .set('Authorization', `Bearer ${bearer}`)
-      .send({ name: 'Child', birthYear: 2015, band: 'BAND_7_10' })
+       .send({ name: 'Child', birthYear: 2015, band: 'BAND_7_10', consentAccepted: true, locale: 'fa' })
       .expect(201)
-      .expect(({ body }) => expect(body.userId).toBe('parent-3'));
+      .expect(({ body }) => expect(body.parentId).toBe('parent-3'));
 
     expect(childProfileService.create).toHaveBeenCalledWith({
-      name: 'Child', birthYear: 2015, band: 'BAND_7_10', userId: 'parent-3',
+      name: 'Child',
+      birthYear: 2015,
+      band: 'BAND_7_10',
+      consentAccepted: true,
+      locale: 'fa',
+      parentId: 'parent-3',
     });
   });
 });
