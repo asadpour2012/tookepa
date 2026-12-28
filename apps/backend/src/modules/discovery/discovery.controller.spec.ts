@@ -24,11 +24,11 @@ function setup() {
     generationMode: 'controlled-template',
   });
 
-  const get = vi.fn().mockReturnValue(null);
+  const load = vi.fn().mockResolvedValue(null);
 
   const controller = new DiscoveryController(
     { execute } as unknown as DiscoveryConversationEngine,
-    { get } as unknown as DiscoverySessionStore,
+    { load } as unknown as DiscoverySessionStore,
   );
 
   const request = {
@@ -39,7 +39,7 @@ function setup() {
     },
   };
 
-  return { controller, execute, get, request };
+  return { controller, execute, load, request };
 }
 
 describe('DiscoveryController', () => {
@@ -105,9 +105,9 @@ describe('DiscoveryController', () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
-  it('returns a session only to its authenticated respondent', () => {
-    const { controller, get, request } = setup();
-    get.mockReturnValue({
+  it('returns a session only to its authenticated respondent', async () => {
+    const { controller, load, request } = setup();
+    load.mockResolvedValue({
       state: {
         sessionId: 'session-1',
         respondentId: 'account-1',
@@ -115,13 +115,13 @@ describe('DiscoveryController', () => {
       answers: [],
     });
 
-    expect(controller.getSession(request as never, 'session-1').state.sessionId)
-      .toBe('session-1');
+    await expect(controller.getSession(request as never, 'session-1'))
+      .resolves.toMatchObject({ state: { sessionId: 'session-1' } });
   });
 
-  it('denies access to another respondent session', () => {
-    const { controller, get, request } = setup();
-    get.mockReturnValue({
+  it('denies access to another respondent session', async () => {
+    const { controller, load, request } = setup();
+    load.mockResolvedValue({
       state: {
         sessionId: 'session-2',
         respondentId: 'another-account',
@@ -129,8 +129,7 @@ describe('DiscoveryController', () => {
       answers: [],
     });
 
-    expect(() =>
-      controller.getSession(request as never, 'session-2'),
-    ).toThrow('DISCOVERY_ACTOR_NOT_AUTHORIZED');
+    await expect(controller.getSession(request as never, 'session-2'))
+      .rejects.toThrow('DISCOVERY_ACTOR_NOT_AUTHORIZED');
   });
 });

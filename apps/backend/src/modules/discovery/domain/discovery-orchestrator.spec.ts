@@ -66,6 +66,24 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
     ).toThrowError('DISCOVERY_ACTOR_NOT_AUTHORIZED');
   });
 
+  it('checks respondent ownership before replaying a stored command receipt', () => {
+    const { orchestrator } = setup();
+    start(orchestrator);
+    const command = {
+      type: 'EVENT' as const,
+      commandId: 'private-command',
+      actorId: 'user-1',
+      sessionId: 'session-1',
+      event: { type: 'CONTINUE' as const },
+    };
+    orchestrator.execute(command);
+
+    expect(() => orchestrator.execute({
+      ...command,
+      actorId: 'intruder',
+    })).toThrowError('DISCOVERY_ACTOR_NOT_AUTHORIZED');
+  });
+
   it('replays an idempotent command without applying it twice', () => {
     const { orchestrator, repository } = setup();
     start(orchestrator);
@@ -244,7 +262,7 @@ describe('DiscoveryOrchestrator behavioral command boundary', () => {
       subjectId: 'parent-1',
     });
     expect(result.state.stage).toBe('S2');
-    expect(result.nextAction).toBe('IDENTIFY_SUBJECT_AND_RESPONDENT');
+    expect(result.nextAction).toBe('NONE');
 
     expect(() =>
       orchestrator.execute({

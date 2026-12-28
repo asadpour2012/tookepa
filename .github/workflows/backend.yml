@@ -1,5 +1,9 @@
 name: Backend validation
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [dev, "feature/**"]
@@ -25,10 +29,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
       - run: node --check apps/backend/scripts/ai-provider-smoke.mjs
+      - run: node --check apps/backend/scripts/ai-conversation-smoke.mjs
+      - run: node --check apps/backend/scripts/ai-conversation-benchmark.mjs
       - run: npm run test:identity-benchmark --workspace=apps/backend
+      - run: npm test --workspace=apps/backend -- src/modules/assistant/assistant-local-model.spec.ts src/modules/assistant/assistant-response-generator.spec.ts
       - run: npm test --workspace=apps/backend
+      - run: npm run test:e2e --workspace=apps/backend
+        env:
+          JWT_SECRET: tookepa-ci-e2e-only-not-for-production-secret-2026
       - run: npm run build --workspace=apps/backend

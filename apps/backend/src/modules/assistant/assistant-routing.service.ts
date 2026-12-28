@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { StoredAssistantAttachment } from './assistant-media.store.js';
+import { LoopbackAssistantLocalModel } from './assistant-local-model.js';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 
 export type AssistantLocale = 'fa' | 'en' | 'ar' | 'zh';
 export type AssistantExpertId =
@@ -10,6 +12,7 @@ export type AssistantRoute = 'GENERAL' | 'DISCOVERY' | 'CLARIFY';
 
 export interface AssistantConversationContext {
   specialistId: string | null;
+  activeDiscoverySpecialistId?: string | null;
   recentMessages: Array<{ role: 'USER' | 'ASSISTANT'; content: string }>;
   firstName?: string | null;
 }
@@ -26,7 +29,9 @@ export interface AssistantTurn {
   recipient: { type: 'EXPERT'; id: AssistantExpertId };
   attachments: StoredAssistantAttachment[];
   engine: 'tookepa';
-  generationMode: 'controlled-template';
+  generationMode: 'controlled-template' | 'consent-required' | 'policy-fallback' | 'provider-unavailable' | 'provider' | 'local-model';
+  aiProvider?: 'avalai' | 'gapgpt' | 'local';
+  aiModel?: string;
 }
 
 const COPY = {
@@ -113,6 +118,87 @@ const GENERAL_TERMS: Record<AssistantLocale, string[]> = {
 
 @Injectable()
 export class AssistantRoutingService {
+  constructor(
+    private readonly localModel: LoopbackAssistantLocalModel,
+    private readonly dialogue: AssistantDialogueManager,
+  ) {}
+
+  async routeWithLocalModel(
+    message: string,
+    locale: AssistantLocale,
+    conversationId: string,
+    selectedExpertId: AssistantExpertId,
+    attachments: StoredAssistantAttachment[] = [],
+    context?: AssistantConversationContext,
+  ): Promise<AssistantTurn> {
+    const fallback = this.route(message, locale, conversationId, selectedExpertId, attachments, context);
+    const fallbackWithoutExperts: AssistantTurn = { ...fallback };
+    delete fallbackWithoutExperts.availableExperts;
+    if (!this.localModel.isEnabled() || attachments.length > 0) return fallback;
+
+    const route = await this.dialogue.resolveRoute({
+      locale,
+      message,
+      selectedExpertId,
+      activeSpecialistId: context?.activeDiscoverySpecialistId ??
+        (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female' ? context.specialistId : null),
+      recentMessages: context?.recentMessages ?? [],
+    });
+    if (!route) return fallback;
+
+    if (route === 'GENERAL') {
+      return {
+        ...fallbackWithoutExperts,
+        route: 'GENERAL',
+        expertId: 'general',
+        expert: COPY[locale].generalName,
+        assistantMessage: COPY[locale].general,
+        recipient: { type: 'EXPERT', id: 'general' },
+      };
+    }
+
+    if (route === 'CLARIFY') {
+      return {
+        ...fallback,
+        route: 'CLARIFY',
+        expertId: 'general',
+        expert: COPY[locale].generalName,
+        assistantMessage: COPY[locale].choose,
+        availableExperts: ['discovery-male', 'discovery-female'],
+        recipient: { type: 'EXPERT', id: 'general' },
+      };
+    }
+
+    const activeSpecialist =
+      selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
+        ? selectedExpertId
+        : context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
+          ? context.activeDiscoverySpecialistId
+          : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
+            ? context.specialistId
+            : null;
+    if (!activeSpecialist) {
+      return {
+        ...fallback,
+        route: 'CLARIFY',
+        expertId: 'general',
+        expert: COPY[locale].generalName,
+        assistantMessage: COPY[locale].choose,
+        availableExperts: ['discovery-male', 'discovery-female'],
+        recipient: { type: 'EXPERT', id: 'general' },
+      };
+    }
+
+    return {
+      ...fallbackWithoutExperts,
+      route: 'DISCOVERY',
+      expertId: activeSpecialist,
+      expert: activeSpecialist === 'discovery-male' ? COPY[locale].maleName : COPY[locale].femaleName,
+      assistantMessage: COPY[locale].discovery,
+      recipient: { type: 'EXPERT', id: activeSpecialist },
+    };
+  }
+
   route(
     message: string,
     locale: AssistantLocale,
@@ -131,21 +217,21 @@ export class AssistantRoutingService {
       normalized.includes(term.toLocaleLowerCase()),
     );
     const generalMatch = GENERAL_TERMS[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
-    const followUps: Record<AssistantLocale, string[]> = {
-      fa: ['بیشتر بگو', 'ادامه بده', 'چرا', 'چطور', 'مثال بزن', 'منظورت', 'این موضوع', 'همین', 'بله', 'آره'],
-      en: ['tell me more', 'continue', 'why', 'how', 'give an example', 'what do you mean', 'that topic', 'yes'],
-      ar: ['أخبرني المزيد', 'تابع', 'لماذا', 'كيف', 'أعطني مثالاً', 'ماذا تقصد', 'نعم'],
-      zh: ['继续说', '多说一点', '为什么', '怎么做', '举个例子', '你的意思', '是的'],
-    };
-    const contextualFollowUp =
-      context !== undefined &&
-      (context.specialistId === 'discovery-male' || context.specialistId === 'discovery-female') &&
-      context.recentMessages.some((item) => item.role === 'ASSISTANT') &&
-      followUps[locale].some((term) => normalized.includes(term.toLocaleLowerCase()));
+    const activeDiscoverySpecialist =
+      selectedExpertId === 'discovery-male' || selectedExpertId === 'discovery-female'
+        ? selectedExpertId
+        : context?.activeDiscoverySpecialistId === 'discovery-male' || context?.activeDiscoverySpecialistId === 'discovery-female'
+          ? context.activeDiscoverySpecialistId
+          : context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female'
+            ? context.specialistId
+            : null;
+    const hasActiveDiscoveryContext =
+      (context?.specialistId === 'discovery-male' || context?.specialistId === 'discovery-female') &&
+      Boolean(context?.recentMessages.some((item) => item.role === 'ASSISTANT'));
 
     const ambiguous = discoveryMatch && generalMatch;
     const needsSpecialistChoice =
-      discoveryMatch && selectedExpertId === 'general';
+      discoveryMatch && selectedExpertId === 'general' && activeDiscoverySpecialist === null;
 
     let route: AssistantRoute;
     let expertId: AssistantExpertId;
@@ -156,9 +242,9 @@ export class AssistantRoutingService {
     } else if (generalMatch) {
       route = 'GENERAL';
       expertId = 'general';
-    } else if (discoveryMatch || contextualFollowUp) {
+    } else if (discoveryMatch || hasActiveDiscoveryContext) {
       route = 'DISCOVERY';
-      expertId = contextualFollowUp && context ? context.specialistId as AssistantExpertId : selectedExpertId;
+      expertId = activeDiscoverySpecialist ?? selectedExpertId;
     } else if (selectedExpertId !== 'general') {
       route = 'DISCOVERY';
       expertId = selectedExpertId;

@@ -80,6 +80,7 @@ const COPY = {
     file: 'پیوست',
     empty: 'گفت‌وگو را با نوشتن پیام آغاز کن.',
     remove: 'حذف',
+    externalAiConsent: 'با ارسال پیام فعلی و بخش محدودی از پیام‌های مرتبط اخیر همین گفت‌وگو به ارائه‌دهنده بیرونی هوش مصنوعی موافقم. این مسیر فقط برای متن‌های غیرحساسِ واجد شرایط است؛ اطلاعات هویتی، حساس، مربوط به افراد زیر ۱۸ سال یا پیوست‌ها را وارد نکن.',
   },
   en: {
     audio: 'Voice message',
@@ -115,6 +116,7 @@ const COPY = {
     file: 'Attachment',
     empty: 'Start the conversation by writing a message.',
     remove: 'Remove',
+    externalAiConsent: 'I consent to sending this message and a limited amount of relevant recent chat text to an external AI provider. This route is only for eligible non-sensitive text; do not include identifying, sensitive, under-18-related information, or attachments.',
   },
   ar: {
     audio: 'رسالة صوتية',
@@ -150,6 +152,7 @@ const COPY = {
     file: 'مرفق',
     empty: 'ابدأ المحادثة بكتابة رسالة.',
     remove: 'حذف',
+    externalAiConsent: 'أوافق على إرسال هذه الرسالة ومقدار محدود من النصوص الحديثة ذات الصلة من المحادثة إلى مزوّد ذكاء اصطناعي خارجي. هذا المسار مخصص للنصوص المؤهلة غير الحساسة فقط؛ يُرجى عدم تضمين معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً أو مرفقات.',
   },
   zh: {
     audio: '语音消息',
@@ -185,6 +188,7 @@ const COPY = {
     file: '附件',
     empty: '输入消息，开始对话。',
     remove: '删除',
+    externalAiConsent: '我同意将当前消息及少量相关的近期对话文本发送给外部 AI 服务商。此路径仅适用于符合条件的非敏感文本；请勿包含身份信息、敏感信息、未满 18 岁者的信息或附件。',
   },
 } as const;
 
@@ -283,6 +287,7 @@ export function FloatingAssistant() {
   const [availableExperts, setAvailableExperts] = useState<ExpertId[]>([]);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
+  const [externalAiConsent, setExternalAiConsent] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -334,6 +339,7 @@ export function FloatingAssistant() {
     setMessages([]);
     setConversationId(null);
     setDraft('');
+    setExternalAiConsent(false);
     setError('');
     setView('chat');
   }
@@ -343,6 +349,7 @@ export function FloatingAssistant() {
     setConversationId(null);
     setAvailableExperts([]);
     setDraft('');
+    setExternalAiConsent(false);
     setError('');
     setView('experts');
   }
@@ -395,6 +402,7 @@ export function FloatingAssistant() {
           ...(turnConversationId ? { conversationId: turnConversationId } : {}),
           attachmentIds: attachments.map((attachment) => attachment.id),
           attachmentTokens: Object.fromEntries(attachments.map((attachment) => [attachment.id, attachment.accessToken])),
+          externalAiConsent,
         }),
       });
 
@@ -676,6 +684,17 @@ export function FloatingAssistant() {
               </div>
 
               <form className="tk-ai-assistant__composer" onSubmit={submitText}>
+                {selectedExpertId === 'general' && (
+                  <label className="tk-ai-assistant__consent">
+                    <input
+                      type="checkbox"
+                      checked={externalAiConsent}
+                      onChange={(event) => setExternalAiConsent(event.target.checked)}
+                      disabled={sending || recording}
+                    />
+                    <span>{copy.externalAiConsent}</span>
+                  </label>
+                )}
                 <input
                   ref={fileInputRef}
                   type="file"

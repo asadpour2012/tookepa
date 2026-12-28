@@ -43,6 +43,6 @@ export class DiscoveryConversationEngine {
         aiEngine: turn.engine,
         generationMode: turn.generationMode,
       };
-    });
+    }, locale);
   }
 }

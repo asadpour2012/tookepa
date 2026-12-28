@@ -231,7 +231,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       title: 'شناخت شخصیت و علاقه',
       commands: [
         { label: 'شخصیت‌شناسی', description: 'شناخت ویژگی‌های شخصیتی', disabled: true },
-        { label: 'علایق شغلی RIASEC', description: 'شناخت علایق و محیط کاری مناسب', disabled: true },
+        { label: 'علایق شغلی RIASEC', description: 'شناخت علایق و محیط کاری مناسب', href: '/assessment' },
       ],
     },
     {
@@ -294,7 +294,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     {
       title: 'خانواده',
       commands: [
-        { label: 'فرزندان من', description: 'مدیریت پروفایل فرزندان', disabled: true },
+        { label: 'فرزندان من', description: 'مدیریت پروفایل فرزندان', href: '/children' },
         { label: 'دسترسی والدین', description: 'مدیریت دسترسی‌های خانوادگی', disabled: true },
       ],
     },

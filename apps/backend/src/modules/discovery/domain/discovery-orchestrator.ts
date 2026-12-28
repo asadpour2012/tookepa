@@ -16,7 +16,6 @@ import type {
 export type DiscoveryNextAction =
   | 'INTRODUCE'
   | 'ASK_INTENT'
-  | 'IDENTIFY_SUBJECT_AND_RESPONDENT'
   | 'ASK_CURRENT_SITUATION'
   | 'ASK_INTERESTS'
   | 'ASK_STRENGTHS'
@@ -158,6 +157,10 @@ export class DiscoveryOrchestrator {
   ): DiscoveryOrchestrationResult {
     const sessionId = command.input.sessionId;
     const fingerprint = JSON.stringify(command);
+    if (command.actorId !== command.input.respondentId) {
+      throw new Error('DISCOVERY_RESPONDENT_MISMATCH');
+    }
+
     const previous =
       this.repository.getReceipt<DiscoveryOrchestrationResult>(
         sessionId,
@@ -166,10 +169,6 @@ export class DiscoveryOrchestrator {
 
     if (previous) {
       return this.replay(previous, fingerprint);
-    }
-
-    if (command.actorId !== command.input.respondentId) {
-      throw new Error('DISCOVERY_RESPONDENT_MISMATCH');
     }
 
     const state = this.stateMachine.createInitialState(command.input);
@@ -196,6 +195,15 @@ export class DiscoveryOrchestrator {
     command: Extract<DiscoveryOrchestratorCommand, { type: 'EVENT' }>,
   ): DiscoveryOrchestrationResult {
     const fingerprint = JSON.stringify(command);
+    const aggregate = this.repository.get(command.sessionId);
+    if (!aggregate) {
+      throw new Error('DISCOVERY_SESSION_NOT_FOUND');
+    }
+
+    if (aggregate.state.respondentId !== command.actorId) {
+      throw new Error('DISCOVERY_ACTOR_NOT_AUTHORIZED');
+    }
+
     const previous =
       this.repository.getReceipt<DiscoveryOrchestrationResult>(
         command.sessionId,
@@ -204,15 +212,6 @@ export class DiscoveryOrchestrator {
 
     if (previous) {
       return this.replay(previous, fingerprint);
-    }
-
-    const aggregate = this.repository.get(command.sessionId);
-    if (!aggregate) {
-      throw new Error('DISCOVERY_SESSION_NOT_FOUND');
-    }
-
-    if (aggregate.state.respondentId !== command.actorId) {
-      throw new Error('DISCOVERY_ACTOR_NOT_AUTHORIZED');
     }
 
     const updated = this.applyEvent(aggregate, command);

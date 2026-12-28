@@ -1,0 +1,66 @@
+name: Conversation persistence integration
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.head.ref || github.ref_name }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: ["feature/**"]
+    paths:
+      - "apps/backend/src/modules/conversation/**"
+      - "apps/backend/src/modules/discovery/**"
+      - "apps/backend/src/modules/assistant/**"
+      - "apps/backend/src/modules/knowledge/**"
+      - "apps/backend/src/prisma/contract.prisma"
+      - "apps/backend/migrations/app/**"
+      - "apps/backend/scripts/prepare-conversation-integration-db.mjs"
+      - ".github/workflows/conversation-persistence-integration.yml"
+  pull_request:
+    branches: [dev]
+    paths:
+      - "apps/backend/src/modules/conversation/**"
+      - "apps/backend/src/modules/discovery/**"
+      - "apps/backend/src/modules/assistant/**"
+      - "apps/backend/src/modules/knowledge/**"
+      - "apps/backend/src/prisma/contract.prisma"
+      - "apps/backend/migrations/app/**"
+      - "apps/backend/scripts/prepare-conversation-integration-db.mjs"
+      - ".github/workflows/conversation-persistence-integration.yml"
+
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-latest
+    env:
+      TEST_DATABASE_URL: postgresql://tookepa:tookepa@127.0.0.1:5432/tookepa_integration_test
+      DATABASE_URL: postgresql://tookepa:tookepa@127.0.0.1:5432/tookepa_integration_test
+      CONVERSATION_POSTGRES_INTEGRATION: "true"
+      CONVERSATION_ENCRYPTION_KEYS: '{"v1":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}'
+      CONVERSATION_ENCRYPTION_ACTIVE_KEY_VERSION: v1
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: tookepa
+          POSTGRES_PASSWORD: tookepa
+          POSTGRES_DB: tookepa_integration_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tookepa -d tookepa_integration_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --check apps/backend/scripts/prepare-conversation-integration-db.mjs
+      - run: node apps/backend/scripts/prepare-conversation-integration-db.mjs
+      - run: npm test --workspace=apps/backend -- src/modules/conversation/prisma-conversation.integration.spec.ts
+      - run: npm run build --workspace=apps/backend
+      - run: node --check apps/backend/scripts/conversation-process-restart.integration.mjs
+      - run: node apps/backend/scripts/conversation-process-restart.integration.mjs

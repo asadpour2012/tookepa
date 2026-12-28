@@ -43,7 +43,7 @@ describe('DiscoveryConversationEngine', () => {
       event: { type: 'CONTINUE' },
     });
 
-    expect(withTransaction).toHaveBeenCalledWith('session-1', expect.any(Function));
+    expect(withTransaction).toHaveBeenCalledWith('session-1', expect.any(Function), 'fa');
     expect(execute).toHaveBeenCalledOnce();
     expect(generate).toHaveBeenCalledOnce();
     expect(result.state).toEqual(orchestration.state);

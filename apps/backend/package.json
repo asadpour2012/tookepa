@@ -22,8 +22,10 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "ai:smoke": "node scripts/ai-provider-smoke.mjs",
+    "ai:smoke:conversation": "node scripts/ai-conversation-smoke.mjs",
     "contract:emit": "prisma contract emit",
-    "test:identity-benchmark": "vitest run src/modules/users/identity-evaluation-benchmark.spec.ts"
+    "test:identity-benchmark": "vitest run src/modules/users/identity-evaluation-benchmark.spec.ts",
+    "ai:benchmark:conversation": "node scripts/ai-conversation-benchmark.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

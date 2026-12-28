@@ -10,7 +10,8 @@ import type {
 const QUESTION_BY_STAGE: Record<string, string | null> = {
   S0: null,
   S1: 'Q-INTENT-01',
-  S2: 'Q-SUBJECT-01',
+  // Legacy subject-selection sessions have no user-facing question.
+  S2: null,
   S3: 'Q-CONTEXT-01',
   S4: 'Q-INTEREST-01',
   S5: 'Q-STRENGTH-01',
@@ -42,7 +43,7 @@ export class DiscoveryDialogueManager {
       case 'S1':
         return 'ASK_INTENT';
       case 'S2':
-        return 'IDENTIFY_SUBJECT_AND_RESPONDENT';
+        return 'NONE';
       case 'S3':
         return 'ASK_CURRENT_SITUATION';
       case 'S4':

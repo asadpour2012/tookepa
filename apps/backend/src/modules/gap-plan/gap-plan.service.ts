@@ -1,12 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { ReportService } from '../report/report.service.js';
 
 @Injectable()
 export class GapPlanService {
-  async create(reportId: string) {
-    return { id: 'plan_1', reportId, weeks: [] };
+  constructor(private readonly reports: ReportService) {}
+
+  async create(reportId: string, userId: string) {
+    await this.reports.findOne(reportId, userId);
+    throw new ServiceUnavailableException('GAP_PLAN_PERSISTENCE_NOT_CONFIGURED');
   }
 
-  async findOne(id: string) {
-    return { id, weeks: [] };
+  async findOne(_id: string, _userId: string) {
+    throw new ServiceUnavailableException('GAP_PLAN_PERSISTENCE_NOT_CONFIGURED');
   }
 }

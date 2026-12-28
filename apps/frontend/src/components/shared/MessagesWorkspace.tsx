@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -9,8 +10,9 @@ import {
   type FormEvent,
 } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { apiFetch, ApiError } from '@/lib/api';
-import { getUser, saveUser, type AuthUser } from '@/lib/auth';
+import { apiFetch, apiFetchBlob, ApiError } from '@/lib/api';
+import { getToken, getUser, saveUser, type AuthUser } from '@/lib/auth';
+import { UserMemoryPanel, memoryButtonLabel } from './UserMemoryPanel';
 
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
@@ -24,6 +26,10 @@ interface Attachment {
   size: number;
   kind: 'image' | 'audio' | 'file';
   url: string;
+}
+
+interface UploadedAttachment extends Attachment {
+  accessToken: string;
 }
 
 interface Message {
@@ -65,7 +71,22 @@ interface IdentityAnswerResponse {
   missingFields: IdentityField[];
 }
 
+interface ConsentAuditStatus {
+  auditEnabled: boolean;
+  perTurnConsentRequired: true;
+  lastEvent: {
+    decision: 'GRANTED' | 'REVOKED';
+    locale: string;
+    policyVersion: string;
+    source: string;
+    createdAt: string;
+  } | null;
+}
+
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
+const USER_MEMORY_UI_ENABLED = process.env.NEXT_PUBLIC_USER_MEMORY_ENABLED === 'true';
+const ASSISTANT_TTS_UI_ENABLED = process.env.NEXT_PUBLIC_ASSISTANT_TTS_ENABLED === 'true';
 
 const COPY = {
   fa: {
@@ -98,6 +119,9 @@ const COPY = {
     seconds: 'ثانیه',
     brandMark: 'T',
     typing: 'در حال نوشتن...',
+    listen: 'شنیدن پاسخ',
+    stopSpeech: 'توقف پخش',
+    speechUnavailable: 'پخش صوتی پاسخ در دسترس نیست.',
     you: 'شما',
     archive: 'انتقال به بایگانی',
     restore: 'بازگرداندن از بایگانی',
@@ -111,6 +135,14 @@ const COPY = {
     temporary: 'گفتگوها در همین مرورگر ذخیره می‌شوند.',
     collapse: 'جمع کردن پنل گفتگو',
     expand: 'باز کردن پنل گفتگو',
+    externalAiConsent: 'با ارسال پیام فعلی و بخش محدودی از پیام‌های مرتبط اخیر همین گفت‌وگو به ارائه‌دهنده بیرونی هوش مصنوعی موافقم. این مسیر فقط برای متن‌های غیرحساسِ واجد شرایط است؛ اطلاعات هویتی، حساس، مربوط به افراد زیر ۱۸ سال یا پیوست‌ها را وارد نکن.',
+    consentAuditLoading: 'در حال بررسی وضعیت ثبت رضایت...',
+    consentAuditDisabled: 'ثبت پایدار رضایت در این محیط غیرفعال است؛ پردازش بیرونی مجاز نیست.',
+    consentAuditNoEvents: 'هنوز رویدادی ثبت نشده است. برای هر پیام، رضایت جداگانه لازم است.',
+    consentAuditGranted: 'آخرین موافقت فقط برای همان پیام بوده و برای پیام‌های بعدی معتبر نیست.',
+    consentAuditRevoked: 'لغو آخرین موافقت ثبت شده است. هر پیام جدید همچنان به رضایت جداگانه نیاز دارد.',
+    consentAuditError: 'وضعیت ثبت رضایت در دسترس نیست؛ پردازش بیرونی غیرفعال می‌ماند.',
+    revokeConsent: 'ثبت لغو موافقت قبلی',
   },
   en: {
 
@@ -142,6 +174,9 @@ const COPY = {
     seconds: 'sec',
     brandMark: 'T',
     typing: 'Typing...',
+    listen: 'Listen to answer',
+    stopSpeech: 'Stop playback',
+    speechUnavailable: 'Audio playback is unavailable.',
     you: 'You',
     archive: 'Archive conversation',
     restore: 'Restore conversation',
@@ -155,6 +190,14 @@ const COPY = {
     temporary: 'Conversations are saved in this browser.',
     collapse: 'Collapse chat panel',
     expand: 'Expand chat panel',
+    externalAiConsent: 'I consent to sending this message and a limited amount of relevant recent chat text to an external AI provider. This route is only for eligible non-sensitive text; do not include identifying, sensitive, under-18-related information, or attachments.',
+    consentAuditLoading: 'Checking consent audit status...',
+    consentAuditDisabled: 'Durable consent auditing is disabled here; external processing is unavailable.',
+    consentAuditNoEvents: 'No consent event is recorded yet. Consent is required separately for every message.',
+    consentAuditGranted: 'The latest grant applied only to that message; it does not carry over to future messages.',
+    consentAuditRevoked: 'The latest grant was revoked. Every new message still requires separate consent.',
+    consentAuditError: 'Consent audit status is unavailable; external processing remains disabled.',
+    revokeConsent: 'Record revocation of the previous grant',
   },
   ar: {
 
@@ -186,6 +229,9 @@ const COPY = {
     seconds: 'ثانية',
     brandMark: 'T',
     typing: 'يكتب الآن...',
+    listen: 'استمع إلى الإجابة',
+    stopSpeech: 'إيقاف التشغيل',
+    speechUnavailable: 'التشغيل الصوتي غير متاح.',
     you: 'أنت',
     archive: 'نقل إلى الأرشيف',
     restore: 'استعادة من الأرشيف',
@@ -199,6 +245,14 @@ const COPY = {
     temporary: 'يتم حفظ المحادثات في هذا المتصفح.',
     collapse: 'طي لوحة المحادثات',
     expand: 'فتح لوحة المحادثات',
+    externalAiConsent: 'أوافق على إرسال هذه الرسالة ومقدار محدود من النصوص الحديثة ذات الصلة من المحادثة إلى مزوّد ذكاء اصطناعي خارجي. هذا المسار مخصص للنصوص المؤهلة غير الحساسة فقط؛ يُرجى عدم تضمين معلومات تعريفية أو حساسة أو متعلقة بمن هم دون 18 عاماً أو مرفقات.',
+    consentAuditLoading: 'جارٍ التحقق من حالة سجل الموافقة...',
+    consentAuditDisabled: 'تسجيل الموافقة الدائم غير مفعّل هنا؛ المعالجة الخارجية غير متاحة.',
+    consentAuditNoEvents: 'لم يُسجّل أي حدث موافقة بعد. الموافقة مطلوبة بشكل مستقل لكل رسالة.',
+    consentAuditGranted: 'تنطبق أحدث موافقة على تلك الرسالة فقط ولا تنتقل إلى الرسائل التالية.',
+    consentAuditRevoked: 'تم تسجيل إلغاء أحدث موافقة. تظل كل رسالة جديدة بحاجة إلى موافقة منفصلة.',
+    consentAuditError: 'حالة سجل الموافقة غير متاحة؛ ستظل المعالجة الخارجية معطّلة.',
+    revokeConsent: 'تسجيل إلغاء الموافقة السابقة',
   },
   zh: {
 
@@ -230,6 +284,9 @@ const COPY = {
     seconds: '秒',
     brandMark: 'T',
     typing: '正在输入...',
+    listen: '收听回答',
+    stopSpeech: '停止播放',
+    speechUnavailable: '语音播放暂不可用。',
     you: '你',
     archive: '归档对话',
     restore: '恢复对话',
@@ -243,6 +300,14 @@ const COPY = {
     temporary: '对话记录保存在当前浏览器中。',
     collapse: '收起聊天面板',
     expand: '展开聊天面板',
+    externalAiConsent: '我同意将当前消息及少量相关的近期对话文本发送给外部 AI 服务商。此路径仅适用于符合条件的非敏感文本；请勿包含身份信息、敏感信息、未满 18 岁者的信息或附件。',
+    consentAuditLoading: '正在检查同意审计状态...',
+    consentAuditDisabled: '当前环境未启用持久化同意审计；外部处理不可用。',
+    consentAuditNoEvents: '尚无同意记录。每条消息都需要单独授权。',
+    consentAuditGranted: '最近一次授权仅适用于当条消息，不会延续到后续消息。',
+    consentAuditRevoked: '最近一次授权已记录撤销。每条新消息仍需单独授权。',
+    consentAuditError: '无法获取同意审计状态；外部处理将保持禁用。',
+    revokeConsent: '记录撤销此前的授权',
   },
 } as const;
 
@@ -342,19 +407,43 @@ export function MessagesWorkspace() {
   const [storageKey, setStorageKey] = useState<string | null>(null);
   const [historyReady, setHistoryReady] = useState(false);
   const [draft, setDraft] = useState('');
+  const [externalAiConsent, setExternalAiConsent] = useState(false);
+  const [consentAuditStatus, setConsentAuditStatus] = useState<ConsentAuditStatus | null>(null);
+  const [consentAuditBusy, setConsentAuditBusy] = useState(false);
+  const [consentAuditError, setConsentAuditError] = useState('');
+  const [showMemory, setShowMemory] = useState(false);
   const [sending, setSending] = useState(false);
   const [recording, setRecording] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [error, setError] = useState('');
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [identityField, setIdentityField] = useState<IdentityField | null>(null);
   const [identityChecking, setIdentityChecking] = useState(false);
   const [identityReady, setIdentityReady] = useState(false);
   const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const speechAudioRef = useRef<HTMLAudioElement | null>(null);
+  const speechUrlRef = useRef<string | null>(null);
+  const speechRequestRef = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+
+  const refreshConsentAuditStatus = useCallback(async () => {
+    try {
+      const status = await apiFetch<ConsentAuditStatus>('/assistant/consent/status');
+      setConsentAuditStatus(status);
+      setConsentAuditError('');
+    } catch {
+      setConsentAuditStatus(null);
+      setConsentAuditError(copy.consentAuditError);
+    }
+  }, [copy.consentAuditError]);
+
+  useEffect(() => {
+    void refreshConsentAuditStatus();
+  }, [refreshConsentAuditStatus]);
 
   const activeThread = threads.find((thread) => thread.id === activeId) ?? null;
   const activeExpert = EXPERTS.find((expert) => expert.id === activeThread?.expertId) ?? EXPERTS[0];
@@ -381,6 +470,14 @@ export function MessagesWorkspace() {
 
     return Array.from(uniqueContacts.values()).slice(0, 3);
   }, [threads, showArchived, search, copy]);
+
+  useEffect(() => () => {
+    speechRequestRef.current += 1;
+    speechAudioRef.current?.pause();
+    speechAudioRef.current = null;
+    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+    speechUrlRef.current = null;
+  }, []);
 
   useEffect(() => {
     const user = getUser();
@@ -535,6 +632,7 @@ export function MessagesWorkspace() {
       setShowArchived(false);
       setShowExperts(false);
       setDraft('');
+      setExternalAiConsent(false);
       setError('');
       return;
     }
@@ -553,6 +651,7 @@ export function MessagesWorkspace() {
     setShowArchived(false);
     setShowExperts(false);
     setDraft('');
+    setExternalAiConsent(false);
     setError('');
   }
 
@@ -578,15 +677,105 @@ export function MessagesWorkspace() {
     setError('');
   }
 
-  async function uploadFile(file: File): Promise<Attachment> {
+  async function uploadFile(file: File, conversationId: string): Promise<UploadedAttachment> {
     const data = new FormData();
     data.append('file', file);
-    const response = await fetch(`${API_URL}/assistant/attachments`, {
+    data.append('conversationId', conversationId);
+    return apiFetch<UploadedAttachment>('/assistant/attachments', {
       method: 'POST',
       body: data,
     });
-    if (!response.ok) throw new Error('ASSISTANT_UPLOAD_FAILED');
-    return (await response.json()) as Attachment;
+  }
+
+  async function openAttachment(attachment: Attachment, conversationId: string) {
+    const popup = window.open('about:blank', '_blank');
+    if (!popup) {
+      setError(copy.fileError);
+      return;
+    }
+    try {
+      const headers: Record<string, string> = {
+        'X-Assistant-Conversation-Id': conversationId,
+      };
+      const authToken = getToken();
+      if (authToken) headers.Authorization = `Bearer ${authToken}`;
+      const response = await fetch(`${API_URL}${attachment.url}`, { headers });
+      if (response.status === 401) {
+        window.dispatchEvent(new Event('tookepa-auth-required'));
+      }
+      if (!response.ok) throw new Error('ASSISTANT_ATTACHMENT_DOWNLOAD_FAILED');
+      const objectUrl = URL.createObjectURL(await response.blob());
+      popup.location.href = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch {
+      popup.close();
+      setError(copy.fileError);
+    }
+  }
+
+  function handleAttachmentOpen(attachment: Attachment) {
+    const conversationId = activeThread?.conversationId;
+    if (!conversationId) {
+      setError(copy.fileError);
+      return;
+    }
+    void openAttachment(attachment, conversationId);
+  }
+
+  async function playAssistantSpeech(message: Message) {
+    if (!ASSISTANT_TTS_UI_ENABLED || message.role !== 'assistant' || !message.content.trim()) return;
+    if (speakingMessageId === message.id && speechAudioRef.current) {
+      speechAudioRef.current.pause();
+      speechAudioRef.current = null;
+      if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+      speechUrlRef.current = null;
+      speechRequestRef.current += 1;
+      setSpeakingMessageId(null);
+      return;
+    }
+
+    speechAudioRef.current?.pause();
+    if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+    speechAudioRef.current = null;
+    speechUrlRef.current = null;
+    const requestId = ++speechRequestRef.current;
+    setSpeakingMessageId(message.id);
+    setError('');
+
+    try {
+      const blob = await apiFetchBlob('/assistant/speech', {
+        method: 'POST',
+        body: JSON.stringify({ text: message.content, locale }),
+      });
+      if (requestId !== speechRequestRef.current) return;
+      const objectUrl = URL.createObjectURL(blob);
+      speechUrlRef.current = objectUrl;
+      const audio = new Audio(objectUrl);
+      speechAudioRef.current = audio;
+      audio.onended = () => {
+        if (speechUrlRef.current === objectUrl) URL.revokeObjectURL(objectUrl);
+        if (speechUrlRef.current === objectUrl) speechUrlRef.current = null;
+        if (speechAudioRef.current === audio) speechAudioRef.current = null;
+        setSpeakingMessageId(null);
+      };
+      audio.onerror = () => {
+        if (speechUrlRef.current === objectUrl) URL.revokeObjectURL(objectUrl);
+        if (speechUrlRef.current === objectUrl) speechUrlRef.current = null;
+        if (speechAudioRef.current === audio) speechAudioRef.current = null;
+        setSpeakingMessageId(null);
+        setError(copy.speechUnavailable);
+      };
+      await audio.play();
+    } catch {
+      if (requestId === speechRequestRef.current) {
+        speechAudioRef.current?.pause();
+        speechAudioRef.current = null;
+        if (speechUrlRef.current) URL.revokeObjectURL(speechUrlRef.current);
+        speechUrlRef.current = null;
+        setSpeakingMessageId(null);
+        setError(copy.speechUnavailable);
+      }
+    }
   }
 
   function appendAssistantMessage(
@@ -608,6 +797,29 @@ export function MessagesWorkspace() {
       ],
       updatedAt: Date.now(),
     }));
+  }
+
+  async function revokeConsent() {
+    if (
+      !consentAuditStatus?.auditEnabled ||
+      consentAuditStatus.lastEvent?.decision !== 'GRANTED' ||
+      consentAuditBusy
+    ) return;
+
+    setConsentAuditBusy(true);
+    setConsentAuditError('');
+    try {
+      await apiFetch('/assistant/consent/revoke', {
+        method: 'POST',
+        body: JSON.stringify({ locale }),
+      });
+      setExternalAiConsent(false);
+      await refreshConsentAuditStatus();
+    } catch {
+      setConsentAuditError(copy.consentAuditError);
+    } finally {
+      setConsentAuditBusy(false);
+    }
   }
 
   async function sendMessage(text: string, files: File[] = []) {
@@ -695,8 +907,20 @@ export function MessagesWorkspace() {
 
     let displayedMessageId: string | null = null;
     try {
-      const attachments: Attachment[] = [];
-      for (const file of files) attachments.push(await uploadFile(file));
+      const conversationId = thread.conversationId ?? makeId();
+      if (!thread.conversationId) {
+        updateThread(thread.id, (current) => ({ ...current, conversationId }));
+      }
+      const uploadedAttachments: UploadedAttachment[] = [];
+      for (const file of files) uploadedAttachments.push(await uploadFile(file, conversationId));
+      const attachments: Attachment[] = uploadedAttachments.map((uploaded) => ({
+        id: uploaded.id,
+        name: uploaded.name,
+        mimeType: uploaded.mimeType,
+        size: uploaded.size,
+        kind: uploaded.kind,
+        url: uploaded.url,
+      }));
 
       const userMessage: Message = {
         id: makeId(),
@@ -722,10 +946,12 @@ export function MessagesWorkspace() {
           message,
           locale,
           expertId: thread.selectedExpertId,
-          ...(thread.conversationId ? { conversationId: thread.conversationId } : {}),
+          conversationId,
           attachmentIds: attachments.map((attachment) => attachment.id),
+          externalAiConsent,
         }),
       });
+      void refreshConsentAuditStatus();
 
       const assistantMessage: Message = {
         id: makeId(),
@@ -843,6 +1069,7 @@ export function MessagesWorkspace() {
   const mobileChatOpen = Boolean(activeThread);
 
   return (
+    <>
     <section className={`tk-inbox${isCompact ? ' tk-inbox--compact' : ''}`} dir={direction}>
       <button
         type="button"
@@ -946,6 +1173,15 @@ export function MessagesWorkspace() {
               <button type="button" className="tk-inbox__archive" onClick={() => toggleArchive(activeThread)}>
                 {activeThread.archived ? copy.restore : copy.archive}
               </button>
+              {USER_MEMORY_UI_ENABLED && (
+                <button
+                  type="button"
+                  className="tk-inbox__memory"
+                  onClick={() => setShowMemory(true)}
+                >
+                  {memoryButtonLabel(locale)}
+                </button>
+              )}
             </header>
 
             <div className="tk-inbox__messages" ref={scrollRef} aria-live="polite">
@@ -953,10 +1189,25 @@ export function MessagesWorkspace() {
               {activeThread.messages.map((message) => (
                 <article key={message.id} className={`tk-inbox__bubble tk-inbox__bubble--${message.role}`}>
                   {message.content && <p>{message.content}</p>}
+                  {message.role === 'assistant' && message.content && ASSISTANT_TTS_UI_ENABLED && (
+                    <button
+                      type="button"
+                      className="tk-inbox__attachment"
+                      aria-label={speakingMessageId === message.id ? copy.stopSpeech : copy.listen}
+                      onClick={() => void playAssistantSpeech(message)}
+                    >
+                      {speakingMessageId === message.id ? copy.stopSpeech : copy.listen}
+                    </button>
+                  )}
                   {message.attachments?.map((attachment) => (
-                    <a key={attachment.id} href={`${API_URL}${attachment.url}`} target="_blank" rel="noreferrer" className="tk-inbox__attachment">
+                    <button
+                      key={attachment.id}
+                      type="button"
+                      onClick={() => handleAttachmentOpen(attachment)}
+                      className="tk-inbox__attachment"
+                    >
                       {attachment.name}
-                    </a>
+                    </button>
                   ))}
                   {message.availableExperts && message.availableExperts.length > 0 && (
                     <div className="tk-inbox__expert-picker">
@@ -984,6 +1235,40 @@ export function MessagesWorkspace() {
             </div>
 
             <form className="tk-inbox__composer" onSubmit={submit}>
+              {(activeThread.selectedExpertId ?? activeThread.expertId) === 'general' && (
+                <>
+                  <label className="tk-inbox__consent">
+                    <input
+                      type="checkbox"
+                      checked={externalAiConsent}
+                      onChange={(event) => setExternalAiConsent(event.target.checked)}
+                      disabled={sending || recording || identityChecking || Boolean(identityField) || consentAuditStatus?.auditEnabled !== true}
+                    />
+                    <span>{copy.externalAiConsent}</span>
+                  </label>
+                  <div className="tk-inbox__consent-audit" aria-live="polite">
+                    {!consentAuditStatus ? (
+                      <small>{consentAuditError || copy.consentAuditLoading}</small>
+                    ) : !consentAuditStatus.auditEnabled ? (
+                      <small>{copy.consentAuditDisabled}</small>
+                    ) : consentAuditStatus.lastEvent?.decision === 'GRANTED' ? (
+                      <>
+                        <small>{copy.consentAuditGranted}</small>
+                        <button type="button" onClick={() => void revokeConsent()} disabled={consentAuditBusy || sending}>
+                          {copy.revokeConsent}
+                        </button>
+                      </>
+                    ) : consentAuditStatus.lastEvent?.decision === 'REVOKED' ? (
+                      <small>{copy.consentAuditRevoked}</small>
+                    ) : (
+                      <small>{copy.consentAuditNoEvents}</small>
+                    )}
+                    {consentAuditError && consentAuditStatus?.auditEnabled && (
+                      <small role="alert">{consentAuditError}</small>
+                    )}
+                  </div>
+                </>
+              )}
               <input ref={fileRef} type="file" hidden multiple accept=".pdf,.txt,.csv,.docx,.xlsx,.jpg,.jpeg,.png,.webp,audio/*" onChange={selectFiles} />
               <button type="button" aria-label={copy.attach} title={copy.attach} disabled={sending || recording || identityChecking || !identityReady || Boolean(identityField)} onClick={() => fileRef.current?.click()}>＋</button>
               <textarea value={draft} onChange={(event) => setDraft(event.target.value)} placeholder={identityField === 'firstName' ? copy.identityFirstNameInput : identityField === 'lastName' ? copy.identityLastNameInput : copy.placeholder} aria-label={copy.placeholder} rows={1} maxLength={5000} disabled={sending || recording || identityChecking || !identityReady} onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); event.currentTarget.form?.requestSubmit(); } }} />
@@ -1009,5 +1294,13 @@ export function MessagesWorkspace() {
         )}
       </main>
     </section>
+    {showMemory && (
+      <UserMemoryPanel
+        locale={locale}
+        direction={direction}
+        onClose={() => setShowMemory(false)}
+      />
+    )}
+  </>
   );
 }

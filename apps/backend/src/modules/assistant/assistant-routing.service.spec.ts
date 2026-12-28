@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AssistantRoutingService } from './assistant-routing.service.js';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 
 describe('AssistantRoutingService', () => {
-  const service = new AssistantRoutingService();
+  const disabledLocalModel = { isEnabled: () => false, generate: async () => null };
+  const service = new AssistantRoutingService(disabledLocalModel as any, new AssistantDialogueManager(disabledLocalModel as any));
 
   it('routes a selected discovery expert to discovery', () => {
     const result = service.route(
@@ -84,6 +86,49 @@ describe('AssistantRoutingService', () => {
     });
   });
 
+  it('routes an explicit general side question away from an active Discovery conversation', () => {
+    const result = service.route(
+      'قیمت خدمات توکپا چقدر است؟',
+      'fa',
+      'conversation-active-discovery-side-question',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'می‌خواهم علایقم را بررسی کنم' },
+          { role: 'ASSISTANT', content: 'چه فعالیت‌هایی برایت جذاب هستند؟' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('GENERAL');
+    expect(result.expertId).toBe('general');
+  });
+
+  it('uses the suspended Discovery specialist for an explicit return when local semantic routing is unavailable', () => {
+    const result = service.route(
+      'I want to return to exploring my interests.',
+      'en',
+      'conversation-deterministic-return',
+      'general',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+          { role: 'USER', content: 'What is photosynthesis?' },
+          { role: 'ASSISTANT', content: 'Photosynthesis is the process...' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('DISCOVERY');
+    expect(result.expertId).toBe('discovery-female');
+  });
+
   it('does not infer a contextual follow-up without a prior assistant message', () => {
     const result = service.route(
       'بیشتر بگو',
@@ -101,6 +146,54 @@ describe('AssistantRoutingService', () => {
 
     expect(result.route).toBe('GENERAL');
     expect(result.expertId).toBe('general');
+  });
+
+  it.each([
+    ['fa', 'در مورد خودم هست'],
+    ['en', 'This is about me'],
+    ['ar', 'هذه المحادثة عن نفسي'],
+    ['zh', '这次是关于我自己的'],
+  ] as const)(
+    'keeps the active Discovery route for a natural reply in %s without asking who the subject is',
+    (locale, message) => {
+      const result = service.route(
+        message,
+        locale,
+        `conversation-subject-reply-${locale}`,
+        'general',
+        [],
+        {
+          specialistId: 'discovery-male',
+          recentMessages: [
+            { role: 'USER', content: 'previous discovery answer' },
+            { role: 'ASSISTANT', content: 'Tell me what you would like to explore.' },
+          ],
+        },
+      );
+
+      expect(result.route).toBe('DISCOVERY');
+      expect(result.expertId).toBe('discovery-male');
+    },
+  );
+
+  it('continues the active Discovery route for short or ambiguous replies without a subject gate', () => {
+    const result = service.route(
+      'بله',
+      'fa',
+      'conversation-short-reply',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to understand my interests.' },
+          { role: 'ASSISTANT', content: 'What would you like to explore first?' },
+        ],
+      },
+    );
+
+    expect(result.route).toBe('DISCOVERY');
+    expect(result.expertId).toBe('discovery-female');
   });
 
   it('keeps messaging participants separate from Discovery state', () => {
@@ -171,6 +264,159 @@ describe('AssistantRoutingService', () => {
     );
 
     expect(followUp.assistantMessage).not.toContain('سلام آشکان،');
+  });
+
+  it('uses the local dialogue model to switch a Discovery conversation to General for a side question', async () => {
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({ text: '{"route":"GENERAL","confidence":0.99}', model: 'local-test' }),
+    };
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
+      'What is photosynthesis?',
+      'en',
+      'conversation-side-question',
+      'discovery-female',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What do you enjoy doing?' },
+        ],
+      },
+    );
+
+    expect(routed.route).toBe('GENERAL');
+    expect(routed.expertId).toBe('general');
+  });
+
+  it('returns to the active Discovery specialist after a local semantic route decision', async () => {
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({ text: '{"route":"DISCOVERY","confidence":0.99}', model: 'local-test' }),
+    };
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
+      'I have an answer to the previous question.',
+      'en',
+      'conversation-return-discovery',
+      'general',
+      [],
+      {
+        specialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'What is photosynthesis?' },
+          { role: 'ASSISTANT', content: 'Photosynthesis is...' },
+        ],
+      },
+    );
+
+    expect(routed.route).toBe('DISCOVERY');
+    expect(routed.expertId).toBe('discovery-female');
+  });
+
+  it('returns to the suspended Discovery specialist after a General side turn', async () => {
+    const routes = ['GENERAL', 'DISCOVERY'];
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({
+        text: JSON.stringify({ route: routes.shift() }),
+        model: 'local-test',
+      }),
+    };
+    const routed = new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any));
+    const sideQuestion = await routed.routeWithLocalModel(
+      'What is photosynthesis?',
+      'en',
+      'conversation-interruption-return',
+      'general',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+        ],
+      },
+    );
+    expect(sideQuestion.route).toBe('GENERAL');
+
+    const resumed = await routed.routeWithLocalModel(
+      'Let us return to exploring my interests.',
+      'en',
+      'conversation-interruption-return',
+      'general',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+          { role: 'USER', content: 'What is photosynthesis?' },
+          { role: 'ASSISTANT', content: 'Photosynthesis is the process...' },
+        ],
+      },
+    );
+    expect(resumed.route).toBe('DISCOVERY');
+    expect(resumed.expertId).toBe('discovery-female');
+  });
+
+  it('honors an explicitly selected Discovery specialist over the suspended specialist', async () => {
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({ text: '{"route":"DISCOVERY","confidence":0.99}', model: 'local-test' }),
+    };
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
+      'I want to explore my strengths.',
+      'en',
+      'conversation-explicit-specialist-switch',
+      'discovery-male',
+      [],
+      {
+        specialistId: 'general',
+        activeDiscoverySpecialistId: 'discovery-female',
+        recentMessages: [
+          { role: 'USER', content: 'I want to explore my interests.' },
+          { role: 'ASSISTANT', content: 'What activities do you enjoy?' },
+        ],
+      },
+    );
+
+    expect(routed.route).toBe('DISCOVERY');
+    expect(routed.expertId).toBe('discovery-male');
+  });
+
+  it('requires a specialist choice when the local model routes to Discovery without an active specialist', async () => {
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({ text: '{"route":"DISCOVERY","confidence":0.99}', model: 'local-test' }),
+    };
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
+      'I want to understand my own strengths.',
+      'en',
+      'conversation-discovery-choice',
+      'general',
+    );
+
+    expect(routed.route).toBe('CLARIFY');
+    expect(routed.availableExperts).toEqual(['discovery-male', 'discovery-female']);
+  });
+
+  it('falls back to deterministic routing when local model output is invalid', async () => {
+    const localModel = {
+      isEnabled: () => true,
+      generate: async () => ({ text: 'not-json', model: 'local-test' }),
+    };
+    const routed = await new AssistantRoutingService(localModel as any, new AssistantDialogueManager(localModel as any)).routeWithLocalModel(
+      'قیمت خدمات توکپا چقدر است؟',
+      'fa',
+      'conversation-invalid-route',
+      'discovery-male',
+    );
+
+    expect(routed.route).toBe('GENERAL');
+    expect(routed.expertId).toBe('general');
   });
 
   it('rejects an empty message without attachments', () => {

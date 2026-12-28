@@ -289,11 +289,11 @@ export class DiscoveryController {
 
   @Get(':sessionId')
   @HttpCode(200)
-  getSession(
+  async getSession(
     @Req() request: AuthenticatedRequest,
     @Param('sessionId') sessionId: string,
   ) {
-    const aggregate = this.sessions.get(sessionId);
+    const aggregate = await this.sessions.load(sessionId);
     if (!aggregate) {
       throw new NotFoundException('DISCOVERY_SESSION_NOT_FOUND');
     }

@@ -32,13 +32,19 @@ export class OpenAiCompatibleProvider implements AiProviderAdapter {
     this.logger = new Logger(`AiProvider:${id}`);
     this.model = config.model;
     this.configured = Boolean(config.apiKey);
+    const approvedTasks = [
+      ...(config.textCapabilityApproved ? ['report.generate' as const] : []),
+      ...(config.assistantCapabilityApproved ? ['assistant.respond' as const] : []),
+      ...(config.discoveryCapabilityApproved ? ['discovery.respond' as const] : []),
+    ];
     this.capabilities = {
       capabilities: ['text.generate', 'text.chat'],
-      locales: ['fa'],
-      // Current quality approval is intentionally limited to the Report task.
-      // Assistant/Discovery remain blocked until their own privacy and quality gates pass.
-      approved: config.textCapabilityApproved,
-      approvedTasks: ['report.generate'],
+      locales: [
+        ...(config.textCapabilityApproved ? ['fa'] : []),
+        ...(config.conversationLocales ?? []),
+      ],
+      approved: approvedTasks.length > 0,
+      approvedTasks,
     };
   }
 

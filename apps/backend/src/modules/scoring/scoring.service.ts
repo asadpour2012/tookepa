@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { RIASEC_ITEMS, type RiasecDimension } from '../assessment/riasec-items.js';
 
+export const RIASEC_SCORING_ALGORITHM_VERSION = 'riasec-v1.0.0';
+
 export interface RiasecScores {
   R: number;
   I: number;
@@ -52,7 +54,7 @@ export class ScoringService {
     return {
       scores,
       topDimension,
-      algorithmVersion: 'riasec-v1.0.0',
+      algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
     };
   }
 }

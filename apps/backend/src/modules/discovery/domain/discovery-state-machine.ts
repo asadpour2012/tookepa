@@ -40,7 +40,8 @@ export class DiscoveryStateMachine {
       stage: 'S0',
       status: 'ACTIVE',
       respondentId: input.respondentId,
-      subjectId: input.subjectId ?? null,
+      // Discovery is self-directed by default; third-party subjects must be explicit.
+      subjectId: input.subjectId ?? input.respondentId,
       thirdPartyAuthorization: null,
       summaryReview: 'PENDING',
     };

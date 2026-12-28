@@ -1,0 +1,87 @@
+name: Plan conversation persistence migration
+
+on:
+  push:
+    branches:
+      - feature/conversational-intelligence-core
+    paths:
+      - apps/backend/src/prisma/contract.prisma
+      - apps/backend/migrations/**
+      - .github/workflows/plan-conversation-persistence.yml
+
+concurrency:
+  group: prisma-contract-plan-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    env:
+      # Prisma config requires a syntactically valid URL. The planning commands
+      # are contract-only and must never connect to this placeholder endpoint.
+      # The branch's db ref is intentionally unchanged until a separate apply approval.
+      DATABASE_URL: postgresql://planner:planner@127.0.0.1:5432/planning_only
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/conversational-intelligence-core
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Emit Prisma contract
+        working-directory: apps/backend
+        run: npx prisma contract emit
+      - name: Plan additive migration only when the current contract has no migration
+        working-directory: apps/backend
+        run: |
+          CONTRACT_HASH=$(grep -m1 -oE "StorageHashBase<'[0-9a-f]{64}'>" src/prisma/contract.d.ts | sed -E "s/.*'([0-9a-f]{64})'.*/\\1/")
+          if node - "$CONTRACT_HASH" <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const hash = process.argv[2];
+          const dir = 'migrations/app';
+          const found = fs.readdirSync(dir).some((name) => {
+            const file = path.join(dir, name, 'migration.json');
+            if (!fs.existsSync(file)) return false;
+            return JSON.parse(fs.readFileSync(file, 'utf8')).to === hash;
+          });
+          process.exit(found ? 0 : 1);
+          NODE
+          then
+            echo "A planned migration already targets contract $CONTRACT_HASH."
+          else
+            npx prisma migration plan --name add_conversation_memory_persistence
+          fi
+      - name: Verify migration graph integrity
+        working-directory: apps/backend
+        run: npx prisma migration check
+      - name: Commit generated contract and migration artifacts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps/backend/src/prisma/contract.json apps/backend/src/prisma/contract.d.ts apps/backend/migrations
+          if git diff --cached --quiet; then
+            echo "No generated Prisma artifacts changed."
+          else
+            git commit -m "chore(prisma): plan conversation persistence migration"
+            # GitHub API edits may land while Prisma generates the migration.
+            # Rebase the generated artifacts onto the latest feature head before
+            # pushing, rather than losing the migration to a non-fast-forward.
+            for attempt in 1 2 3; do
+              git fetch origin feature/conversational-intelligence-core
+              git rebase origin/feature/conversational-intelligence-core
+              if git push origin HEAD:feature/conversational-intelligence-core; then
+                exit 0
+              fi
+              sleep $((attempt * 2))
+            done
+            exit 1
+          fi

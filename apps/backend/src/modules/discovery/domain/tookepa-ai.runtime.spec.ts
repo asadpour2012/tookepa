@@ -49,7 +49,6 @@ describe('TookepaAiRuntime', () => {
 
     for (const action of [
       'ASK_INTENT',
-      'IDENTIFY_SUBJECT_AND_RESPONDENT',
       'ASK_CURRENT_SITUATION',
       'ASK_INTERESTS',
       'ASK_STRENGTHS',

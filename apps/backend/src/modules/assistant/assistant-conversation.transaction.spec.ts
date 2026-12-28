@@ -13,6 +13,7 @@ import { DiscoverySessionRepository } from '../discovery/domain/discovery-sessio
 import { DiscoveryStateMachine } from '../discovery/domain/discovery-state-machine.js';
 import { TookepaAiRuntime } from '../discovery/domain/tookepa-ai.runtime.js';
 import { AssistantDiscoveryBridge } from './assistant-discovery.bridge.js';
+import { AssistantDialogueManager } from './assistant-dialogue-manager.js';
 import type { AssistantTurn } from './assistant-routing.service.js';
 
 class FailOnceConversationStore extends InMemoryConversationStore {
@@ -22,12 +23,13 @@ class FailOnceConversationStore extends InMemoryConversationStore {
     aggregate: ConversationAggregate,
     receipt: ConversationReceipt<T>,
     expectedVersion: number | null,
+    reservationToken: string,
   ): Promise<void> {
     if (this.failNextCommit) {
       this.failNextCommit = false;
       throw new Error('CONVERSATION_COMMIT_FAILED');
     }
-    return super.commitTurn(aggregate, receipt, expectedVersion);
+    return super.commitTurn(aggregate, receipt, expectedVersion, reservationToken);
   }
 }
 
@@ -44,7 +46,8 @@ function createDiscovery() {
   );
   const runtime = new TookepaAiRuntime();
   const engine = new DiscoveryConversationEngine(orchestrator, runtime, sessions);
-  const bridge = new AssistantDiscoveryBridge(engine, sessions);
+  const localModel = { isEnabled: () => false, generate: async () => null };
+  const bridge = new AssistantDiscoveryBridge(engine, sessions, localModel as any, new AssistantDialogueManager(localModel as any));
   return { sessions, orchestrator, runtime, bridge };
 }
 
@@ -95,8 +98,8 @@ describe('Conversation and Discovery transaction coordination', () => {
 
     const result = await bridge.execute(input, turn);
     const committed = sessions.get(input.conversationId);
-    expect(result.assistantMessage).toContain('فرد');
-    expect(committed?.state.stage).toBe('S2');
+    expect(result.assistantMessage).toContain('این روزها مهم‌ترین موضوع');
+    expect(committed?.state.stage).toBe('S3');
     expect(committed?.answers).toHaveLength(1);
     expect(sessions.getReceipt(input.conversationId, input.commandId)).not.toBeNull();
   });
@@ -138,7 +141,7 @@ describe('Conversation and Discovery transaction coordination', () => {
     const result = await conversation.executeTurn(input, handler);
 
     expect(result.assistantMessage).toContain('به توکپا خوش آمدی');
-    expect(handler).toHaveBeenCalledTimes(2);
+    expect(handler).toHaveBeenCalledOnce();
     expect(execute).toHaveBeenCalledOnce();
     expect((await conversationStore.get(input.conversationId))?.version).toBe(1);
     expect(sessions.get(input.conversationId)?.state.stage).toBe('S0');

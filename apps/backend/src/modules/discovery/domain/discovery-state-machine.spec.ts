@@ -35,6 +35,7 @@ describe('DiscoveryStateMachine', () => {
     expect(state.stage).toBe('S0');
     expect(state.status).toBe('ACTIVE');
     expect(state.summaryReview).toBe('PENDING');
+    expect(state.subjectId).toBe('user-1');
   });
 
   it('moves from S0 to S1', () => {
@@ -43,12 +44,14 @@ describe('DiscoveryStateMachine', () => {
     expect(state.stage).toBe('S1');
   });
 
-  it('requires subject selection through S2 when unknown', () => {
-    let state = machine.advance(createSession());
-    state = machine.advance(state);
+  it('defaults the discovery subject to the authenticated respondent', () => {
+    const initial = createSession();
+    const state = machine.advance(initial);
+    const afterIntent = machine.advance(state);
 
-    expect(state.stage).toBe('S2');
-    expect(state.subjectId).toBeNull();
+    expect(initial.subjectId).toBe('user-1');
+    expect(afterIntent.stage).toBe('S3');
+    expect(afterIntent.subjectId).toBe('user-1');
   });
 
   it('allows a person to start a discovery session about themselves', () => {

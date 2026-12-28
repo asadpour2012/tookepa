@@ -5,8 +5,9 @@ import { LlmProviderError } from './llm-provider.error.js';
 
 const input: LlmReportInput = {
   assessmentId: 'synthetic-assessment',
-  scores: { interest: 72 },
-  labels: { interest: ['HIGH'] },
+  scores: { R: 4.2 },
+  algorithmVersion: 'riasec-v1.0.0',
+  scoreScale: { minimum: 1, maximum: 5, aggregation: 'mean' },
   ageBand: '15-18',
 };
 

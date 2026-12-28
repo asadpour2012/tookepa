@@ -151,26 +151,8 @@ describe('Discovery HTTP integration', () => {
       })
       .expect(200);
 
-    expect(intent.body.state.stage).toBe('S2');
-    expect(intent.body.nextAction).toBe(
-      'IDENTIFY_SUBJECT_AND_RESPONDENT',
-    );
-
-    const subject = await request(app.getHttpServer())
-      .post(`/discovery/sessions/${sessionId}/events`)
-      .set('Authorization', `Bearer ${accountOneToken}`)
-      .send({
-        commandId: 'p683-set-subject',
-        locale: 'fa',
-        event: {
-          type: 'SET_SUBJECT',
-          subjectId: 'p683-account-1',
-        },
-      })
-      .expect(200);
-
-    expect(subject.body.state.stage).toBe('S3');
-    expect(subject.body.nextAction).toBe('ASK_CURRENT_SITUATION');
+    expect(intent.body.state.stage).toBe('S3');
+    expect(intent.body.nextAction).toBe('ASK_CURRENT_SITUATION');
 
     const context = await request(app.getHttpServer())
       .post(`/discovery/sessions/${sessionId}/events`)

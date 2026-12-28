@@ -25,6 +25,59 @@ function setup() {
 }
 
 describe('ConversationCore', () => {
+  it('renews the reservation while a handler is still running', async () => {
+    const { core, store, input } = setup();
+    const renew = vi.spyOn(store, 'renewTurn').mockResolvedValue();
+    let release!: () => void;
+    let markStarted!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    vi.useFakeTimers();
+    try {
+      const pending = core.executeTurn(input, async () => {
+        markStarted();
+        await gate;
+        return { conversationId: input.conversationId, assistantMessage: 'completed after heartbeat' };
+      });
+      await started;
+      await vi.advanceTimersByTimeAsync(100_000);
+      expect(renew).toHaveBeenCalledWith(
+        input.conversationId,
+        input.commandId,
+        expect.any(String),
+        300_000,
+      );
+      release();
+      await expect(pending).resolves.toMatchObject({ assistantMessage: 'completed after heartbeat' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('fails closed if a reservation heartbeat is lost during generation', async () => {
+    const { core, store, input } = setup();
+    vi.spyOn(store, 'renewTurn').mockRejectedValue(new Error('DATABASE_UNAVAILABLE'));
+    let release!: () => void;
+    let markStarted!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    vi.useFakeTimers();
+    try {
+      const pending = core.executeTurn(input, async () => {
+        markStarted();
+        await gate;
+        return { conversationId: input.conversationId, assistantMessage: 'must not commit' };
+      });
+      await started;
+      await vi.advanceTimersByTimeAsync(100_000);
+      release();
+      await expect(pending).rejects.toThrow('CONVERSATION_COMMAND_RESERVATION_LOST');
+      expect(await store.get(input.conversationId)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('executes a turn and commits both messages with a receipt', async () => {
     const { core, store, input, handler } = setup();
     const result = await core.executeTurn(input, handler);
@@ -35,6 +88,61 @@ describe('ConversationCore', () => {
     expect(aggregate?.messages.map((message) => message.role)).toEqual(['USER', 'ASSISTANT']);
     expect(aggregate?.version).toBe(1);
     expect(receipt?.result).toEqual(result);
+  });
+
+  it('persists the resolved specialist instead of the stale requested specialist', async () => {
+    const { core, store, input } = setup();
+    await core.executeTurn(input, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'برای این سؤال به کارشناس عمومی پاسخ می‌دهم.',
+      expertId: 'general',
+      route: 'GENERAL',
+    }));
+    const aggregate = await store.get(input.conversationId);
+    expect(aggregate?.specialistId).toBe('general');
+  });
+
+  it('retains the active Discovery specialist while a side question is handled by General', async () => {
+    const { core, store, input } = setup();
+    await core.executeTurn(input, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'از علایقت شروع کنیم.',
+      expertId: 'discovery-female',
+      route: 'DISCOVERY',
+    }));
+    await core.executeTurn({ ...input, commandId: 'command-2', userMessage: 'قیمت خدمات چیست؟' }, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'اطلاعات قیمت را توضیح می‌دهم.',
+      expertId: 'general',
+      route: 'GENERAL',
+    }));
+    const aggregate = await store.get(input.conversationId);
+    expect(aggregate?.specialistId).toBe('general');
+    expect(aggregate?.activeDiscoverySpecialistId).toBe('discovery-female');
+  });
+
+  it('retains a newly selected Discovery specialist even when the current turn is routed to General', async () => {
+    const { core, store, input } = setup();
+    await core.executeTurn(input, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'از علایقت شروع کنیم.',
+      expertId: 'discovery-female',
+      route: 'DISCOVERY',
+    }));
+    await core.executeTurn({
+      ...input,
+      commandId: 'command-2',
+      specialistId: 'discovery-male',
+      userMessage: 'What is photosynthesis?',
+    }, async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'Photosynthesis is...',
+      expertId: 'general',
+      route: 'GENERAL',
+    }));
+    const aggregate = await store.get(input.conversationId);
+    expect(aggregate?.specialistId).toBe('general');
+    expect(aggregate?.activeDiscoverySpecialistId).toBe('discovery-male');
   });
 
   it('replays an identical command without executing the handler again', async () => {
@@ -69,6 +177,16 @@ describe('ConversationCore', () => {
     expect(handler).toHaveBeenCalledOnce();
   });
 
+  it('denies receipt replay when another actor does not own the conversation', async () => {
+    const { core, input, handler } = setup();
+    await core.executeTurn(input, handler);
+    await expect(core.executeTurn({
+      ...input,
+      actorId: 'actor-2',
+    }, handler)).rejects.toThrow('CONVERSATION_ACCESS_DENIED');
+    expect(handler).toHaveBeenCalledOnce();
+  });
+
   it('denies access when another actor tries to use the conversation', async () => {
     const { core, input, handler } = setup();
     await core.executeTurn(input, handler);
@@ -82,6 +200,48 @@ describe('ConversationCore', () => {
     await expect(core.executeTurn(input, handler)).rejects.toThrow('DOMAIN_EXECUTION_FAILED');
     expect(await store.get(input.conversationId)).toBeNull();
     expect(await store.getReceipt(input.conversationId, input.commandId)).toBeNull();
+  });
+
+  it('uses the store reservation to serialize different core instances', async () => {
+    const store = new InMemoryConversationStore();
+    const firstCore = new ConversationCore(store);
+    const secondCore = new ConversationCore(store);
+    const input = {
+      conversationId: 'shared-conversation',
+      commandId: 'command-1',
+      actorId: 'actor-1',
+      locale: 'fa',
+      userMessage: 'سلام',
+      attachments: [],
+      specialistId: 'general',
+    };
+    let release!: () => void;
+    let markStarted!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    const started = new Promise<void>((resolve) => { markStarted = resolve; });
+    const firstHandler = vi.fn(async () => {
+      markStarted();
+      await gate;
+      return { conversationId: input.conversationId, assistantMessage: 'first' };
+    });
+    const secondHandler = vi.fn(async () => ({
+      conversationId: input.conversationId,
+      assistantMessage: 'second',
+    }));
+
+    const first = firstCore.executeTurn(input, firstHandler);
+    await started;
+    await expect(secondCore.executeTurn({
+      ...input,
+      commandId: 'command-2',
+      userMessage: 'پیام دوم',
+    }, secondHandler)).rejects.toThrow('CONVERSATION_COMMAND_IN_PROGRESS');
+    expect(secondHandler).not.toHaveBeenCalled();
+    release();
+    await first;
+    const replay = await secondCore.executeTurn(input, firstHandler);
+    expect(replay.assistantMessage).toBe('first');
+    expect(firstHandler).toHaveBeenCalledOnce();
   });
 
   it('serializes concurrent commands for the same conversation', async () => {
