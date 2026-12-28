@@ -53,7 +53,17 @@ export class ReportService {
     const existing = await this.prisma.orm.public.Report
       .where({ assessmentId, userId })
       .first();
-    if (existing) return existing;
+    const existingPayload = existing?.payload as {
+      schemaVersion?: unknown;
+      locale?: unknown;
+    } | undefined;
+    if (
+      existing &&
+      existingPayload?.schemaVersion === REPORT_SCHEMA_VERSION &&
+      existingPayload.locale === locale
+    ) {
+      return existing;
+    }
 
     const assessment = await this.prisma.orm.public.Assessment
       .where({ id: assessmentId, userId })
@@ -136,6 +146,20 @@ export class ReportService {
       scoreScale: SCORE_SCALE,
       scoringAlgorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
     };
+
+    if (existing) {
+      // The schema supports one report per assessment. Reuse its stable ID and
+      // refresh the payload when the requested locale or report schema changes.
+      return this.prisma.orm.public.Report
+        .where({ id: existing.id, userId })
+        .update({
+          algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
+          toneProfileId: TONE_PROFILE_ID,
+          modelVersion: output.model,
+          status: existing.status === 'PAID' ? 'PAID' : 'GENERATED',
+          payload,
+        });
+    }
 
     try {
       return await this.prisma.orm.public.Report.create({
