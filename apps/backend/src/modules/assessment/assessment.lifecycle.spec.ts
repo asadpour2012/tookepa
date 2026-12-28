@@ -235,11 +235,24 @@ describe('AssessmentService lifecycle', () => {
     expect(harness.responseUpdate).not.toHaveBeenCalled();
   });
 
+  it('rejects pre-existing answers for unsupported question IDs', async () => {
+    const harness = createAnswerHarness('IN_PROGRESS', [
+      { id: 'response-corrupt', itemId: 'unknown-question', valueNum: 3 },
+    ]);
+
+    await expect(
+      harness.service.submitAnswer('assessment-1', 'user-1', RIASEC_ITEMS[0].id, 4),
+    ).rejects.toBeInstanceOf(ConflictException);
+
+    expect(harness.responseCreate).not.toHaveBeenCalled();
+    expect(harness.responseUpdate).not.toHaveBeenCalled();
+  });
+
   it('rejects values outside the supported 1-to-5 integer scale before database writes', async () => {
     const harness = createAnswerHarness('IN_PROGRESS');
 
     await expect(
-      harness.service.submitAnswer('assessment-1', 'user-1', 'r-1', 6),
+      harness.service.submitAnswer('assessment-1', 'user-1', RIASEC_ITEMS[0].id, 6),
     ).rejects.toBeInstanceOf(ConflictException);
 
     expect(harness.assessmentQuery.forUpdate).not.toHaveBeenCalled();
@@ -251,7 +264,7 @@ describe('AssessmentService lifecycle', () => {
     const harness = createAnswerHarness('COMPLETED');
 
     await expect(
-      harness.service.submitAnswer('assessment-1', 'user-1', 'r-1', 5),
+      harness.service.submitAnswer('assessment-1', 'user-1', RIASEC_ITEMS[0].id, 5),
     ).rejects.toBeInstanceOf(ConflictException);
 
     expect(harness.assessmentQuery.forUpdate).toHaveBeenCalledOnce();
