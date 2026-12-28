@@ -380,9 +380,6 @@ export class AssistantDiscoveryBridge {
 
     const current = this.sessions.get(input.conversationId);
     if (current?.state.stage === 'S1' || ['S3', 'S4', 'S5', 'S6'].includes(current?.state.stage ?? '')) {
-      if (localIntent === 'PROCESS_QUESTION') {
-        return { ...baseTurn, route: 'DISCOVERY', assistantMessage: PROCESS_QUESTION_ANSWERS[input.locale] };
-      }
       const result = await this.engine.execute(
         this.event(input, 'answer', this.answerEvent(input.locale, input.message, localIntent)),
         input.locale,
