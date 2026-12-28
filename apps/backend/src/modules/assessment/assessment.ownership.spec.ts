@@ -11,7 +11,7 @@ function createHarness(ownerId = 'user-1') {
     band: 'BAND_15_18',
     status: 'IN_PROGRESS' as const,
     startedAt: new Date('2026-12-28T10:00:00.000Z'),
-    responses: [{ itemId: 'riasec-r-1', valueNum: 4 }],
+    responses: [{ itemId: 'r-1', valueNum: 4 }],
     scores: [],
   };
 
@@ -35,7 +35,7 @@ function createHarness(ownerId = 'user-1') {
   const responseUpdate = vi.fn();
   const responseWhere = vi.fn((filter: Record<string, unknown>) => ({
     first: vi.fn(async () => (
-      filter.itemId === 'riasec-r-1' ? { id: 'response-1' } : null
+      filter.itemId === 'r-1' ? { id: 'response-1' } : null
     )),
     aggregate: vi.fn(async () => ({ n: 1 })),
     update: responseUpdate,
@@ -102,7 +102,7 @@ describe('AssessmentService ownership boundaries', () => {
     const harness = createHarness('user-1');
 
     await expect(
-      harness.service.submitAnswer('assessment-1', 'user-2', 'riasec-r-1', 5),
+      harness.service.submitAnswer('assessment-1', 'user-2', 'r-1', 5),
     ).rejects.toBeInstanceOf(NotFoundException);
 
     expect(harness.responseWhere).not.toHaveBeenCalled();
@@ -112,11 +112,11 @@ describe('AssessmentService ownership boundaries', () => {
   it('scopes an existing answer update to its parent assessment', async () => {
     const harness = createHarness();
 
-    await harness.service.submitAnswer('assessment-1', 'user-1', 'riasec-r-1', 5);
+    await harness.service.submitAnswer('assessment-1', 'user-1', 'r-1', 5);
 
     expect(harness.responseWhere).toHaveBeenCalledWith({
       assessmentId: 'assessment-1',
-      itemId: 'riasec-r-1',
+      itemId: 'r-1',
     });
     expect(harness.responseWhere).toHaveBeenCalledWith({
       id: 'response-1',
