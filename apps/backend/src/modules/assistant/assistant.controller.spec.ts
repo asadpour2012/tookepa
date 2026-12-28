@@ -37,6 +37,7 @@ function createController() {
   const consentGrant = vi.fn().mockResolvedValue(true);
   const consentRevoke = vi.fn().mockResolvedValue(true);
   const knowledge = { search: vi.fn().mockResolvedValue([]) };
+  const dialogue = { resolveKnowledgeSpecialist: vi.fn().mockResolvedValue('career') };
   const speech = { synthesize: vi.fn().mockResolvedValue({ buffer: Buffer.from([1, 2, 3]), mimeType: 'audio/mpeg' }) };
   const memory = {
     getContextIfEnabled: vi.fn().mockResolvedValue([{ category: 'INTEREST', content: 'astronomy' }]),
@@ -55,6 +56,7 @@ function createController() {
   }));
   const controller = new AssistantController(
     { routeWithLocalModel: route } as never,
+    dialogue as never,
     { get: mediaGet, getOwned: mediaGetOwned, save: mediaSave, revoke: mediaRevoke, revokeOwned: mediaRevokeOwned } as never,
     { executeTurn } as never,
     { execute: vi.fn() } as never,
@@ -64,7 +66,7 @@ function createController() {
     knowledge as never,
     speech as never,
   );
-  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory, knowledge, speech };
+  return { controller, route, executeTurn, mediaGet, mediaGetOwned, mediaSave, mediaRevoke, mediaRevokeOwned, generate, consentGrant, consentRevoke, memory, knowledge, dialogue, speech };
 }
 
 const authenticated = { user: { userId: 'account-1', role: 'ADMIN' } };
@@ -86,7 +88,7 @@ describe('AssistantController', () => {
   });
 
   it('does not decrypt expert knowledge unless the loopback model is enabled', async () => {
-    const { controller, knowledge } = createController();
+    const { controller, knowledge, dialogue } = createController();
     const previous = process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
     process.env.ASSISTANT_LOCAL_MODEL_ENABLED = 'false';
     try {
@@ -105,12 +107,16 @@ describe('AssistantController', () => {
     try {
       await controller.chat({ message: 'What is career planning?', conversationId: 'knowledge-local' }, authenticated);
       expect(knowledge.search).toHaveBeenCalledWith(expect.objectContaining({
-        specialistId: 'general',
+        specialistId: 'career',
         language: 'fa',
         role: 'ADMIN',
         query: 'What is career planning?',
         limit: 5,
       }));
+      expect(dialogue.resolveKnowledgeSpecialist).toHaveBeenCalledWith({
+        locale: 'fa',
+        message: 'What is career planning?',
+      });
     } finally {
       if (previous === undefined) delete process.env.ASSISTANT_LOCAL_MODEL_ENABLED;
       else process.env.ASSISTANT_LOCAL_MODEL_ENABLED = previous;
