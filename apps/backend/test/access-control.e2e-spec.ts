@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { ConflictException, INestApplication, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { JwtModule, JwtService } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
@@ -19,8 +19,13 @@ const dashboardService = {
   getProgress: vi.fn(async (userId: string) => ({ userId, progress: 0, steps: [] })),
 };
 const reportService = {
-  findOne: vi.fn(async (id: string, userId: string) => ({ id, userId })),
-  generate: vi.fn(),
+  findOne: vi.fn(async (id: string, userId: string) => {
+    if (id === 'missing-report') throw new NotFoundException();
+    return { id, userId };
+  }),
+  generate: vi.fn(async () => {
+    throw new ConflictException('Assessment must be completed before report generation');
+  }),
 };
 const adminService = { getStats: vi.fn(async () => ({ users: 0, assessments: 0, reports: 0 })) };
 
@@ -89,6 +94,23 @@ describe('Authenticated API boundaries (HTTP)', () => {
       .expect(({ body }) => expect(body.userId).toBe('actor-8'));
 
     expect(reportService.findOne).toHaveBeenCalledWith('report-8', 'actor-8');
+  });
+
+  it('preserves a not-found response for a report that is not visible to the actor', async () => {
+    const bearer = await token('STUDENT', 'actor-9');
+    await request(app.getHttpServer())
+      .get('/reports/missing-report')
+      .set('Authorization', `Bearer ${bearer}`)
+      .expect(404);
+  });
+
+  it('preserves a conflict response when report generation is not yet allowed', async () => {
+    const bearer = await token('STUDENT', 'actor-10');
+    await request(app.getHttpServer())
+      .post('/reports/generate')
+      .set('Authorization', `Bearer ${bearer}`)
+      .send({ assessmentId: 'in-progress-assessment' })
+      .expect(409);
   });
 
   it('denies admin endpoints to non-admin users', async () => {
