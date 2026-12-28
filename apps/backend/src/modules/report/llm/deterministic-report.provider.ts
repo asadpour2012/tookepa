@@ -18,12 +18,12 @@ type Copy = {
 
 const COPY: Record<ReportLocale, Copy> = {
   fa: {
-    title: 'گزارش مسیرسنجی علاقه‌های شغلی', summaryTitle: 'خلاصه نتیجه',
+    title: 'گزارش علاقه‌سنجی آموزشی توکپا مبتنی بر RIASEC', summaryTitle: 'خلاصه نتیجه',
     patternTitle: 'نمای کلی امتیازها', profileTitle: 'سه علاقه برجسته',
     explorationTitle: 'زمینه‌های پیشنهادی برای کاوش', environmentTitle: 'محیط‌های یادگیری و فعالیت',
     planTitle: 'نقشه پیشنهادی ۹۰ روزه', reflectionTitle: 'پرسش‌هایی برای فکر کردن',
     disclaimerTitle: 'محدودیت‌ها و توضیح مهم',
-    intro: 'این گزارش بر اساس پاسخ‌های ثبت‌شده در آزمون علاقه‌سنجی RIASEC تهیه شده است. نتیجه، تصویری از علاقه‌های ابرازشده در همین آزمون است؛ نه تعریف قطعی شخصیت یا آینده شما.',
+    intro: 'این گزارش بر پایه آزمون علاقه‌سنجی آموزشی توکپا مبتنی بر چارچوب RIASEC تهیه شده است. نتیجه بازتاب علاقه‌های ابرازشده در پاسخ‌های شماست و نه تعریف قطعی شخصیت، توانایی یا آینده شما.',
     codeLabel: 'کد سه‌حرفی Holland',
     noNorms: 'امتیازها میانگین پاسخ‌ها در مقیاس ۱ تا ۵ هستند. چون هنجار معتبر جمعیتی برای این نسخه در دسترس نیست، از برچسب‌هایی مانند «بالاتر از حد معمول»، درصدک یا سطح توانایی استفاده نمی‌کنیم.',
     plan: [
@@ -36,7 +36,7 @@ const COPY: Record<ReportLocale, Copy> = {
       'در کدام تجربه دوست داشتید بیشتر یاد بگیرید یا ادامه دهید؟',
       'کدام بخش نتیجه با تجربه واقعی شما همخوان نبود و نیاز به بررسی بیشتر دارد؟',
     ],
-    disclaimer: 'این ابزار برای خودشناسی و آشنایی آموزشی با علاقه‌های شغلی طراحی شده است. آزمون به‌تنهایی استعداد، مهارت، شخصیت، سلامت روان یا تناسب قطعی با یک شغل را تعیین نمی‌کند و جایگزین گفت‌وگو با مشاور آگاه نیست. پیشنهادها فقط نقطه شروعی برای تجربه و بررسی بیشتر هستند.',
+    disclaimer: 'این ابزار، آزمون علاقه‌سنجی آموزشی توکپا مبتنی بر چارچوب RIASEC است و نسخه رسمی O*NET Interest Profiler یا ابزار روان‌سنجی اعتبارسنجی‌شده محسوب نمی‌شود. این نسخه هنجار جمعیتی یا شواهد اعتبارسنجی روان‌سنجی تثبیت‌شده ندارد. نتیجه فقط برای خودشناسی و کاوش آموزشی است و به‌تنهایی استعداد، مهارت، شخصیت، سلامت روان یا تناسب قطعی با یک شغل را تعیین نمی‌کند. پیشنهادها نقطه شروع تجربه و گفت‌وگو هستند، نه دستور انتخاب رشته یا شغل.',
     dimensions: {
       R: { name: 'واقع‌گرا', description: 'علاقه به کار عملی، ابزار، ساختن، تعمیر یا تعامل با محیط فیزیکی.', activities: ['ساخت یا تعمیر یک وسیله ساده', 'آزمایش عملی یا فعالیت در طبیعت', 'کار با ابزار یا تجهیزات آموزشی'] },
       I: { name: 'جستجوگر', description: 'علاقه به پرسشگری، تحلیل، کشف الگوها و فهم چرایی پدیده‌ها.', activities: ['بررسی یک پرسش علمی و ثبت یافته‌ها', 'تحلیل داده‌های ساده یا حل یک مسئله', 'طراحی یک آزمایش کوچک و امن'] },
@@ -47,12 +47,12 @@ const COPY: Record<ReportLocale, Copy> = {
     },
   },
   en: {
-    title: 'Career-interest exploration report', summaryTitle: 'Your summary',
+    title: 'Tookepa educational RIASEC interest exploration report', summaryTitle: 'Your summary',
     patternTitle: 'Score overview', profileTitle: 'Your three leading interests',
     explorationTitle: 'Areas to explore', environmentTitle: 'Learning and activity environments',
     planTitle: 'A suggested 90-day plan', reflectionTitle: 'Questions for reflection',
     disclaimerTitle: 'Important limitations',
-    intro: 'This report is based on your recorded RIASEC interest responses. It describes interests expressed in this assessment, not a fixed definition of your personality or future.',
+    intro: 'This report is based on Tookepa’s educational interest exploration assessment using the RIASEC framework. It reflects interests expressed in your responses, not a fixed definition of your personality, abilities, or future.',
     codeLabel: 'Three-letter Holland code',
     noNorms: 'Scores are mean responses on a 1-to-5 scale. No validated population norms are available for this version, so we do not assign percentiles, ability levels, or above/below-average labels.',
     plan: [
@@ -65,7 +65,7 @@ const COPY: Record<ReportLocale, Copy> = {
       'Which experience made you want to learn more or continue?',
       'Which part of this result does not match your real experience and deserves a closer look?',
     ],
-    disclaimer: 'This tool supports self-exploration and educational career-interest awareness. On its own, it does not determine aptitude, skill, personality, mental health, or definitive fit for a job, and it is not a substitute for a qualified adviser. Suggestions are starting points for further experience and discussion.',
+    disclaimer: 'This is Tookepa’s educational interest exploration assessment based on the RIASEC framework. It is not the official O*NET Interest Profiler and is not a psychometrically validated instrument. This version has no established population norms or psychometric validation evidence. It supports self-exploration only; it does not determine aptitude, skill, personality, mental health, or definitive job fit, and it does not replace qualified guidance. Suggestions are starting points for experience and discussion, not instructions for choosing a study path or career.',
     dimensions: {
       R: { name: 'Realistic', description: 'Interest in practical work, tools, building, repair, or the physical environment.', activities: ['Build or repair a simple object', 'Try a safe hands-on or outdoor activity', 'Work with learning tools or equipment'] },
       I: { name: 'Investigative', description: 'Interest in asking questions, analysis, patterns, and understanding why things happen.', activities: ['Research a science question and record findings', 'Analyze simple data or solve a problem', 'Design a small, safe experiment'] },
@@ -76,12 +76,12 @@ const COPY: Record<ReportLocale, Copy> = {
     },
   },
   ar: {
-    title: 'تقرير استكشاف الميول المهنية', summaryTitle: 'ملخص النتيجة',
+    title: 'تقرير توكبا التعليمي لاستكشاف الميول وفق إطار RIASEC', summaryTitle: 'ملخص النتيجة',
     patternTitle: 'نظرة عامة على الدرجات', profileTitle: 'أبرز ثلاثة ميول',
     explorationTitle: 'مجالات يمكن استكشافها', environmentTitle: 'بيئات التعلم والنشاط',
     planTitle: 'خطة مقترحة لمدة ٩٠ يوماً', reflectionTitle: 'أسئلة للتفكير',
     disclaimerTitle: 'حدود مهمة للنتيجة',
-    intro: 'أُعد هذا التقرير بناءً على إجاباتك المسجلة في مقياس الميول RIASEC. وهو يعرض الميول التي ظهرت في هذا الاختبار، ولا يحدد شخصيتك أو مستقبلك بصورة نهائية.',
+    intro: 'أُعد هذا التقرير بناءً على إجاباتك في أداة توكبا التعليمية لاستكشاف الميول وفق إطار RIASEC. وهو يعكس الميول التي ظهرت في إجاباتك، ولا يحدد شخصيتك أو قدراتك أو مستقبلك بصورة نهائية.',
     codeLabel: 'رمز هولاند الثلاثي',
     noNorms: 'الدرجات هي متوسط الإجابات على مقياس من ١ إلى ٥. لا تتوفر معايير سكانية موثقة لهذه النسخة، لذلك لا نعرض نسباً مئوية أو مستويات قدرة أو مقارنات مع الآخرين.',
     plan: [
@@ -94,7 +94,7 @@ const COPY: Record<ReportLocale, Copy> = {
       'أي تجربة جعلتك ترغب في التعلم أكثر أو الاستمرار؟',
       'أي جزء من النتيجة لا ينسجم مع تجربتك الواقعية ويحتاج إلى مراجعة؟',
     ],
-    disclaimer: 'هذه الأداة مخصصة للاستكشاف الذاتي والتوعية التعليمية بالميول المهنية. ولا تحدد وحدها الاستعداد أو المهارة أو الشخصية أو الصحة النفسية أو الملاءمة النهائية لمهنة، ولا تغني عن الحوار مع مرشد مؤهل. الاقتراحات نقاط بداية للتجربة والنقاش فقط.',
+    disclaimer: 'هذه أداة توكبا التعليمية لاستكشاف الميول وفق إطار RIASEC، وليست أداة O*NET Interest Profiler الرسمية ولا اختباراً نفسياً موثق الصلاحية. لا تتوفر لهذه النسخة معايير سكانية معتمدة أو أدلة تحقق نفسي مثبتة. وهي تدعم الاستكشاف الذاتي فقط؛ ولا تحدد بمفردها الاستعداد أو المهارة أو الشخصية أو الصحة النفسية أو الملاءمة النهائية لمهنة، ولا تغني عن الإرشاد المؤهل. الاقتراحات نقاط بداية للتجربة والنقاش وليست تعليمات لاختيار الدراسة أو المهنة.',
     dimensions: {
       R: { name: 'الواقعي', description: 'اهتمام بالعمل العملي والأدوات والبناء والإصلاح والبيئة المادية.', activities: ['صنع شيء بسيط أو إصلاحه', 'تجربة نشاط عملي آمن أو نشاط في الهواء الطلق', 'استخدام أدوات أو معدات تعليمية'] },
       I: { name: 'الباحث', description: 'اهتمام بطرح الأسئلة والتحليل واكتشاف الأنماط وفهم الأسباب.', activities: ['بحث سؤال علمي وتدوين النتائج', 'تحليل بيانات بسيطة أو حل مسألة', 'تصميم تجربة صغيرة وآمنة'] },
@@ -105,12 +105,12 @@ const COPY: Record<ReportLocale, Copy> = {
     },
   },
   zh: {
-    title: '职业兴趣探索报告', summaryTitle: '结果摘要',
+    title: 'Tookepa 基于 RIASEC 框架的教育性兴趣探索报告', summaryTitle: '结果摘要',
     patternTitle: '兴趣分数概览', profileTitle: '最突出的三项兴趣',
     explorationTitle: '值得探索的方向', environmentTitle: '学习与活动环境',
     planTitle: '建议的 90 天计划', reflectionTitle: '思考问题',
     disclaimerTitle: '重要说明与局限',
-    intro: '本报告依据你在 RIASEC 兴趣测评中的作答生成，反映的是本次测评中表达出的兴趣，并不构成对个性或未来的固定判断。',
+    intro: '本报告依据你在 Tookepa 基于 RIASEC 框架的教育性兴趣探索测评中的作答生成，反映的是你在回答中表达出的兴趣，并不构成对个性、能力或未来的固定判断。',
     codeLabel: '三字母 Holland 代码',
     noNorms: '分数是 1 至 5 分量表上的平均作答。当前版本没有经过验证的群体常模，因此不提供百分位、能力等级或与他人的高低比较。',
     plan: [
@@ -123,7 +123,7 @@ const COPY: Record<ReportLocale, Copy> = {
       '哪次体验让你想继续学习或深入尝试？',
       '结果中的哪些部分与你的真实体验不一致，值得进一步了解？',
     ],
-    disclaimer: '本工具用于自我探索和职业兴趣教育，不单独判断天赋、技能、人格、心理健康，也不能确定某项职业是否适合你，更不能替代专业顾问的交流。建议仅作为进一步体验和讨论的起点。',
+    disclaimer: '本工具是 Tookepa 基于 RIASEC 框架开发的教育性兴趣探索测评，并非官方 O*NET Interest Profiler，也不是经过心理测量学验证的测验。本版本尚无成熟的群体常模或心理测量验证证据。它仅用于自我探索，不能单独判断天赋、技能、人格、心理健康或某项职业是否适合你，也不能替代专业指导。建议只是进一步体验和讨论的起点，而非专业或职业选择指令。',
     dimensions: {
       R: { name: '现实型', description: '对动手实践、工具、建造、维修或实体环境感兴趣。', activities: ['制作或维修一件简单物品', '尝试安全的动手或户外活动', '使用学习工具或设备'] },
       I: { name: '研究型', description: '对提问、分析、发现规律和理解事物原因感兴趣。', activities: ['研究一个科学问题并记录发现', '分析简单数据或解决问题', '设计一个小型且安全的实验'] },
@@ -180,6 +180,37 @@ export class DeterministicReportProvider implements LlmProvider {
     const copy = COPY[input.locale];
     const top = input.ranking.slice(0, 3);
     const topNames = top.map(({ dimension }) => copy.dimensions[dimension].name);
+    const hasTiedScores = new Set(input.ranking.map(({ score }) => score)).size < input.ranking.length;
+    const tieNote = {
+      fa: 'برخی بُعدها امتیاز یکسان دارند. ترتیب نمایش و کد سه‌حرفی از قاعده ثابت مرتب‌سازی پیروی می‌کند و برتری قطعی سه علاقه اول را نشان نمی‌دهد.',
+      en: 'Some dimensions have equal scores. The displayed order and three-letter code follow a fixed sorting rule and do not prove that the first three interests are definitively stronger.',
+      ar: 'تحصل بعض الأبعاد على درجات متساوية. يتبع ترتيب العرض والرمز الثلاثي قاعدة ثابتة ولا يثبت تفوق الميول الثلاثة الأولى بصورة قاطعة.',
+      zh: '部分维度分数相同。展示顺序和三字母代码遵循固定排序规则，并不能证明前三项兴趣必然更强。',
+    }[input.locale];
+    const scorePatternBody = copy.noNorms + (hasTiedScores ? ' ' + tieNote : '');
+    const agePlans: Record<ReportLocale, Record<LlmReportInput['ageBand'], string[]>> = {
+      fa: {
+        '7-10': ['ماه اول: با همراهی بزرگسال قابل اعتماد، سه بازی یا فعالیت کوتاه و امن را امتحان کن؛ لذت و تجربه مهم‌تر از نتیجه است.', 'ماه دوم: یکی از فعالیت‌ها را به کاردستی، بازی یا آزمایش کوچک تبدیل کن و درباره آن گفت‌وگو کن.', 'ماه سوم: با کمک خانواده یا مربی یک فعالیت سرگرم‌کننده دیگر انتخاب کن؛ نیازی به تصمیم‌گیری درباره شغل آینده نیست.'],
+        '11-14': ['ماه اول: سه فعالیت متفاوت مرتبط با علاقه‌ها را در مدرسه، خانه یا محیط آموزشی امن امتحان و ثبت کن.', 'ماه دوم: یک پروژه کوچک انفرادی یا گروهی انجام بده؛ هدف تجربه و یادگیری است، نه عملکرد حرفه‌ای.', 'ماه سوم: آموخته‌ها را با والد، معلم یا مشاور مرور کن و یک مهارت یا تجربه بعدی را انتخاب کن.'],
+        '15-18': ['ماه اول: سه تجربه هدفمند مانند پروژه کوتاه، کارگاه مقدماتی یا گفت‌وگو با فرد آگاه برنامه‌ریزی کن.', 'ماه دوم: یک پروژه قابل ارائه یا تجربه آموزشی/داوطلبانه متناسب با سن انجام بده و مهارت‌ها و چالش‌ها را ثبت کن.', 'ماه سوم: علاقه‌ها را در کنار مهارت‌های واقعی، ارزش‌ها، شرایط تحصیلی و فرصت‌ها بررسی کن و مسیرهای آموزشی را برای تحقیق بیشتر فهرست کن؛ فقط بر پایه این گزارش تصمیم نهایی نگیر.'],
+      },
+      en: {
+        '7-10': ['Month 1: With a trusted adult, try three short, safe games or activities; enjoyment and experience matter more than outcomes.', 'Month 2: Turn one activity into a simple craft, game, or small experiment and talk about what you enjoyed.', 'Month 3: Choose another enjoyable activity with family or a mentor; there is no need to decide on a future career.'],
+        '11-14': ['Month 1: Try and briefly record three different interest-related activities at school, at home, or in a safe learning setting.', 'Month 2: Complete a small individual or group project; the goal is exploration and learning, not professional performance.', 'Month 3: Review what you learned with a parent, teacher, or adviser and choose a skill or experience to explore next.'],
+        '15-18': ['Month 1: Plan three purposeful experiences, such as a short project, introductory workshop, or conversation with a knowledgeable person.', 'Month 2: Complete an age-appropriate portfolio project or learning/volunteer experience and record the skills and challenges involved.', 'Month 3: Consider interests alongside demonstrated skills, values, study requirements, and opportunities. List learning pathways for further research; do not make a final decision from this report alone.'],
+      },
+      ar: {
+        '7-10': ['الشهر الأول: جرّب مع شخص بالغ موثوق ثلاث ألعاب أو أنشطة قصيرة وآمنة؛ فالاستمتاع والتجربة أهم من النتيجة.', 'الشهر الثاني: حوّل أحد الأنشطة إلى عمل يدوي أو لعبة أو تجربة صغيرة، وتحدث عما استمتعت به.', 'الشهر الثالث: اختر مع الأسرة أو المرشد نشاطاً ممتعاً آخر؛ لا حاجة لاتخاذ قرار بشأن مهنة المستقبل.'],
+        '11-14': ['الشهر الأول: جرّب وسجّل ثلاثة أنشطة مختلفة مرتبطة بالميول في المدرسة أو المنزل أو بيئة تعليمية آمنة.', 'الشهر الثاني: أنجز مشروعاً صغيراً فردياً أو جماعياً؛ فالهدف هو الاستكشاف والتعلم لا الأداء المهني.', 'الشهر الثالث: راجع ما تعلمته مع أحد الوالدين أو المعلم أو المرشد، ثم اختر مهارة أو تجربة تالية.'],
+        '15-18': ['الشهر الأول: خطط لثلاث تجارب هادفة مثل مشروع قصير أو ورشة تمهيدية أو حوار مع شخص ذي خبرة.', 'الشهر الثاني: أنجز مشروعاً مناسباً لعمرك يمكن عرضه أو تجربة تعليمية/تطوعية، وسجّل المهارات والتحديات.', 'الشهر الثالث: راجع الميول مع المهارات والقيم ومتطلبات الدراسة والفرص المتاحة، وحدد مسارات تعليمية لمزيد من البحث؛ لا تتخذ قراراً نهائياً اعتماداً على التقرير وحده.'],
+      },
+      zh: {
+        '7-10': ['第 1 个月：在可信任成年人的陪伴下，尝试三项安全、有趣的短时活动；体验比结果更重要。', '第 2 个月：把其中一项活动变成简单手工、游戏或小实验，并聊聊喜欢的部分。', '第 3 个月：与家人或导师一起选择另一项有趣活动；无需决定未来职业。'],
+        '11-14': ['第 1 个月：在学校、家中或安全的学习环境中尝试并记录三项与兴趣相关的不同活动。', '第 2 个月：完成一个小型个人或团队项目；目标是探索和学习，而非达到职业水平。', '第 3 个月：与家长、老师或顾问回顾收获，再选择一项技能或体验继续探索。'],
+        '15-18': ['第 1 个月：安排三项有目的的体验，例如短期项目、入门工作坊或与相关领域人士交流。', '第 2 个月：完成一项适龄作品集项目或学习/志愿体验，并记录使用的技能和遇到的挑战。', '第 3 个月：结合已展现的技能、价值观、学习要求和现实机会审视兴趣，列出值得进一步研究的学习路径；不要仅凭本报告作最终决定。'],
+      },
+    };
+    const plan = agePlans[input.locale][input.ageBand];
     const nameSeparator = { fa: '، ', en: ', ', ar: '، ', zh: '、' }[input.locale];
     const explorationIntro = {
       fa: 'این فعالیت‌ها پیشنهاد شغلی قطعی نیستند؛ آن‌ها را به‌عنوان تجربه‌هایی برای شناخت بهتر علاقه‌ها در نظر بگیرید.',
@@ -199,7 +230,7 @@ export class DeterministicReportProvider implements LlmProvider {
       {
         id: 'score-pattern',
         title: copy.patternTitle,
-        body: copy.noNorms,
+        body: scorePatternBody,
         bullets: input.ranking.map(({ dimension, score, rank }) =>
           rank + '. ' + copy.dimensions[dimension].name + ' — ' + formatScore(score, input.locale) + ' / ' + formatScore(5, input.locale)),
       },
@@ -226,8 +257,8 @@ export class DeterministicReportProvider implements LlmProvider {
       {
         id: '90-day-plan',
         title: copy.planTitle,
-        body: copy.plan.join('\n\n'),
-        bullets: copy.plan,
+        body: plan.join('\n\n'),
+        bullets: plan,
       },
       {
         id: 'reflection',
