@@ -43,6 +43,14 @@ interface AssessmentTransactionClient {
         where(filter: Record<string, unknown>): { all(): Promise<any[]> };
         create(data: Record<string, unknown>): Promise<unknown>;
       };
+      Response: {
+        where(filter: Record<string, unknown>): {
+          first(): Promise<any>;
+          update(data: Record<string, unknown>): Promise<unknown>;
+          aggregate(selector: (a: any) => any): Promise<{ n: number }>;
+        };
+        create(data: Record<string, unknown>): Promise<unknown>;
+      };
     };
   };
 }
@@ -101,26 +109,38 @@ export class AssessmentService {
   async submitAnswer(
     id: string, userId: string, itemId: string, valueNum: number,
   ): Promise<{ ok: boolean; answered: number; total: number }> {
-    const assessment = await this.get(id, userId);
-    if (assessment.status !== 'IN_PROGRESS') {
-      throw new ConflictException('Assessment is not accepting answers');
+    if (!Number.isInteger(valueNum) || valueNum < 1 || valueNum > 5) {
+      throw new ConflictException('Answer value must be an integer from 1 to 5');
     }
     if (!this.items.some((item) => item.id === itemId)) {
       throw new ConflictException('Assessment item is not part of this form');
     }
 
-    const existing = await this.prisma.orm.public.Response.where({ assessmentId: id, itemId }).first();
-    if (existing) {
-      await this.prisma.orm.public.Response
-        .where({ id: existing.id, assessmentId: id })
-        .update({ valueNum });
-    } else {
-      await this.prisma.orm.public.Response.create({ assessmentId: id, itemId, valueNum });
-    }
-    const aggregate = await this.prisma.orm.public.Response
-      .where({ assessmentId: id })
-      .aggregate((a) => ({ n: a.count() }));
-    return { ok: true, answered: aggregate.n, total: this.items.length };
+    const client = this.prisma.client as unknown as TransactionCapableClient;
+    return client.transaction(async (rawTx) => {
+      const database = rawTx.orm.public;
+      const assessment = await database.Assessment
+        .where({ id, userId })
+        .forUpdate()
+        .first();
+      if (!assessment) throw new NotFoundException('ارزیابی یافت نشد');
+      if (assessment.status !== 'IN_PROGRESS') {
+        throw new ConflictException('Assessment is not accepting answers');
+      }
+
+      const existing = await database.Response.where({ assessmentId: id, itemId }).first();
+      if (existing) {
+        await database.Response
+          .where({ id: existing.id, assessmentId: id })
+          .update({ valueNum });
+      } else {
+        await database.Response.create({ assessmentId: id, itemId, valueNum });
+      }
+      const aggregate = await database.Response
+        .where({ assessmentId: id })
+        .aggregate((a) => ({ n: a.count() }));
+      return { ok: true, answered: aggregate.n, total: this.items.length };
+    });
   }
 
   async complete(id: string, userId: string): Promise<AssessmentRecord> {
