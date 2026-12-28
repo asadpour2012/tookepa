@@ -100,6 +100,7 @@ const MESSAGES: Record<DiscoveryLocale, {
   summary: string;
   closed: string;
   paused: string;
+  alreadyActive: string;
 }> = {
   fa: {
     subjectOther: 'متوجه شدم که درباره فرد دیگری می‌پرسی. در نسخه فعلی، ارزیابی و ثبت اطلاعات فقط برای خودِ صاحب حساب پشتیبانی می‌شود؛ بنابراین اطلاعات شخص دیگری را وارد این فرایند نمی‌کنم. اگر هدفت شناخت خودت است، بگو تا ادامه بدهیم.',
@@ -107,6 +108,7 @@ const MESSAGES: Record<DiscoveryLocale, {
     summary: 'برای بررسی و تأیید جمع‌بندی، لازم است از جریان ساختاریافته شناخت فرد استفاده کنی؛ در این مرحله پیام آزاد را به تأیید جمع‌بندی تبدیل نمی‌کنم.',
     closed: 'این گفت‌وگو پایان یافته است. برای شروع دوباره، یک گفت‌وگوی تازه باز کن.',
     paused: 'این گفت‌وگو متوقف است. اگر می‌خواهی ادامه بدهی، عبارت «ادامه بده» را بفرست.',
+    alreadyActive: 'این گفت‌وگو در حال حاضر فعال است؛ می‌توانی به پاسخ‌دادن به پرسش جاری ادامه بدهی.',
   },
   en: {
     subjectOther: 'I understand you are asking about someone else. This version only supports assessments for the account holder, so I will not collect another person’s information here. If you want to explore yourself, tell me and we can continue.',
@@ -114,6 +116,7 @@ const MESSAGES: Record<DiscoveryLocale, {
     summary: 'Summary review must use the structured discovery flow. I will not interpret free text as summary approval.',
     closed: 'This conversation has ended. Start a new conversation to begin again.',
     paused: 'This conversation is paused. Send “resume” when you are ready to continue.',
+    alreadyActive: 'This conversation is already active. You can continue answering the current question.',
   },
   ar: {
     subjectOther: 'فهمت أنك تسأل عن شخص آخر. هذا الإصدار يدعم التقييم لصاحب الحساب فقط، لذلك لن أجمع معلومات عن شخص آخر هنا. إذا كنت تريد استكشاف ذاتك، أخبرني لنواصل.',
@@ -121,6 +124,7 @@ const MESSAGES: Record<DiscoveryLocale, {
     summary: 'يجب مراجعة الملخص عبر مسار الاستكشاف المنظم. لن أفسر النص الحر على أنه موافقة على الملخص.',
     closed: 'انتهت هذه المحادثة. ابدأ محادثة جديدة للبدء من جديد.',
     paused: 'هذه المحادثة متوقفة مؤقتاً. أرسل «استئناف» عندما تكون مستعداً للمتابعة.',
+    alreadyActive: 'هذه المحادثة نشطة بالفعل. يمكنك متابعة الإجابة عن السؤال الحالي.',
   },
   zh: {
     subjectOther: '我明白你想了解的是另一个人。当前版本仅支持账户本人参与评估，因此不会在此收集他人的信息。如果你想探索自己，请告诉我，我们可以继续。',
@@ -128,6 +132,7 @@ const MESSAGES: Record<DiscoveryLocale, {
     summary: '总结审核必须通过结构化探索流程完成。我不会将自由文本直接解释为总结批准。',
     closed: '本次对话已结束。请开启新对话以重新开始。',
     paused: '本次对话已暂停。准备继续时，请发送“继续”。',
+    alreadyActive: '本次对话当前处于活动状态。你可以继续回答当前问题。'
   },
 };
 
@@ -301,6 +306,17 @@ export class AssistantDiscoveryBridge {
         route: 'DISCOVERY',
         assistantMessage: PROCESS_QUESTION_ANSWERS[input.locale],
       };
+    }
+
+    if (localIntent === 'RESUME') {
+      return { ...baseTurn, route: 'DISCOVERY', assistantMessage: MESSAGES[input.locale].alreadyActive };
+    }
+
+    if (
+      localIntent === 'CORRECT' &&
+      !['S3', 'S4', 'S5', 'S6'].includes(existing.state.stage)
+    ) {
+      return { ...baseTurn, route: 'DISCOVERY', assistantMessage: MESSAGES[input.locale].correction };
     }
 
     if (
