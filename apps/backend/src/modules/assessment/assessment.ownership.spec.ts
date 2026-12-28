@@ -32,10 +32,13 @@ function createHarness(ownerId = 'user-1') {
     return assessmentQuery;
   });
 
-  const responseWhere = vi.fn(() => ({
-    first: vi.fn(async () => null),
-    aggregate: vi.fn(async () => ({ n: 0 })),
-    update: vi.fn(),
+  const responseUpdate = vi.fn();
+  const responseWhere = vi.fn((filter: Record<string, unknown>) => ({
+    first: vi.fn(async () => (
+      filter.itemId === 'riasec-r-1' ? { id: 'response-1' } : null
+    )),
+    aggregate: vi.fn(async () => ({ n: 1 })),
+    update: responseUpdate,
   }));
   const responseCreate = vi.fn();
   const scoreCreate = vi.fn();
@@ -60,6 +63,7 @@ function createHarness(ownerId = 'user-1') {
     service,
     assessmentWhere,
     responseWhere,
+    responseUpdate,
     responseCreate,
     scoreCreate,
     scoringCalculate,
@@ -105,5 +109,20 @@ describe('AssessmentService ownership boundaries', () => {
     expect(harness.responseCreate).not.toHaveBeenCalled();
   });
 
+  it('scopes an existing answer update to its parent assessment', async () => {
+    const harness = createHarness();
+
+    await harness.service.submitAnswer('assessment-1', 'user-1', 'riasec-r-1', 5);
+
+    expect(harness.responseWhere).toHaveBeenCalledWith({
+      assessmentId: 'assessment-1',
+      itemId: 'riasec-r-1',
+    });
+    expect(harness.responseWhere).toHaveBeenCalledWith({
+      id: 'response-1',
+      assessmentId: 'assessment-1',
+    });
+    expect(harness.responseUpdate).toHaveBeenCalledWith({ valueNum: 5 });
+  });
 
 });
