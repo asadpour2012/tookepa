@@ -19,7 +19,10 @@ describe('ReportController authentication boundary', () => {
     const controller = new ReportController({ generate, findOne } as never);
 
     await controller.generate(
-      { user: { userId: 'user-1', phone: '491700000000', role: 'STUDENT' } } as never,
+      {
+        user: { userId: 'user-1', phone: '491700000000', role: 'STUDENT' },
+        headers: {},
+      } as never,
       { assessmentId: 'assessment-1' },
     );
 
