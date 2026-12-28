@@ -93,7 +93,6 @@ export default function ChildrenPage() {
       <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-[#39296a] via-[#49306f] to-[#83205e] px-5 py-7 sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full border border-white/10" />
         <div className="relative max-w-2xl">
-          <p className="text-[11px] font-semibold tracking-[0.15em] text-white/60">{t('dashboard', 'connections')}</p>
           <h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">{t('dashboard', 'childrenPageTitle')}</h1>
           <p className="mt-3 text-sm leading-7 text-white/70">{t('dashboard', 'childrenPageDescription')}</p>
         </div>
