@@ -13,6 +13,9 @@ import { DashboardController } from '../src/modules/dashboard/dashboard.controll
 import { DashboardService } from '../src/modules/dashboard/dashboard.service.js';
 import { ReportController } from '../src/modules/report/report.controller.js';
 import { ReportService } from '../src/modules/report/report.service.js';
+import { ParentGuard } from '../src/modules/auth/guards/parent.guard.js';
+import { ChildProfileController } from '../src/modules/child-profile/child-profile.controller.js';
+import { ChildProfileService } from '../src/modules/child-profile/child-profile.service.js';
 
 const TEST_SECRET = 'test-only-secret-with-at-least-32-characters';
 const dashboardService = {
@@ -28,6 +31,11 @@ const reportService = {
   }),
 };
 const adminService = { getStats: vi.fn(async () => ({ users: 0, assessments: 0, reports: 0 })) };
+const childProfileService = {
+  create: vi.fn(async (data: { userId: string; name: string; birthYear: number; band: string }) => ({
+    id: 'child-test', ...data,
+  })),
+};
 
 describe('Authenticated API boundaries (HTTP)', () => {
   let app: INestApplication<App>;
@@ -40,10 +48,12 @@ describe('Authenticated API boundaries (HTTP)', () => {
         PassportModule,
         JwtModule.register({ secret: TEST_SECRET, signOptions: { expiresIn: '5m' } }),
       ],
-      controllers: [DashboardController, ReportController, AdminController],
+      controllers: [DashboardController, ReportController, AdminController, ChildProfileController],
       providers: [
         JwtStrategy,
         AdminGuard,
+        ParentGuard,
+        { provide: ChildProfileService, useValue: childProfileService },
         { provide: DashboardService, useValue: dashboardService },
         { provide: ReportService, useValue: reportService },
         { provide: AdminService, useValue: adminService },
@@ -127,5 +137,28 @@ describe('Authenticated API boundaries (HTTP)', () => {
       .get('/admin/stats')
       .set('Authorization', `Bearer ${bearer}`)
       .expect(200);
+  });
+
+  it('denies child-profile creation to non-parent roles', async () => {
+    const bearer = await token('STUDENT', 'student-2');
+    await request(app.getHttpServer())
+      .post('/child-profiles')
+      .set('Authorization', `Bearer ${bearer}`)
+      .send({ name: 'Child', birthYear: 2015, band: 'BAND_7_10' })
+      .expect(403);
+  });
+
+  it('binds a child profile to the authenticated parent', async () => {
+    const bearer = await token('PARENT', 'parent-3');
+    await request(app.getHttpServer())
+      .post('/child-profiles')
+      .set('Authorization', `Bearer ${bearer}`)
+      .send({ name: 'Child', birthYear: 2015, band: 'BAND_7_10' })
+      .expect(201)
+      .expect(({ body }) => expect(body.userId).toBe('parent-3'));
+
+    expect(childProfileService.create).toHaveBeenCalledWith({
+      name: 'Child', birthYear: 2015, band: 'BAND_7_10', userId: 'parent-3',
+    });
   });
 });
