@@ -116,3 +116,26 @@ npm run build --workspace=apps/frontend
 ```
 
 Local test execution and GitHub Actions status must be reported separately. This document does not claim that tests or builds have already passed.
+
+## Product identity and interpretation boundaries
+
+The user-facing name of this instrument is **Tookepa Educational Interest Exploration Assessment (RIASEC-based)**. It is an educational self-exploration tool informed by the RIASEC framework. It must not be described as the official O*NET Interest Profiler, an O*NET-endorsed instrument, or a psychometrically validated assessment.
+
+The current implementation uses 60 responses on a 1-to-5 scale and computes a mean score for each of the six RIASEC dimensions. This version has no established population norms or psychometric validation evidence. Reports must not imply validated percentiles, peer comparisons, ability levels, or career-prediction accuracy.
+
+The three-letter Holland code is a compact summary of ordered dimension scores, not a diagnosis or definitive career recommendation. When scores are tied, the stable implementation tie-break determines display order; the report must disclose that this order is procedural and does not establish a meaningful difference between tied interests.
+
+## Age-specific exploration plan
+
+The 90-day plan must be meaningfully adapted to the assessment age band:
+
+- **7–10:** short, playful, safe experiences with trusted adult support; no pressure to decide on a future occupation.
+- **11–14:** guided exploration, small individual or group projects, and reflection with a parent, teacher, or adviser.
+- **15–18:** purposeful projects, introductory workshops or informed conversations, and cautious exploration of learning pathways. The report must not make a final study or career decision for the user.
+
+These are educational activity suggestions, not validated developmental norms or predictions. The same age and interpretation boundaries must be preserved in fa, en, ar, and zh.
+
+## Presentation requirements
+
+- Render structured report sections using the report payload locale's text direction, independently from the dashboard navigation locale.
+- Keep provider/model identifiers and token metadata out of the ordinary user-facing report view; retain them for operational diagnostics only.
