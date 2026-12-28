@@ -5,6 +5,7 @@ import { InMemoryConversationStore } from './in-memory-conversation.store.js';
 import { ConversationEncryptionService } from './conversation-encryption.service.js';
 import { PrismaConversationStore } from './prisma-conversation.store.js';
 import { ConversationOutboxDispatcher } from './conversation-outbox.dispatcher.js';
+import { ConversationOutboxWorker } from './conversation-outbox.worker.js';
 
 export function resolveConversationStore(
   driver: string | undefined,
@@ -27,6 +28,7 @@ export function resolveConversationStore(
     ConversationEncryptionService,
     PrismaConversationStore,
     ConversationOutboxDispatcher,
+    ConversationOutboxWorker,
     InMemoryConversationStore,
     {
       provide: ConversationStore,
@@ -43,6 +45,6 @@ export function resolveConversationStore(
       inject: [InMemoryConversationStore, PrismaConversationStore, ConversationEncryptionService],
     },
   ],
-  exports: [ConversationCore, ConversationStore, PrismaConversationStore, ConversationEncryptionService, ConversationOutboxDispatcher],
+  exports: [ConversationCore, ConversationStore, PrismaConversationStore, ConversationEncryptionService, ConversationOutboxDispatcher, ConversationOutboxWorker],
 })
 export class ConversationModule {}
