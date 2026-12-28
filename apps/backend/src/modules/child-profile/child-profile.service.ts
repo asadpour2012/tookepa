@@ -52,6 +52,15 @@ export class ChildProfileService {
     if (!Number.isInteger(input.birthYear) || ageByBirthYear < 6 || ageByBirthYear > 18) {
       throw new BadRequestException('CHILD_PROFILE_BIRTH_YEAR_OUT_OF_RANGE');
     }
+    const bandAgeRange: Record<ChildProfileBand, [number, number]> = {
+      BAND_7_10: [6, 10],
+      BAND_11_14: [10, 14],
+      BAND_15_18: [14, 18],
+    };
+    const [minimumAge, maximumAge] = bandAgeRange[input.band];
+    if (ageByBirthYear < minimumAge || ageByBirthYear > maximumAge) {
+      throw new BadRequestException('CHILD_PROFILE_AGE_BAND_MISMATCH');
+    }
 
     const created = await this.prisma.orm.public.ChildProfile.create({
       parentId: input.parentId,
