@@ -38,4 +38,5 @@ jobs:
       - run: npm run test:identity-benchmark --workspace=apps/backend
       - run: npm test --workspace=apps/backend -- src/modules/assistant/assistant-local-model.spec.ts src/modules/assistant/assistant-response-generator.spec.ts
       - run: npm test --workspace=apps/backend
+      - run: npm run test:e2e --workspace=apps/backend
       - run: npm run build --workspace=apps/backend
