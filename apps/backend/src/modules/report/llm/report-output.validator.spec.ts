@@ -32,6 +32,14 @@ describe('assertValidReportOutput', () => {
       .toThrow('incomplete section set');
   });
 
+  it('rejects text that does not contain its structured section content', async () => {
+    const output = await new DeterministicReportProvider().generate(input);
+    expect(() => assertValidReportOutput({
+      ...output,
+      text: output.text.replace(output.sections?.[0].body ?? '', 'unrelated content'),
+    })).toThrow('does not match its structured sections');
+  });
+
   it('rejects empty or oversized report text', async () => {
     const output = await new DeterministicReportProvider().generate(input);
     expect(() => assertValidReportOutput({ ...output, text: 'short' })).toThrow();
