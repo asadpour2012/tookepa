@@ -4298,6 +4298,39 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 
+/* Per-turn external-AI consent audit status */
+.tk-inbox__consent-audit {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  order: -1;
+  width: 100%;
+  padding: 0 0.5rem 0.35rem;
+  color: var(--muted-foreground, #686477);
+  font-size: 0.68rem;
+  line-height: 1.55;
+  text-align: start;
+}
+
+.tk-inbox__consent-audit button {
+  flex: 0 0 auto;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid rgba(57, 41, 106, 0.28);
+  border-radius: 999px;
+  color: #39296a;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tk-inbox__consent-audit button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* User-controlled memory manager */
 .tk-inbox__memory {
   flex: 0 0 auto;
