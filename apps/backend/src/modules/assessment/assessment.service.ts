@@ -13,6 +13,9 @@ const BAND_MAP: Record<string, 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18'> = {
   '7-10': 'BAND_7_10',
   '11-14': 'BAND_11_14',
   '15-18': 'BAND_15_18',
+  BAND_7_10: 'BAND_7_10',
+  BAND_11_14: 'BAND_11_14',
+  BAND_15_18: 'BAND_15_18',
 };
 const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
 
@@ -59,6 +62,14 @@ export class AssessmentService {
 
   async start(userId: string, band: string): Promise<{ id: string; items: RiasecItem[] }> {
     const bandEnum = BAND_MAP[band] ?? 'BAND_11_14';
+    const existing = await this.prisma.orm.public.Assessment
+      .where({ userId, band: bandEnum, formId: FORM_ID, status: 'IN_PROGRESS' })
+      .orderBy((a) => a.startedAt.desc())
+      .first();
+    if (existing) {
+      return { id: existing.id, items: this.items };
+    }
+
     const created = await this.prisma.orm.public.Assessment.create({
       userId, band: bandEnum, formId: FORM_ID, status: 'IN_PROGRESS',
     });
