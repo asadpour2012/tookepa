@@ -497,10 +497,10 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 
 ### CI evidence on the current verified head
 
-- Head at this checkpoint: `8cbeee8b818fda530fc2f49730000c9480f09979`.
-- Backend validation: run `52233987853` succeeded; 57 test files passed, 2 skipped; 531 tests passed, 26 skipped; backend build succeeded.
-- Conversation PostgreSQL integration: run `52233988001` succeeded; all 17 PostgreSQL tests passed; the separate-process recovery harness printed `PostgreSQL process-restart recovery integration passed.`
-- Frontend validation: run `52233987849` succeeded; i18n check, type-check and production build passed.
+- Head at this checkpoint: `446c3d9f009ad4e08b8c70461d70790561c2f70d`.
+- Backend validation: run `52234679441` succeeded; 57 test files passed, 2 skipped; 534 tests passed, 26 skipped; backend build succeeded.
+- Conversation PostgreSQL integration: run `52234679435` succeeded; all 17 PostgreSQL tests passed; the separate-process recovery harness printed `PostgreSQL process-restart recovery integration passed.`
+- Frontend validation: run `52234679422` succeeded; i18n check, type-check and production build passed.
 
 ### Remaining Outbox and operational gates
 
@@ -529,7 +529,7 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 | 2. PostgreSQL stress, restart and multi-worker | **CI coverage passed** | Sustained load, crash injection and multi-host fault tests remain. |
 | 3. Outbox Publisher/Worker and Observability | **Partially implemented** | Register the real downstream publisher/consumer; export metrics and alerts; run operational delivery tests. |
 | 4. Dialogue Manager and topic/interruption/correction | **Partially implemented** | Complete general-purpose topic stack and multi-turn E2E; current suspended context is Discovery-specific. |
-| 5. Consent lifecycle and persistent memory | **Partially implemented** | Consent remains per-turn and audit/revocation flags are off by default; add consent status/history UI/API and operational expiry cleanup. Memory expiry is enforced lazily on access; prove deletion/retention lifecycle in E2E. |
+| 5. Consent lifecycle and persistent memory | **Partially implemented** | Owner-scoped consent status API and multilingual per-turn audit/revocation controls now exist. Consent remains per-turn; audit flag is off by default and only the latest audit event is surfaced. Add full history/retention controls and operational memory-expiry cleanup. Memory expiry is enforced lazily on access; prove deletion/retention lifecycle in E2E. |
 | 6. PDF, DOCX, XLSX and multimodal extraction | **Open** | No safe PDF/Office extraction libraries are currently present in the backend lockfile; select, pin and security-review parsers before implementation. OCR and document redaction tests also remain. |
 | 7. Specialist Routing and Expert Knowledge | **Partially implemented** | Domain routing and lexical approved-knowledge retrieval exist; complete specialist/persona routing, broader specialist coverage and semantic/vector retrieval. |
 | 8. AvalAI/GapGPT live evaluation in four languages | **Harness ready; live evaluation open** | Run with approved environment credentials, collect per-locale results and complete human quality review. |
@@ -541,3 +541,12 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 
 - Migration execution on a local/development/production database, keyring provisioning, switching runtime persistence drivers, enabling Memory/Consent/Expert Knowledge/Outbox flags, using real provider credentials and merging PR #21 remain separate operational approvals.
 - PR #21 remains Draft and unmerged. CI success does not imply production readiness or authorize enabling any feature flag.
+
+
+## Workstream J — Owner-scoped consent status and multilingual revocation controls (2026-12-28)
+
+- Added `GET /assistant/consent/status`, which returns only the authenticated owner's latest audit event and an explicit `perTurnConsentRequired: true` contract. When audit is disabled, the endpoint fails closed without querying the audit table.
+- The General Assistant composer now loads consent audit status, disables external-consent selection when the audit service is unavailable/disabled, explains that a grant applies only to its own message, and offers a revocation action for the latest recorded grant.
+- The consent status and revocation UI is translated in fa/en/ar/zh. A new per-turn grant is still possible only through a fresh explicit checkbox action; a previous grant is never reused.
+- No persistent consent grant or new database field was introduced. The consent audit flag remains disabled by default.
+- Current verification after this work: Backend run `52234679441` (534 passed, 26 skipped), PostgreSQL integration run `52234679435` (17 passed plus process restart), and Frontend run `52234679422` (i18n, type-check and build) all succeeded.
