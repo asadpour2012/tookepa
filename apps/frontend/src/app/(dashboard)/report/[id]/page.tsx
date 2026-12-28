@@ -105,7 +105,7 @@ export default function ReportPage() {
                       <div className="h-2 overflow-hidden rounded-full bg-gray-100" dir="ltr">
                         <div className="h-full rounded-full bg-[#39296a]" style={{ width: `${(value / 5) * 100}%` }} />
                       </div>
-                      <span className="text-xs tabular-nums text-gray-700" dir="ltr">{formatNumber(value, locale)} / 5</span>
+                      <span className="text-xs tabular-nums text-gray-700" dir="ltr">{formatNumber(value, locale)}{` / ${formatNumber(5, locale)}`}</span>
                     </div>
                   );
                 })}
