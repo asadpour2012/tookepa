@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatDate } from '@/i18n/format';
+import { getToken } from '@/lib/auth';
 
 type ReportPayload = { text?: string; model?: string; tokensUsed?: number };
 type Report = {
@@ -21,10 +22,11 @@ export default function ReportPage() {
 
   useEffect(() => {
     if (!params?.id) return;
+    const token = getToken();
 
     fetch(
       `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'}/reports/${params.id}`,
-      { credentials: 'include' },
+      { headers: token ? { Authorization: `Bearer ${token}` } : {} },
     )
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data: Report) => setReport(data))

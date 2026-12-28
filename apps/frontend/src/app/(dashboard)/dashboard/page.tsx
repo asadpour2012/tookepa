@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { useLocale } from '@/i18n/LocaleProvider';
 import { formatNumber } from '@/i18n/format';
+import { getToken } from '@/lib/auth';
 
 const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
 type Dimension = (typeof DIMENSIONS)[number];
@@ -23,8 +24,9 @@ export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const token = getToken();
     fetch(`${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000'}/assessment/me`, {
-      credentials: 'include',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data: { scores?: Array<{ dimension: string; value: number }> }) => {
@@ -50,8 +52,6 @@ export default function DashboardPage() {
   return (
     <div dir={direction} className="mx-auto max-w-4xl space-y-6">
       <h1 className="text-3xl font-light">{t('dashboard', 'dashboardPage')}</h1>
-
-
 
       {error && (
         <div role="alert" className="liquid-glass rounded-xl p-4 text-sm text-red-400">
