@@ -1,0 +1,109 @@
+import { INestApplication } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { JwtModule, JwtService } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import request from 'supertest';
+import { App } from 'supertest/types.js';
+import { beforeAll, afterAll, describe, expect, it, vi } from 'vitest';
+import { AdminGuard } from '../src/modules/auth/guards/admin.guard.js';
+import { JwtStrategy } from '../src/modules/auth/jwt.strategy.js';
+import { AdminController } from '../src/modules/admin/admin.controller.js';
+import { AdminService } from '../src/modules/admin/admin.service.js';
+import { DashboardController } from '../src/modules/dashboard/dashboard.controller.js';
+import { DashboardService } from '../src/modules/dashboard/dashboard.service.js';
+import { ReportController } from '../src/modules/report/report.controller.js';
+import { ReportService } from '../src/modules/report/report.service.js';
+
+const TEST_SECRET = 'test-only-secret-with-at-least-32-characters';
+const dashboardService = {
+  getProgress: vi.fn(async (userId: string) => ({ userId, progress: 0, steps: [] })),
+};
+const reportService = {
+  findOne: vi.fn(async (id: string, userId: string) => ({ id, userId })),
+  generate: vi.fn(),
+};
+const adminService = { getStats: vi.fn(async () => ({ users: 0, assessments: 0, reports: 0 })) };
+
+describe('Authenticated API boundaries (HTTP)', () => {
+  let app: INestApplication<App>;
+  let jwt: JwtService;
+
+  beforeAll(async () => {
+    process.env.JWT_SECRET = TEST_SECRET;
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [
+        PassportModule,
+        JwtModule.register({ secret: TEST_SECRET, signOptions: { expiresIn: '5m' } }),
+      ],
+      controllers: [DashboardController, ReportController, AdminController],
+      providers: [
+        JwtStrategy,
+        AdminGuard,
+        { provide: DashboardService, useValue: dashboardService },
+        { provide: ReportService, useValue: reportService },
+        { provide: AdminService, useValue: adminService },
+      ],
+    }).compile();
+
+    app = moduleFixture.createNestApplication();
+    await app.init();
+    jwt = moduleFixture.get(JwtService);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  async function token(role = 'STUDENT', userId = 'user-1') {
+    return jwt.sign({ sub: userId, phone: '491700000000', role });
+  }
+
+  it('rejects a request without a bearer token', async () => {
+    await request(app.getHttpServer()).get('/dashboard/me').expect(401);
+  });
+
+  it('rejects an invalid bearer token', async () => {
+    await request(app.getHttpServer())
+      .get('/reports/report-1')
+      .set('Authorization', 'Bearer invalid-token')
+      .expect(401);
+  });
+
+  it('uses the JWT subject for dashboard data', async () => {
+    const bearer = await token('STUDENT', 'actor-7');
+    await request(app.getHttpServer())
+      .get('/dashboard/me')
+      .set('Authorization', `Bearer ${bearer}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.userId).toBe('actor-7'));
+
+    expect(dashboardService.getProgress).toHaveBeenCalledWith('actor-7');
+  });
+
+  it('passes the authenticated owner to report retrieval', async () => {
+    const bearer = await token('STUDENT', 'actor-8');
+    await request(app.getHttpServer())
+      .get('/reports/report-8')
+      .set('Authorization', `Bearer ${bearer}`)
+      .expect(200)
+      .expect(({ body }) => expect(body.userId).toBe('actor-8'));
+
+    expect(reportService.findOne).toHaveBeenCalledWith('report-8', 'actor-8');
+  });
+
+  it('denies admin endpoints to non-admin users', async () => {
+    const bearer = await token('STUDENT', 'student-1');
+    await request(app.getHttpServer())
+      .get('/admin/stats')
+      .set('Authorization', `Bearer ${bearer}`)
+      .expect(403);
+  });
+
+  it('allows admin endpoints to ADMIN users', async () => {
+    const bearer = await token('ADMIN', 'admin-1');
+    await request(app.getHttpServer())
+      .get('/admin/stats')
+      .set('Authorization', `Bearer ${bearer}`)
+      .expect(200);
+  });
+});
