@@ -21,7 +21,11 @@ type ReportPayload = {
   text?: string | null;
   model?: string | null;
   tokensUsed?: number;
+  locale?: 'fa' | 'en' | 'ar' | 'zh';
   scores?: Partial<Record<Dimension, number>>;
+  ranking?: Array<{ dimension: Dimension; score: number; rank: number }>;
+  hollandCode?: string;
+  sections?: Array<{ id: string; title: string; body: string; bullets?: string[] }>;
   scoreScale?: { minimum: 1; maximum: 5; aggregation: 'mean' };
   scoringAlgorithmVersion?: string;
 };
@@ -83,6 +87,11 @@ export default function ReportPage() {
   const payload = report?.payload ?? {};
   const validScores = payload.scores && payload.scoreScale?.minimum === 1 &&
     payload.scoreScale.maximum === 5 && payload.scoreScale.aggregation === 'mean';
+  const ranking = (payload.ranking ?? [])
+    .filter((entry) => DIMENSIONS.includes(entry.dimension) &&
+      Number.isFinite(entry.score) && entry.score >= 1 && entry.score <= 5 &&
+      Number.isInteger(entry.rank) && entry.rank >= 1)
+    .sort((left, right) => left.rank - right.rank);
 
   return (
     <main dir={direction} className="mx-auto w-full max-w-5xl space-y-5 pb-10">
@@ -152,13 +161,55 @@ export default function ReportPage() {
             </section>
           )}
 
-          <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-8">
-            <h2 className="mb-5 text-lg font-semibold text-white">{t('dashboard', 'reportTitle')}</h2>
-            <div dir={direction} className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/10 p-5 text-sm leading-8 text-white/80">
-              {payload.text || t('dashboard', 'noReportText')}
-            </div>
-            <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.035] p-4 text-xs leading-7 text-white/50">{t('dashboard', 'reportDisclaimer')}</p>
-          </article>
+          {(payload.hollandCode || ranking.length > 0) && (
+            <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-xs text-white/45">{t('dashboard', 'reportHollandCode')}</p>
+                  <p dir="ltr" className="mt-2 text-3xl font-semibold tracking-[0.2em] text-white">{payload.hollandCode ?? '—'}</p>
+                </div>
+                <div className="min-w-0 flex-1 sm:max-w-md">
+                  <h2 className="text-sm font-semibold text-white">{t('dashboard', 'reportRankedProfile')}</h2>
+                  <ol className="mt-3 space-y-2">
+                    {ranking.slice(0, 6).map((entry) => (
+                      <li key={entry.dimension} className="flex items-center justify-between gap-3 text-xs text-white/70">
+                        <span>{entry.rank}. {t('dashboard', DIMENSION_KEYS[entry.dimension])}</span>
+                        <span dir="ltr" className="tabular-nums">{formatNumber(entry.score, locale)} / {formatNumber(5, locale)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {Array.isArray(payload.sections) && payload.sections.length > 0 ? (
+            <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-8">
+              <h2 className="mb-5 text-lg font-semibold text-white">{t('dashboard', 'reportSectionsHeading')}</h2>
+              <div className="space-y-6">
+                {payload.sections.map((section) => (
+                  <section key={section.id} className="border-b border-white/10 pb-5 last:border-0 last:pb-0">
+                    <h3 className="text-base font-semibold leading-7 text-white">{section.title}</h3>
+                    <p dir={direction} className="mt-2 whitespace-pre-wrap text-sm leading-8 text-white/75">{section.body}</p>
+                    {section.bullets && section.id !== '90-day-plan' && section.id !== 'reflection' && (
+                      <ul dir={direction} className="mt-3 list-disc space-y-2 ps-5 text-sm leading-7 text-white/70">
+                        {section.bullets.map((item, index) => <li key={section.id + '-' + index}>{item}</li>)}
+                      </ul>
+                    )}
+                  </section>
+                ))}
+              </div>
+              <p className="mt-6 rounded-xl border border-white/10 bg-white/[0.035] p-4 text-xs leading-7 text-white/50">{t('dashboard', 'reportDisclaimer')}</p>
+            </article>
+          ) : (
+            <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-8">
+              <h2 className="mb-5 text-lg font-semibold text-white">{t('dashboard', 'reportTitle')}</h2>
+              <div dir={direction} className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/10 p-5 text-sm leading-8 text-white/80">
+                {payload.text || t('dashboard', 'noReportText')}
+              </div>
+              <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.035] p-4 text-xs leading-7 text-white/50">{t('dashboard', 'reportDisclaimer')}</p>
+            </article>
+          )}
         </>
       )}
     </main>
