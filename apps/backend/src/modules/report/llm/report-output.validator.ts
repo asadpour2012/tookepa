@@ -24,8 +24,9 @@ export function assertValidReportOutput(value: unknown): asserts value is LlmRep
     typeof output.model !== 'string' ||
     output.model.trim().length === 0 ||
     output.model.length > 128 ||
+    typeof output.tokensUsed !== 'number' ||
     !Number.isInteger(output.tokensUsed) ||
-    (output.tokensUsed ?? -1) < 0
+    output.tokensUsed < 0
   ) {
     throw new Error('Report provider returned invalid text or usage metadata');
   }
