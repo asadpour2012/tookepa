@@ -203,6 +203,17 @@ export default function DashboardPage() {
           </Link>
         )}
 
+        {assessmentState === 'completed' && (
+          <Link href="/matching" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-[#83205e]/25 bg-gradient-to-br from-[#39296a]/35 to-[#83205e]/20 p-5 transition hover:-translate-y-0.5 hover:border-[#83205e]/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#83205e]/35 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold text-white">{t('dashboard', 'matchingShortcutTitle')}</span>
+              <span className="mt-1 block text-xs leading-5 text-white/60">{t('dashboard', 'matchingShortcutDescription')}</span>
+            </span>
+            <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+          </Link>
+        )}
+
         <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
           <span className="min-w-0 flex-1">
