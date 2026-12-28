@@ -39,4 +39,6 @@ jobs:
       - run: npm test --workspace=apps/backend -- src/modules/assistant/assistant-local-model.spec.ts src/modules/assistant/assistant-response-generator.spec.ts
       - run: npm test --workspace=apps/backend
       - run: npm run test:e2e --workspace=apps/backend
+        env:
+          JWT_SECRET: tookepa-ci-e2e-only-not-for-production-secret-2026
       - run: npm run build --workspace=apps/backend
