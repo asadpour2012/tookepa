@@ -80,6 +80,19 @@ describe('ChildProfileService', () => {
     })).rejects.toBeInstanceOf(BadRequestException);
   });
 
+  it('rejects a birth year that does not match the selected age band', async () => {
+    await expect(service.create({
+      parentId,
+      name: 'Child One',
+      birthYear: new Date().getFullYear() - 17,
+      band: 'BAND_7_10',
+      consentAccepted: true,
+      locale: 'en',
+    })).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('lists profiles using the authenticated parent as the ownership filter', async () => {
     const all = vi.fn(async () => [record]);
     const orderBy = vi.fn(() => ({ all }));
