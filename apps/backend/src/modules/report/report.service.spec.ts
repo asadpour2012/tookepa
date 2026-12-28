@@ -16,9 +16,11 @@ const validScores = [
 
 function createHarness() {
   const reportFirst = vi.fn();
+  const reportLatestFirst = vi.fn();
+  const reportOrderBy = vi.fn(() => ({ first: reportLatestFirst }));
   const assessmentFirst = vi.fn();
   const reportCreate = vi.fn();
-  const reportWhere = vi.fn(() => ({ first: reportFirst }));
+  const reportWhere = vi.fn(() => ({ first: reportFirst, orderBy: reportOrderBy }));
   const assessmentInclude = vi.fn(() => ({ first: assessmentFirst }));
   const assessmentWhere = vi.fn(() => ({ include: assessmentInclude }));
 
@@ -38,6 +40,8 @@ function createHarness() {
   return {
     service,
     reportFirst,
+    reportLatestFirst,
+    reportOrderBy,
     assessmentFirst,
     reportWhere,
     assessmentWhere,
@@ -163,6 +167,17 @@ describe('ReportService ownership, lifecycle and score contract', () => {
     ).rejects.toBeInstanceOf(ConflictException);
     expect(harness.generate).not.toHaveBeenCalled();
     expect(harness.reportCreate).not.toHaveBeenCalled();
+  });
+
+  it('returns only the authenticated user latest report', async () => {
+    const latest = { id: 'report-latest', userId: 'user-1' };
+    harness.reportLatestFirst.mockResolvedValue(latest);
+
+    await expect(harness.service.findLatestForUser('user-1')).resolves.toBe(latest);
+
+    expect(harness.reportWhere).toHaveBeenCalledWith({ userId: 'user-1' });
+    expect(harness.reportOrderBy).toHaveBeenCalledOnce();
+    expect(harness.reportLatestFirst).toHaveBeenCalledOnce();
   });
 
   it('returns a report only when its owner matches the authenticated user', async () => {
