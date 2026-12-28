@@ -85,6 +85,9 @@ export default function ReportPage() {
     FAILED: t('dashboard', 'statusFailed'),
   };
   const payload = report?.payload ?? {};
+  const reportDirection = payload.locale
+    ? (payload.locale === 'fa' || payload.locale === 'ar' ? 'rtl' : 'ltr')
+    : direction;
   const validScores = payload.scores && payload.scoreScale?.minimum === 1 &&
     payload.scoreScale.maximum === 5 && payload.scoreScale.aggregation === 'mean';
   const ranking = (payload.ranking ?? [])
@@ -190,9 +193,9 @@ export default function ReportPage() {
                 {payload.sections.map((section) => (
                   <section key={section.id} className="border-b border-white/10 pb-5 last:border-0 last:pb-0">
                     <h3 className="text-base font-semibold leading-7 text-white">{section.title}</h3>
-                    <p dir={direction} className="mt-2 whitespace-pre-wrap text-sm leading-8 text-white/75">{section.body}</p>
+                    <p dir={reportDirection} className="mt-2 whitespace-pre-wrap text-sm leading-8 text-white/75">{section.body}</p>
                     {section.bullets && section.id !== '90-day-plan' && section.id !== 'reflection' && (
-                      <ul dir={direction} className="mt-3 list-disc space-y-2 ps-5 text-sm leading-7 text-white/70">
+                      <ul dir={reportDirection} className="mt-3 list-disc space-y-2 ps-5 text-sm leading-7 text-white/70">
                         {section.bullets.map((item, index) => <li key={section.id + '-' + index}>{item}</li>)}
                       </ul>
                     )}
@@ -204,7 +207,7 @@ export default function ReportPage() {
           ) : (
             <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-8">
               <h2 className="mb-5 text-lg font-semibold text-white">{t('dashboard', 'reportTitle')}</h2>
-              <div dir={direction} className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/10 p-5 text-sm leading-8 text-white/80">
+              <div dir={reportDirection} className="whitespace-pre-wrap rounded-xl border border-white/10 bg-black/10 p-5 text-sm leading-8 text-white/80">
                 {payload.text || t('dashboard', 'noReportText')}
               </div>
               <p className="mt-5 rounded-xl border border-white/10 bg-white/[0.035] p-4 text-xs leading-7 text-white/50">{t('dashboard', 'reportDisclaimer')}</p>
