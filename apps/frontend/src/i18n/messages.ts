@@ -2694,7 +2694,7 @@ welcomeEyebrow: "TOOKEPA 个人空间",
     reportSectionsHeading: '报告内容',
     reportGenerateAction: '生成并查看报告',
     reportGenerating: '正在准备报告...',
-    reportGenerateError: '报告暂时无法生成，请重试。'
+    reportGenerateError: '报告暂时无法生成，请重试。',
     statusLabel: '状态',
     modelLabel: '模型',
     createdAt: '创建日期',
