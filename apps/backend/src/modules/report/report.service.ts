@@ -2,15 +2,20 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   RIASEC_SCORING_ALGORITHM_VERSION,
+  rankRiasecScores,
+  type RiasecDimension,
+  type RiasecScores,
 } from '../scoring/scoring.service.js';
-import { LLM_PROVIDER } from './llm/llm.provider.js';
-import type { LlmProvider } from './llm/llm.provider.js';
+import { REPORT_CONTENT_PROVIDER } from './llm/llm.provider.js';
+import type { LlmProvider, ReportLocale } from './llm/llm.provider.js';
+import { assertValidReportOutput } from './llm/report-output.validator.js';
 
 type BandEnum = 'BAND_7_10' | 'BAND_11_14' | 'BAND_15_18';
 type AgeBandStr = '7-10' | '11-14' | '15-18';
@@ -20,14 +25,14 @@ const BAND_TO_AGE: Record<BandEnum, AgeBandStr> = {
   BAND_15_18: '15-18',
 };
 
-const DIMENSIONS = ['R', 'I', 'A', 'S', 'E', 'C'] as const;
+const DIMENSIONS: readonly RiasecDimension[] = ['R', 'I', 'A', 'S', 'E', 'C'];
 const SCORE_SCALE = {
   minimum: 1,
   maximum: 5,
   aggregation: 'mean',
 } as const;
-const TONE_PROFILE_ID = 'default-fa-v1';
-const MODEL_VERSION = 'mock-v1';
+const REPORT_SCHEMA_VERSION = 'riasec-report-v1';
+const TONE_PROFILE_ID = 'supportive-educational-v1';
 
 @Injectable()
 export class ReportService {
@@ -35,18 +40,20 @@ export class ReportService {
 
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(LLM_PROVIDER) private readonly llm: LlmProvider,
+    @Inject(REPORT_CONTENT_PROVIDER) private readonly provider: LlmProvider,
   ) {}
 
-  async generate(assessmentId: string, userId: string) {
-    // Cache lookup is owner-scoped; never return another user's report.
+  async generate(
+    assessmentId: string,
+    userId: string,
+    locale: ReportLocale = 'fa',
+  ) {
+    // The unique assessmentId constraint is the final idempotency guard.
+    // Always scope both cache reads and assessment reads to the authenticated owner.
     const existing = await this.prisma.orm.public.Report
       .where({ assessmentId, userId })
       .first();
-    if (existing) {
-      this.logger.log(`Cache hit for assessmentId=${assessmentId}`);
-      return existing;
-    }
+    if (existing) return existing;
 
     const assessment = await this.prisma.orm.public.Assessment
       .where({ id: assessmentId, userId })
@@ -79,7 +86,7 @@ export class ReportService {
       );
     }
 
-    const scores: Record<string, number> = {};
+    const scores: RiasecScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
     for (const score of scoreRows) {
       if (
         typeof score.value !== 'number' ||
@@ -89,37 +96,71 @@ export class ReportService {
       ) {
         throw new ConflictException('Assessment score is outside the supported 1-to-5 scale');
       }
-      scores[score.dimension] = score.value;
+      scores[score.dimension as RiasecDimension] = score.value;
     }
 
     const ageBand = BAND_TO_AGE[assessment.band as BandEnum];
-    const output = await this.llm.generate({
-      assessmentId,
+    if (!ageBand) {
+      throw new ConflictException('Assessment age band is not supported for report generation');
+    }
+
+    const ranking = rankRiasecScores(scores);
+    const hollandCode = ranking.slice(0, 3).map(({ dimension }) => dimension).join('');
+    const output = await this.provider.generate({
       scores,
+      ranking,
+      hollandCode,
       algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
       scoreScale: SCORE_SCALE,
       ageBand,
+      locale,
     });
 
-    const created = await this.prisma.orm.public.Report.create({
-      assessmentId,
-      userId,
-      algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
-      toneProfileId: TONE_PROFILE_ID,
-      modelVersion: output.model || MODEL_VERSION,
-      status: 'GENERATED',
-      payload: {
-        text: output.text,
-        model: output.model,
-        tokensUsed: output.tokensUsed,
-        scores,
-        scoreScale: SCORE_SCALE,
-        scoringAlgorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
-      },
-    });
+    try {
+      assertValidReportOutput(output);
+    } catch {
+      this.logger.error('Report content provider failed output validation');
+      throw new InternalServerErrorException('Report content failed quality validation');
+    }
 
-    this.logger.log(`Generated report ${created.id} for assessment ${assessmentId}`);
-    return created;
+    const payload = {
+      schemaVersion: REPORT_SCHEMA_VERSION,
+      locale,
+      text: output.text,
+      sections: output.sections,
+      model: output.model,
+      tokensUsed: output.tokensUsed,
+      scores,
+      ranking,
+      hollandCode,
+      scoreScale: SCORE_SCALE,
+      scoringAlgorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
+    };
+
+    try {
+      return await this.prisma.orm.public.Report.create({
+        assessmentId,
+        userId,
+        algorithmVersion: RIASEC_SCORING_ALGORITHM_VERSION,
+        toneProfileId: TONE_PROFILE_ID,
+        modelVersion: output.model,
+        status: 'GENERATED',
+        payload,
+      });
+    } catch (error) {
+      // Concurrent requests can both pass the initial cache lookup. If the
+      // database's unique assessmentId constraint wins for the other request,
+      // return that owner's already-created report instead of failing the client.
+      try {
+        const concurrent = await this.prisma.orm.public.Report
+          .where({ assessmentId, userId })
+          .first();
+        if (concurrent) return concurrent;
+      } catch {
+        // Preserve the original persistence error if the follow-up read also fails.
+      }
+      throw error;
+    }
   }
 
   async findLatestForUser(userId: string) {
