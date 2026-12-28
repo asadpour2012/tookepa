@@ -483,3 +483,61 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 9. exactly-once برای Provider generation تضمین نیست؛ crash پس از دریافت پاسخ Provider و پیش از checkpoint می‌تواند به generation تکراری منجر شود.
 
 **تصمیم انتشار:** PR شماره 21 تا بسته‌شدن Gateهای فوق Draft باقی می‌ماند. موفقیت CI مجوز Merge، فعال‌سازی Provider، اعمال migration روی DB هدف یا فعال‌کردن feature flagها نیست.
+
+
+## Workstream G — PostgreSQL stress, process restart and operational Outbox runtime (2026-12-28)
+
+### Implemented and verified
+
+- PostgreSQL integration coverage now contains 17 tests. In addition to atomic transcript/receipt/outbox persistence, lease expiry, stale-worker rejection, rollback, owner isolation and Discovery persistence, the suite exercises a burst of 12 independent Conversation stores and 12 independent Discovery stores. The Discovery burst verifies that all 12 serialized aggregate updates survive without lost updates.
+- A separate-process recovery harness was added at `apps/backend/scripts/conversation-process-restart.integration.mjs`. The first Node process reserves a turn and stores an encrypted prepared result, then exits. A second OS process waits for lease expiry, reclaims the turn, recovers the prepared result and commits the transcript/receipt. The harness refuses to run unless `TEST_DATABASE_URL` points to the local disposable `tookepa_integration_test` database.
+- The PostgreSQL CI workflow builds the backend and executes the process-restart harness after the integration suite. No local, development or production database migration was run.
+- A configurable `ConversationOutboxWorker` now supports bounded polling/batches, structured aggregate logs, in-process operational counters, an explicit `ConversationOutboxPublisherRegistry`, application-bootstrap startup and graceful shutdown while sleeping between polls. It remains disabled by default and fails closed if enabled without a registered publisher.
+- The worker's registry, batch accounting, sanitized failure handling and graceful shutdown have unit coverage.
+
+### CI evidence on the current verified head
+
+- Head at this checkpoint: `8cbeee8b818fda530fc2f49730000c9480f09979`.
+- Backend validation: run `52233987853` succeeded; 57 test files passed, 2 skipped; 531 tests passed, 26 skipped; backend build succeeded.
+- Conversation PostgreSQL integration: run `52233988001` succeeded; all 17 PostgreSQL tests passed; the separate-process recovery harness printed `PostgreSQL process-restart recovery integration passed.`
+- Frontend validation: run `52233987849` succeeded; i18n check, type-check and production build passed.
+
+### Remaining Outbox and operational gates
+
+- No downstream publisher/consumer is registered yet because the durable event's real destination and side-effect contract have not been selected. Do not enable `CONVERSATION_OUTBOX_WORKER_ENABLED` until that consumer is implemented, idempotency is defined and its delivery semantics are tested.
+- The worker currently exposes in-process counters and structured logs, not a production metrics exporter, alert rules or an authenticated operational health endpoint.
+- CI concurrency and process-restart evidence is not a substitute for sustained load tests, kill -9/crash injection under load, multi-host network partition tests or production-like observability.
+
+## Workstream H — Natural dialogue controls and specialist-domain knowledge routing (2026-12-28)
+
+- `AssistantDialogueManager` now classifies high-confidence `PAUSE`, `RESUME`, `CANCEL` and `CORRECT` intents alongside existing Discovery answer/process-question intents. The bridge applies those intents without storing control requests as answers; it also permits cancellation while paused, prevents resume requests from being recorded as answers in an already-active session, and refuses correction when no prior answer exists.
+- Existing General/Discovery route switching retains the active Discovery specialist so a general side question can be answered without losing the Discovery context needed to return. This is a single suspended Discovery context, not a general-purpose nested topic stack.
+- Local expert-knowledge domain classification now distinguishes general, discovery, educational, career, business and personal-growth queries. The controller uses the selected domain for approved local knowledge retrieval only when both the loopback model and Expert Knowledge feature flag are enabled. Invalid or low-confidence classifications fall back to general.
+- These changes do not activate remote inference. Local-model classification failure continues to use the existing deterministic/fail-closed behavior.
+
+## Workstream I — Four-locale live evaluation harness (2026-12-28)
+
+- Added `npm run ai:benchmark:conversation -- --provider both --locale all` through `apps/backend/scripts/ai-conversation-benchmark.mjs`.
+- The synthetic multi-turn corpus covers in-context recall, correction reconciliation and a prompt-injection review turn in fa/en/ar/zh. It records provider, model, latency, usage availability, responses and heuristic context-recall signals; safety turns are explicitly marked for human review.
+- The harness has syntax validation in Backend CI but has not been run against live AvalAI or GapGPT. No real API credentials are stored in Git or CI, and no claim about live provider quality is made.
+
+## Current status of the 11 delivery stages
+
+| Stage | Current status | Remaining evidence or work |
+|---|---|---|
+| 1. Three CI checks and defect repair | **Passed at the verified checkpoint** | Re-run after subsequent commits as required. |
+| 2. PostgreSQL stress, restart and multi-worker | **CI coverage passed** | Sustained load, crash injection and multi-host fault tests remain. |
+| 3. Outbox Publisher/Worker and Observability | **Partially implemented** | Register the real downstream publisher/consumer; export metrics and alerts; run operational delivery tests. |
+| 4. Dialogue Manager and topic/interruption/correction | **Partially implemented** | Complete general-purpose topic stack and multi-turn E2E; current suspended context is Discovery-specific. |
+| 5. Consent lifecycle and persistent memory | **Partially implemented** | Consent remains per-turn and audit/revocation flags are off by default; add consent status/history UI/API and operational expiry cleanup. Memory expiry is enforced lazily on access; prove deletion/retention lifecycle in E2E. |
+| 6. PDF, DOCX, XLSX and multimodal extraction | **Open** | No safe PDF/Office extraction libraries are currently present in the backend lockfile; select, pin and security-review parsers before implementation. OCR and document redaction tests also remain. |
+| 7. Specialist Routing and Expert Knowledge | **Partially implemented** | Domain routing and lexical approved-knowledge retrieval exist; complete specialist/persona routing, broader specialist coverage and semantic/vector retrieval. |
+| 8. AvalAI/GapGPT live evaluation in four languages | **Harness ready; live evaluation open** | Run with approved environment credentials, collect per-locale results and complete human quality review. |
+| 9. Failover, quality, Safety and Red Team | **Partially implemented** | Expand adversarial corpus, provider outage/failover drills, privacy leakage tests and independent safety review. The new benchmark includes a prompt-injection review turn but is not a red-team certification. |
+| 10. UI-to-API-to-database E2E | **Open** | Add authenticated browser/API flows for General, Discovery, Memory, Consent, attachments and restart recovery with synthetic accounts. |
+| 11. Documentation and Release Gate review | **Updated at this checkpoint** | Reconcile all architecture/operations docs after the remaining implementation and test evidence. |
+
+### Operational safety boundary
+
+- Migration execution on a local/development/production database, keyring provisioning, switching runtime persistence drivers, enabling Memory/Consent/Expert Knowledge/Outbox flags, using real provider credentials and merging PR #21 remain separate operational approvals.
+- PR #21 remains Draft and unmerged. CI success does not imply production readiness or authorize enabling any feature flag.
