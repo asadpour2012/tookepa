@@ -456,3 +456,30 @@ Discovery باید یکی از قابلیت‌های همین موتور مشت�
 - TTS هنوز با یک سرویس محلی واقعی smoke-test نشده؛ بنابراین قابلیت کدنویسی‌شده است، اما فعال/تأییدشدهٔ عملیاتی نیست.
 - ASR محلی همچنان opt-in و بدون fallback بیرونی است.
 - PDF/DOCX/XLSX/PPTX، OCR عمومی، video understanding و real-time streaming audio همچنان پیاده‌سازی نشده‌اند. برای جزئیات راه‌اندازی ASR/TTS به `docs/ai-engine/LOCAL-MULTIMODAL-OPERATIONS.md` مراجعه شود.
+
+
+## وضعیت مرجع و شواهد جاری — 2026-12-28
+
+این بخش مرجع وضعیت فعلی شاخه است؛ زیربخش‌های Workstream پیشین، گزارش‌های تاریخی زمان ثبت خود هستند و اعداد/عبارات قدیمی آن‌ها نباید وضعیت امروز تلقی شوند.
+
+- شاخه: `feature/conversational-intelligence-core`؛ مبنا: `dev`؛ آخرین نسخه ارزیابی‌شده پیش از این به‌روزرسانی: `5e50fcdac30408d81376bd6e76d461ae0f370713`.
+- Backend validation موفق: run [52157572963](https://github.com/asadpour2012/tookepa/actions/runs/52157572963)؛ 56 فایل تست موفق، 2 فایل Skip؛ 512 تست موفق و 24 تست Skip؛ benchmark و build موفق.
+- Frontend validation موفق: run [52157572882](https://github.com/asadpour2012/tookepa/actions/runs/52157572882)؛ i18n با صفر خطا (86 هشدار موجود)، TypeScript و Next.js build موفق.
+- PostgreSQL integration موفق: run [52157572902](https://github.com/asadpour2012/tookepa/actions/runs/52157572902)؛ 15/15 تست روی PostgreSQL 15 موقت CI و build موفق. این دیتابیس فقط disposable CI بوده است.
+- migration برنامه‌ریزی‌شده فعلی: `20261227T1847_add_conversation_memory_persistence`، شامل 83 عملیات افزایشی برای 12 مدل/جدول؛ baseline در `refs/db.json` تغییر نکرده است. هیچ migration روی DB محلی، توسعه یا تولید کاربر اجرا نشده است.
+- Memory UI در `MessagesWorkspace` برای fa/en/ar/zh پیاده‌سازی شده است؛ ادعاهای تاریخی قدیمی‌تر که آن را «باقی‌مانده» می‌دانند با این وضعیت جدید جایگزین شده‌اند.
+- سه workflow اصلی Backend، Frontend و PostgreSQL integration به Node.js 22 ارتقا یافته‌اند تا با engine requirements برخی dependencyهای موجود (از جمله Prisma 8 RC) سازگار باشند؛ workflow برنامه‌ریزی Prisma نیز از قبل Node.js 22 استفاده می‌کرد. CI باید پس از این تغییرات دوباره روی commit جدید ارزیابی شود.
+
+### Release Gateهای باز و خارج از اثبات فعلی CI
+
+1. اعمال migration روی DB واقعی، provision کردن keyring و تغییر persistence driver از InMemory به Prisma؛ نیازمند دسترسی/تأیید محیط و برنامه cutover مستقل است.
+2. آزمون‌های PostgreSQL stress، crash/restart و multi-instance گسترده‌تر؛ تست 15تایی فعلی، پوشش پایه integration است نه اثبات تحمل بار عملیاتی.
+3. اجرای publisher/worker زمان‌بندی‌شده Outbox و observability عملیاتی؛ dispatcher فعلی pull-based و publisher-injected است.
+4. فعال‌سازی Memory/Consent/Expert Knowledge feature flagها، consent status/revocation UI و expiry worker؛ همه فعال‌سازی‌ها وابسته به migration، keyring، privacy review و E2E هستند.
+5. استخراج امن PDF/Office، OCR عمومی، و آزمون زنده Vision/ASR/TTS با سرویس‌های محلی واقعی؛ کد/adapter یا unit test معادل آزمون زنده نیست.
+6. Specialist Routing کامل، اتصال دانش تخصصی به مسیرهای مربوط، semantic/vector retrieval و E2E کامل UI-to-API برای General/Discovery/Memory/Consent/attachments.
+7. AvalAI/GapGPT live smoke و quality benchmark واقعی برای fa/en/ar/zh، کنترل failover و ارزیابی انسانی کیفیت؛ هیچ credential واقعی در CI استفاده نشده است.
+8. red-team و prompt-injection، privacy/authorization regression و ارزیابی مکالمات پیش‌بینی‌نشده در چهار locale.
+9. exactly-once برای Provider generation تضمین نیست؛ crash پس از دریافت پاسخ Provider و پیش از checkpoint می‌تواند به generation تکراری منجر شود.
+
+**تصمیم انتشار:** PR شماره 21 تا بسته‌شدن Gateهای فوق Draft باقی می‌ماند. موفقیت CI مجوز Merge، فعال‌سازی Provider، اعمال migration روی DB هدف یا فعال‌کردن feature flagها نیست.
