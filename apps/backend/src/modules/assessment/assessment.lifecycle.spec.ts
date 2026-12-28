@@ -13,7 +13,7 @@ function createHarness(existing: { id: string } | null = null) {
   const where = vi.fn(() => query);
   const create = vi.fn(async () => ({ id: 'assessment-new' }));
   const prisma = {
-    orm: { public: { Assessment: { where, create } },
+    orm: { public: { Assessment: { where, create } } },
   } as unknown as PrismaService;
   const scoring = { calculate: vi.fn() } as unknown as ScoringService;
   return { service: new AssessmentService(prisma, scoring), where, create, query };
