@@ -58,7 +58,7 @@ A dedicated area will eventually list:
 - organization workspaces;
 - friend/team workgroups.
 
-Each card must show the space name, context type, the current user's role, membership status and a safe next action. Do not mix family labels with organization/team labels.
+Each card must show the space name, context type, the current user's role, membership status and a safe next action. Do not mix family labels with organization/team labels. Use **Member / عضو** as the general term for a person participating in a connection or workspace. Use **Child / فرزند** only for an actual family or guardian relationship; never use it as the generic label for peers, employees or team members.
 
 For the initial UI milestone:
 - render only data supported by an existing, verified API;
@@ -158,3 +158,16 @@ The dashboard now supplements the existing assessment journey with authenticated
 - This step adds an API read endpoint and tests, but does not change Prisma contracts, schema, migrations, database records, or report generation/provider behavior.
 
 P755 validation remains pending until CI and the user's local checks complete.
+
+## P756 — Complete the personal journey with verified capabilities
+
+The dashboard must present the user's personal journey as one coherent experience while keeping the underlying domains separate:
+
+- **Assessment:** use the existing authenticated GET /assessment/me response and validated six-dimension scores. Preserve loading, not-started, in-progress, abandoned, completed and error states.
+- **Personal Insight Profile:** do not label the existing /profile account-settings page as the Personal Insight Profile. The current page reads and updates account identity fields through /auth/me and /users/me; it is not the canonical insight profile. A dedicated insight-profile route and a verified owner-scoped data contract/API are not present in this branch yet.
+- **Report:** use the owner-scoped GET /reports/me latest-report endpoint and existing /report/:id detail page. Show only real report status, date and available content.
+- **Growth Plan / 90-day path:** the current /gap-plans service verifies report ownership but deliberately returns 503 GAP_PLAN_PERSISTENCE_NOT_CONFIGURED; there is no dashboard growth-plan page or persisted 90-day plan to display. Do not generate placeholder milestones, progress, dates or a fake plan. Keep this capability clearly unavailable/planned until persistence and a real contract are implemented.
+
+Implementation must not infer insight-profile data from account fields, report payloads or assessment scores. Each section needs its own loading, empty and error semantics where applicable. Keep all visible copy complete in fa/en/ar/zh and preserve RTL/LTR behavior.
+
+P756 is a frontend/product milestone only until a separate data/API design is approved. It does not authorize Prisma, migration or database changes.
