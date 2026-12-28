@@ -73,7 +73,7 @@ export default function AssessmentRunPage() {
         setItems(rows);
         setAnswers(saved);
         const firstUnanswered = rows.findIndex((item) => saved[item.id] === undefined);
-        setCurrentIndex(firstUnanswered >= 0 ? firstUnanswered : rows.length - 1);
+        setCurrentIndex(firstUnanswered >= 0 ? firstUnanswered : 0);
         setPageState('ready');
       })
       .catch(() => {
@@ -214,12 +214,17 @@ export default function AssessmentRunPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs font-semibold tracking-wide text-white/55">{t('dashboard', 'assessmentQuestion')}</p>
               <p className="text-xs tabular-nums text-white/65" dir="ltr">
-                {formatNumber(currentIndex + 1, locale)} / {formatNumber(items.length, locale)}
+                {t('dashboard', 'assessmentQuestionPosition')} {formatNumber(currentIndex + 1, locale)} / {formatNumber(items.length, locale)}
               </p>
             </div>
             <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10" dir="ltr">
               <div className="h-full rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] transition-[width] duration-300" style={{ width: progress + '%' }} />
             </div>
+            {answeredCount === items.length && items.length > 0 && (
+              <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-sm leading-6 text-white/80">
+                {t('dashboard', 'assessmentAllAnswered')}
+              </p>
+            )}
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
               <span className="rounded-full border border-white/10 bg-white/[0.06] px-3 py-1.5 text-[11px] text-white/55">{t('dashboard', 'assessmentAnswered')}: {formatNumber(answeredCount, locale)}</span>
               <span className="text-[11px] text-white/40">{t('dashboard', 'assessmentAutosaveNote')}</span>
