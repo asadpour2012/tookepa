@@ -123,10 +123,11 @@ export class ReportService {
   }
 
   async findLatestForUser(userId: string) {
-    return this.prisma.orm.public.Report
+    const report = await this.prisma.orm.public.Report
       .where({ userId })
       .orderBy((report) => report.createdAt.desc())
       .first();
+    return report ?? null;
   }
 
   async findOne(id: string, userId: string) {
