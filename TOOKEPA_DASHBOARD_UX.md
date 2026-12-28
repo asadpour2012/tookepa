@@ -144,3 +144,17 @@ A missing assessment is not an error. A partial or malformed score set must neve
 - RTL/LTR layouts are correct.
 - Mobile layout has no horizontal overflow.
 - No Prisma, migration or database changes are made in P754.
+
+## P755 implementation note — personal profile and latest report
+
+The dashboard now supplements the existing assessment journey with authenticated account and report summaries:
+
+- The account summary reads `GET /auth/me`; it displays only the signed-in user's name and phone and links to the existing profile page.
+- The latest report summary reads the new owner-scoped `GET /reports/me` endpoint. A report link is rendered only when the endpoint returns a real report ID.
+- A missing report is represented as an empty state; a request failure is represented separately. No placeholder report, generated report ID, or report content is fabricated.
+- The report detail continues to use the existing owner-scoped `GET /reports/:id` route.
+- The backend latest-report lookup is filtered by the JWT-derived user ID and ordered by creation time. The client never supplies the owner ID.
+- New visible copy is translated in fa/en/ar/zh. Dates use the shared locale-aware formatter.
+- This step adds an API read endpoint and tests, but does not change Prisma contracts, schema, migrations, database records, or report generation/provider behavior.
+
+P755 validation remains pending until CI and the user's local checks complete.
