@@ -56,7 +56,7 @@ export default function ReportPage() {
     if (!params?.id) return;
     const token = getToken();
     const controller = new AbortController();
-    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
 
     fetch(apiBase + '/reports/' + encodeURIComponent(params.id), {
       headers: token ? { Authorization: 'Bearer ' + token } : {},
