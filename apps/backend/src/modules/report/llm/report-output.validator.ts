@@ -30,6 +30,8 @@ export function assertValidReportOutput(value: unknown): asserts value is LlmRep
     throw new Error('Report provider returned invalid text or usage metadata');
   }
 
+  const reportText = output.text;
+
   if (!Array.isArray(output.sections) || output.sections.length !== REQUIRED_REPORT_SECTION_IDS.length) {
     throw new Error('Report provider returned an incomplete section set');
   }
@@ -39,7 +41,6 @@ export function assertValidReportOutput(value: unknown): asserts value is LlmRep
   for (const section of sections) {
     if (
       !section ||
-      typeof section.id !== 'string' ||
       typeof section.id !== 'string' ||
       section.id.length > 64 ||
       typeof section.title !== 'string' ||
@@ -65,7 +66,7 @@ export function assertValidReportOutput(value: unknown): asserts value is LlmRep
   }
 
   if (sections.some((section) =>
-    !output.text?.includes(section.title) || !output.text.includes(section.body),
+    !reportText.includes(section.title) || !reportText.includes(section.body),
   )) {
     throw new Error('Report text does not match its structured sections');
   }
