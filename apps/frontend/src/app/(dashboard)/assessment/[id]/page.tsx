@@ -86,7 +86,7 @@ export default function AssessmentRunPage() {
   }, [assessmentId, headers, retryCount, router, token]);
 
   const currentItem = items[currentIndex];
-  const answeredCount = Object.keys(answers).length;
+  const answeredCount = items.filter((item) => answers[item.id] !== undefined).length;
   const progress = items.length > 0 ? (answeredCount / items.length) * 100 : 0;
   const selectedValue = currentItem ? answers[currentItem.id] : undefined;
 
