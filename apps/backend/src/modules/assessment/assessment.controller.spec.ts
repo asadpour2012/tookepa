@@ -25,7 +25,7 @@ function createHarness() {
   const controller = new AssessmentController(assessment as unknown as AssessmentService);
   const request = {
     user: { userId: 'jwt-user-1', phone: '+10000000000', role: 'USER' },
-  } as Request & { user: { userId: string; phone: string; role: string } };
+  } as unknown as Request & { user: { userId: string; phone: string; role: string } };
 
   return { controller, assessment, request };
 }
