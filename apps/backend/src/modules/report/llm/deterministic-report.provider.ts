@@ -167,6 +167,7 @@ export class DeterministicReportProvider implements LlmProvider {
     const copy = COPY[input.locale];
     const top = input.ranking.slice(0, 3);
     const topNames = top.map(({ dimension }) => copy.dimensions[dimension].name);
+    const nameSeparator = { fa: '، ', en: ', ', ar: '، ', zh: '、' }[input.locale];
     const explorationIntro = {
       fa: 'این فعالیت‌ها پیشنهاد شغلی قطعی نیستند؛ آن‌ها را به‌عنوان تجربه‌هایی برای شناخت بهتر علاقه‌ها در نظر بگیرید.',
       en: 'These activities are not definitive career recommendations; use them as experiences to learn more about your interests.',
@@ -192,7 +193,7 @@ export class DeterministicReportProvider implements LlmProvider {
       {
         id: 'leading-interests',
         title: copy.profileTitle,
-        body: topNames.join('، '),
+        body: topNames.join(nameSeparator),
         bullets: top.map(({ dimension }) =>
           copy.dimensions[dimension].name + ': ' + copy.dimensions[dimension].description),
       },
