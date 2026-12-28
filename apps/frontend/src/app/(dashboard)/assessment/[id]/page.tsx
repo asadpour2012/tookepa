@@ -29,6 +29,7 @@ export default function AssessmentRunPage() {
   const [saving, setSaving] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [reportGenerating, setReportGenerating] = useState(false);
 
   const token = getToken();
   const headers = useMemo<HeadersInit>(() => {
@@ -109,6 +110,31 @@ export default function AssessmentRunPage() {
     }
   }, [assessmentId, currentIndex, currentItem, headers, items.length, pageState, saving]);
 
+  async function handleGenerateReport() {
+    if (reportGenerating) return;
+    setReportGenerating(true);
+    setErrorKey(null);
+    try {
+      const response = await fetch(apiUrl('/reports/generate'), {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          'Accept-Language': locale,
+        },
+        body: JSON.stringify({ assessmentId }),
+      });
+      if (!response.ok) throw new Error('REPORT_GENERATE_FAILED');
+      const result = await response.json() as { id?: string };
+      if (!result.id || typeof result.id !== 'string') throw new Error('REPORT_ID_MISSING');
+      router.push('/report/' + encodeURIComponent(result.id));
+    } catch {
+      setErrorKey('reportGenerateError');
+    } finally {
+      setReportGenerating(false);
+    }
+  }
+
   async function handleComplete() {
     if (saving || answeredCount !== items.length || items.length === 0) return;
     setSaving(true);
@@ -120,6 +146,7 @@ export default function AssessmentRunPage() {
       });
       if (!response.ok) throw new Error('ASSESSMENT_COMPLETE_FAILED');
       setPageState('completed');
+      await handleGenerateReport();
     } catch {
       setErrorKey('assessmentCompleteError');
     } finally {
@@ -160,7 +187,9 @@ export default function AssessmentRunPage() {
           </div>
           <h1 className="mt-5 text-xl font-semibold text-white">{t('dashboard', 'assessmentCompleteSuccess')}</h1>
           <p className="mt-3 text-sm leading-7 text-white/60">{t('dashboard', 'assessmentCompleteDescription')}</p>
-          <Link href="/dashboard" className="mt-6 inline-flex rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-6 py-3 text-sm font-semibold text-white">{t('dashboard', 'dashboardPage')}</Link>
+          {errorKey === 'reportGenerateError' && <p role="alert" className="mt-5 rounded-xl border border-rose-300/20 bg-rose-300/10 px-4 py-3 text-sm text-rose-100">{t('dashboard', 'reportGenerateError')}</p>}
+          <button type="button" disabled={reportGenerating} onClick={() => void handleGenerateReport()} className="mt-6 inline-flex rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">{reportGenerating ? t('dashboard', 'reportGenerating') : t('dashboard', 'reportGenerateAction')}</button>
+          <Link href="/dashboard" className="ms-3 mt-6 inline-flex rounded-full border border-white/15 px-5 py-3 text-sm text-white/75">{t('dashboard', 'dashboardPage')}</Link>
         </section>
       )}
 
