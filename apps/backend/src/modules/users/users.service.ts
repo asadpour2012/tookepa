@@ -229,7 +229,8 @@ export class UsersService implements OnModuleDestroy {
     const birthDate = typeof record.birthDate === 'string' ? record.birthDate.trim() : '';
     if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate) ||
         Number.isNaN(Date.parse(`${birthDate}T00:00:00.000Z`)) ||
-        new Date(`${birthDate}T00:00:00.000Z`).toISOString().slice(0, 10) !== birthDate) {
+        new Date(`${birthDate}T00:00:00.000Z`).toISOString().slice(0, 10) !== birthDate ||
+        birthDate > new Date().toISOString().slice(0, 10)) {
       throw new BadRequestException('USER_ONBOARDING_BIRTH_DATE_INVALID');
     }
     const province = this.validateOnboardingLocation(record.province, 'PROVINCE');
