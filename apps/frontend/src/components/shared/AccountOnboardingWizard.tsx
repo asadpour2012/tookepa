@@ -44,7 +44,6 @@ const COPY = {
     error: 'دریافت یا ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.',
     retry: 'تلاش دوباره',
     back: 'بازگشت به اطلاعات فردی',
-    required: 'لطفاً همه اطلاعات را کامل کنید.',
     dateHint: 'روز / ماه / سال',
     monthHint: 'از ۱ تا ۶۰۰ ماه',
   },
@@ -61,7 +60,7 @@ const COPY = {
     city: 'City',
     continue: 'Save and continue',
     goalHeading: 'What would you like to achieve?',
-    goalDescription: 'Add as many goals or aspirations as you like. For each one, enter the maximum time you expect it to take, in months.',
+    goalDescription: 'Add up to 20 goals or aspirations. For each one, enter the maximum time you expect it to take, in months.',
     goal: 'Goal or aspiration',
     goalPlaceholder: 'For example, learn a new language',
     months: 'Maximum time (months)',
@@ -73,7 +72,6 @@ const COPY = {
     error: 'Could not load or save your information. Please try again.',
     retry: 'Retry',
     back: 'Back to personal details',
-    required: 'Please complete all required fields.',
     dateHint: 'Day / month / year',
     monthHint: 'Between 1 and 600 months',
   },
@@ -90,7 +88,7 @@ const COPY = {
     city: 'المدينة',
     continue: 'حفظ ومتابعة',
     goalHeading: 'ما الذي ترغب في تحقيقه؟',
-    goalDescription: 'أضف ما تشاء من الأهداف والطموحات، وحدد لكل منها المدة القصوى المتوقعة بالأشهر.',
+    goalDescription: 'حداکثر ۲۰ هدف یا آرزو اضافه کنید و برای هرکدام، حداکثر زمان مورد انتظارتان را به ماه بنویسید.',
     goal: 'الهدف أو الطموح',
     goalPlaceholder: 'اكتب هدفك',
     months: 'المدة القصوى (بالأشهر)',
@@ -102,7 +100,6 @@ const COPY = {
     error: 'تعذر تحميل المعلومات أو حفظها. حاول مرة أخرى.',
     retry: 'إعادة المحاولة',
     back: 'العودة إلى المعلومات الشخصية',
-    required: 'يرجى إكمال جميع الحقول المطلوبة.',
     dateHint: 'اليوم / الشهر / السنة',
     monthHint: 'من 1 إلى 600 شهر',
   },
@@ -119,7 +116,7 @@ const COPY = {
     city: '城市',
     continue: '保存并继续',
     goalHeading: '您希望实现什么？',
-    goalDescription: '可以添加多个目标或愿望，并为每个目标填写预计完成所需的最长月数。',
+    goalDescription: '最多可添加 20 个目标或愿望，并为每个目标填写预计完成所需的最长月数。',
     goal: '目标或愿望',
     goalPlaceholder: '填写您的目标',
     months: '最长时间（月）',
@@ -131,7 +128,6 @@ const COPY = {
     error: '无法加载或保存信息，请重试。',
     retry: '重试',
     back: '返回个人信息',
-    required: '请填写所有必填信息。',
     dateHint: '日 / 月 / 年',
     monthHint: '1 至 600 个月',
   },
@@ -265,7 +261,7 @@ export function AccountOnboardingWizard() {
             <button type="button" onClick={() => void load()} className="mt-5 rounded-xl bg-[#39296a] px-5 py-3 text-sm font-semibold text-white">{copy.retry}</button>
           </div>
         ) : step === 1 ? (
-          <form onSubmit={saveProfile} className="space-y-5 p-6 sm:p-9">
+          <form onSubmit={saveProfile} className="tk-onboarding-sheet-in space-y-5 p-6 sm:p-9">
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
                 <span className="mb-2 block text-sm font-semibold">{copy.firstName}</span>
@@ -317,7 +313,7 @@ export function AccountOnboardingWizard() {
                 </article>
               ))}
             </div>
-            <button type="button" onClick={() => setGoals((current) => [...current, { key: nextGoalKey.current++, title: '', targetMonths: '3' }])} className="w-full rounded-xl border border-dashed border-[#9b8cb5] bg-white/70 px-4 py-3 text-sm font-semibold text-[#514078] hover:bg-white">+ {copy.addGoal}</button>
+            <button type="button" disabled={goals.length >= 20} onClick={() => setGoals((current) => [...current, { key: nextGoalKey.current++, title: '', targetMonths: '3' }])} className="w-full rounded-xl border border-dashed border-[#9b8cb5] bg-white/70 px-4 py-3 text-sm font-semibold text-[#514078] hover:bg-white">+ {copy.addGoal}</button>
             {error && <p role="alert" className="text-sm text-red-700">{copy.error}</p>}
             <div className="flex flex-col-reverse gap-3 sm:flex-row">
               <button type="button" disabled={saving} onClick={() => setStep(1)} className="rounded-xl border border-[#d8d4e2] bg-white px-5 py-3.5 text-sm font-semibold text-[#514b61] disabled:opacity-60">{copy.back}</button>
