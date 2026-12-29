@@ -41,17 +41,27 @@ function codeAt(secret: Buffer, counter: number): string {
   return String(binary % 10 ** CODE_DIGITS).padStart(CODE_DIGITS, '0');
 }
 
-export function verifyTotp(secretValue: string, candidate: string, now = Date.now()): boolean {
-  if (!/^\d{6}$/.test(candidate)) return false;
+export function matchingTotpCounter(
+  secretValue: string,
+  candidate: string,
+  now = Date.now(),
+): number | null {
+  if (!/^\\d{6}$/.test(candidate)) return null;
   const secret = decodeBase32(secretValue);
   const counter = Math.floor(now / 1000 / STEP_SECONDS);
   const candidateBuffer = Buffer.from(candidate, 'ascii');
 
-  for (let drift = -WINDOW_STEPS; drift <= WINDOW_STEPS; drift += 1) {
-    const expected = Buffer.from(codeAt(secret, counter + drift), 'ascii');
+  // Prefer the current time step, then accept one adjacent step for clock drift.
+  for (const drift of [0, -1, 1]) {
+    const matchedCounter = counter + drift;
+    const expected = Buffer.from(codeAt(secret, matchedCounter), 'ascii');
     if (expected.length === candidateBuffer.length && timingSafeEqual(expected, candidateBuffer)) {
-      return true;
+      return matchedCounter;
     }
   }
-  return false;
+  return null;
+}
+
+export function verifyTotp(secretValue: string, candidate: string, now = Date.now()): boolean {
+  return matchingTotpCounter(secretValue, candidate, now) !== null;
 }
