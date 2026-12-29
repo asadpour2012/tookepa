@@ -209,6 +209,8 @@ describe('AuthService persistent OTP', () => {
   beforeEach(() => {
     vi.useRealTimers();
     vi.clearAllMocks();
+    delete process.env.OWNER_LOGIN_PHONE;
+    delete process.env.OWNER_TOTP_SECRET;
     process.env.OTP_HASH_SECRET = 'test-only-secret-with-at-least-32-characters';
     process.env.WALLET_INITIAL_CREDIT_TOMAN = '300000';
     signAsync.mockResolvedValue('test-access-token');
