@@ -4,6 +4,7 @@ import {
   Injectable,
   Optional,
   NotFoundException,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { randomUUID } from 'node:crypto';
@@ -33,8 +34,12 @@ export interface IdentityStatus {
 }
 
 @Injectable()
-export class UsersService {
+export class UsersService implements OnModuleDestroy {
   private onboardingPool: Pool | null = null;
+
+  async onModuleDestroy(): Promise<void> {
+    await this.onboardingPool?.end();
+  }
 
   constructor(
     private readonly prisma: PrismaService,
