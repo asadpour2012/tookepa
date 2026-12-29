@@ -250,6 +250,62 @@ describe('AuthService persistent OTP', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
+  it('fails closed without an owner TOTP secret and never falls back to SMS', async () => {
+    process.env.OWNER_LOGIN_PHONE = phone;
+
+    await expect(service.requestOtp(phone)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    await expect(service.verifyOtp(phone, '123456')).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+    expect(send).not.toHaveBeenCalled();
+    expect(harness.transaction).not.toHaveBeenCalled();
+  });
+
+  it('keeps SMS OTP unchanged for numbers other than the configured owner', async () => {
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+
+    await expect(service.requestOtp('09987654321')).resolves.toEqual({
+      sent: true,
+      method: 'sms',
+    });
+
+    expect(send).toHaveBeenCalledOnce();
+    expect(harness.state.challenges).toHaveLength(1);
+  });
+
+  it('locks the owner out after five invalid TOTP attempts for fifteen minutes', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(59_000));
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await expect(service.verifyOtp(phone, '000000')).rejects.toBeInstanceOf(UnauthorizedException);
+    }
+
+    expect(harness.state.rate?.requestCount).toBe(5);
+    expect(harness.state.rate?.blockedUntil).toEqual(new Date(59_000 + 15 * 60 * 1000));
+
+    const blocked = await service.verifyOtp(phone, '000000').catch((error: unknown) => error);
+    expect(blocked).toBeInstanceOf(HttpException);
+    expect((blocked as HttpException).getStatus()).toBe(HttpStatus.TOO_MANY_REQUESTS);
+    expect(harness.state.rate?.requestCount).toBe(5);
+  });
+
+  it('does not create an account when a valid TOTP is submitted for a missing owner user', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(59_000));
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+
+    await expect(service.verifyOtp(phone, '287082')).rejects.toBeInstanceOf(UnauthorizedException);
+
+    expect(harness.state.users).toHaveLength(0);
+    expect(harness.userCollection.upsert).not.toHaveBeenCalled();
+    expect(harness.state.wallets).toHaveLength(0);
+    expect(harness.state.challenges).toHaveLength(0);
+  });
+
   it('authenticates the configured owner with TOTP and an existing account', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(59_000));
