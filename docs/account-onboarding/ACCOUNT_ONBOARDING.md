@@ -5,7 +5,7 @@ The dashboard displays a blocking, blurred-backdrop two-card onboarding wizard a
 ## Step 1 — Personal details
 
 - First and last name
-- Date of birth (stored as a Gregorian ISO date)
+- Date of birth with separate day/month/year fields; Persian locale uses the Solar Hijri calendar and converts to a Gregorian ISO date for storage, while other locales use Gregorian dates.
 - Province and city
 
 ## Step 2 — Goals and aspirations
