@@ -50,6 +50,14 @@ describe('UsersService account onboarding validation', () => {
     })).rejects.toThrow('USER_ONBOARDING_BIRTH_DATE_INVALID');
   });
 
+  it('rejects future birth dates', async () => {
+    const future = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    await expect(createService().saveOnboardingProfile('account-1', {
+      firstName: 'Ashkan', lastName: 'Asadpour', birthDate: future,
+      province: 'Mazandaran', city: 'Babol',
+    })).rejects.toThrow('USER_ONBOARDING_BIRTH_DATE_INVALID');
+  });
+
   it('rejects extra profile fields instead of accepting client-supplied ownership data', async () => {
     await expect(createService().saveOnboardingProfile('account-1', {
       firstName: 'Ashkan',
