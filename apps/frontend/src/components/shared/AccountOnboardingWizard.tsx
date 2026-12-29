@@ -32,7 +32,7 @@ const COPY = {
     city: 'نام شهر',
     continue: 'ذخیره و ادامه',
     goalHeading: 'دوست دارید به چه چیزهایی برسید؟',
-    goalDescription: 'هر تعداد هدف یا آرزو که می‌خواهید اضافه کنید. برای هرکدام، حداکثر زمان مورد انتظارتان را به ماه بنویسید.',
+    goalDescription: 'حداکثر ۲۰ هدف یا آرزو اضافه کنید و برای هرکدام، حداکثر زمان مورد انتظارتان را به ماه بنویسید.',
     goal: 'هدف یا آرزو',
     goalPlaceholder: 'مثلاً یادگیری زبان انگلیسی',
     months: 'حداکثر زمان (ماه)',
@@ -88,7 +88,7 @@ const COPY = {
     city: 'المدينة',
     continue: 'حفظ ومتابعة',
     goalHeading: 'ما الذي ترغب في تحقيقه؟',
-    goalDescription: 'حداکثر ۲۰ هدف یا آرزو اضافه کنید و برای هرکدام، حداکثر زمان مورد انتظارتان را به ماه بنویسید.',
+    goalDescription: 'أضف حتى 20 هدفاً أو طموحاً، وحدد لكل منها المدة القصوى المتوقعة بالأشهر.',
     goal: 'الهدف أو الطموح',
     goalPlaceholder: 'اكتب هدفك',
     months: 'المدة القصوى (بالأشهر)',
@@ -289,7 +289,7 @@ export function AccountOnboardingWizard() {
             <button type="submit" disabled={saving} className="w-full rounded-xl bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">{saving ? copy.saving : copy.continue}</button>
           </form>
         ) : (
-          <form onSubmit={saveGoals} className="space-y-5 p-6 sm:p-9">
+          <form onSubmit={saveGoals} className="tk-onboarding-sheet-in space-y-5 p-6 sm:p-9">
             <div>
               <h2 className="text-lg font-bold">{copy.goalHeading}</h2>
               <p className="mt-2 text-sm leading-7 text-[#716d80]">{copy.goalDescription}</p>
