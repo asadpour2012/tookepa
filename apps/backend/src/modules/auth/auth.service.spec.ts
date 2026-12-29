@@ -217,6 +217,37 @@ describe('AuthService persistent OTP', () => {
     service = new AuthService(otp, jwt, harness.prisma, new WalletService());
   });
 
+  it('routes the configured owner to TOTP without creating or sending an SMS challenge', async () => {
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+
+    await expect(service.requestOtp(phone)).resolves.toEqual({
+      sent: false,
+      method: 'totp',
+    });
+
+    expect(send).not.toHaveBeenCalled();
+    expect(harness.state.challenges).toHaveLength(0);
+  });
+
+  it('authenticates the configured owner with TOTP and an existing account', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(59_000));
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+    harness.state.users.push({ id: 'owner-user', phone, role: 'STUDENT' });
+
+    const result = await service.verifyOtp(phone, '287082');
+
+    expect(result).toEqual({
+      accessToken: 'test-access-token',
+      user: { id: 'owner-user', phone, role: 'STUDENT' },
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(harness.state.challenges).toHaveLength(0);
+    expect(harness.state.rate?.requestCount).toBe(0);
+  });
+
   it('stores only an HMAC hash and sends a six-digit code', async () => {
     await service.requestOtp(phone);
 
