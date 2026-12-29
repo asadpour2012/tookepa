@@ -46,7 +46,7 @@ export function matchingTotpCounter(
   candidate: string,
   now = Date.now(),
 ): number | null {
-  if (!/^\\d{6}$/.test(candidate)) return null;
+  if (!/^\d{6}$/.test(candidate)) return null;
   const secret = decodeBase32(secretValue);
   const counter = Math.floor(now / 1000 / STEP_SECONDS);
   const candidateBuffer = Buffer.from(candidate, 'ascii');
