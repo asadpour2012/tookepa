@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [code, setCode] = useState('');
+  const [authMethod, setAuthMethod] = useState<'sms' | 'totp'>('sms');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -96,10 +97,11 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      await apiFetch<{ sent: boolean }>('/auth/request-otp', {
+      const result = await apiFetch<{ sent: boolean; method?: 'sms' | 'totp' }>('/auth/request-otp', {
         method: 'POST',
         body: JSON.stringify({ phone }),
       });
+      setAuthMethod(result.method === 'totp' ? 'totp' : 'sms');
       setStep('otp');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('login', 'sendCodeError'));
@@ -344,16 +346,24 @@ export default function LoginPage() {
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-5">
               <p className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm leading-6 text-white/75">
-                {t('login', 'codeSentTo')}{' '}
-                <span dir="ltr" className="inline-block font-semibold text-white">
-                  {phone}
-                </span>{' '}
-                {t('login', 'codeSentSuffix')}
+                {authMethod === 'totp'
+                  ? direction === 'rtl'
+                    ? 'کد شش‌رقمی فعلی را از برنامه Authenticator خود وارد کنید.'
+                    : 'Enter the current six-digit code from your authenticator app.'
+                  : <>
+                      {t('login', 'codeSentTo')}{' '}
+                      <span dir="ltr" className="inline-block font-semibold text-white">
+                        {phone}
+                      </span>{' '}
+                      {t('login', 'codeSentSuffix')}
+                    </>}
               </p>
 
               <label className="block">
                 <span className="mb-3 block text-sm font-medium text-white/85">
-                  {t('login', 'codeLabel')}
+                  {authMethod === 'totp'
+                    ? direction === 'rtl' ? 'کد برنامه احراز هویت' : 'Authenticator code'
+                    : t('login', 'codeLabel')}
                 </span>
                 <div className="relative flex items-center justify-center gap-2" dir="ltr">
                   {Array.from({ length: 6 }, (_, index) => (
@@ -373,7 +383,7 @@ export default function LoginPage() {
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    aria-label={t('login', 'codeLabel')}
+                    aria-label={authMethod === 'totp' ? (direction === 'rtl' ? 'کد برنامه احراز هویت' : 'Authenticator code') : t('login', 'codeLabel')}
                     dir="ltr"
                     value={code}
                     onChange={(e) =>
