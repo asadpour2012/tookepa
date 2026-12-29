@@ -10,6 +10,11 @@ datasource db {
 model User {
   id            String         @id @default(cuid())
   phone         String         @unique
+  firstName     String?
+  lastName      String?
+  birthDate     DateTime?      @db.Date
+  province      String?
+  city          String?
   role          Role           @default(STUDENT)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -17,6 +22,7 @@ model User {
   assessments   Assessment[]
   reports       Report[]
   subscriptions Subscription[]
+  goals         UserGoal[]
 }
 
 enum Role {
@@ -134,4 +140,16 @@ model Subscription {
   startDate DateTime
   endDate   DateTime
   createdAt DateTime @default(now())
+}
+
+model UserGoal {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  targetMonths Int
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, position])
 }
