@@ -1,0 +1,57 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
+const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const STEP_SECONDS = 30;
+const CODE_DIGITS = 6;
+const WINDOW_STEPS = 1;
+
+function decodeBase32(secret: string): Buffer {
+  const normalized = secret.replace(/=+$/g, '').replace(/\s+/g, '').toUpperCase();
+  if (!normalized || !/^[A-Z2-7]+$/.test(normalized)) {
+    throw new Error('OWNER_TOTP_SECRET must be a valid Base32 secret.');
+  }
+
+  let bits = '';
+  for (const character of normalized) {
+    const value = BASE32_ALPHABET.indexOf(character);
+    if (value < 0) throw new Error('OWNER_TOTP_SECRET must be a valid Base32 secret.');
+    bits += value.toString(2).padStart(5, '0');
+  }
+
+  const bytes: number[] = [];
+  for (let offset = 0; offset + 8 <= bits.length; offset += 8) {
+    bytes.push(Number.parseInt(bits.slice(offset, offset + 8), 2));
+  }
+  if (bytes.length < 16) {
+    throw new Error('OWNER_TOTP_SECRET must contain at least 128 bits of entropy.');
+  }
+  return Buffer.from(bytes);
+}
+
+function codeAt(secret: Buffer, counter: number): string {
+  const message = Buffer.alloc(8);
+  message.writeBigUInt64BE(BigInt(counter));
+  const digest = createHmac('sha1', secret).update(message).digest();
+  const offset = digest[digest.length - 1]! & 0x0f;
+  const binary =
+    ((digest[offset]! & 0x7f) << 24) |
+    ((digest[offset + 1]! & 0xff) << 16) |
+    ((digest[offset + 2]! & 0xff) << 8) |
+    (digest[offset + 3]! & 0xff);
+  return String(binary % 10 ** CODE_DIGITS).padStart(CODE_DIGITS, '0');
+}
+
+export function verifyTotp(secretValue: string, candidate: string, now = Date.now()): boolean {
+  if (!/^\d{6}$/.test(candidate)) return false;
+  const secret = decodeBase32(secretValue);
+  const counter = Math.floor(now / 1000 / STEP_SECONDS);
+  const candidateBuffer = Buffer.from(candidate, 'ascii');
+
+  for (let drift = -WINDOW_STEPS; drift <= WINDOW_STEPS; drift += 1) {
+    const expected = Buffer.from(codeAt(secret, counter + drift), 'ascii');
+    if (expected.length === candidateBuffer.length && timingSafeEqual(expected, candidateBuffer)) {
+      return true;
+    }
+  }
+  return false;
+}
