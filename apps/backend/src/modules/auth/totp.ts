@@ -28,6 +28,10 @@ function decodeBase32(secret: string): Buffer {
   return Buffer.from(bytes);
 }
 
+export function assertTotpSecret(secretValue: string): void {
+  decodeBase32(secretValue);
+}
+
 function codeAt(secret: Buffer, counter: number): string {
   const message = Buffer.alloc(8);
   message.writeBigUInt64BE(BigInt(counter));
