@@ -6,6 +6,8 @@ import { saveUser, type AuthUser } from '@/lib/auth';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type GoalDraft = { key: number; title: string; targetMonths: string };
+type CalendarParts = { day: string; month: string; year: string };
+
 type OnboardingResponse = {
   complete: boolean;
   profile: {
@@ -17,6 +19,49 @@ type OnboardingResponse = {
   };
   goals: Array<{ id: string; title: string; targetMonths: number }>;
 };
+
+
+function calendarParts(isoDate: string, persian: boolean): CalendarParts {
+  const date = new Date(`${isoDate}T00:00:00.000Z`);
+  const formatter = new Intl.DateTimeFormat(
+    persian ? 'en-US-u-ca-persian-nu-latn' : 'en-US-u-ca-gregory-nu-latn',
+    { timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric' },
+  );
+  const parts = formatter.formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return { day: values.day ?? '', month: values.month ?? '', year: values.year ?? '' };
+}
+
+function calendarDateToIso(dayInput: string, monthInput: string, yearInput: string, persian: boolean): string | null {
+  const day = Number(dayInput);
+  const month = Number(monthInput);
+  const year = Number(yearInput);
+  if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year) ||
+      day < 1 || day > 31 || month < 1 || month > 12 || year < (persian ? 1200 : 1900)) {
+    return null;
+  }
+
+  if (!persian) {
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+      ? date.toISOString().slice(0, 10)
+      : null;
+  }
+
+  const formatter = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {
+    timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric',
+  });
+  const start = Date.UTC(year + 621, 0, 1);
+  const end = Date.UTC(year + 623, 0, 1);
+  for (let timestamp = start; timestamp < end; timestamp += 86400000) {
+    const date = new Date(timestamp);
+    const values = Object.fromEntries(formatter.formatToParts(date).map((part) => [part.type, part.value]));
+    if (Number(values.year) === year && Number(values.month) === month && Number(values.day) === day) {
+      return date.toISOString().slice(0, 10);
+    }
+  }
+  return null;
+}
 
 const COPY = {
   fa: {
@@ -44,7 +89,10 @@ const COPY = {
     error: 'دریافت یا ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.',
     retry: 'تلاش دوباره',
     back: 'بازگشت به اطلاعات فردی',
-    dateHint: 'روز / ماه / سال',
+    day: 'روز',
+    month: 'ماه',
+    year: 'سال شمسی',
+    dateHint: 'روز / ماه / سال شمسی',
     monthHint: 'از ۱ تا ۶۰۰ ماه',
   },
   en: {
@@ -72,6 +120,9 @@ const COPY = {
     error: 'Could not load or save your information. Please try again.',
     retry: 'Retry',
     back: 'Back to personal details',
+    day: 'Day',
+    month: 'Month',
+    year: 'Year',
     dateHint: 'Day / month / year',
     monthHint: 'Between 1 and 600 months',
   },
@@ -100,6 +151,9 @@ const COPY = {
     error: 'تعذر تحميل المعلومات أو حفظها. حاول مرة أخرى.',
     retry: 'إعادة المحاولة',
     back: 'العودة إلى المعلومات الشخصية',
+    day: 'اليوم',
+    month: 'الشهر',
+    year: 'السنة',
     dateHint: 'اليوم / الشهر / السنة',
     monthHint: 'من 1 إلى 600 شهر',
   },
@@ -128,6 +182,9 @@ const COPY = {
     error: '无法加载或保存信息，请重试。',
     retry: '重试',
     back: '返回个人信息',
+    day: '日',
+    month: '月',
+    year: '年',
     dateHint: '日 / 月 / 年',
     monthHint: '1 至 600 个月',
   },
@@ -143,7 +200,9 @@ export function AccountOnboardingWizard() {
   const [step, setStep] = useState<1 | 2>(1);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [birthDate, setBirthDate] = useState('');
+  const [birthDay, setBirthDay] = useState('');
+  const [birthMonth, setBirthMonth] = useState('');
+  const [birthYear, setBirthYear] = useState('');
   const [province, setProvince] = useState('');
   const [city, setCity] = useState('');
   const nextGoalKey = useRef(2);
@@ -157,7 +216,16 @@ export function AccountOnboardingWizard() {
       setComplete(data.complete);
       setFirstName(data.profile.firstName ?? '');
       setLastName(data.profile.lastName ?? '');
-      setBirthDate(data.profile.birthDate ?? '');
+      if (data.profile.birthDate) {
+        const parts = calendarParts(data.profile.birthDate, locale === 'fa');
+        setBirthDay(parts.day);
+        setBirthMonth(parts.month);
+        setBirthYear(parts.year);
+      } else {
+        setBirthDay('');
+        setBirthMonth('');
+        setBirthYear('');
+      }
       setProvince(data.profile.province ?? '');
       setCity(data.profile.city ?? '');
       if (data.profile.firstName && data.profile.lastName && data.profile.birthDate && data.profile.province && data.profile.city) {
@@ -183,6 +251,11 @@ export function AccountOnboardingWizard() {
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
+    const birthDate = calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa');
+    if (!birthDate) {
+      setError(true);
+      return;
+    }
     setSaving(true);
     setError(false);
     try {
@@ -255,7 +328,7 @@ export function AccountOnboardingWizard() {
 
         {loading ? (
           <div className="flex min-h-64 items-center justify-center p-8 text-sm text-[#68647a]">{copy.loading}</div>
-        ) : error && !firstName && !lastName && !birthDate && !province && !city ? (
+        ) : error && !firstName && !lastName && !birthDay && !birthMonth && !birthYear && !province && !city ? (
           <div className="p-8 text-center">
             <p role="alert" className="text-sm text-red-700">{copy.error}</p>
             <button type="button" onClick={() => void load()} className="mt-5 rounded-xl bg-[#39296a] px-5 py-3 text-sm font-semibold text-white">{copy.retry}</button>
@@ -271,11 +344,24 @@ export function AccountOnboardingWizard() {
                 <span className="mb-2 block text-sm font-semibold">{copy.lastName}</span>
                 <input required maxLength={80} autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
               </label>
-              <label className="block sm:col-span-2">
+              <div className="block sm:col-span-2">
                 <span className="mb-1 block text-sm font-semibold">{copy.birthDate}</span>
                 <span className="mb-2 block text-[11px] text-[#777287]">{copy.dateHint}</span>
-                <input required type="date" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
-              </label>
+                <div className="grid grid-cols-3 gap-3">
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-[#777287]">{copy.day}</span>
+                    <input required type="number" inputMode="numeric" min={1} max={31} value={birthDay} onChange={(event) => setBirthDay(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-3 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-[#777287]">{copy.month}</span>
+                    <input required type="number" inputMode="numeric" min={1} max={12} value={birthMonth} onChange={(event) => setBirthMonth(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-3 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs text-[#777287]">{copy.year}</span>
+                    <input required type="number" inputMode="numeric" min={locale === 'fa' ? 1200 : 1900} max={locale === 'fa' ? Number(calendarParts(new Date().toISOString().slice(0, 10), true).year) : new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-3 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                  </label>
+                </div>
+              </div>
               <label className="block">
                 <span className="mb-2 block text-sm font-semibold">{copy.province}</span>
                 <input required maxLength={100} value={province} onChange={(event) => setProvince(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
