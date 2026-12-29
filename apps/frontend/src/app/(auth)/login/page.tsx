@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 import { isAuthenticated, logout, saveToken, type AuthUser } from '@/lib/auth';
@@ -20,6 +20,9 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [code, setCode] = useState('');
+  const [codeFocused, setCodeFocused] = useState(false);
+  const verifyInFlight = useRef(false);
+  const [authMethod, setAuthMethod] = useState<'sms' | 'totp'>('sms');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -96,10 +99,11 @@ export default function LoginPage() {
 
     setLoading(true);
     try {
-      await apiFetch<{ sent: boolean }>('/auth/request-otp', {
+      const result = await apiFetch<{ sent: boolean; method?: 'sms' | 'totp' }>('/auth/request-otp', {
         method: 'POST',
         body: JSON.stringify({ phone }),
       });
+      setAuthMethod(result.method === 'totp' ? 'totp' : 'sms');
       setStep('otp');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('login', 'sendCodeError'));
@@ -108,26 +112,34 @@ export default function LoginPage() {
     }
   }
 
-  async function handleVerifyOtp(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleVerifyOtp(
+    e?: React.FormEvent,
+    submittedCode: string = code,
+  ) {
+    e?.preventDefault();
+
+    if (verifyInFlight.current) return;
+
     setError(null);
 
-    if (!/^\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(submittedCode)) {
       setError(t('login', 'invalidCode'));
       return;
     }
 
+    verifyInFlight.current = true;
     setLoading(true);
     try {
       const res = await apiFetch<VerifyResponse>('/auth/verify-otp', {
         method: 'POST',
-        body: JSON.stringify({ phone, code }),
+        body: JSON.stringify({ phone, code: submittedCode }),
       });
       saveToken(res.accessToken, res.user);
       router.push('/dashboard');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('login', 'verifyCodeError'));
     } finally {
+      verifyInFlight.current = false;
       setLoading(false);
     }
   }
@@ -344,42 +356,68 @@ export default function LoginPage() {
           ) : (
             <form onSubmit={handleVerifyOtp} className="space-y-5">
               <p className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-center text-sm leading-6 text-white/75">
-                {t('login', 'codeSentTo')}{' '}
-                <span dir="ltr" className="inline-block font-semibold text-white">
-                  {phone}
-                </span>{' '}
-                {t('login', 'codeSentSuffix')}
+                {authMethod === 'totp'
+                  ? direction === 'rtl'
+                    ? 'کد شش‌رقمی فعلی را از برنامه Authenticator خود وارد کنید.'
+                    : 'Enter the current six-digit code from your authenticator app.'
+                  : <>
+                      {t('login', 'codeSentTo')}{' '}
+                      <span dir="ltr" className="inline-block font-semibold text-white">
+                        {phone}
+                      </span>{' '}
+                      {t('login', 'codeSentSuffix')}
+                    </>}
               </p>
 
               <label className="block">
                 <span className="mb-3 block text-sm font-medium text-white/85">
-                  {t('login', 'codeLabel')}
+                  {authMethod === 'totp'
+                    ? direction === 'rtl' ? 'کد برنامه احراز هویت' : 'Authenticator code'
+                    : t('login', 'codeLabel')}
                 </span>
                 <div className="relative flex items-center justify-center gap-2" dir="ltr">
-                  {Array.from({ length: 6 }, (_, index) => (
-                    <span
-                      key={index}
-                      aria-hidden="true"
-                      className={`flex h-12 min-w-0 flex-1 max-w-12 items-center justify-center rounded-xl border bg-black/25 text-2xl font-bold text-white transition sm:h-14 ${
-                        code[index]
-                          ? 'border-[#b66aab]/80 bg-white/10'
-                          : 'border-white/25'
-                      }`}
-                    >
-                      {code[index] || ''}
-                    </span>
-                  ))}
+                  {Array.from({ length: 6 }, (_, index) => {
+                    const isActiveCell =
+                      codeFocused && index === code.length && code.length < 6;
+
+                    return (
+                      <span
+                        key={index}
+                        aria-hidden="true"
+                        className={`flex h-12 min-w-0 flex-1 max-w-12 items-center justify-center rounded-xl border bg-black/25 text-2xl font-bold text-white transition sm:h-14 ${
+                          isActiveCell
+                            ? 'border-[#b66aab] bg-white/10 ring-2 ring-[#83205e]/45'
+                            : code[index]
+                              ? 'border-[#b66aab]/80 bg-white/10'
+                              : 'border-white/25'
+                        }`}
+                      >
+                        {code[index] || (
+                          isActiveCell ? (
+                            <span className="h-6 w-0.5 animate-pulse rounded-full bg-white" />
+                          ) : ''
+                        )}
+                      </span>
+                    );
+                  })}
                   <input
                     type="text"
                     inputMode="numeric"
                     autoComplete="one-time-code"
-                    aria-label={t('login', 'codeLabel')}
+                    aria-label={authMethod === 'totp' ? (direction === 'rtl' ? 'کد برنامه احراز هویت' : 'Authenticator code') : t('login', 'codeLabel')}
                     dir="ltr"
                     value={code}
-                    onChange={(e) =>
-                      setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                    }
+                    onChange={(e) => {
+                      const nextCode = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      setCode(nextCode);
+
+                      if (nextCode.length === 6) {
+                        void handleVerifyOtp(undefined, nextCode);
+                      }
+                    }}
                     className="absolute inset-0 h-full w-full cursor-text opacity-0"
+                    onFocus={() => setCodeFocused(true)}
+                    onBlur={() => setCodeFocused(false)}
                     maxLength={6}
                     disabled={loading}
                     required
@@ -409,6 +447,7 @@ export default function LoginPage() {
                 onClick={() => {
                   setStep('phone');
                   setCode('');
+                  setCodeFocused(false);
                   setError(null);
                 }}
                 className="w-full py-2 text-sm text-white/65 transition hover:text-white disabled:opacity-50"
