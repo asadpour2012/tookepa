@@ -16,7 +16,7 @@ const pool = new Pool({ connectionString });
 
 try {
   await pool.query(sql);
-  process.stdout.write('Account onboarding migration applied successfully.\\n');
+  process.stdout.write('Account onboarding migration applied successfully.\n');
 } finally {
   await pool.end();
 }
