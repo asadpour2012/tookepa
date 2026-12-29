@@ -244,8 +244,21 @@ describe('AuthService persistent OTP', () => {
       user: { id: 'owner-user', phone, role: 'STUDENT' },
     });
     expect(send).not.toHaveBeenCalled();
-    expect(harness.state.challenges).toHaveLength(0);
+    expect(harness.state.challenges).toHaveLength(1);
+    expect(harness.state.challenges[0]?.consumedAt).toBeInstanceOf(Date);
     expect(harness.state.rate?.requestCount).toBe(0);
+  });
+
+  it('rejects replay of an already accepted TOTP time step', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(59_000));
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+    harness.state.users.push({ id: 'owner-user', phone, role: 'STUDENT' });
+
+    await service.verifyOtp(phone, '287082');
+    await expect(service.verifyOtp(phone, '287082')).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(harness.state.challenges).toHaveLength(1);
   });
 
   it('stores only an HMAC hash and sends a six-digit code', async () => {
