@@ -8,6 +8,7 @@ import { isAuthenticated, logout } from '@/lib/auth';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { MessagesWorkspace } from '@/components/shared/MessagesWorkspace';
+import { AccountOnboardingWizard } from '@/components/shared/AccountOnboardingWizard';
 
 type RibbonTab =
   | 'profile'
@@ -1361,6 +1362,7 @@ export default function DashboardLayout({
           </aside>
         </div>
       </main>
+      {authStatus === 'authorized' && <AccountOnboardingWizard />}
     </div>
   );
 }

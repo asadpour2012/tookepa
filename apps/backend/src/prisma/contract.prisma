@@ -5,6 +5,10 @@ model User {
   phone         String         @unique
   firstName     String?
   lastName      String?
+  birthDate     DateTime? @db.Date
+  province      String?
+  city          String?
+  goals         UserGoal[]
   role          Role           @default(STUDENT)
   createdAt     DateTime       @default(now())
   updatedAt     temporal.UpdatedAt
@@ -207,4 +211,16 @@ model WalletTransaction {
 enum WalletTransactionType {
   CREDIT
   DEBIT
+}
+
+model UserGoal {
+  id           String   @id
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  targetMonths Int
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, position])
 }
