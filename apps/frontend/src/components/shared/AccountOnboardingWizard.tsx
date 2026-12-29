@@ -163,6 +163,9 @@ export function AccountOnboardingWizard() {
       setBirthDate(data.profile.birthDate ?? '');
       setProvince(data.profile.province ?? '');
       setCity(data.profile.city ?? '');
+      if (data.profile.firstName && data.profile.lastName && data.profile.birthDate && data.profile.province && data.profile.city) {
+        setStep(2);
+      }
       if (data.goals.length) {
         setGoals(data.goals.map((goal, index) => ({
           key: index + 1,
