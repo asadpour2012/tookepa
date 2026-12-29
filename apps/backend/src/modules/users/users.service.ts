@@ -241,7 +241,7 @@ export class UsersService implements OnModuleDestroy {
     try {
       await client.query('BEGIN');
       const result = await client.query(
-        'UPDATE "public"."User" SET "firstName" = $2, "lastName" = $3, "birthDate" = $4::date, "province" = $5, "city" = $6 WHERE "id" = $1',
+        'UPDATE "public"."User" SET "firstName" = $2, "lastName" = $3, "birthDate" = $4::date, "province" = $5, "city" = $6, "updatedAt" = now() WHERE "id" = $1',
         [id, firstName, lastName, birthDate, province, city],
       );
       if (result.rowCount !== 1) throw new NotFoundException('USER_NOT_FOUND');
@@ -289,6 +289,7 @@ export class UsersService implements OnModuleDestroy {
           [randomUUID(), id, goal.title, goal.targetMonths, position],
         );
       }
+      await client.query('UPDATE "public"."User" SET "updatedAt" = now() WHERE "id" = $1', [id]);
       await client.query('COMMIT');
     } catch (error) {
       await client.query('ROLLBACK');
