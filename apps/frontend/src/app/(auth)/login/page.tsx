@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiFetch, ApiError } from '@/lib/api';
 import { isAuthenticated, logout, saveToken, type AuthUser } from '@/lib/auth';
@@ -21,6 +21,7 @@ export default function LoginPage() {
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [code, setCode] = useState('');
   const [codeFocused, setCodeFocused] = useState(false);
+  const verifyInFlight = useRef(false);
   const [authMethod, setAuthMethod] = useState<'sms' | 'totp'>('sms');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,26 +112,34 @@ export default function LoginPage() {
     }
   }
 
-  async function handleVerifyOtp(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleVerifyOtp(
+    e?: React.FormEvent,
+    submittedCode: string = code,
+  ) {
+    e?.preventDefault();
+
+    if (verifyInFlight.current) return;
+
     setError(null);
 
-    if (!/^\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(submittedCode)) {
       setError(t('login', 'invalidCode'));
       return;
     }
 
+    verifyInFlight.current = true;
     setLoading(true);
     try {
       const res = await apiFetch<VerifyResponse>('/auth/verify-otp', {
         method: 'POST',
-        body: JSON.stringify({ phone, code }),
+        body: JSON.stringify({ phone, code: submittedCode }),
       });
       saveToken(res.accessToken, res.user);
       router.push('/dashboard');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('login', 'verifyCodeError'));
     } finally {
+      verifyInFlight.current = false;
       setLoading(false);
     }
   }
@@ -398,9 +407,14 @@ export default function LoginPage() {
                     aria-label={authMethod === 'totp' ? (direction === 'rtl' ? 'کد برنامه احراز هویت' : 'Authenticator code') : t('login', 'codeLabel')}
                     dir="ltr"
                     value={code}
-                    onChange={(e) =>
-                      setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                    }
+                    onChange={(e) => {
+                      const nextCode = e.target.value.replace(/\D/g, '').slice(0, 6);
+                      setCode(nextCode);
+
+                      if (nextCode.length === 6) {
+                        void handleVerifyOtp(undefined, nextCode);
+                      }
+                    }}
                     className="absolute inset-0 h-full w-full cursor-text opacity-0"
                     onFocus={() => setCodeFocused(true)}
                     onBlur={() => setCodeFocused(false)}
