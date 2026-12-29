@@ -232,6 +232,24 @@ describe('AuthService persistent OTP', () => {
     expect(harness.state.challenges).toHaveLength(0);
   });
 
+  it('fails closed before login when the owner TOTP secret is malformed', async () => {
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'not-a-valid-base32-secret!';
+
+    await expect(service.requestOtp(phone)).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(send).not.toHaveBeenCalled();
+    expect(harness.state.challenges).toHaveLength(0);
+  });
+
+  it('fails closed during verification when the owner TOTP secret is malformed', async () => {
+    process.env.OWNER_LOGIN_PHONE = phone;
+    process.env.OWNER_TOTP_SECRET = 'ABC';
+
+    await expect(service.verifyOtp(phone, '123456')).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(harness.transaction).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('authenticates the configured owner with TOTP and an existing account', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(59_000));
