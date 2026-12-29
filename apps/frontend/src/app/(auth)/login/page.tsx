@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState('');
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [code, setCode] = useState('');
+  const [codeFocused, setCodeFocused] = useState(false);
   const [authMethod, setAuthMethod] = useState<'sms' | 'totp'>('sms');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -366,19 +367,30 @@ export default function LoginPage() {
                     : t('login', 'codeLabel')}
                 </span>
                 <div className="relative flex items-center justify-center gap-2" dir="ltr">
-                  {Array.from({ length: 6 }, (_, index) => (
-                    <span
-                      key={index}
-                      aria-hidden="true"
-                      className={`flex h-12 min-w-0 flex-1 max-w-12 items-center justify-center rounded-xl border bg-black/25 text-2xl font-bold text-white transition sm:h-14 ${
-                        code[index]
-                          ? 'border-[#b66aab]/80 bg-white/10'
-                          : 'border-white/25'
-                      }`}
-                    >
-                      {code[index] || ''}
-                    </span>
-                  ))}
+                  {Array.from({ length: 6 }, (_, index) => {
+                    const isActiveCell =
+                      codeFocused && index === code.length && code.length < 6;
+
+                    return (
+                      <span
+                        key={index}
+                        aria-hidden="true"
+                        className={`flex h-12 min-w-0 flex-1 max-w-12 items-center justify-center rounded-xl border bg-black/25 text-2xl font-bold text-white transition sm:h-14 ${
+                          isActiveCell
+                            ? 'border-[#b66aab] bg-white/10 ring-2 ring-[#83205e]/45'
+                            : code[index]
+                              ? 'border-[#b66aab]/80 bg-white/10'
+                              : 'border-white/25'
+                        }`}
+                      >
+                        {code[index] || (
+                          isActiveCell ? (
+                            <span className="h-6 w-0.5 animate-pulse rounded-full bg-white" />
+                          ) : ''
+                        )}
+                      </span>
+                    );
+                  })}
                   <input
                     type="text"
                     inputMode="numeric"
@@ -390,6 +402,8 @@ export default function LoginPage() {
                       setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
                     }
                     className="absolute inset-0 h-full w-full cursor-text opacity-0"
+                    onFocus={() => setCodeFocused(true)}
+                    onBlur={() => setCodeFocused(false)}
                     maxLength={6}
                     disabled={loading}
                     required
@@ -419,6 +433,7 @@ export default function LoginPage() {
                 onClick={() => {
                   setStep('phone');
                   setCode('');
+                  setCodeFocused(false);
                   setError(null);
                 }}
                 className="w-full py-2 text-sm text-white/65 transition hover:text-white disabled:opacity-50"
