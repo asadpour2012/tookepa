@@ -214,9 +214,9 @@ enum WalletTransactionType {
 }
 
 model UserGoal {
-  id           String   @id @onCreate(cuid(2))
+  id           String   @id
   userId       String
-  user         User     @relation(fields: [userId], references: [id])
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title        String
   targetMonths Int
   position     Int      @default(0)
