@@ -13,12 +13,27 @@ import { WalletService } from '../wallet/wallet.service.js';
 import { OTP_PROVIDER } from './otp/otp-provider.interface.js';
 import type { OtpProvider } from './otp/otp-provider.interface.js';
 import type { JwtPayload } from './jwt.strategy.js';
-import { matchingTotpCounter } from './totp.js';
+import { assertTotpSecret, matchingTotpCounter } from './totp.js';
 
 const OTP_TTL_MS = 2 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_REQUESTS = 3;
+
+function ownerTotpSecret(): string {
+  const secret = process.env.OWNER_TOTP_SECRET?.trim();
+  if (!secret) {
+    throw new ServiceUnavailableException('ورود امن مالک پیکربندی نشده است.');
+  }
+
+  try {
+    assertTotpSecret(secret);
+  } catch {
+    throw new ServiceUnavailableException('تنظیمات ورود امن مالک معتبر نیست.');
+  }
+
+  return secret;
+}
 
 type VerifyOutcome =
   | { kind: 'missing' }
@@ -60,10 +75,7 @@ export class AuthService {
     const ownerPhone = process.env.OWNER_LOGIN_PHONE?.trim();
     if (ownerPhone && phone === ownerPhone) {
       // Fail closed: never fall back to SMS for the configured owner account.
-      const secret = process.env.OWNER_TOTP_SECRET?.trim();
-      if (!secret) {
-        throw new ServiceUnavailableException('ورود امن مالک پیکربندی نشده است.');
-      }
+      ownerTotpSecret();
       return { sent: false, method: 'totp' };
     }
 
@@ -170,10 +182,7 @@ export class AuthService {
     phone: string,
     code: string,
   ): Promise<{ accessToken: string; user: { id: string; phone: string; role: string } }> {
-    const secret = process.env.OWNER_TOTP_SECRET?.trim();
-    if (!secret) {
-      throw new ServiceUnavailableException('ورود امن مالک پیکربندی نشده است.');
-    }
+    const secret = ownerTotpSecret();
 
     const outcome = await this.prisma.client.transaction(async (tx) => {
       const now = new Date();
