@@ -277,6 +277,10 @@ describe('AuthService persistent OTP', () => {
     harness.state.users.push({ id: 'owner-user', phone, role: 'STUDENT' });
 
     await service.verifyOtp(phone, '287082');
+
+    // The previous time step remains inside the accepted drift window for
+    // another 30 seconds, but its already-consumed counter must stay rejected.
+    vi.advanceTimersByTime(30_000);
     await expect(service.verifyOtp(phone, '287082')).rejects.toBeInstanceOf(UnauthorizedException);
     expect(harness.state.challenges).toHaveLength(1);
   });
