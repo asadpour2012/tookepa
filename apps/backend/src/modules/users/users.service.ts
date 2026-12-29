@@ -227,7 +227,7 @@ export class UsersService implements OnModuleDestroy {
     const firstName = this.validateOnboardingName(record.firstName, 'firstName');
     const lastName = this.validateOnboardingName(record.lastName, 'lastName');
     const birthDate = typeof record.birthDate === 'string' ? record.birthDate.trim() : '';
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate) ||
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(birthDate) ||
         Number.isNaN(Date.parse(`${birthDate}T00:00:00.000Z`)) ||
         new Date(`${birthDate}T00:00:00.000Z`).toISOString().slice(0, 10) !== birthDate ||
         birthDate > new Date().toISOString().slice(0, 10)) {
