@@ -13,7 +13,7 @@ import { WalletService } from '../wallet/wallet.service.js';
 import { OTP_PROVIDER } from './otp/otp-provider.interface.js';
 import type { OtpProvider } from './otp/otp-provider.interface.js';
 import type { JwtPayload } from './jwt.strategy.js';
-import { verifyTotp } from './totp.js';
+import { matchingTotpCounter } from './totp.js';
 
 const OTP_TTL_MS = 2 * 60 * 1000;
 const OTP_MAX_ATTEMPTS = 5;
@@ -206,7 +206,8 @@ export class AuthService {
         return { kind: 'limited' as const };
       }
 
-      if (!verifyTotp(secret, code, now.getTime())) {
+      const matchedCounter = matchingTotpCounter(secret, code, now.getTime());
+      if (matchedCounter === null) {
         const nextAttempts = attempts + 1;
         await tx.orm.public.OtpRateLimit.where({ phone }).update({
           windowStartedAt,
@@ -218,6 +219,24 @@ export class AuthService {
 
       const user = await tx.orm.public.User.where({ phone }).first();
       if (!user) return { kind: 'missing-user' as const };
+
+      // Persist a consumed marker in the existing OTP challenge table so the
+      // same TOTP time step cannot be replayed across app instances/restarts.
+      const replayMarker = createHmac('sha256', secret)
+        .update(`owner-totp:${matchedCounter}`, 'utf8')
+        .digest('hex');
+      const replay = await tx.orm.public.OtpChallenge
+        .where({ phone, codeHash: replayMarker })
+        .first();
+      if (replay) return { kind: 'replayed' as const };
+
+      await tx.orm.public.OtpChallenge.create({
+        phone,
+        codeHash: replayMarker,
+        expiresAt: new Date(now.getTime() + OTP_TTL_MS),
+        attempts: 0,
+        consumedAt: now,
+      });
 
       await tx.orm.public.OtpRateLimit.where({ phone }).update({
         windowStartedAt: now,
@@ -235,6 +254,9 @@ export class AuthService {
     }
     if (outcome.kind === 'missing-user') {
       throw new UnauthorizedException('حساب مالک با این شماره ثبت نشده است.');
+    }
+    if (outcome.kind === 'replayed') {
+      throw new UnauthorizedException('این کد قبلاً استفاده شده است. کد جدید برنامه را وارد کنید.');
     }
 
     const payload: JwtPayload = {
