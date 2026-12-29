@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { apiFetch } from '@/lib/api';
+import { saveUser, type AuthUser } from '@/lib/auth';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type GoalDraft = { key: number; title: string; targetMonths: string };
@@ -193,6 +194,8 @@ export function AccountOnboardingWizard() {
         method: 'PATCH',
         body: JSON.stringify({ firstName, lastName, birthDate, province, city }),
       });
+      const session = await apiFetch<{ user: AuthUser }>('/auth/me');
+      saveUser(session.user);
       setStep(2);
     } catch {
       setError(true);
