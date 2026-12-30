@@ -305,9 +305,113 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     {
       title: 'رشد فردی و تاب‌آوری',
       columns: [{ kind: 'compact', commands: [
-        { label: 'تاب‌آوری روان‌شناختی', description: 'شناخت شیوه مواجهه با دشواری‌ها', disabled: true },
-        { label: 'عزت‌نفس و خودپنداره', description: 'بررسی برداشت فرد از خود', disabled: true },
-        { label: 'سبک دلبستگی', description: 'شناخت الگوهای ارتباط نزدیک', disabled: true },
+        { label: 'تاب‌آوری روان‌شناختی BRS / CD-RISC', description: 'سنجش ظرفیت بازیابی و سازگاری؛ نیازمند انتخاب نسخه و اعتبارسنجی', disabled: true },
+        { label: 'عزت‌نفس و خودپنداره Rosenberg', description: 'بررسی برداشت فرد از ارزشمندی خود؛ نسخه و ترجمه باید تأیید شود', disabled: true },
+        { label: 'سبک دلبستگی', description: 'شناخت الگوهای ارتباط نزدیک؛ ابزار و تفسیر نیازمند بررسی علمی', disabled: true },
+      ] }],
+    },
+    {
+      title: 'حافظه و یادگیری',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'حافظه کوتاه‌مدت', description: 'ارزیابی نگهداری کوتاه‌مدت اطلاعات؛ هنوز ابزار معتبر متصل نیست', disabled: true },
+        { label: 'حافظه کاری', description: 'ارزیابی نگهداری و پردازش هم‌زمان اطلاعات؛ نیازمند طراحی و هنجاریابی', disabled: true },
+        { label: 'یادگیری و یادآوری', description: 'بررسی الگوی یادگیری و بازیابی اطلاعات؛ در انتظار اعتبارسنجی', disabled: true },
+      ] }],
+    },
+    {
+      title: 'توجه و عملکرد اجرایی',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'توجه پایدار و انتخابی', description: 'ارزیابی تمرکز در تکالیف هدفمند؛ ابزار اجرایی هنوز آماده نیست', disabled: true },
+        { label: 'غربالگری ADHD · ASRS', description: 'ابزار غربالگری بزرگسالان؛ نیازمند نسخه مجاز، تطبیق سنی و مسیر ارجاع', disabled: true },
+        { label: 'عملکرد اجرایی و بازداری', description: 'بررسی برنامه‌ریزی، انعطاف شناختی و کنترل پاسخ؛ در انتظار اعتبارسنجی', disabled: true },
+      ] }],
+    },
+    {
+      title: 'اضطراب و ترس‌ها',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'اضطراب فراگیر GAD-7', description: 'غربالگری نشانه‌ها؛ تشخیص پزشکی نیست و فعلاً غیرفعال است', disabled: true },
+        { label: 'اضطراب اجتماعی SPIN', description: 'غربالگری اضطراب اجتماعی؛ نیازمند بررسی مجوز و نسخه فارسی معتبر', disabled: true },
+        { label: 'حملات پانیک و فوبیا', description: 'غربالگری تخصصی؛ انتشار منوط به پروتکل ایمنی و ارجاع', disabled: true },
+      ] }],
+    },
+    {
+      title: 'خواب، انرژی و بازیابی',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'کیفیت خواب PSQI', description: 'ارزیابی کیفیت خواب؛ نسخه، مجوز و تناسب سنی باید بررسی شود', disabled: true },
+        { label: 'بی‌خوابی ISI', description: 'غربالگری شدت نشانه‌های بی‌خوابی؛ ابزار تشخیصی نیست', disabled: true },
+        { label: 'خواب‌آلودگی و خستگی روزانه', description: 'بررسی خواب‌آلودگی و بازیابی؛ در انتظار انتخاب ابزار معتبر', disabled: true },
+      ] }],
+    },
+    {
+      title: 'استرس و فرسودگی',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'استرس ادراک‌شده PSS-10', description: 'سنجش فشار روانی ادراک‌شده؛ نسخه و حقوق استفاده نیازمند بررسی', disabled: true },
+        { label: 'فرسودگی شغلی MBI / OLBI', description: 'ارزیابی فرسودگی در بافت شغلی؛ ابزارها دارای شرایط مجوز متفاوت‌اند', disabled: true },
+        { label: 'بازیابی و مدیریت فشار', description: 'بررسی راهبردهای بازیابی؛ ابزار اختصاصی تا اعتبارسنجی غیرفعال است', disabled: true },
+      ] }],
+    },
+    {
+      title: 'روابط و تعامل نزدیک',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'الگوهای دلبستگی بزرگسال', description: 'ارزیابی الگوهای رابطه؛ نسخه و هنجار باید با گروه هدف تطبیق یابد', disabled: true },
+        { label: 'اعتماد و مرزبندی', description: 'شناخت مرزهای بین‌فردی و اعتماد؛ ابزار اختصاصی نیازمند پایلوت است', disabled: true },
+        { label: 'حل تعارض و تنهایی', description: 'بررسی تجربه تعارض و احساس تنهایی؛ در انتظار اعتبارسنجی', disabled: true },
+      ] }],
+    },
+    {
+      title: 'مهارت‌های حرفه‌ای',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'رهبری و نفوذ', description: 'بازخورد توسعه‌ای درباره رهبری؛ نه معیار قطعی استخدام', disabled: true },
+        { label: 'کار تیمی و همکاری', description: 'بررسی ترجیحات و رفتارهای همکاری؛ ابزار معتبر هنوز متصل نیست', disabled: true },
+        { label: 'تصمیم‌گیری و حل مسئله', description: 'شناخت راهبردهای تصمیم‌گیری و حل مسئله؛ در انتظار طراحی', disabled: true },
+      ] }],
+    },
+    {
+      title: 'خلاقیت و تفکر',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'تفکر واگرا و خلاقیت', description: 'ارزیابی تولید ایده؛ نیازمند تکلیف و معیار نمره‌گذاری معتبر', disabled: true },
+        { label: 'تفکر انتقادی', description: 'بررسی تحلیل شواهد و استدلال؛ در انتظار طراحی ابزار', disabled: true },
+        { label: 'نوآوری و حل مسئله خلاق', description: 'بازخورد توسعه‌ای؛ ابزار اختصاصی تا پایلوت غیرفعال است', disabled: true },
+      ] }],
+    },
+    {
+      title: 'انگیزه و بهره‌وری',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'اهمال‌کاری و تعلل', description: 'بررسی الگوهای به‌تعویق‌اندازی؛ نسخه معتبر باید انتخاب شود', disabled: true },
+        { label: 'هدف‌گذاری و پشتکار', description: 'شناخت الگوی پیگیری هدف؛ نیازمند اعتبارسنجی مستقل', disabled: true },
+        { label: 'مدیریت زمان و خودنظم‌دهی', description: 'ارزیابی عادت‌های اجرایی؛ در انتظار ابزار و scoring', disabled: true },
+      ] }],
+    },
+    {
+      title: 'تفاوت‌های عصب‌شناختی',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'ویژگی‌های طیف اوتیسم AQ-10 / AQ-50', description: 'غربالگری، نه تشخیص؛ نیازمند نسخه معتبر و مسیر ارجاع تخصصی', disabled: true },
+        { label: 'پنهان‌سازی اجتماعی CAT-Q', description: 'ابزار تخصصی با محدودیت‌های تفسیر و مجوز؛ فعلاً غیرفعال', disabled: true },
+        { label: 'پردازش حسی', description: 'شناخت الگوهای حساسیت حسی؛ ابزار و هنجار سنی باید تأیید شود', disabled: true },
+      ] }],
+    },
+    {
+      title: 'غربالگری‌های تخصصی',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'وسواس فکری‌عملی OCI-R', description: 'غربالگری نشانه‌ها؛ تشخیص نیست و نیازمند بررسی مجوز و ارجاع', disabled: true },
+        { label: 'تروما و استرس پس از سانحه PCL-5', description: 'غربالگری تخصصی؛ انتشار فقط با پروتکل ایمنی و متخصص مسئول', disabled: true },
+        { label: 'الگوی خوردن EAT-26', description: 'غربالگری نشانه‌های اختلال خوردن؛ نیازمند مسیر مراقبت تخصصی', disabled: true },
+      ] }],
+    },
+    {
+      title: 'سبک زندگی و بهزیستی',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'بهزیستی WHO-5', description: 'سنجش بهزیستی ذهنی؛ نسخه و هنجار locale باید تأیید شود', disabled: true },
+        { label: 'سلامت و عادت‌های روزانه', description: 'مرور رفتارهای سبک زندگی؛ ابزار اختصاصی تا پایلوت غیرفعال است', disabled: true },
+        { label: 'فعالیت بدنی و رضایت از زندگی', description: 'نمای توسعه‌ای غیرتشخیصی؛ نیازمند تعریف شاخص و منبع معتبر', disabled: true },
+      ] }],
+    },
+    {
+      title: 'ارزش‌ها و علایق شخصی',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'ارزش‌های شخصی', description: 'شناخت اولویت‌های زندگی؛ ابزار اختصاصی نیازمند اعتبارسنجی است', disabled: true },
+        { label: 'علایق و توانمندی‌های VIA', description: 'بررسی نقاط قوت؛ نسخه، مجوز و شیوه گزارش باید بررسی شود', disabled: true },
+        { label: 'انگیزه‌ها و محرک‌های فردی', description: 'شناخت محرک‌های شخصی؛ در انتظار طراحی و پایلوت', disabled: true },
       ] }],
     },
   ],
