@@ -106,7 +106,7 @@ const COPY = {
     day: 'روز',
     month: 'ماه',
     year: 'سال شمسی',
-    monthHint: 'از ۱ تا ۶۰۰ ماه',
+    monthsValidationError: 'مدت باید عددی صحیح بین ۱ تا ۶۰۰ ماه باشد.',
   },
   en: {
     eyebrow: 'Welcome to Tookepa',
@@ -151,7 +151,7 @@ const COPY = {
     day: 'Day',
     month: 'Month',
     year: 'Year',
-    monthHint: 'Between 1 and 600 months',
+    monthsValidationError: 'Enter a whole number between 1 and 600 months.',
   },
   ar: {
     eyebrow: 'مرحباً بك في توكيبا',
@@ -196,7 +196,7 @@ const COPY = {
     day: 'اليوم',
     month: 'الشهر',
     year: 'السنة',
-    monthHint: 'من 1 إلى 600 شهر',
+    monthsValidationError: 'يجب إدخال عدد صحيح بين 1 و600 شهر.',
   },
   zh: {
     eyebrow: '欢迎来到 Tookepa',
@@ -241,7 +241,7 @@ const COPY = {
     day: '日',
     month: '月',
     year: '年',
-    monthHint: '1 至 600 个月',
+    monthsValidationError: '请输入 1 到 600 之间的整数（月）。',
   },
 } as const;
 
@@ -279,6 +279,7 @@ export function AccountOnboardingWizard() {
   const [city, setCity] = useState('');
   const nextGoalKey = useRef(2);
   const [goals, setGoals] = useState<GoalDraft[]>([{ key: 1, title: '', targetMonths: '3', description: '' }]);
+  const [goalValidationError, setGoalValidationError] = useState('');
 
   async function load() {
     setLoading(true);
@@ -351,6 +352,15 @@ export function AccountOnboardingWizard() {
   async function saveGoals(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
+    const invalidDuration = goals.some(({ targetMonths }) => {
+      const value = Number(targetMonths);
+      return !Number.isInteger(value) || value < 1 || value > 600;
+    });
+    if (invalidDuration) {
+      setGoalValidationError(copy.monthsValidationError);
+      return;
+    }
+    setGoalValidationError('');
     setSaving(true);
     setError(false);
     try {
@@ -471,18 +481,19 @@ export function AccountOnboardingWizard() {
                     <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} ({index + 1})</span>
                     {goals.length > 1 && <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} className="text-xs font-semibold text-[#a13c68]">{copy.remove}</button>}
                   </div>
-                  <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[minmax(0,1.25fr)_minmax(112px,0.55fr)_minmax(0,1fr)]">
+                  <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(140px,0.7fr)]">
                     <label className="block min-w-0">
+                      <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goal}</span>
                       <input required minLength={2} maxLength={200} aria-label={`${copy.goal} ${index + 1}`} value={goal.title} onChange={(event) => updateGoal(goal.key, { title: event.target.value })} placeholder={copy.goalPlaceholder} className={inputClass} />
                     </label>
                     <label className="block min-w-0">
-                      <span className="mb-1 block text-[11px] font-semibold text-[#514b61]">{copy.months}</span>
-                      <input required type="number" min={1} max={600} step={1} value={goal.targetMonths} onChange={(event) => updateGoal(goal.key, { targetMonths: event.target.value })} className={inputClass} />
-                      <span className="mt-1 block text-[10px] text-[#777287]">{copy.monthHint}</span>
+                      <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.months}</span>
+                      <input required type="number" step={1} value={goal.targetMonths} onChange={(event) => { updateGoal(goal.key, { targetMonths: event.target.value }); setGoalValidationError(""); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
+                      {goalValidationError && <span role="alert" className="mt-1.5 block text-[11px] leading-4 text-red-700">{goalValidationError}</span>}
                     </label>
-                    <label className="block min-w-0">
-                      <span className="mb-1 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
-                      <textarea rows={2} maxLength={1000} value={goal.description} onChange={(event) => updateGoal(goal.key, { description: event.target.value })} placeholder={copy.goalDetailsPlaceholder} className="min-h-10 w-full min-w-0 resize-y rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                    <label className="block min-w-0 sm:col-span-2">
+                      <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
+                      <textarea rows={2} maxLength={1000} value={goal.description} onChange={(event) => updateGoal(goal.key, { description: event.target.value })} placeholder={copy.goalDetailsPlaceholder} className="min-h-20 w-full min-w-0 resize-y rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
                     </label>
                   </div>
                 </article>
