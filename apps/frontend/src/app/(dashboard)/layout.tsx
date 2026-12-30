@@ -1960,11 +1960,11 @@ export default function DashboardLayout({
       </header>
 
       <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-[1800px] px-4 py-5 sm:px-5 sm:py-6">
-        {pathname === '/dashboard' && activeTab === 'tests' && selectedAssessmentAudience && (
-          <AssessmentAudienceCards audience={selectedAssessmentAudience} locale={locale} direction={direction} />
-        )}
         <div className="tk-dashboard-workspace">
           <div className="tk-dashboard-page-content">
+            {pathname === '/dashboard' && activeTab === 'tests' && selectedAssessmentAudience && (
+              <AssessmentAudienceCards audience={selectedAssessmentAudience} locale={locale} direction={direction} />
+            )}
             {children}
           </div>
           <aside className="tk-persistent-chat-panel">
