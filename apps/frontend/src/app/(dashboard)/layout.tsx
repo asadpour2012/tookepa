@@ -230,13 +230,14 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   tests: [
     {
-      title: 'گروه مخاطب',
-      commands: [
-        { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' },
-        { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' },
-        { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
-        { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' },
-        { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true },
+      title: 'آزمون‌ها',
+      columns: [
+        { kind: 'large', command: { label: 'اسکن جامع', description: 'تحلیل نتایج معتبر قبلی، روندها و پیشنهادهای مبتنی بر شواهد', href: '/assessment/scan' } },
+        { kind: 'large', command: { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' } },
+        { kind: 'large', command: { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' } },
+        { kind: 'large', command: { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' } },
+        { kind: 'large', command: { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' } },
+        { kind: 'large', command: { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true } },
       ],
     },
   ],
