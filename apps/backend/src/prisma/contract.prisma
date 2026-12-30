@@ -5,6 +5,10 @@ model User {
   phone         String         @unique
   firstName     String?
   lastName      String?
+  birthDate     DateTime? @db.Date
+  province      String?
+  city          String?
+
   role          Role           @default(STUDENT)
   createdAt     DateTime       @default(now())
   updatedAt     temporal.UpdatedAt
@@ -12,6 +16,7 @@ model User {
   assessments   Assessment[]
   reports       Report[]
   subscriptions Subscription[]
+  goals         UserGoal[]
   wallet        Wallet?
   conversations Conversation[]
   aiConsentEvents AiConsentEvent[]
@@ -570,4 +575,16 @@ model ExpertKnowledgeChunk {
 
   @@unique([documentId, ordinal])
   @@index([documentId, contentHash])
+}
+
+model UserGoal {
+  id           String   @id @onCreate(cuid(2))
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  targetMonths Int
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, position])
 }
