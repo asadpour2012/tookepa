@@ -1,0 +1,36 @@
+# Dashboard Ribbon Navigation Rules
+
+## Scope
+
+These rules govern the shared dashboard ribbon, including the Developer tab and other tabs that use the `large`, `compact`, or `inline` column variants.
+
+## Column and command rules
+
+1. A `large` command is a full-size primary action and occupies its own ribbon column.
+2. A `compact` column is a vertical stack of linear options. Its commands are rendered one below another, not side-by-side.
+3. **A compact column may contain at most three options.** This is a strict maximum, not a preferred target or a responsive suggestion.
+4. Disabled options count toward the three-option maximum because they still occupy a visible row.
+5. If a group needs more than three compact options, split them into adjacent compact columns. Preserve the original command order when filling columns; do not hide, truncate, or silently discard commands.
+6. The current Developer tab follows this rule: each compact column contains three options. The large backup command remains a separate large column.
+7. The `inline` variant is a distinct horizontal layout and is not a compact/linear column. Do not use it as a workaround to place more than three compact options in one column.
+
+## Implementation requirements
+
+- Keep the compact renderer vertically stacked (`flex-col`); do not render compact commands horizontally.
+- Use `MAX_COMPACT_COMMANDS_PER_COLUMN = 3` and `createCompactColumns` when a command list must be divided into compact columns.
+- Validate configured compact columns so a manually-authored column with more than three commands fails immediately rather than silently violating the navigation contract.
+- Any future ribbon changes must preserve command labels, disabled states, destinations, selection behavior, and order while splitting columns.
+- When changing a ribbon group, inspect the Developer tab's existing large/compact pattern before editing other tabs.
+
+## Assessment navigation application
+
+The Assessment ribbon keeps **اسکن جامع** as its full-size command. Its eight compact commands (three scan-related entries and five audience choices) are displayed in three adjacent compact columns containing **3, 3, and 2** options respectively. The Specialized tests option remains disabled. Selecting an enabled audience retains the existing dashboard navigation and card-list behavior.
+
+## Verification checklist
+
+- [ ] No compact column contains more than three commands, including disabled commands.
+- [ ] Compact commands are vertically stacked.
+- [ ] Overflow is represented by additional adjacent compact columns, preserving order.
+- [ ] Large commands remain visually distinct from compact columns.
+- [ ] Disabled options remain disabled and visually muted.
+- [ ] Existing navigation destinations and audience-selection behavior remain unchanged.
