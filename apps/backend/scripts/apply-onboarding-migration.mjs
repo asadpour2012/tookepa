@@ -11,13 +11,19 @@ if (!connectionString) {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const migrationPath = resolve(here, '../migrations/app/20261229T1900_add_account_onboarding.sql');
-const sql = await readFile(migrationPath, 'utf8');
+const migrationPaths = [
+  '../migrations/app/20261229T1900_add_account_onboarding.sql',
+  '../migrations/app/20261230T1200_add_user_goal_description.sql',
+];
 const pool = new Pool({ connectionString });
 
 try {
-  await pool.query(sql);
-  process.stdout.write('Account onboarding migration applied successfully.\n');
+  for (const relativePath of migrationPaths) {
+    const migrationPath = resolve(here, relativePath);
+    const sql = await readFile(migrationPath, 'utf8');
+    await pool.query(sql);
+    process.stdout.write(`Applied ${relativePath.split('/').at(-1)} successfully.\n`);
+  }
 } finally {
   await pool.end();
 }
