@@ -2,7 +2,7 @@
 
 ## Product intent
 
-The Assessment tab is the entry point to a growing, evidence-based assessment library. The first item in the Assessment group is the visually prominent Comprehensive Scan command. All assessment families and individual tests are presented as compact linear ribbon commands; only the scan is a large command.
+The Assessment tab is the entry point to a growing, evidence-based assessment library. All assessment families appear together in one horizontally scrollable, icon-led section titled Assessments. Selecting a family opens its dedicated catalog view, where individual tests are presented as cards with an overview, purpose, intended audience, availability state, and a start action only when the current product supports it. The Comprehensive Scan is one family in this discovery catalog and remains separately accessible.
 
 The scan is an aggregation and interpretation surface, not a new psychometric test. It reads the authenticated user's assessment history, identifies the newest completed assessment, uses its validated scores and generated report, shows the score chart, and presents cautious next-step suggestions. It must never manufacture scores, infer missing results, or treat missing assessments as normal results.
 
@@ -12,7 +12,7 @@ The scan is an aggregation and interpretation surface, not a new psychometric te
 |---|---|---|
 | Comprehensive Scan | Active, first large command | Reads owner-scoped history; generates/reuses the latest completed RIASEC report; shows scores, report text, history and transparent next steps |
 | O*NET / Holland career interests (RIASEC) | Active | Existing RIASEC assessment and report pipeline |
-| IQ / cognitive reasoning | Visible, disabled | Not implemented |
+| IQ / cognitive reasoning | Visible in the Intelligence & Cognitive Ability family; preparing | Not implemented; no questionnaire or score is exposed in this UI-only phase |
 | Memory and attention | Visible, disabled | Not implemented |
 | Mental age | Visible, disabled | Not implemented |
 | EQ | Visible, disabled | Not implemented |
@@ -121,17 +121,19 @@ The UI currently uses truthful disabled states for all unimplemented entries. A 
 
 
 
-## Audience-first Assessment navigation
+## Assessment family navigation and card catalogue
 
-The Assessment ribbon is organized around user intent rather than exposing the full taxonomy at the same visual level:
+The dashboard presents all 22 assessment families together under one section titled **Assessments**. Families are displayed as a single horizontal, scrollable sequence with a distinct, consistent line icon and a clear label. Audience-specific groupings are not separate navigation sections; the family catalogue is the single discovery entry point.
 
-1. **Comprehensive Scan** remains the first and only large command.
-2. **General Assessments** contains the broadly useful discovery set. Tookepa RIASEC is the only active questionnaire in this release; personality, EQ, communication, attention and wellbeing entries remain disabled.
-3. **School and university students** groups academic aptitude, study skills, memory/focus, exam management and career exploration.
-4. **Employees and managers** groups professional style, productivity, workplace EQ, leadership, teamwork and occupational wellbeing.
-5. **Businesses and organizations** groups future team-capacity, collaboration, leadership, organizational-culture, training-needs and skills-gap capabilities.
-6. **Other Assessments** retains the wider assessment taxonomy in a compact, disabled discovery area.
+Selecting a family opens its catalogue view. The selected family is shown as the active item in the horizontal family strip, and its individual tests are displayed as responsive cards. Each test card includes:
+- A recognizable icon, test title and concise one-line description.
+- A truthful availability state (ready to view/start, preparing, or unavailable where applicable).
+- An **About this assessment** action that opens a detail panel before any start action.
+- A detail view explaining what the test measures, why it may be useful, intended audience, known limitations and duration information. Unknown duration or age range must be stated as pending rather than invented.
+- A **Start assessment** action only when the exact instrument and current execution flow are actually available. Otherwise the start action remains visibly unavailable and must not imply that a questionnaire can be completed.
 
-Audience groupings are navigation aids, not separate validated populations or claims of instrument readiness. Every future instrument stays disabled until its exact form, target population, scoring, localization, evidence, license and safety requirements are approved. In particular, organization-level features require consent-aware access, privacy-preserving aggregate reporting and safeguards against using individual screening results as automated hiring or performance decisions.
+The current UI implementation is a presentation phase. The existing RIASEC questionnaire and Comprehensive Scan remain the only routes that may be opened from their existing working pages. IQ is placed in the general Intelligence & Cognitive Ability family and receives a full card and explanatory detail view, but its start action remains in preparation until a licensed, validated instrument and scoring model are selected. No IQ score, norm, duration or age range is fabricated.
 
-The interface copy is translated for Persian, English, Arabic and Chinese. No future test is activated by this navigation change.
+All family and card labels must remain localized for Persian, English, Arabic and Chinese. The horizontal strip must support touch/trackpad scrolling, keyboard focus and visible active state. Cards must reflow from one column on small screens to multiple columns on wider screens. The detail panel must be keyboard dismissible, have dialog semantics, and preserve clear focus and contrast.
+
+Audience groupings may later be used as filters or recommendations, but they must not fragment the canonical family navigation or imply separate validated populations. Organization-level capabilities require consent-aware access, privacy-preserving aggregate reporting and safeguards against using individual screening results as automated hiring or performance decisions.
