@@ -423,6 +423,6 @@ export default function DashboardPage() {
 
         </aside>
       </section>
-    </main>
+    </div>
   );
 }
