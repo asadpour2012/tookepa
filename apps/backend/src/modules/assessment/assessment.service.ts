@@ -23,6 +23,7 @@ export interface AssessmentRecord {
   id: string;
   userId: string;
   band: string;
+  formId?: string;
   status: 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
   startedAt: string;
   answers: { itemId: string; valueNum: number }[];
@@ -225,6 +226,7 @@ export class AssessmentService {
       id: r.id,
       userId: r.userId,
       band: r.band,
+      formId: r.formId,
       status: r.status,
       startedAt: r.startedAt instanceof Date ? r.startedAt.toISOString() : String(r.startedAt),
       answers: (r.responses ?? []).map((response: any) => ({
