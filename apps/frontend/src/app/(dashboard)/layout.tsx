@@ -1303,6 +1303,13 @@ function DashboardLayout({
   };
 
   const label = (value: string) => {
+    const audienceLabels: Record<string, Record<string, string>> = {
+      fa: { 'تست عمومی': 'تست عمومی', 'دانش‌آموزان و دانشجویان': 'دانش‌آموزان و دانشجویان', 'کارمندان و مدیران': 'کارمندان و مدیران', 'کسب‌وکارها و سازمان‌ها': 'کسب‌وکارها و سازمان‌ها', 'تست تخصصی': 'تست تخصصی' },
+      en: { 'تست عمومی': 'General', 'دانش‌آموزان و دانشجویان': 'Students', 'کارمندان و مدیران': 'Employees & managers', 'کسب‌وکارها و سازمان‌ها': 'Businesses & organizations', 'تست تخصصی': 'Specialized tests' },
+      ar: { 'تست عمومی': 'الاختبارات العامة', 'دانش‌آموزان و دانشجویان': 'الطلاب والجامعات', 'کارمندان و مدیران': 'الموظفون والمديرون', 'کسب‌وکارها و سازمان‌ها': 'الشركات والمؤسسات', 'تست تخصصی': 'اختبارات متخصصة' },
+      zh: { 'تست عمومی': '通用测评', 'دانش‌آموزان و دانشجویان': '学生测评', 'کارمندان و مدیران': '员工与管理者', 'کسب‌وکارها و سازمان‌ها': '企业与组织', 'تست تخصصی': '专业测评' },
+    };
+    if (audienceLabels[locale]?.[value]) return audienceLabels[locale][value];
     const developerTranslation =
       DEVELOPER_TEXT[locale]?.[value] ??
       DEVELOPER_DETAIL_TEXT[locale]?.[value] ??
