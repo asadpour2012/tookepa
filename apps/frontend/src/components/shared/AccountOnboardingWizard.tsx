@@ -299,7 +299,7 @@ const COPY = {
 const inputClass = 'h-10 w-full min-w-0 rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10';
 const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#373148]';
 
-function NumericStepper({ value, onChange, min, max, maxLength, locale, ariaLabel, increaseLabel, decreaseLabel }: {
+function NumericStepper({ value, onChange, min, max, maxLength, locale, ariaLabel, increaseLabel, decreaseLabel, invalid = false }: {
   value: string;
   onChange: (value: string) => void;
   min: number;
@@ -309,6 +309,7 @@ function NumericStepper({ value, onChange, min, max, maxLength, locale, ariaLabe
   ariaLabel: string;
   increaseLabel: string;
   decreaseLabel: string;
+  invalid?: boolean;
 }) {
   function adjust(delta: number) {
     const current = value === '' ? (delta > 0 ? min - 1 : min) : Number(value);
@@ -325,6 +326,7 @@ function NumericStepper({ value, onChange, min, max, maxLength, locale, ariaLabe
         maxLength={maxLength}
         value={formatDigits(value, locale)}
         aria-label={ariaLabel}
+        aria-invalid={invalid}
         onChange={(event) => onChange(normalizeDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, maxLength))}
         className={`${inputClass} min-w-0 px-1 text-center tabular-nums`}
       />
@@ -547,9 +549,9 @@ export function AccountOnboardingWizard() {
               <div className="col-span-2">
                 <span className={labelClass}>{copy.birthDate}</span>
                 <div className="grid w-full grid-cols-3 gap-2">
-                  <div aria-invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')}><NumericStepper value={birthDay} onChange={setBirthDay} min={1} max={31} maxLength={2} locale={locale} ariaLabel={copy.day} increaseLabel={copy.increase} decreaseLabel={copy.decrease} /></div>
-                  <div aria-invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')}><NumericStepper value={birthMonth} onChange={setBirthMonth} min={1} max={12} maxLength={2} locale={locale} ariaLabel={copy.month} increaseLabel={copy.increase} decreaseLabel={copy.decrease} /></div>
-                  <div aria-invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')}><NumericStepper value={birthYear} onChange={setBirthYear} min={locale === 'fa' ? 1200 : 1900} max={currentCalendarYear(locale === 'fa')} maxLength={4} locale={locale} ariaLabel={copy.year} increaseLabel={copy.increase} decreaseLabel={copy.decrease} /></div>
+                  <NumericStepper value={birthDay} onChange={setBirthDay} min={1} max={31} maxLength={2} locale={locale} ariaLabel={copy.day} increaseLabel={copy.increase} decreaseLabel={copy.decrease} invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')} />
+                  <NumericStepper value={birthMonth} onChange={setBirthMonth} min={1} max={12} maxLength={2} locale={locale} ariaLabel={copy.month} increaseLabel={copy.increase} decreaseLabel={copy.decrease} invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')} />
+                  <NumericStepper value={birthYear} onChange={setBirthYear} min={locale === 'fa' ? 1200 : 1900} max={currentCalendarYear(locale === 'fa')} maxLength={4} locale={locale} ariaLabel={copy.year} increaseLabel={copy.increase} decreaseLabel={copy.decrease} invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')} />
                 </div>
               </div>
               <label className="block min-w-0">
