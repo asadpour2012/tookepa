@@ -24,7 +24,7 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 
 ## Assessment navigation application
 
-The Assessment ribbon keeps **اسکن جامع** as its full-size command. Its eight compact commands (three scan-related entries and five audience choices) are displayed in three adjacent compact columns containing **3, 3, and 2** options respectively. A vertical divider must appear at the leading edge of the second compact column, immediately before **تست عمومی**, separating the audience/test choices from the scan assessment commands. It must use the exact same shared separator class and edge convention as ribbon group separators: `border-l` in RTL and `border-r` in LTR, with the shared `#d4d8e0` border color. Do not define a one-off direction or color for this divider. The Specialized tests option remains disabled. Selecting an enabled audience retains the existing dashboard navigation and card-list behavior.
+The Assessment ribbon keeps **اسکن جامع** as its full-size command. Its eight compact commands (three scan-related entries and five audience choices) are displayed in three adjacent compact columns containing **3, 3, and 2** options respectively. A vertical divider must appear at the leading edge of the second compact column, immediately before **تست عمومی**, separating the audience/test choices from the scan assessment commands. Place the divider on the right in RTL and on the left in LTR. The Specialized tests option remains disabled. Selecting an enabled audience retains the existing dashboard navigation and card-list behavior.
 
 ## Verification checklist
 
