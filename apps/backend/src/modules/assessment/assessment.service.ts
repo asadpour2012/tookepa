@@ -106,6 +106,16 @@ export class AssessmentService {
     return record ? this.toRecord(record) : null;
   }
 
+  async getHistoryForUser(userId: string): Promise<AssessmentRecord[]> {
+    const records = await this.prisma.orm.public.Assessment
+      .where({ userId })
+      .include('responses')
+      .include('scores')
+      .orderBy((a) => a.startedAt.desc())
+      .all();
+    return records.map((record: any) => this.toRecord(record));
+  }
+
   async submitAnswer(
     id: string, userId: string, itemId: string, valueNum: number,
   ): Promise<{ ok: boolean; answered: number; total: number }> {
