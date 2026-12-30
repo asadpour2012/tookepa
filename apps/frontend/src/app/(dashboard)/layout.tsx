@@ -867,29 +867,29 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const icons: Record<string, string> = { heart: '♡', compass: '⌖', user: '◉', brain: '✧', users: '♧', focus: '◎', leaf: '❋', graduation: '⌂', book: '▤', puzzle: '◇', clock: '◷', flag: '⚑', handshake: '⌘', building: '▦', chart: '▥' };
 
   return (
-    <section dir={direction} aria-labelledby="assessment-audience-title" className="mb-6 rounded-3xl border border-white/10 bg-gradient-to-br from-[#211a3d] via-[#30234e] to-[#452343] p-5 shadow-[0_18px_50px_rgba(20,12,40,0.2)] sm:p-7">
+    <section dir={direction} aria-labelledby="assessment-audience-title" className="mb-6 rounded-3xl border border-[#d8cde8] bg-white p-5 text-[#2b2440] shadow-[0_12px_36px_rgba(57,41,106,0.08)] sm:p-7">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 id="assessment-audience-title" className="mt-2 text-xl font-bold text-white sm:text-2xl">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-white/65">{intro}</p>
+          <h1 id="assessment-audience-title" className="mt-2 text-xl font-bold text-[#2b2440] sm:text-2xl">{title}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-[#655d76]">{intro}</p>
         </div>
-        <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] text-white/55">{items.length} {locale === 'fa' ? 'آزمون' : locale === 'ar' ? 'اختبارات' : locale === 'zh' ? '项测评' : 'assessments'}</span>
+        <span className="rounded-full border border-[#d8cde8] bg-[#f3eff8] px-3 py-1.5 text-[11px] text-[#655d76]">{items.length} {locale === 'fa' ? 'آزمون' : locale === 'ar' ? 'اختبارات' : locale === 'zh' ? '项测评' : 'assessments'}</span>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {items.map(([name, description, icon, active]) => (
-          <article key={name} className={'group flex min-h-48 flex-col rounded-2xl border p-4 transition ' + (active ? 'border-[#a78bfa]/35 bg-white/[0.085] hover:-translate-y-0.5 hover:border-[#c4b5fd]/60' : 'border-white/[0.09] bg-black/10')}>
+          <article key={name} className={'group flex min-h-48 flex-col rounded-2xl border p-4 transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
             <div className="flex items-start justify-between gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#39296a] to-[#83205e] text-xl text-white shadow-sm">{icons[icon]}</span>
               <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold ' + (active ? 'bg-emerald-300/10 text-emerald-200' : 'bg-white/[0.06] text-white/40')}>{active ? words.available : words.planned}</span>
             </div>
-            <h2 className="mt-4 text-sm font-semibold text-white">{name}</h2>
-            <p className="mt-2 flex-1 text-xs leading-6 text-white/55">{description}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
-              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-xs font-semibold text-white/65 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4b5fd]">{words.about}</button>
+            <h2 className="mt-4 text-sm font-semibold text-[#2b2440]">{name}</h2>
+            <p className="mt-2 flex-1 text-xs leading-6 text-[#655d76]">{description}</p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#e1dbea] pt-3">
+              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{words.about}</button>
               {active ? (
                 <Link href="/assessment" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
               ) : (
-                <span className="text-[10px] text-white/35">{words.planned}</span>
+                <span className="text-[10px] text-[#858091]">{words.planned}</span>
               )}
             </div>
           </article>
@@ -897,20 +897,20 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       </div>
       {selectedTest && (
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-[#100b20]/75 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedTest(null); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="assessment-test-details-title" className="w-full max-w-lg rounded-2xl border border-white/15 bg-[#211a3d] p-6 text-white shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-labelledby="assessment-test-details-title" className="w-full max-w-lg rounded-2xl border border-[#d8cde8] bg-white p-6 text-[#2b2440] shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="text-[10px] font-semibold text-white/45">{words.about}</span>
+                <span className="text-[10px] font-semibold text-[#777083]">{words.about}</span>
                 <h2 id="assessment-test-details-title" className="mt-2 text-lg font-bold">{selectedTest.name}</h2>
               </div>
               <button type="button" aria-label={words.close} onClick={() => setSelectedTest(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-white/15">×</button>
             </div>
-            <p className="mt-4 text-sm leading-7 text-white/65">{selectedTest.description}</p>
-            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs leading-6 text-white/55">
+            <p className="mt-4 text-sm leading-7 text-[#655d76]">{selectedTest.description}</p>
+            <div className="mt-5 rounded-xl border border-[#e1dbea] bg-[#f7f5fa] p-3 text-xs leading-6 text-[#655d76]">
               {selectedTest.active ? words.active : words.disabled}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={() => setSelectedTest(null)} className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/10">{words.close}</button>
+              <button type="button" onClick={() => setSelectedTest(null)} className="rounded-full border border-[#d8cde8] px-4 py-2 text-xs font-semibold text-[#51416f] transition hover:bg-[#f3eff8]">{words.close}</button>
               {selectedTest.active && <Link href="/assessment" onClick={() => setSelectedTest(null)} className="rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white">{words.start}</Link>}
             </div>
           </section>
