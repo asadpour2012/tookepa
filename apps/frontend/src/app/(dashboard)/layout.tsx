@@ -1982,7 +1982,7 @@ export default function DashboardLayout({
             {pathname === '/dashboard' && activeTab === 'tests' && selectedAssessmentAudience && (
               <AssessmentAudienceCards audience={selectedAssessmentAudience} locale={locale} direction={direction} />
             )}
-            {children}
+            {!(pathname === '/dashboard' && activeTab === 'tests' && selectedAssessmentAudience) && children}
           </div>
           {DASHBOARD_CHAT_ENABLED && (
             <aside className="tk-persistent-chat-panel">
