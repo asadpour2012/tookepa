@@ -60,3 +60,62 @@ Disabled entries are deliberate truthful availability states. They must not link
 ## Scan interpretation limitations
 
 The scan currently aggregates only the RIASEC assessment family because it is the only assessment instrument connected to the current runtime. As additional tests become active, the scan can expand its domain coverage without pretending that disabled tests have been completed. Comparisons across dates must use compatible instrument versions, age bands, language adaptations and scoring scales.
+
+## Complete product catalogue — 22 assessment families
+
+The Assessment ribbon exposes the following complete discovery catalogue. The comprehensive Scan remains the first and only large command. All individual entries are compact commands, arranged in groups of three; the existing RIASEC implementation is the only active questionnaire in this release. Every other entry remains visibly disabled until its instrument, scoring, localization, safety and licensing gates have passed.
+
+| # | Family | Discovery entries |
+|---:|---|---|
+| 1 | Intelligence and cognitive ability | IQ/cognitive reasoning, logical reasoning, fluid and crystallized reasoning, verbal, numerical and spatial ability |
+| 2 | Emotional intelligence and wellbeing | EQ, emotional awareness, emotion recognition, emotion regulation and empathy |
+| 3 | Personality and self-discovery | Big Five/BFI-2, HEXACO, DISC, MBTI (license review), Enneagram (exploratory only), decision style and personal strengths |
+| 4 | Mental-health screening | PHQ-9/PHQ-8, GAD-7, DASS-21, WHO-5 and K10; screening only, not diagnosis |
+| 5 | Social communication | Interpersonal communication, empathy, assertiveness, perspective-taking and group interaction |
+| 6 | Career interests and exploration | Tookepa RIASEC (active), work values and occupational exploration |
+| 7 | Official O*NET tools | Mini-IP (30 items), Short Form (60 items); separate from Tookepa RIASEC and pending official integration/license review |
+| 8 | Personal growth and resilience | BRS, CD-RISC, self-esteem/Rosenberg, self-compassion, self-efficacy, perfectionism, rumination and attachment |
+| 9 | Memory and learning | Short-term memory, working memory, learning, recall and long-term memory |
+| 10 | Attention and executive function | Sustained/selective attention, ASRS ADHD screening, planning, inhibition and cognitive flexibility |
+| 11 | Anxiety and fears | GAD-7, SPIN social anxiety, panic symptoms and phobias |
+| 12 | Sleep, energy and recovery | PSQI sleep quality, ISI insomnia, daytime sleepiness, fatigue and recovery |
+| 13 | Stress and burnout | PSS-10, MBI/OLBI occupational burnout, perceived pressure and recovery |
+| 14 | Relationships and close interaction | Adult attachment, trust, boundaries, conflict resolution, codependency and loneliness |
+| 15 | Professional skills | Leadership, influence, teamwork, collaboration, decision-making, problem-solving and time management |
+| 16 | Creativity and thinking | Divergent thinking, critical thinking, creative problem-solving and innovation |
+| 17 | Motivation and productivity | Procrastination, goal setting, persistence, self-regulation and productivity habits |
+| 18 | Neurodiversity | AQ-10/AQ-50 autism screening, CAT-Q social camouflaging and sensory processing |
+| 19 | Specialized screening | OCI-R OCD screening, PCL-5 trauma/PTSD screening, EAT-26 eating attitudes, mood and somatic-symptom screens |
+| 20 | Lifestyle and wellbeing | WHO-5 wellbeing, physical activity, daily habits, lifestyle and life satisfaction |
+| 21 | Personal values and interests | Personal values, VIA character strengths, life priorities and personal motivators |
+| 22 | Comprehensive Scan and longitudinal view | Evidence-bounded aggregation of completed assessments, compatible trends, gap analysis and growth recommendations |
+
+The 22 families are a discovery taxonomy, not a claim that 22 validated tests are already executable. Some constructs appear in more than one family where the user journey differs (for example, anxiety screening and general mental-health screening). The canonical instrument identity, version and scoring definition must prevent duplicate or conflicting results.
+
+### Instrument registry requirements
+
+Before any individual test can be enabled, its registry record must include:
+
+- Stable testId, family/category ID, display names for fa, en, ar, zh, and instrument/version identifiers.
+- Intended construct and use, target population, permitted age bands, and evidence for any age- or sex-specific interpretation. No demographic scoring adjustment may be invented.
+- Estimated duration and item count for the exact instrument form; do not estimate or advertise these until the form is selected.
+- Source/manual, provenance, copyright owner, commercial-use permission, attribution requirements and license evidence.
+- Translation/adaptation status for each locale, cultural review and applicable norm population.
+- Blueprint, response model, deterministic scoring specification/version, missing-response policy, interpretation bands and uncertainty limits.
+- Reliability/validity evidence, norm-set version, fairness/DIF review and responsible scientific reviewer.
+- Retest interval, parallel-form equivalence, item exposure policy and practice-effect controls.
+- Safety/referral protocol for sensitive screening, consent requirements, data access policy and publication approval.
+- Lifecycle status: active, validation_pending, planned, tookepa_developed, restricted, or retired.
+
+The UI currently uses truthful disabled states for all unimplemented entries. A disabled label is not a substitute for a complete registry record; it is a discovery affordance only. The backend must remain authoritative for capability enforcement.
+
+### Release and retest policy
+
+- No questionnaire items from a third-party instrument may be copied into Tookepa until the relevant license and commercial-use permission are documented.
+- No instrument may be marked active solely because its name is popular or its source appears to be public domain.
+- Screening results must never be described as a diagnosis. Instruments involving self-harm risk, trauma, eating disorders or other high-risk responses require a reviewed safety workflow before release.
+- Child and adolescent versions require age-appropriate validated forms, consent and privacy controls. Adult forms and norms must not be silently reused.
+- Monthly engagement does not mean repeating every instrument monthly. Each test needs a source-supported retest policy; stable traits may use periodic reassessment, while state measures may support shorter check-ins when validated.
+- Form comparisons are allowed only when instrument version, locale adaptation, age band, norms and scoring model are compatible. A different or shortened form is not assumed equivalent.
+- The catalogue must not convert raw cognitive scores into a claimed mental age or IQ equivalent without a validated method and appropriate norms.
+
