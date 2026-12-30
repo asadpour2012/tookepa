@@ -2,7 +2,7 @@
 
 ## Product intent
 
-The Assessment navigation is an audience-first discovery entry point. It shows five horizontal choices: General, Students and university students, Employees and managers, Businesses and organizations, and Specialized tests (disabled). Selecting an enabled audience displays its test options as cards in the main dashboard content. The Comprehensive Scan remains accessible through its existing route.
+The Assessment navigation preserves the Comprehensive Scan as a full-size primary command. The remaining five audience choices—General, Students and university students, Employees and managers, Businesses and organizations, and Specialized tests (disabled)—appear in one horizontal line beside it. Selecting an enabled audience displays its test options as cards in the main dashboard content.
 
 The scan is an aggregation and interpretation surface, not a new psychometric test. It reads the authenticated user's assessment history, identifies the newest completed assessment, uses its validated scores and generated report, shows the score chart, and presents cautious next-step suggestions. It must never manufacture scores, infer missing results, or treat missing assessments as normal results.
 
@@ -38,13 +38,13 @@ Disabled entries are deliberate truthful availability states. They must not link
 
 ## Catalog design rules
 
-1. The Assessment navigation contains exactly five audience choices, displayed in one horizontal row: **General**, **Students and university students**, **Employees and managers**, **Businesses and organizations**, and **Specialized tests**.
+1. The Assessment navigation displays **Comprehensive Scan** as a full-size primary command, followed by five audience choices in one horizontal row: **General**, **Students and university students**, **Employees and managers**, **Businesses and organizations**, and **Specialized tests** (disabled).
 2. Specialized tests is intentionally disabled and visually muted in this release.
 3. Selecting an enabled audience keeps the user on the dashboard and displays that audience's complete discovery list as responsive, visually distinct cards in the main page content.
 4. General assessment cards include at least EQ, Tookepa RIASEC career interests, personality/self-discovery, IQ/cognitive ability, social communication, attention/focus, and wellbeing/stress.
 5. Each card presents its title, a short explanation, and a truthful availability state. Only the existing RIASEC assessment is currently executable; every other planned card remains disabled and must not imply that a questionnaire is ready.
 6. Audience navigation is a discovery and presentation layer only. It does not create assessment sessions, fabricate scores, or change backend assessment capabilities.
-7. The comprehensive Scan remains accessible through its existing route and is not an extra audience tab.
+7. Comprehensive Scan remains a full-size command in the Assessment navigation and continues to use its existing `/assessment/scan` route; it is not an audience card or a disabled/future option.
 8. Each individual assessment must identify its construct, target age range, language, estimated duration, question count, scoring model, normative evidence, report interpretation, retest interval, and source/license before activation.
 9. Where a validated instrument has official short and full versions, show those as distinct options and state their actual item counts. Do not call a shortened or locally modified form the full version.
 10. Age-specific forms and norms must be supported by the instrument manual and validation evidence. Gender-specific forms or interpretation must only be used where the source validates them; gender must not be used as an invented scoring adjustment.
@@ -68,7 +68,7 @@ The scan currently aggregates only the RIASEC assessment family because it is th
 
 ## Complete product catalogue — 22 assessment families
 
-The full instrument taxonomy remains a product-planning reference, not a set of additional navigation tabs. The dashboard currently presents a focused set of cards inside the selected audience. The four enabled audience choices are General, Students, Employees and managers, and Businesses and organizations. Specialized tests remains disabled and visually muted. The General audience includes EQ, career interests (RIASEC), personality, IQ/cognitive ability, social communication, attention/focus, and wellbeing/stress. Only the existing Tookepa RIASEC flow is active; all other cards are visible but unavailable until their evidence, rights, scoring, localization and safety requirements are met.
+The full instrument taxonomy remains a product-planning reference, not a set of additional navigation tabs. The dashboard navigation keeps Comprehensive Scan as a full-size command and presents the audience choices horizontally; selecting an audience shows a focused set of cards in the main content. The four enabled audience choices are General, Students, Employees and managers, and Businesses and organizations. Specialized tests remains disabled and visually muted. The General audience includes EQ, career interests (RIASEC), personality, IQ/cognitive ability, social communication, attention/focus, and wellbeing/stress. Only the existing Tookepa RIASEC flow is active; all other cards are visible but unavailable until their evidence, rights, scoring, localization and safety requirements are met.
 
 The 22-family taxonomy below remains the underlying discovery inventory and must not be exposed as 22 competing top-level navigation choices.
 
@@ -131,7 +131,7 @@ The UI currently uses truthful disabled states for all unimplemented entries. A 
 
 ## Audience-first Assessment navigation
 
-The dashboard exposes exactly five audience choices in one horizontal row:
+The dashboard exposes Comprehensive Scan as a full-size command, followed by five audience choices in one horizontal row:
 
 1. **General**
 2. **Students and university students**
