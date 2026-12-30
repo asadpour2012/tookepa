@@ -97,7 +97,7 @@ function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 
     /مشخصات|حساب کاربری|اطلاعات حساب|پروفایل/.test(label) ? 'user' :
     /رمز|امنیت|نقش‌ها|دسترسی|حریم/.test(label) ? 'shield' :
     /تنظیمات/.test(label) ? 'settings' :
-    /اسکن/.test(label) ? 'chart' :\n    /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
+    /اسکن/.test(label) ? 'scan' :\n    /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
     /هیجانی|EQ|عادت‌ها/.test(label) ? 'heart' :
     /شخصیت|علایق|ارزش‌های کاری/.test(label) ? 'target' :
     /مهارت|توانمندی/.test(label) ? 'award' :
@@ -141,7 +141,8 @@ function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 
       {icon === 'target' && <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>}
       {icon === 'award' && <><circle cx="12" cy="9" r="6" /><path d="m8 14-1 7 5-2 5 2-1-7M9.5 9l1.7 1.7L15 7" /></>}
       {icon === 'file' && <><path d="M6 3h8l5 5v13H6z" /><path d="M14 3v6h5M9 13h7M9 17h7" /></>}
-      {icon === 'chart' && <><path d="M4 20V4M4 20h17" /><path d="m7 15 4-4 3 2 6-7" /></>}
+      {icon === 'scan' && <><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" /><circle cx="12" cy="12" r="4" /><path d="M12 8v8M8 12h8" /></>}
+            {icon === 'chart' && <><path d="M4 20V4M4 20h17" /><path d="m7 15 4-4 3 2 6-7" /></>}
       {icon === 'download' && <><path d="M12 3v12m-5-5 5 5 5-5" /><path d="M5 17v4h14v-4" /></>}
       {icon === 'route' && <><circle cx="6" cy="18" r="2" /><circle cx="18" cy="6" r="2" /><path d="M8 18h3a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3" /></>}
       {icon === 'calendar' && <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h2" /></>}
