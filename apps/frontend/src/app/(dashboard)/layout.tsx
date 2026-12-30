@@ -727,7 +727,6 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
     <section dir={direction} aria-labelledby="assessment-audience-title" className="mb-6 rounded-3xl border border-white/10 bg-gradient-to-br from-[#211a3d] via-[#30234e] to-[#452343] p-5 shadow-[0_18px_50px_rgba(20,12,40,0.2)] sm:p-7">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-white/45">TOOKEPA · ASSESSMENT</p>
           <h1 id="assessment-audience-title" className="mt-2 text-xl font-bold text-white sm:text-2xl">{title}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-7 text-white/65">{intro}</p>
         </div>
