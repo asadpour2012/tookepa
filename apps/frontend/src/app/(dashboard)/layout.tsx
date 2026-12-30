@@ -1717,7 +1717,7 @@ export default function DashboardLayout({
                         key={`compact-${columnIndex}`}
                         className={`flex w-fit min-w-0 flex-col gap-0 ${
                           separatesAudienceFromAssessment
-                            ? direction === 'rtl' ? 'border-r border-[#c5cad4] pr-2' : 'border-l border-[#c5cad4] pl-2'
+                            ? direction === 'rtl' ? 'border-r border-[#d4d8e0]' : 'border-l border-[#d4d8e0]'
                             : ''
                         }`}
                       >
