@@ -2034,6 +2034,11 @@ body {
   to { translate: -1rem -1.2rem; }
 }
 
+/* TEMPORARY: use the full dashboard width while chat is disabled pending the provider support response. */
+.tk-dashboard-workspace:has(.tk-dashboard-page-content):not(:has(.tk-persistent-chat-panel)) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
 /* P716: Chat belongs to the dashboard workspace, below the complete ribbon. */
 .tk-dashboard-workspace {
   display: grid;
