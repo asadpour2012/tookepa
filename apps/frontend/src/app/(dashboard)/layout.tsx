@@ -864,30 +864,52 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const intro = audience === 'general' ? words.generalIntro : audience === 'students' ? words.studentsIntro : audience === 'employees' ? words.employeesIntro : words.organizationsIntro;
   const items = words[audience];
   const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean } | null>(null);
-  const icons: Record<string, string> = { heart: '♡', compass: '⌖', user: '◉', brain: '✧', users: '♧', focus: '◎', leaf: '❋', graduation: '⌂', book: '▤', puzzle: '◇', clock: '◷', flag: '⚑', handshake: '⌘', building: '▦', chart: '▥' };
+  const iconPaths: Record<string, string[]> = {
+    heart: ['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z'],
+    compass: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'm16.2 7.8-2.8 5.4-5.6 3 2.8-5.6 5.6-2.8Z'],
+    user: ['M20 21a8 8 0 0 0-16 0', 'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'],
+    brain: ['M12 18V5', 'M9 5a3 3 0 0 0-6 1 4 4 0 0 0 0 7 3 3 0 0 0 3 5h3', 'M15 5a3 3 0 0 1 6 1 4 4 0 0 1 0 7 3 3 0 0 1-3 5h-3'],
+    users: ['M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z', 'M20 8a3 3 0 0 1 0 6', 'M22 21v-2a4 4 0 0 0-3-3.9'],
+    focus: ['M3 8V5a2 2 0 0 1 2-2h3', 'M16 3h3a2 2 0 0 1 2 2v3', 'M21 16v3a2 2 0 0 1-2 2h-3', 'M8 21H5a2 2 0 0 1-2-2v-3', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'],
+    leaf: ['M20 4c-8 0-14 3-14 10a6 6 0 0 0 6 6c7 0 10-6 8-16Z', 'M4 20c3-5 7-8 13-11'],
+    graduation: ['m2 10 10-5 10 5-10 5-10-5Z', 'M6 12v5c4 3 8 3 12 0v-5', 'M22 10v6'],
+    book: ['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z'],
+    puzzle: ['M20 13h-3a2 2 0 1 0-4 0v3h-3a2 2 0 1 1-4 0v-3H3V4h7V3a2 2 0 1 1 4 0v1h6v9Z'],
+    clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 6v6l4 2'],
+    flag: ['M5 21V4', 'M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0'],
+    handshake: ['m8 12 3 3a2 2 0 0 0 3-3l-2-2', 'm14 10 2-2 5 5-4 4-3-3', 'M3 13l4 4 4-4-5-5-4 5Z'],
+    building: ['M3 21h18', 'M5 21V5l7-3 7 3v16', 'M9 9h1m4 0h1m-6 4h1m4 0h1m-4 8v-4h2v4'],
+    chart: ['M3 3v18h18', 'M8 16v-5', 'M13 16V7', 'M18 16v-8'],
+  };
+
+  const renderIcon = (name: string) => (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {(iconPaths[name] ?? iconPaths.brain).map((d, index) => <path key={index} d={d} />)}
+    </svg>
+  );
 
   return (
     <section dir={direction} aria-labelledby="assessment-audience-title" className="mb-6 rounded-3xl border border-[#d8cde8] bg-white p-5 text-[#2b2440] shadow-[0_12px_36px_rgba(57,41,106,0.08)] sm:p-7">
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
+      <div className="mb-5 flex flex-col items-center justify-center gap-3 text-center">
+        <div className="flex flex-col items-center text-center">
           <h1 id="assessment-audience-title" className="mt-2 text-xl font-bold text-[#2b2440] sm:text-2xl">{title}</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-7 text-[#655d76]">{intro}</p>
+          <p className="mt-2 max-w-2xl text-center text-sm leading-7 text-[#655d76]">{intro}</p>
         </div>
         <span className="rounded-full border border-[#d8cde8] bg-[#f3eff8] px-3 py-1.5 text-[11px] text-[#655d76]">{items.length} {locale === 'fa' ? 'آزمون' : locale === 'ar' ? 'اختبارات' : locale === 'zh' ? '项测评' : 'assessments'}</span>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {items.map(([name, description, icon, active]) => (
-          <article key={name} className={'group flex min-h-48 flex-col rounded-2xl border p-4 transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
-            <div className="flex items-start justify-between gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#39296a] to-[#83205e] text-xl text-white shadow-sm">{icons[icon]}</span>
-              <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold ' + (active ? 'bg-emerald-300/10 text-emerald-200' : 'bg-white/[0.06] text-white/40')}>{active ? words.available : words.planned}</span>
+          <article key={name} className={'group flex min-h-48 flex-col items-center rounded-2xl border p-4 text-center transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
+            <div className="flex w-full flex-col items-center justify-center gap-3">
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#39296a] to-[#83205e] text-white shadow-sm">{renderIcon(icon)}</span>
+              <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold ' + (active ? 'bg-emerald-50 text-emerald-700' : 'bg-[#efedf2] text-[#858091]')}>{active ? words.available : words.planned}</span>
             </div>
-            <h2 className="mt-4 text-sm font-semibold text-[#2b2440]">{name}</h2>
-            <p className="mt-2 flex-1 text-xs leading-6 text-[#655d76]">{description}</p>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#e1dbea] pt-3">
-              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{words.about}</button>
+            <h2 className="mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
+            <p className="mt-2 w-full flex-1 text-center text-xs leading-6 text-[#655d76]">{description}</p>
+            <div className="mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
+              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{words.about}</button>
               {active ? (
-                <Link href="/assessment" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
+                <Link href="/assessment" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
               ) : (
                 <span className="text-[10px] text-[#858091]">{words.planned}</span>
               )}
