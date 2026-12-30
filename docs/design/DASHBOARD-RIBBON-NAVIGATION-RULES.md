@@ -17,6 +17,7 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 ## Implementation requirements
 
 - Keep the compact renderer vertically stacked (`flex-col`); do not render compact commands horizontally.
+- Apply the Developer tab's hover behavior consistently to every enabled ribbon option in every tab and column type: hovering must not change the option's background, border, or surface. Only the icon and label change to the shared blue accent (`#0862d9`). Icons must inherit the option's text color so icon and label change together. Disabled options do not receive hover emphasis. Existing selected/active styling is separate from hover styling and must remain intact.
 - Use `MAX_COMPACT_COMMANDS_PER_COLUMN = 3` and `createCompactColumns` when a command list must be divided into compact columns.
 - Validate configured compact columns so a manually-authored column with more than three commands fails immediately rather than silently violating the navigation contract.
 - Any future ribbon changes must preserve command labels, disabled states, destinations, selection behavior, and order while splitting columns.
