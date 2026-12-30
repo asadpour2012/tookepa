@@ -482,7 +482,7 @@ export function AccountOnboardingWizard() {
                     </label>
                     <label className="block min-w-0">
                       <span className="mb-1 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
-                      <input maxLength={1000} value={goal.description} onChange={(event) => updateGoal(goal.key, { description: event.target.value })} placeholder={copy.goalDetailsPlaceholder} className={inputClass} />
+                      <textarea rows={2} maxLength={1000} value={goal.description} onChange={(event) => updateGoal(goal.key, { description: event.target.value })} placeholder={copy.goalDetailsPlaceholder} className="min-h-10 w-full min-w-0 resize-y rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
                     </label>
                   </div>
                 </article>
