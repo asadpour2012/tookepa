@@ -32,6 +32,7 @@ type Report = {
 const DIMENSIONS: Dimension[] = ['R', 'I', 'A', 'S', 'E', 'C'];
 const COPY = {
   fa: {
+    brand: 'TOOKEPA · ارزیابی', riasecLabel: 'آزمون RIASEC',
     title: 'اسکن جامع ارزیابی', subtitle: 'تصویری یکپارچه از آزمون‌های ثبت‌شده، نتایج و مسیرهای پیشنهادی',
     back: 'بازگشت به آزمون‌ها', loading: 'در حال بررسی سوابق و آماده‌سازی گزارش اسکن...',
     error: 'دریافت سوابق ارزیابی با مشکل روبه‌رو شد. لطفاً دوباره تلاش کنید.',
@@ -57,6 +58,7 @@ const COPY = {
     },
   },
   en: {
+    brand: 'TOOKEPA · ASSESSMENT', riasecLabel: 'RIASEC assessment',
     title: 'Comprehensive Assessment Scan', subtitle: 'A combined view of recorded assessments, results, and suggested next steps',
     back: 'Back to assessments', loading: 'Reviewing assessment history and preparing your scan...',
     error: 'Assessment history could not be loaded. Please try again.',
@@ -82,6 +84,7 @@ const COPY = {
     },
   },
   ar: {
+    brand: 'TOOKEPA · التقييم', riasecLabel: 'تقييم RIASEC',
     title: 'الفحص الشامل للتقييم', subtitle: 'عرض موحد للتقييمات المسجلة والنتائج والخطوات المقترحة',
     back: 'العودة إلى التقييمات', loading: 'جارٍ مراجعة السجل وإعداد الفحص...',
     error: 'تعذر تحميل سجل التقييمات. يرجى المحاولة مجدداً.',
@@ -107,6 +110,7 @@ const COPY = {
     },
   },
   zh: {
+    brand: 'TOOKEPA · 评估', riasecLabel: 'RIASEC 测评',
     title: '综合评估扫描', subtitle: '汇总已记录的测评、结果与后续建议',
     back: '返回测评', loading: '正在检查测评记录并生成扫描结果...',
     error: '无法加载测评记录，请重试。',
@@ -245,7 +249,7 @@ export default function AssessmentScanPage() {
         <div className="pointer-events-none absolute -end-16 -top-20 h-56 w-56 rounded-full border border-white/10" />
         <div className="relative flex flex-wrap items-center justify-between gap-5">
           <div className="max-w-3xl">
-            <p className="text-xs font-semibold tracking-[0.15em] text-white/60">TOOKEPA · ASSESSMENT</p>
+            <p className="text-xs font-semibold tracking-[0.15em] text-white/60">{copy.brand}</p>
             <h1 className="mt-3 text-2xl font-semibold leading-relaxed text-white sm:text-3xl">{copy.title}</h1>
             <p className="mt-3 text-sm leading-7 text-white/75">{copy.subtitle}</p>
           </div>
@@ -364,7 +368,7 @@ export default function AssessmentScanPage() {
               {history.map((record) => (
                 <div key={record.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <div>
-                    <p className="text-sm font-medium text-white">RIASEC · {record.band.replace('BAND_', '').replaceAll('_', '–')}</p>
+                    <p className="text-sm font-medium text-white">{copy.riasecLabel + ' · ' + record.band.replace('BAND_', '').replaceAll('_', '–')}</p>
                     <p className="mt-1 text-xs text-white/45">{new Date(record.startedAt).toLocaleDateString(dateLocale)}</p>
                   </div>
                   <span className="rounded-full border border-white/10 bg-black/10 px-3 py-1 text-xs text-white/65">{statusLabel(record.status)}</span>
