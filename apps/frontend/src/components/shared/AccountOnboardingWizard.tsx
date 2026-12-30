@@ -77,13 +77,13 @@ const COPY = {
     city: 'نام شهر',
     continue: 'ذخیره و ادامه',
     goalHeading: 'دوست دارید به چه چیزهایی برسید؟',
-    goalDescription: 'حداکثر ۲۰ هدف یا آرزو اضافه کنید و برای هرکدام، حداکثر زمان مورد انتظارتان را به ماه بنویسید.',
+    goalDescription: 'در این مرحله می‌توانید ۳ آرزو ثبت کنید. در ماه‌های آینده امکان افزایش این تعداد تا ۲۰ آرزو فراهم می‌شود.',
     goal: 'هدف یا آرزو',
     goalPlaceholder: 'مثلاً یادگیری زبان انگلیسی',
     months: 'مدت (ماه)',
     goalDetails: 'توضیحات',
     goalDetailsPlaceholder: 'جزئیات یا نتیجه‌ای که می‌خواهید به آن برسید...',
-    addGoal: 'افزودن هدف دیگر',
+    addGoal: 'ثبت آرزو و افزودن مورد بعدی',
     remove: 'حذف',
     finish: 'ذخیره هدف‌ها و ادامه',
     roadmapTitle: 'مسیر رشد شما در توکپا',
@@ -106,7 +106,9 @@ const COPY = {
     day: 'روز',
     month: 'ماه',
     year: 'سال شمسی',
-    monthsValidationError: 'مدت باید عددی صحیح بین ۱ تا ۶۰۰ ماه باشد.',
+    monthsValidationError: 'مدت باید عدد صحیحی بین ۱ تا ۶۰۰ ماه باشد.',
+    goalValidationError: 'لطفاً عنوان آرزو را حداقل با ۲ نویسه وارد کنید.',
+    aspirationLimit: 'در این مرحله حداکثر ۳ آرزو می‌توانید ثبت کنید.',
   },
   en: {
     eyebrow: 'Welcome to Tookepa',
@@ -122,13 +124,13 @@ const COPY = {
     city: 'City',
     continue: 'Save and continue',
     goalHeading: 'What would you like to achieve?',
-    goalDescription: 'Add up to 20 goals or aspirations. For each one, enter the maximum time you expect it to take, in months.',
+    goalDescription: 'You can add 3 aspirations at this stage. In the coming months, you will be able to increase this to 20.',
     goal: 'Goal or aspiration',
     goalPlaceholder: 'For example, learn a new language',
     months: 'Duration (months)',
     goalDetails: 'Description',
     goalDetailsPlaceholder: 'Add details about what you want to achieve...',
-    addGoal: 'Add another goal',
+    addGoal: 'Save aspiration and add another',
     remove: 'Remove',
     finish: 'Save goals and continue',
     roadmapTitle: 'Your Tookepa growth roadmap',
@@ -152,6 +154,8 @@ const COPY = {
     month: 'Month',
     year: 'Year',
     monthsValidationError: 'Enter a whole number between 1 and 600 months.',
+    goalValidationError: 'Please enter an aspiration title with at least 2 characters.',
+    aspirationLimit: 'You can add up to 3 aspirations at this stage.',
   },
   ar: {
     eyebrow: 'مرحباً بك في توكيبا',
@@ -167,13 +171,13 @@ const COPY = {
     city: 'المدينة',
     continue: 'حفظ ومتابعة',
     goalHeading: 'ما الذي ترغب في تحقيقه؟',
-    goalDescription: 'أضف حتى 20 هدفاً أو طموحاً، وحدد لكل منها المدة القصوى المتوقعة بالأشهر.',
+    goalDescription: 'يمكنك إضافة 3 طموحات في هذه المرحلة، وستتمكن خلال الأشهر القادمة من زيادة العدد إلى 20.',
     goal: 'الهدف أو الطموح',
     goalPlaceholder: 'اكتب هدفك',
     months: 'المدة (بالأشهر)',
     goalDetails: 'التفاصيل',
     goalDetailsPlaceholder: 'اكتب تفاصيل ما ترغب في تحقيقه...',
-    addGoal: 'إضافة هدف آخر',
+    addGoal: 'حفظ الطموح وإضافة آخر',
     remove: 'حذف',
     finish: 'حفظ الأهداف والمتابعة',
     roadmapTitle: 'خطة نموك في توكيبا',
@@ -197,6 +201,8 @@ const COPY = {
     month: 'الشهر',
     year: 'السنة',
     monthsValidationError: 'يجب إدخال عدد صحيح بين 1 و600 شهر.',
+    goalValidationError: 'يرجى إدخال عنوان للطموح لا يقل عن حرفين.',
+    aspirationLimit: 'يمكنك إضافة 3 طموحات كحد أقصى في هذه المرحلة.',
   },
   zh: {
     eyebrow: '欢迎来到 Tookepa',
@@ -212,13 +218,13 @@ const COPY = {
     city: '城市',
     continue: '保存并继续',
     goalHeading: '您希望实现什么？',
-    goalDescription: '最多可添加 20 个目标或愿望，并为每个目标填写预计完成所需的最长月数。',
+    goalDescription: '目前可以添加 3 个愿望，未来几个月内可将数量增加到 20 个。',
     goal: '目标或愿望',
     goalPlaceholder: '填写您的目标',
     months: '期限（月）',
     goalDetails: '说明',
     goalDetailsPlaceholder: '补充您希望实现的具体内容...',
-    addGoal: '添加另一个目标',
+    addGoal: '保存愿望并添加下一个',
     remove: '删除',
     finish: '保存目标并继续',
     roadmapTitle: '您的 Tookepa 成长路线图',
@@ -242,6 +248,8 @@ const COPY = {
     month: '月',
     year: '年',
     monthsValidationError: '请输入 1 到 600 之间的整数（月）。',
+    goalValidationError: '请输入至少包含 2 个字符的愿望名称。',
+    aspirationLimit: '此阶段最多可以添加 3 个愿望。',
   },
 } as const;
 
@@ -277,8 +285,9 @@ export function AccountOnboardingWizard() {
   const [birthYear, setBirthYear] = useState('');
   const [province, setProvince] = useState('');
   const [city, setCity] = useState('');
-  const nextGoalKey = useRef(2);
-  const [goals, setGoals] = useState<GoalDraft[]>([{ key: 1, title: '', targetMonths: '3', description: '' }]);
+  const nextGoalKey = useRef(1);
+  const [goals, setGoals] = useState<GoalDraft[]>([]);
+  const [draftGoal, setDraftGoal] = useState({ title: '', targetMonths: '3', description: '' });
   const [goalValidationError, setGoalValidationError] = useState('');
 
   async function load() {
@@ -305,15 +314,13 @@ export function AccountOnboardingWizard() {
       const highestStep: 1 | 2 | 3 = data.goals.length ? 3 : hasProfile ? 2 : 1;
       setMaxStepReached(highestStep);
       setStep(highestStep);
-      if (data.goals.length) {
-        setGoals(data.goals.map((goal, index) => ({
-          key: index + 1,
-          title: goal.title,
-          targetMonths: String(goal.targetMonths),
-          description: goal.description ?? '',
-        })));
-        nextGoalKey.current = data.goals.length + 1;
-      }
+      setGoals(data.goals.map((goal) => ({
+        key: nextGoalKey.current++,
+        title: goal.title,
+        targetMonths: String(goal.targetMonths),
+        description: goal.description ?? '',
+      })));
+      setDraftGoal({ title: '', targetMonths: '3', description: '' });
     } catch {
       setError(true);
     } finally {
@@ -352,12 +359,8 @@ export function AccountOnboardingWizard() {
   async function saveGoals(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
-    const invalidDuration = goals.some(({ targetMonths }) => {
-      const value = Number(targetMonths);
-      return !Number.isInteger(value) || value < 1 || value > 600;
-    });
-    if (invalidDuration) {
-      setGoalValidationError(copy.monthsValidationError);
+    if (goals.length === 0) {
+      setGoalValidationError(copy.goalValidationError);
       return;
     }
     setGoalValidationError('');
@@ -383,8 +386,29 @@ export function AccountOnboardingWizard() {
     }
   }
 
-  function updateGoal(key: number, patch: Partial<GoalDraft>) {
-    setGoals((current) => current.map((goal) => goal.key === key ? { ...goal, ...patch } : goal));
+  function addDraftGoal() {
+    const title = draftGoal.title.trim();
+    const months = Number(draftGoal.targetMonths);
+    if (title.length < 2) {
+      setGoalValidationError(copy.goalValidationError);
+      return;
+    }
+    if (!Number.isInteger(months) || months < 1 || months > 600) {
+      setGoalValidationError(copy.monthsValidationError);
+      return;
+    }
+    if (goals.length >= 3) {
+      setGoalValidationError(copy.aspirationLimit);
+      return;
+    }
+    setGoals((current) => [...current, {
+      key: nextGoalKey.current++,
+      title,
+      targetMonths: String(months),
+      description: draftGoal.description.trim(),
+    }]);
+    setDraftGoal({ title: '', targetMonths: '3', description: '' });
+    setGoalValidationError('');
   }
 
   if (complete) return null;
@@ -474,35 +498,50 @@ export function AccountOnboardingWizard() {
               <h2 className="text-base font-bold">{copy.goalHeading}</h2>
               <p className="mt-1.5 text-xs leading-5 text-[#716d80]">{copy.goalDescription}</p>
             </div>
-            <div className="min-h-0 space-y-2.5 overflow-y-auto pe-1">
-              {goals.map((goal, index) => (
-                <article key={goal.key} className="rounded-xl border border-[#ded9e8] bg-white p-3">
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} ({index + 1})</span>
-                    {goals.length > 1 && <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} className="text-xs font-semibold text-[#a13c68]">{copy.remove}</button>}
+            <div className="min-h-0 space-y-3 overflow-y-auto pe-1">
+              {goals.length > 0 && (
+                <div className="flex flex-wrap gap-2" aria-label={copy.goalHeading}>
+                  {goals.map((goal) => (
+                    <span key={goal.key} className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#d8cce8] bg-[#eeeaf5] py-1.5 ps-3 pe-1.5 text-xs text-[#44345f] shadow-sm">
+                      <span className="max-w-[190px] truncate font-semibold">{goal.title}</span>
+                      <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] text-[#716783]">{goal.targetMonths} {copy.months}</span>
+                      <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} aria-label={`${copy.remove}: ${goal.title}`} title={copy.remove} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#8b4568] transition hover:bg-white hover:text-[#a32655] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6a4c99]">
+                        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {goals.length < 3 ? (
+                <article className="rounded-xl border border-[#ded9e8] bg-white p-3 sm:p-4">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} {goals.length + 1}</span>
+                    <span className="text-[10px] tabular-nums text-[#91899f]">{goals.length}/3</span>
                   </div>
                   <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(140px,0.7fr)]">
                     <label className="block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goal}</span>
-                      <input required minLength={2} maxLength={200} aria-label={`${copy.goal} ${index + 1}`} value={goal.title} onChange={(event) => updateGoal(goal.key, { title: event.target.value })} placeholder={copy.goalPlaceholder} className={inputClass} />
+                      <input minLength={2} maxLength={200} value={draftGoal.title} onChange={(event) => { setDraftGoal((current) => ({ ...current, title: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalPlaceholder} className={inputClass} />
                     </label>
                     <label className="block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.months}</span>
-                      <input required type="number" step={1} value={goal.targetMonths} onChange={(event) => { updateGoal(goal.key, { targetMonths: event.target.value }); setGoalValidationError(""); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
-                      {goalValidationError && <span role="alert" className="mt-1.5 block text-[11px] leading-4 text-red-700">{goalValidationError}</span>}
+                      <input type="number" step={1} value={draftGoal.targetMonths} onChange={(event) => { setDraftGoal((current) => ({ ...current, targetMonths: event.target.value })); setGoalValidationError(''); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
                     </label>
                     <label className="block min-w-0 sm:col-span-2">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
-                      <textarea rows={2} maxLength={1000} value={goal.description} onChange={(event) => updateGoal(goal.key, { description: event.target.value })} placeholder={copy.goalDetailsPlaceholder} className="min-h-20 w-full min-w-0 resize-y rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                      <textarea rows={2} maxLength={1000} value={draftGoal.description} onChange={(event) => setDraftGoal((current) => ({ ...current, description: event.target.value }))} placeholder={copy.goalDetailsPlaceholder} className="min-h-20 w-full min-w-0 resize-y rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
                     </label>
                   </div>
+                  {goalValidationError && <p role="alert" className="mt-2 text-[11px] leading-4 text-red-700">{goalValidationError}</p>}
+                  <button type="button" onClick={addDraftGoal} className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#9b8cb5] bg-[#f8f6fb] px-4 text-xs font-semibold text-[#514078] transition hover:border-[#6b4b91] hover:bg-[#f0ecf7]">
+                    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+                    {copy.addGoal}
+                  </button>
                 </article>
-              ))}
+              ) : (
+                <p className="rounded-lg bg-[#f0ecf7] px-3 py-2 text-center text-xs text-[#514078]">{copy.aspirationLimit}</p>
+              )}
             </div>
-            <button type="button" disabled={goals.length >= 20} onClick={() => setGoals((current) => [...current, { key: nextGoalKey.current++, title: '', targetMonths: '3', description: '' }])} className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-dashed border-[#9b8cb5] bg-white/70 px-4 text-xs font-semibold text-[#514078] hover:bg-white">
-              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
-              {copy.addGoal}
-            </button>
             {error && <p role="alert" className="text-xs text-red-700">{copy.error}</p>}
             <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
               <button type="button" disabled={saving} onClick={() => setStep(1)} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[#d8d4e2] bg-white px-4 text-xs font-semibold text-[#514b61] disabled:opacity-60">
