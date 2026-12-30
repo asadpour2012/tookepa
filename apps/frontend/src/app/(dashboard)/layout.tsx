@@ -8,10 +8,10 @@ import { isAuthenticated, logout } from '@/lib/auth';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { MessagesWorkspace } from '@/components/shared/MessagesWorkspace';
+import { AccountOnboardingWizard } from '@/components/shared/AccountOnboardingWizard';
 
 // TEMPORARILY DISABLED until the provider support ticket is answered.
 const DASHBOARD_CHAT_ENABLED = false;
-import { AccountOnboardingWizard } from '@/components/shared/AccountOnboardingWizard';
 
 type RibbonTab =
   | 'profile'
