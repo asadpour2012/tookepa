@@ -21,6 +21,9 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 - Validate configured compact columns so a manually-authored column with more than three commands fails immediately rather than silently violating the navigation contract.
 - Any future ribbon changes must preserve command labels, disabled states, destinations, selection behavior, and order while splitting columns.
 - When changing a ribbon group, inspect the Developer tab's existing large/compact pattern before editing other tabs.
+- All ribbon separators use the shared `tk-ribbon-separator` visual class: 1px solid `#d4d8e0`.
+- Use `tk-ribbon-separator--group` for a group's logical trailing edge and `tk-ribbon-separator--column` for an internal column's logical leading edge. These edge modifiers preserve the separator's structural position in both RTL and LTR; do not duplicate color, width, or border-style declarations in JSX.
+- Keep separator placement and the ribbon's existing DOM/column structure unchanged when applying the shared visual contract.
 
 ## Assessment navigation application
 
