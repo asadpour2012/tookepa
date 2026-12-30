@@ -16,11 +16,13 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 
 ## Icon assignment rules
 
-- Every visible command in every ribbon tab must have its own distinct icon; do not reuse an icon for another command elsewhere in the ribbon.
-- Each icon must communicate the command's actual meaning and be immediately recognizable in the context of its label; uniqueness alone is not sufficient.
-- Assign icons through the explicit command-icon registry, not broad label substring matching or positional/cyclic placeholders.
-- If identical command labels occur in different tabs, use tab-qualified registry keys so those commands can still have different icons.
-- The tab-level navigation icons must also remain distinct from one another.
+- Every visible command in every ribbon tab must have its own distinct, semantically appropriate icon assignment; do not reuse an icon for another command elsewhere in the ribbon.
+- All ribbon command icons must use a consistent **monochrome outline SVG** style: no emoji, colored glyphs, filled pictograms, or decorative Unicode characters.
+- Use `fill="none"`, `stroke="currentColor"`, consistent stroke width, and rounded line caps/joins. The icon must inherit the command label's color so hover and disabled states remain synchronized.
+- Keep icon proportions and visual weight consistent across compact and large command sizes.
+- Assign icons through the explicit tab-qualified command-icon registry, not broad label substring matching or positional/cyclic placeholders.
+- If identical command labels occur in different tabs, use tab-qualified registry keys so those commands can still have distinct semantic icons.
+- Tab-level navigation icons must also remain monochrome outline SVGs and visually consistent with command icons.
 - Compact, inline, and large command renderers must all read from the same explicit registry; changing layout must not change or recycle an option's icon.
 
 ## Implementation requirements
