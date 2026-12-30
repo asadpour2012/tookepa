@@ -1722,6 +1722,11 @@ export default function DashboardLayout({
                             : ''
                         }`}
                       >
+                        {activeTab === 'tests' && group.title === 'آزمون‌ها' && columnIndex === 1 && (
+                          <div className="mb-1 px-2 text-center text-[10px] font-semibold leading-4 text-[#777f8d]">
+                            {label('اسکن')}
+                          </div>
+                        )}
                         {column.commands.map((command, commandIndex) => {
                           const menuKey = `${activeTab}:${group.title}:${command.label}`;
                           const hasOptions = Boolean(command.options?.length);
