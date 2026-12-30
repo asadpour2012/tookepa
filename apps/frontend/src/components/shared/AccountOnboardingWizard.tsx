@@ -524,7 +524,7 @@ export function AccountOnboardingWizard() {
                 <article className="rounded-xl border border-[#ded9e8] bg-white p-3 sm:p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} {goals.length + 1}</span>
-                    <span className="text-[10px] tabular-nums text-[#91899f]">{goals.length}/3</span>
+                    <span className="text-[10px] tabular-nums text-[#91899f]">{`${goals.length}/3`}</span>
                   </div>
                   <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(140px,0.7fr)]">
                     <label className="block min-w-0">
