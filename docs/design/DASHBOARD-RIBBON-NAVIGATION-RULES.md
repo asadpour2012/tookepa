@@ -14,6 +14,14 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 6. The current Developer tab follows this rule: each compact column contains three options. The large backup command remains a separate large column.
 7. The `inline` variant is a distinct horizontal layout and is not a compact/linear column. Do not use it as a workaround to place more than three compact options in one column.
 
+## Icon assignment rules
+
+- Every visible command in every ribbon tab must have its own distinct icon; do not reuse an icon for another command elsewhere in the ribbon.
+- Assign icons through the explicit command-icon registry, not broad label substring matching or positional/cyclic placeholders.
+- If identical command labels occur in different tabs, use tab-qualified registry keys so those commands can still have different icons.
+- The tab-level navigation icons must also remain distinct from one another.
+- Compact, inline, and large command renderers must all read from the same explicit registry; changing layout must not change or recycle an option's icon.
+
 ## Implementation requirements
 
 - Keep the compact renderer vertically stacked (`flex-col`); do not render compact commands horizontally.
@@ -44,5 +52,5 @@ Each section title is rendered **below** its own commands, matching the Develope
 - [ ] Overflow is represented by additional adjacent compact columns, preserving order.
 - [ ] Large commands remain visually distinct from compact columns.
 - [ ] Disabled options remain disabled and visually muted.
-- [ ] Existing navigation destinations and audience-selection behavior remain unchanged.
+- [ ] Every command across all tabs has a unique icon assignment, including commands with duplicate labels in different tabs.\n- [ ] No renderer uses repeated positional/cyclic placeholder icons or broad label-based icon inference.\n- [ ] Existing navigation destinations and audience-selection behavior remain unchanged.
 
