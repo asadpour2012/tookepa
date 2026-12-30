@@ -101,7 +101,7 @@ function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 
     /غربالگری سلامت روان|غربالگری‌های تخصصی/.test(label) ? 'shield' :
     /ارتباطات و مهارت‌های اجتماعی|روابط و تعامل نزدیک/.test(label) ? 'users' :
     /علایق شغلی|ارزش‌ها و علایق/.test(label) ? 'target' :
-    /ابزارهای رسمی O\\*NET/.test(label) ? 'globe' :
+    /ابزارهای رسمی O\*NET/.test(label) ? 'globe' :
     /حافظه و یادگیری/.test(label) ? 'brain' :
     /توجه و عملکرد اجرایی|خلاقیت و تفکر|تفاوت‌های عصب‌شناختی/.test(label) ? 'workflow' :
     /خواب، انرژی|سبک زندگی/.test(label) ? 'calendar' :
