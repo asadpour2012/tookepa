@@ -24,7 +24,6 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 
 ## Assessment navigation application
 
-- The **آزمون‌ها** ribbon section must have a vertical separator on its leading edge, before the section begins. In RTL layouts this is the right edge; in LTR layouts it is the left edge. Do not rely on the trailing separator used by other ribbon groups for this boundary.
 The Assessment ribbon keeps **اسکن جامع** as its full-size command. Its eight compact commands (three scan-related entries and five audience choices) are displayed in three adjacent compact columns containing **3, 3, and 2** options respectively. The Specialized tests option remains disabled. Selecting an enabled audience retains the existing dashboard navigation and card-list behavior.
 
 ## Verification checklist
