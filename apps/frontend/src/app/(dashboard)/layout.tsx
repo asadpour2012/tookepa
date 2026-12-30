@@ -1642,7 +1642,7 @@ export default function DashboardLayout({
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
               key={group.title}
-              className={`flex shrink-0 self-start flex-col px-1 ${
+              className={`flex min-h-[72px] shrink-0 self-start flex-col px-1 ${
                 activeTab === 'developer' && group.title === 'تنظیمات عمومی سایت'
                   ? 'w-fit min-w-0'
                   : activeTab === 'developer'
@@ -1652,7 +1652,7 @@ export default function DashboardLayout({
                 'tk-ribbon-separator tk-ribbon-separator--group'
               } last:border-0`}
             >
-              <div className="flex items-stretch gap-1">
+              <div className="flex min-h-[72px] items-stretch gap-1">
                 {(group.columns ?? (group.commands ?? []).map((command) => ({
                   kind: 'large' as const,
                   command,
@@ -1716,7 +1716,7 @@ export default function DashboardLayout({
                     return (
                       <div
                         key={`compact-${columnIndex}`}
-                        className={`flex w-fit min-w-0 flex-col gap-0 ${
+                        className={`flex w-fit min-w-0 self-stretch flex-col gap-0 ${
                           separatesAudienceFromAssessment
                             ? 'tk-ribbon-separator tk-ribbon-separator--column'
                             : ''
