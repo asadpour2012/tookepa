@@ -38,15 +38,20 @@ Disabled entries are deliberate truthful availability states. They must not link
 
 ## Catalog design rules
 
-1. Each category is a group. Each group uses compact linear commands, with no more than three rows per compact column.
-2. Comprehensive Scan is the first and only large command in the Assessment group.
-3. Each individual assessment must identify its construct, target age range, language, estimated duration, question count, scoring model, normative evidence, report interpretation, retest interval, and source/license.
-4. Where a validated instrument has official short and full versions, show those as distinct options and state their actual item counts. Do not call a shortened or locally modified form the full version.
-5. Age-specific forms and norms must be supported by the instrument manual and validation evidence. Gender-specific forms or interpretation must only be used where the source validates them; gender must not be used as an invented scoring adjustment.
-6. Mental-age outputs must be explicitly educational/non-diagnostic and must not be presented as an IQ equivalent.
-7. Mental-health instruments are screening tools, not diagnoses. A high-risk response requires a reviewed safety and referral workflow before activation.
-8. Every translated version requires validated translation/adaptation and locale-appropriate norms where normative interpretation is claimed.
-9. Keep the existing RIASEC implementation and report algorithm versioned; do not silently replace its scoring with a different instrument's scoring.
+1. The Assessment navigation contains exactly five audience choices, displayed in one horizontal row: **General**, **Students and university students**, **Employees and managers**, **Businesses and organizations**, and **Specialized tests**.
+2. Specialized tests is intentionally disabled and visually muted in this release.
+3. Selecting an enabled audience keeps the user on the dashboard and displays that audience's complete discovery list as responsive, visually distinct cards in the main page content.
+4. General assessment cards include at least EQ, Tookepa RIASEC career interests, personality/self-discovery, IQ/cognitive ability, social communication, attention/focus, and wellbeing/stress.
+5. Each card presents its title, a short explanation, and a truthful availability state. Only the existing RIASEC assessment is currently executable; every other planned card remains disabled and must not imply that a questionnaire is ready.
+6. Audience navigation is a discovery and presentation layer only. It does not create assessment sessions, fabricate scores, or change backend assessment capabilities.
+7. The comprehensive Scan remains accessible through its existing route and is not an extra audience tab.
+8. Each individual assessment must identify its construct, target age range, language, estimated duration, question count, scoring model, normative evidence, report interpretation, retest interval, and source/license before activation.
+9. Where a validated instrument has official short and full versions, show those as distinct options and state their actual item counts. Do not call a shortened or locally modified form the full version.
+10. Age-specific forms and norms must be supported by the instrument manual and validation evidence. Gender-specific forms or interpretation must only be used where the source validates them; gender must not be used as an invented scoring adjustment.
+11. Mental-age outputs must be explicitly educational/non-diagnostic and must not be presented as an IQ equivalent.
+12. Mental-health instruments are screening tools, not diagnoses. A high-risk response requires a reviewed safety and referral workflow before activation.
+13. Every translated version requires validated translation/adaptation and locale-appropriate norms where normative interpretation is claimed.
+14. Keep the existing RIASEC implementation and report algorithm versioned; do not silently replace its scoring with a different instrument's scoring.
 
 ## Instrument and licensing notes
 
@@ -63,7 +68,9 @@ The scan currently aggregates only the RIASEC assessment family because it is th
 
 ## Complete product catalogue — 22 assessment families
 
-The Assessment ribbon exposes the following complete discovery catalogue. The comprehensive Scan remains the first and only large command. All individual entries are compact commands, arranged in groups of three; the existing RIASEC implementation is the only active questionnaire in this release. Every other entry remains visibly disabled until its instrument, scoring, localization, safety and licensing gates have passed.
+The full instrument taxonomy remains a product-planning reference, not a set of additional navigation tabs. The dashboard currently presents a focused set of cards inside the selected audience. The four enabled audience choices are General, Students, Employees and managers, and Businesses and organizations. Specialized tests remains disabled and visually muted. The General audience includes EQ, career interests (RIASEC), personality, IQ/cognitive ability, social communication, attention/focus, and wellbeing/stress. Only the existing Tookepa RIASEC flow is active; all other cards are visible but unavailable until their evidence, rights, scoring, localization and safety requirements are met.
+
+The 22-family taxonomy below remains the underlying discovery inventory and must not be exposed as 22 competing top-level navigation choices.
 
 | # | Family | Discovery entries |
 |---:|---|---|
@@ -91,6 +98,7 @@ The Assessment ribbon exposes the following complete discovery catalogue. The co
 | 22 | Comprehensive Scan and longitudinal view | Evidence-bounded aggregation of completed assessments, compatible trends, gap analysis and growth recommendations |
 
 The 22 families are a discovery taxonomy, not a claim that 22 validated tests are already executable. Some constructs appear in more than one family where the user journey differs (for example, anxiety screening and general mental-health screening). The canonical instrument identity, version and scoring definition must prevent duplicate or conflicting results.
+
 
 ### Instrument registry requirements
 
