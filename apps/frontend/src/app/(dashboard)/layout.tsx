@@ -1857,7 +1857,7 @@ export default function DashboardLayout({
                                       : undefined
                                 }
                                 title={label(command.description)}
-                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
+                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-1 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
                                   command.disabled && !hasOptions
                                     ? 'cursor-not-allowed text-[#9298a3]'
                                     : isSelected
