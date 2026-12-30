@@ -547,7 +547,7 @@ export function AccountOnboardingWizard() {
                       <input minLength={2} maxLength={200} value={draftGoal.title} onChange={(event) => { setDraftGoal((current) => ({ ...current, title: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalPlaceholder} className={inputClass} />
                     </label>
                     <label className="block min-w-0">
-                      <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.months}</span>
+                      <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.maxExpectation}</span>
                       <input type="text" inputMode="numeric" value={formatDigits(draftGoal.targetMonths, locale)} onChange={(event) => { setDraftGoal((current) => ({ ...current, targetMonths: normalizeDigits(event.target.value) })); setGoalValidationError(''); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
                     </label>
                     <label className="col-span-2 block min-w-0">
