@@ -118,6 +118,7 @@ const COPY = {
     year: 'سال شمسی',
     monthsValidationError: 'مدت باید عدد صحیحی بین ۱ تا ۶۰۰ ماه باشد.',
     goalValidationError: 'لطفاً عنوان آرزو را حداقل با ۲ نویسه وارد کنید.',
+    goalDetailsValidationError: 'لطفاً توضیحات هدف یا آرزو را وارد کنید.',
     aspirationLimit: 'در این مرحله حداکثر ۳ آرزو می‌توانید ثبت کنید.',
     draftNotSaved: 'برای ثبت آرزوی واردشده، ابتدا دکمه «ثبت آرزو و افزودن مورد بعدی» را بزنید.',
   },
@@ -168,6 +169,7 @@ const COPY = {
     year: 'Year',
     monthsValidationError: 'Enter a whole number between 1 and 600 months.',
     goalValidationError: 'Please enter an aspiration title with at least 2 characters.',
+    goalDetailsValidationError: 'Please enter a description for this goal or aspiration.',
     aspirationLimit: 'You can add up to 3 aspirations at this stage.',
     draftNotSaved: 'Save the current aspiration before continuing.',
   },
@@ -218,6 +220,7 @@ const COPY = {
     year: 'السنة',
     monthsValidationError: 'يجب إدخال عدد صحيح بين 1 و600 شهر.',
     goalValidationError: 'يرجى إدخال عنوان للطموح لا يقل عن حرفين.',
+    goalDetailsValidationError: 'يرجى إدخال وصف لهذا الهدف أو الطموح.',
     aspirationLimit: 'يمكنك إضافة 3 طموحات كحد أقصى في هذه المرحلة.',
     draftNotSaved: 'يرجى حفظ الطموح الحالي قبل المتابعة.',
   },
@@ -268,6 +271,7 @@ const COPY = {
     year: '年',
     monthsValidationError: '请输入 1 到 600 之间的整数（月）。',
     goalValidationError: '请输入至少包含 2 个字符的愿望名称。',
+    goalDetailsValidationError: '请输入此目标或愿望的说明。',
     aspirationLimit: '此阶段最多可以添加 3 个愿望。',
     draftNotSaved: '请先保存当前愿望，然后再继续。',
   },
@@ -421,6 +425,10 @@ export function AccountOnboardingWizard() {
       setGoalValidationError(copy.monthsValidationError);
       return;
     }
+    if (!draftGoal.description.trim()) {
+      setGoalValidationError(copy.goalDetailsValidationError);
+      return;
+    }
     if (goals.length >= 3) {
       setGoalValidationError(copy.aspirationLimit);
       return;
@@ -552,7 +560,7 @@ export function AccountOnboardingWizard() {
                     </label>
                     <label className="col-span-2 block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
-                      <textarea rows={2} maxLength={1000} value={draftGoal.description} onChange={(event) => setDraftGoal((current) => ({ ...current, description: event.target.value }))} placeholder={copy.goalDetailsPlaceholder} className="h-14 min-h-14 w-full min-w-0 resize-none rounded-lg border border-[#d8d4e2] bg-white px-3 py-1.5 text-xs leading-5 text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10 sm:h-16 sm:min-h-16 sm:text-sm" />
+                      <textarea rows={2} required aria-invalid={Boolean(goalValidationError)} maxLength={1000} value={draftGoal.description} onChange={(event) => { setDraftGoal((current) => ({ ...current, description: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalDetailsPlaceholder} className="h-14 min-h-14 w-full min-w-0 resize-none rounded-lg border border-[#d8d4e2] bg-white px-3 py-1.5 text-xs leading-5 text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10 sm:h-16 sm:min-h-16 sm:text-sm" />
                     </label>
                   </div>
                   {goalValidationError && <p role="alert" className="mt-2 text-[11px] leading-4 text-red-700">{goalValidationError}</p>}
