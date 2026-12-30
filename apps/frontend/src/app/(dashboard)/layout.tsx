@@ -239,7 +239,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
           { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
           { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
         ] },
-        { kind: 'inline', commands: [
+        { kind: 'compact', commands: [
           { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' },
           { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' },
           { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
@@ -1692,28 +1692,44 @@ export default function DashboardLayout({
                   if (column.kind === 'compact') {
                     return (
                       <div key={`compact-${columnIndex}`} className="flex w-fit min-w-0 flex-col gap-0">
-{column.commands.map((command, commandIndex) => {
+                        {column.commands.map((command) => {
                           const menuKey = `${activeTab}:${group.title}:${command.label}`;
                           const hasOptions = Boolean(command.options?.length);
                           const isMenuOpen = openRibbonMenu === menuKey;
+                          const isSelected = command.audience
+                            ? selectedAssessmentAudience === command.audience
+                            : false;
 
                           return (
                             <div key={command.label} className="relative flex min-w-0">
                               <button
                                 type="button"
                                 disabled={Boolean(command.disabled && !hasOptions)}
+                                aria-pressed={command.audience ? isSelected : undefined}
                                 aria-haspopup={hasOptions ? 'menu' : undefined}
                                 aria-expanded={hasOptions ? isMenuOpen : undefined}
-                                onClick={hasOptions ? () => setOpenRibbonMenu(isMenuOpen ? null : menuKey) : undefined}
+                                onClick={
+                                  command.audience
+                                    ? () => {
+                                        setSelectedAssessmentAudience(command.audience ?? null);
+                                        setActiveTab('tests');
+                                        if (pathname !== '/dashboard') router.push('/dashboard');
+                                      }
+                                    : hasOptions
+                                      ? () => setOpenRibbonMenu(isMenuOpen ? null : menuKey)
+                                      : undefined
+                                }
                                 title={label(command.description)}
-                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
+                                className={`flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
                                   command.disabled && !hasOptions
                                     ? 'cursor-not-allowed text-[#9298a3]'
-                                    : 'text-[#303846] hover:bg-white hover:text-[#0862d9]'
+                                    : isSelected
+                                      ? 'bg-white text-[#39296a] shadow-sm'
+                                      : 'text-[#303846] hover:bg-white hover:text-[#0862d9]'
                                 }`}
                               >
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[20px]">
-                                  {['⚙', '◈', '✳'][commandIndex % 3]}
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center">
+                                  <RibbonCommandIcon label={command.label} />
                                 </span>
                                 <span className="min-w-0 flex-1 text-start">{label(command.label)}</span>
                                 {hasOptions && (
