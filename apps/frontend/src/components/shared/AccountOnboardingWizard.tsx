@@ -377,7 +377,7 @@ export function AccountOnboardingWizard() {
           <h1 id="account-onboarding-title" className="mt-1.5 text-lg font-bold sm:text-xl">{copy.title}</h1>
           <p className="mt-1.5 max-w-xl text-xs leading-6 text-white/80 sm:text-[13px]">{copy.description}</p>
           <div className="relative mx-auto mt-4 flex max-w-sm items-start justify-between">
-            <div className="absolute inset-x-[22%] top-[17px] h-px bg-white/35" />
+            <div className="absolute inset-x-[16.7%] top-[17px] h-px bg-white/35" />
             <StepMarker number={1} label={copy.stepOne} active={step === 1} complete={step === 2} />
             <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={step === 3} />
             <StepMarker number={3} label={copy.stepThree} active={step === 3} complete={false} />
@@ -491,12 +491,12 @@ export function AccountOnboardingWizard() {
               <h2 className="text-base font-bold text-[#302846]">{copy.roadmapTitle}</h2>
               <p className="mt-1.5 text-xs leading-6 text-[#716d80]">{copy.roadmapIntro}</p>
             </div>
-            <ol className="relative space-y-3 before:absolute before:bottom-5 before:right-[15px] before:top-5 before:w-px before:bg-[#d9cfe8]">
+            <ol className="relative space-y-3 before:absolute before:bottom-5 before:start-[15px] before:top-5 before:w-px before:bg-[#d9cfe8]">
               {[
-                { title: copy.roadmapTestTitle, body: copy.roadmapTestBody, icon: '◎' },
-                { title: copy.roadmapReportTitle, body: copy.roadmapReportBody, icon: '▤' },
-                { title: copy.roadmapRoutineTitle, body: copy.roadmapRoutineBody, icon: '✓' },
-                { title: copy.roadmapCycleTitle, body: copy.roadmapCycleBody, icon: '↻' },
+                { title: copy.roadmapTestTitle, body: copy.roadmapTestBody },
+                { title: copy.roadmapReportTitle, body: copy.roadmapReportBody },
+                { title: copy.roadmapRoutineTitle, body: copy.roadmapRoutineBody },
+                { title: copy.roadmapCycleTitle, body: copy.roadmapCycleBody },
               ].map((item, index) => (
                 <li key={item.title} className="relative flex gap-3">
                   <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d9cce9] bg-white text-sm font-bold text-[#6b4b91] shadow-sm">{index + 1}</span>
