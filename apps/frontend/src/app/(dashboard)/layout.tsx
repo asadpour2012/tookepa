@@ -905,7 +905,6 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
               <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold ' + (active ? 'bg-emerald-50 text-emerald-700' : 'bg-[#efedf2] text-[#858091]')}>{active ? words.available : words.planned}</span>
             </div>
             <h2 className="mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
-            <p className="mt-2 w-full flex-1 text-center text-xs leading-6 text-[#655d76]">{description}</p>
             <div className="mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
               <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{words.about}</button>
               {active ? (
