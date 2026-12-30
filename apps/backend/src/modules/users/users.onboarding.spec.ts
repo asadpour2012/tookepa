@@ -31,6 +31,12 @@ describe('UsersService account onboarding validation', () => {
     ])).rejects.toThrow('USER_ONBOARDING_GOAL_INVALID');
   });
 
+  it('rejects descriptions longer than 1000 characters', async () => {
+    await expect(createService().saveOnboardingGoals('account-1', [
+      { title: 'Learn a language', targetMonths: 6, description: 'x'.repeat(1001) },
+    ])).rejects.toThrow('USER_ONBOARDING_GOAL_DESCRIPTION_INVALID');
+  });
+
   it('rejects blank and oversized goal titles', async () => {
     await expect(createService().saveOnboardingGoals('account-1', [
       { title: ' ', targetMonths: 6 },
