@@ -224,109 +224,30 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   tests: [
     {
-      title: 'اسکن جامع',
+      title: 'آزمون‌ها',
       columns: [
-        { kind: 'large', command: { label: 'اسکن جامع', description: 'تحلیل نتایج معتبر قبلی، روندها و پیشنهادهای مبتنی بر شواهد', href: '/assessment/scan' } },
-        { kind: 'compact', commands: [
-          { label: 'گزارش و نمودار اسکن', description: 'مشاهده گزارش جامع و روند نتایج', href: '/assessment/scan' },
-          { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
-          { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'تست‌های عمومی',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'آزمون علایق شغلی توکپا RIASEC', description: 'تنها آزمون فعال این نسخه؛ شناخت علایق در شش بُعد هالند', href: '/assessment' },
-          { label: 'شخصیت و خودشناسی', description: 'ابزارهای شخصیت تا تکمیل اعتبارسنجی و مجوز غیرفعال‌اند', disabled: true },
-          { label: 'هوش هیجانی EQ', description: 'در انتظار انتخاب ابزار معتبر، ترجمه و مدل نمره‌گذاری', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'ارتباطات و مهارت‌های اجتماعی', description: 'در انتظار ابزار معتبر و هنجارهای متناسب با گروه هدف', disabled: true },
-          { label: 'تمرکز و توجه', description: 'در انتظار ابزار معتبر و تعیین دامنه سنی', disabled: true },
-          { label: 'بهزیستی و مدیریت استرس', description: 'غربالگری‌ها تا تأیید مجوز و پروتکل ایمنی غیرفعال‌اند', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'دانش‌آموزان و دانشجویان',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'استعداد تحصیلی و انتخاب رشته', description: 'ابزار راهنمای تحصیلی؛ طراحی و هنجاریابی هنوز کامل نیست', disabled: true },
-          { label: 'سبک یادگیری و مهارت مطالعه', description: 'در انتظار تعریف ابزار معتبر و گزارش توسعه‌ای', disabled: true },
-          { label: 'حافظه و تمرکز تحصیلی', description: 'نیازمند تکلیف معتبر و هنجارهای سنی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'مدیریت امتحان و اضطراب تحصیلی', description: 'نیازمند ابزار معتبر و مسیر پشتیبانی مناسب سن', disabled: true },
-          { label: 'استعداد و مسیر شغلی', description: 'RIASEC فعال در بخش تست‌های عمومی؛ سایر ابزارها غیرفعال‌اند', disabled: true },
-          { label: 'توانایی شناختی و استدلال', description: 'تا انتخاب آزمون معتبر و هنجار مناسب غیرفعال است', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'کارمندان و مدیران',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'سبک کاری و شخصیت حرفه‌ای', description: 'بازخورد توسعه‌ای؛ نیازمند ابزار معتبر و مجاز', disabled: true },
-          { label: 'مدیریت زمان و بهره‌وری', description: 'در انتظار طراحی و اعتبارسنجی ابزار', disabled: true },
-          { label: 'هوش هیجانی در محیط کار', description: 'در انتظار نسخه معتبر و هنجارهای شغلی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'رهبری و تصمیم‌گیری', description: 'برای توسعه فردی؛ نه معیار قطعی استخدام یا ارتقا', disabled: true },
-          { label: 'کار تیمی و حل تعارض', description: 'در انتظار ابزار معتبر و شیوه تفسیر مسئولانه', disabled: true },
-          { label: 'فرسودگی شغلی و بازیابی', description: 'غربالگری تا تأیید مجوز و مسیر ارجاع غیرفعال است', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'کسب‌وکارها و سازمان‌ها',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'ظرفیت و ترکیب توانمندی تیم', description: 'نیازمند مدل ارزیابی تیمی و گزارش تجمیعی', disabled: true },
-          { label: 'سبک همکاری کارکنان', description: 'نیازمند ابزار معتبر و کنترل دسترسی مبتنی بر رضایت', disabled: true },
-          { label: 'رهبری و اثربخشی مدیران', description: 'بازخورد توسعه‌ای؛ نه تصمیم خودکار استخدامی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'فرهنگ و سلامت سازمانی', description: 'نیازمند روش‌شناسی معتبر و گزارش ناشناس/تجمیعی', disabled: true },
-          { label: 'نیازسنجی آموزشی', description: 'نیازمند چارچوب شایستگی و اعتبارسنجی', disabled: true },
-          { label: 'شکاف مهارتی سازمان', description: 'نیازمند مدل مهارت، شواهد عملکرد و گزارش تجمیعی', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'سایر آزمون‌ها',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'هوش و توانایی شناختی', description: 'خانواده آزمون در انتظار ابزار، نمره‌گذاری و هنجار معتبر', disabled: true },
-          { label: 'هیجان و سلامت روان', description: 'ابزارهای این خانواده هنوز برای اجرا تأیید نشده‌اند', disabled: true },
-          { label: 'غربالگری سلامت روان', description: 'غربالگری تشخیص نیست؛ نیازمند بازبینی بالینی و ایمنی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'حافظه و یادگیری', description: 'در انتظار طراحی و هنجاریابی', disabled: true },
-          { label: 'توجه و عملکرد اجرایی', description: 'در انتظار ابزار معتبر و تطبیق سنی', disabled: true },
-          { label: 'اضطراب و ترس‌ها', description: 'غربالگری تا تکمیل مجوز و مسیر ارجاع غیرفعال است', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'خواب، انرژی و بازیابی', description: 'در انتظار ابزار معتبر و بررسی مجوز', disabled: true },
-          { label: 'استرس و فرسودگی', description: 'در انتظار انتخاب نسخه و تأیید حقوق استفاده', disabled: true },
-          { label: 'روابط و تعامل نزدیک', description: 'در انتظار ابزار و تفسیر علمی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'مهارت‌های حرفه‌ای', description: 'در انتظار ابزار معتبر و چارچوب شایستگی', disabled: true },
-          { label: 'خلاقیت و تفکر', description: 'در انتظار تکلیف و معیار نمره‌گذاری معتبر', disabled: true },
-          { label: 'انگیزه و بهره‌وری', description: 'در انتظار طراحی و اعتبارسنجی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'تفاوت‌های عصب‌شناختی', description: 'غربالگری تخصصی؛ نیازمند نسخه مجاز و مسیر ارجاع', disabled: true },
-          { label: 'غربالگری‌های تخصصی', description: 'انتشار منوط به پروتکل ایمنی و متخصص مسئول', disabled: true },
-          { label: 'سبک زندگی و بهزیستی', description: 'در انتظار تعریف شاخص و ابزار معتبر', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'ارزش‌ها و علایق شخصی', description: 'در انتظار ابزار معتبر و شیوه گزارش', disabled: true },
-          { label: 'ابزارهای رسمی O*NET', description: 'اتصال رسمی و بررسی مجوز هنوز تکمیل نشده است', disabled: true },
-          { label: 'رشد فردی و تاب‌آوری', description: 'در انتظار انتخاب نسخه و اعتبارسنجی', disabled: true },
-        ] },
+        { kind: 'large', command: { label: 'هوش و توانایی شناختی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=cognitive' } },
+        { kind: 'large', command: { label: 'هوش هیجانی و بهزیستی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=emotional' } },
+        { kind: 'large', command: { label: 'شخصیت و خودشناسی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=personality' } },
+        { kind: 'large', command: { label: 'غربالگری سلامت روان', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=mental-health' } },
+        { kind: 'large', command: { label: 'ارتباطات و مهارت‌های اجتماعی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=social' } },
+        { kind: 'large', command: { label: 'علایق شغلی و مسیر حرفه‌ای', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=career' } },
+        { kind: 'large', command: { label: 'ابزارهای رسمی O*NET', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=onet' } },
+        { kind: 'large', command: { label: 'رشد فردی و تاب‌آوری', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=resilience' } },
+        { kind: 'large', command: { label: 'حافظه و یادگیری', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=memory' } },
+        { kind: 'large', command: { label: 'توجه و عملکرد اجرایی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=attention' } },
+        { kind: 'large', command: { label: 'اضطراب و ترس‌ها', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=anxiety' } },
+        { kind: 'large', command: { label: 'خواب، انرژی و بازیابی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=sleep' } },
+        { kind: 'large', command: { label: 'استرس و فرسودگی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=stress' } },
+        { kind: 'large', command: { label: 'روابط و تعامل نزدیک', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=relationships' } },
+        { kind: 'large', command: { label: 'مهارت‌های حرفه‌ای', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=professional' } },
+        { kind: 'large', command: { label: 'خلاقیت و تفکر', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=creativity' } },
+        { kind: 'large', command: { label: 'انگیزه و بهره‌وری', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=motivation' } },
+        { kind: 'large', command: { label: 'تفاوت‌های عصب‌شناختی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=neurodiversity' } },
+        { kind: 'large', command: { label: 'غربالگری‌های تخصصی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=specialized' } },
+        { kind: 'large', command: { label: 'سبک زندگی و بهزیستی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=lifestyle' } },
+        { kind: 'large', command: { label: 'ارزش‌ها و علایق شخصی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=values' } },
+        { kind: 'large', command: { label: 'اسکن جامع و نمای طولی', description: 'مشاهده آزمون‌های این خانواده و معرفی هر ابزار', href: '/assessment/catalog?family=scan' } },
       ],
     },
   ],
