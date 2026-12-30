@@ -8,6 +8,9 @@ import { isAuthenticated, logout } from '@/lib/auth';
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { MessagesWorkspace } from '@/components/shared/MessagesWorkspace';
+
+// TEMPORARILY DISABLED until the provider support ticket is answered.
+const DASHBOARD_CHAT_ENABLED = false;
 import { AccountOnboardingWizard } from '@/components/shared/AccountOnboardingWizard';
 
 type RibbonTab =
@@ -1981,9 +1984,11 @@ export default function DashboardLayout({
             )}
             {children}
           </div>
-          <aside className="tk-persistent-chat-panel">
-            <MessagesWorkspace />
-          </aside>
+          {DASHBOARD_CHAT_ENABLED && (
+            <aside className="tk-persistent-chat-panel">
+              <MessagesWorkspace />
+            </aside>
+          )}
         </div>
       </main>
       {authStatus === 'authorized' && <AccountOnboardingWizard />}
