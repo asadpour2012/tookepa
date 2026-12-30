@@ -42,6 +42,12 @@ export class AssessmentController {
     return record;
   }
 
+  @Get('history')
+  @HttpCode(200)
+  history(@Req() req: AuthenticatedRequest) {
+    return this.assessment.getHistoryForUser(req.user.userId);
+  }
+
   @Get(':id')
   @HttpCode(200)
   get(@Req() req: AuthenticatedRequest, @Param('id') id: string) {
