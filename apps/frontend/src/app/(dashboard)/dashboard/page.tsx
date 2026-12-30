@@ -192,7 +192,7 @@ export default function DashboardPage() {
       <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-[#39296a] via-[#49306f] to-[#83205e] px-5 py-7 shadow-[0_24px_70px_rgba(27,17,58,0.22)] sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -end-4 -top-12 h-44 w-44 rounded-full border border-white/10" />
-        <div className="pointer-events-none absolute -bottom-28 start-1/3 h-64 w-64 rounded-full bg-[#211832] blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-28 start-1/3 h-64 w-64 rounded-full bg-white/[0.045] blur-2xl" />
         <div className="relative grid gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div className="max-w-2xl">
             <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-white/80">{t('dashboard', 'welcomeEyebrow')}</p>
@@ -222,7 +222,7 @@ export default function DashboardPage() {
       )}
 
       <section aria-label={t('dashboard', 'dashboardActions')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <Link href="/profile" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-[#211832] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+        <Link href="/profile" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#2b2140] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#39296a]/70 text-white ring-1 ring-white/10"><ActionIcon kind="profile" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-white">{t('dashboard', 'profileShortcutTitle')}</span>
@@ -256,7 +256,7 @@ export default function DashboardPage() {
           </Link>
         )}
 
-        <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-[#211832] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+        <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#2b2140] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-white">{t('dashboard', 'exploreShortcutTitle')}</span>
@@ -277,7 +277,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">
-          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#39296a]/60 text-white ring-1 ring-white/10">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m1-5a5 5 0 0 1 5 5" />
@@ -287,7 +287,7 @@ export default function DashboardPage() {
             <p className="mt-2 text-xs leading-6 text-white/70">{t('dashboard', 'referralSpaceDescription')}</p>
           </article>
 
-          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#83205e]/35 text-white ring-1 ring-white/10">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v4h8V4M7 13h3m4 0h3m-10 3h10" />
@@ -297,7 +297,7 @@ export default function DashboardPage() {
             <p className="mt-2 text-xs leading-6 text-white/70">{t('dashboard', 'organizationSpaceDescription')}</p>
           </article>
 
-          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.08] text-white ring-1 ring-white/10">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="8" y="14" width="8" height="7" rx="1.5" />
@@ -311,7 +311,7 @@ export default function DashboardPage() {
       </section>
 
       <section className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.85fr)]">
-        <div className="min-w-0 rounded-2xl border border-white/10 bg-[#211832] p-5 sm:p-7">
+        <div className="min-w-0 rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)] shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-7">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-white">{t('dashboard', 'journeyTitle')}</h2>
@@ -374,12 +374,12 @@ export default function DashboardPage() {
         </div>
 
         <aside className="space-y-5">
-          <div className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <div className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <h2 className="text-base font-semibold text-white">{t('dashboard', 'dashboardTipTitle')}</h2>
             <p className="mt-2 text-sm leading-7 text-white/70">{t('dashboard', 'dashboardTipDescription')}</p>
           </div>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <p className="text-xs font-semibold text-white/70">{t('dashboard', 'profileSummaryTitle')}</p>
             <h3 className="mt-2 text-base font-semibold text-white">
               {profileUser ? [profileUser.firstName, profileUser.lastName].filter(Boolean).join(' ') || displayName || '—' : displayName || '—'}
@@ -390,7 +390,7 @@ export default function DashboardPage() {
             </Link>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <p className="text-xs font-semibold text-white/70">{t('dashboard', 'reportSummaryTitle')}</p>
             {reportState === 'loading' ? (
               <p className="mt-3 text-sm text-white/70">{t('dashboard', 'reportLoading')}</p>
@@ -409,13 +409,13 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <p className="text-xs font-semibold text-white/70">{t('dashboard', 'insightProfileTitle')}</p>
             <p className="mt-3 text-sm leading-6 text-white/70">{t('dashboard', 'insightProfileUnavailable')}</p>
             <span className="mt-4 inline-flex rounded-full border border-white/10 bg-[#2b2140] px-3 py-1.5 text-[11px] text-white/60">{t('dashboard', 'collaborationPlanned')}</span>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5">
+          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
             <p className="text-xs font-semibold text-white/70">{t('dashboard', 'growthPlanSummaryTitle')}</p>
             <p className="mt-3 text-sm leading-6 text-white/70">{t('dashboard', 'growthPlanUnavailable')}</p>
             <span className="mt-4 inline-flex rounded-full border border-white/10 bg-[#2b2140] px-3 py-1.5 text-[11px] text-white/60">{t('dashboard', 'collaborationPlanned')}</span>
