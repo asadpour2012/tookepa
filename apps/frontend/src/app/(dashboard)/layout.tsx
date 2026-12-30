@@ -330,6 +330,185 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       ],
     },
   ],
+
+  reports: [
+    {
+      title: 'گزارش‌های ارزیابی',
+      commands: [
+        { label: 'گزارش‌های من', description: 'فهرست گزارش‌های دریافت‌شده', disabled: true },
+        { label: 'گزارش جامع', description: 'تحلیل یکپارچه نتایج', disabled: true },
+      ],
+    },
+    {
+      title: 'تحلیل و خروجی',
+      commands: [
+        { label: 'مقایسه نتایج', description: 'بررسی تغییرات ارزیابی‌ها', disabled: true },
+        { label: 'دریافت PDF', description: 'خروجی قابل چاپ گزارش', disabled: true },
+      ],
+    },
+  ],
+  growth: [
+    {
+      title: 'نمای امروز',
+      commands: [
+        { label: 'خلاصه امروز', description: 'مرور کارها، عادت‌ها و رویدادهای امروز', disabled: true },
+        { label: 'کارهای زمان‌دار', description: 'مشاهده اقدام‌های دارای زمان مشخص', disabled: true },
+        { label: 'کارهای بدون زمان', description: 'مرور کارهایی که زمان مشخص ندارند', disabled: true },
+      ],
+    },
+    {
+      title: 'تقویم',
+      commands: [
+        { label: 'نمای روزانه', description: 'برنامه و رویدادهای روز', disabled: true },
+        { label: 'نمای هفتگی', description: 'مرور برنامه هفتگی', disabled: true },
+        { label: 'نمای ماهانه', description: 'مرور تقویم ماهانه', disabled: true },
+        { label: 'رویدادها و مناسبت‌ها', description: 'مدیریت رویدادهای شخصی و مناسبت‌ها', disabled: true },
+      ],
+    },
+    {
+      title: 'کارها',
+      commands: [
+        { label: 'فهرست کارها', description: 'مدیریت کارهای شخصی', disabled: true },
+        { label: 'ایجاد کار جدید', description: 'ثبت یک اقدام تازه', disabled: true },
+        { label: 'دسته‌بندی و اولویت', description: 'سامان‌دهی کارها بر اساس دسته و اولویت', disabled: true },
+        { label: 'کارهای عقب‌افتاده', description: 'مرور کارهای عبورکرده از موعد', disabled: true },
+      ],
+    },
+    {
+      title: 'عادت‌ها',
+      commands: [
+        { label: 'عادت‌های من', description: 'ساخت و مدیریت عادت‌های شخصی', disabled: true },
+        { label: 'ثبت عملکرد روزانه', description: 'ثبت انجام، انجام ناقص یا استراحت', disabled: true },
+        { label: 'برنامه تکرار عادت', description: 'تنظیم روزها و دفعات تکرار', disabled: true },
+        { label: 'روند پایبندی', description: 'مشاهده روند اجرای عادت‌ها', disabled: true },
+      ],
+    },
+    {
+      title: 'اهداف و برنامه‌ها',
+      commands: [
+        { label: 'اهداف من', description: 'تعریف و پیگیری هدف‌های شخصی', disabled: true },
+        { label: 'برنامه هفتگی و ماهانه', description: 'تبدیل هدف‌ها به برنامه‌های بازه‌ای', disabled: true },
+        { label: 'نقشه راه ۹۰ روزه', description: 'مسیر پیشنهادی رشد فردی', disabled: true },
+      ],
+    },
+    {
+      title: 'آمار و گزارش',
+      commands: [
+        { label: 'گزارش روزانه', description: 'مرور اقدام‌ها و پیشرفت امروز', disabled: true },
+        { label: 'گزارش هفتگی', description: 'بررسی روند هفته', disabled: true },
+        { label: 'زمان و بار کاری', description: 'تحلیل زمان برنامه‌ریزی‌شده و ظرفیت', disabled: true },
+      ],
+    },
+    {
+      title: 'برنامه‌ریزی هوشمند',
+      commands: [
+        { label: 'پیشنهاد زمان‌بندی', description: 'پیشنهاد زمان مناسب برای کارها', disabled: true },
+        { label: 'اولویت‌بندی هوشمند', description: 'پیشنهاد اولویت بر اساس هدف و موعد', disabled: true },
+        { label: 'بازبرنامه‌ریزی پس از تأخیر', description: 'پیشنهاد اصلاح برنامه پس از تغییر شرایط', disabled: true },
+      ],
+    },
+    {
+      title: 'خانواده و تیم',
+      commands: [
+        { label: 'فضای خانواده', description: 'برنامه‌ریزی مشترک با اعضای خانواده', disabled: true },
+        { label: 'فضای سازمان و تیم', description: 'مدیریت کارهای مشترک تیمی', disabled: true },
+      ],
+    },
+    {
+      title: 'اتصال‌ها و تنظیمات',
+      commands: [
+        { label: 'تقویم‌های بیرونی', description: 'اتصال کنترل‌شده به تقویم‌های دیگر', disabled: true },
+        { label: 'یادآورها و اعلان‌ها', description: 'تنظیم زمان و شیوه یادآوری', disabled: true },
+        { label: 'منطقه زمانی و تنظیمات', description: 'مدیریت تقویم، منطقه زمانی و ترجیحات', disabled: true },
+      ],
+    },
+  ],
+  wallet: [
+    {
+      title: 'اعتبار حساب',
+      commands: [
+        { label: 'موجودی کیف پول', description: 'مشاهده اعتبار حساب', disabled: true },
+        { label: 'افزایش اعتبار', description: 'شارژ کیف پول', disabled: true },
+      ],
+    },
+    {
+      title: 'سوابق مالی',
+      commands: [
+        { label: 'تراکنش‌ها', description: 'تاریخچه و جزئیات تراکنش‌ها', disabled: true },
+        { label: 'پرداخت‌ها', description: 'سوابق خرید خدمات', disabled: true },
+      ],
+    },
+  ],
+  connections: [
+    {
+      title: 'خانواده',
+      commands: [
+        { label: 'فرزندان من', description: 'مدیریت پروفایل فرزندان', href: '/children' },
+        { label: 'دسترسی والدین', description: 'مدیریت دسترسی‌های خانوادگی', disabled: true },
+      ],
+    },
+    {
+      title: 'شبکه ارتباطی',
+      commands: [
+        { label: 'مشاوران', description: 'ارتباط با متخصصان', disabled: true },
+        { label: 'ارتباطات من', description: 'مدیریت ارتباطات', disabled: true },
+      ],
+    },
+  ],
+  developer: [
+    {
+      title: 'تنظیمات عمومی سایت',
+      columns: [
+        { kind: 'large', command: { label: 'هویت و اطلاعات سایت', description: 'مدیریت اطلاعات پایه و هویت توکپا', disabled: true } },
+        { kind: 'large', command: { label: 'زبان و منطقه', description: 'زبان پیش‌فرض و تنظیمات منطقه‌ای', disabled: true } },
+        { kind: 'large', command: { label: 'برند و لوگو', description: 'تنظیمات هویت بصری سایت', disabled: true } },
+        { kind: 'large', command: { label: 'تنظیمات تاریخ', description: 'قالب تاریخ و منطقه زمانی', disabled: true } },
+      ],
+    },
+    {
+      title: 'هوش مصنوعی و ارائه‌دهندگان',
+      columns: [
+        {
+          kind: 'compact',
+          commands: [
+            { label: 'سقف مصرف API', description: 'کنترل بودجه و محدودیت مصرف', disabled: true },
+            { label: 'مسیریابی مدل‌ها', description: 'تنظیم مسیریابی وظیفه‌محور', disabled: true },
+            { label: 'Failover', description: 'مدیریت جایگزینی هنگام اختلال', disabled: true },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'امنیت و دسترسی',
+      columns: [
+        {
+          kind: 'compact',
+          commands: [
+            { label: 'نقش‌ها و دسترسی‌ها', description: 'مدیریت سطح دسترسی کاربران', disabled: true },
+            { label: 'حریم خصوصی', description: 'سیاست نگهداری و حذف اطلاعات', disabled: true },
+            { label: 'کلیدهای سرویس', description: 'مدیریت امن کلیدهای API در Backend', disabled: true },
+          ],
+        },
+      ],
+    },
+    {
+      title: 'عملیات و نگهداری',
+      columns: [
+        {
+          kind: 'compact',
+          commands: [
+            { label: 'حالت تعمیر', description: 'مدیریت حالت نگهداری سایت', disabled: true },
+            { label: 'قابلیت‌های فعال', description: 'مدیریت Feature Flags', disabled: true },
+            { label: 'گزارش رویدادها', description: 'مشاهده رویدادها و خطاهای سیستم', disabled: true },
+          ],
+        },
+        {
+          kind: 'large',
+          command: { label: 'پشتیبان‌گیری', description: 'وضعیت نسخه‌های پشتیبان', disabled: true },
+        },
+      ],
+    },
+  ],
 };
 
 const EN_TEXT: Record<string, string> = {
