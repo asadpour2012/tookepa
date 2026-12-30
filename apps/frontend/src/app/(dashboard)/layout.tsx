@@ -177,7 +177,7 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "growth:برنامه تکرار عادت": "🔄",
   "growth:روند پایبندی": "📉",
   "growth:اهداف من": "🎯",
-  "growth:برنامه هفتگی و ماهانه": "📆",
+  "growth:برنامه هفتگی و ماهانه": "🗓",
   "growth:نقشه راه ۹۰ روزه": "🧭",
   "growth:گزارش روزانه": "🗒",
   "growth:گزارش هفتگی": "📖",
