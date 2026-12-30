@@ -1026,7 +1026,7 @@ export default function DashboardLayout({
       <header ref={headerRef} className="sticky top-0 z-[100] shadow-sm">
         <div
           dir={direction === 'ltr' ? 'rtl' : 'ltr'}
-          className="relative z-[110] flex min-h-[58px] items-center justify-between gap-3 bg-[#39296a] px-3 text-white sm:px-6"
+          className="relative z-[110] flex min-h-[64px] items-center justify-between gap-3 bg-[#24183d] px-3 text-white sm:px-6"
         >
           <Link
             href="/dashboard"
@@ -1214,7 +1214,7 @@ export default function DashboardLayout({
               }}
               onMouseLeave={() => setHoveredTab(null)}
               aria-pressed={activeTab === tab.id && isSubmenuPinned}
-              className={`relative inline-flex min-h-[30px] shrink-0 items-center justify-center gap-1 leading-none border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
+              className={`relative inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1 leading-none border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
                 (isSubmenuPinned && activeTab === tab.id) || hoveredTab === tab.id
                   ? 'rounded-t-md bg-[#f3eff8] text-[#2b2440]'
                   : 'text-white/95'
