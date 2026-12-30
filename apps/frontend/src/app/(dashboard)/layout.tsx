@@ -1711,8 +1711,16 @@ export default function DashboardLayout({
                   }
 
                   if (column.kind === 'compact') {
+                    const separatesAudienceFromAssessment = activeTab === 'tests' && group.title === 'آزمون‌ها' && columnIndex === 2;
                     return (
-                      <div key={`compact-${columnIndex}`} className="flex w-fit min-w-0 flex-col gap-0">
+                      <div
+                        key={`compact-${columnIndex}`}
+                        className={`flex w-fit min-w-0 flex-col gap-0 ${
+                          separatesAudienceFromAssessment
+                            ? direction === 'rtl' ? 'border-r border-[#c5cad4] pr-2' : 'border-l border-[#c5cad4] pl-2'
+                            : ''
+                        }`}
+                      >
                         {column.commands.map((command, commandIndex) => {
                           const menuKey = `${activeTab}:${group.title}:${command.label}`;
                           const hasOptions = Boolean(command.options?.length);
