@@ -179,8 +179,8 @@ function RibbonCommandIcon({ icon, size = 'compact' }: { icon: string; size?: 'c
   return (
     <svg
       viewBox="0 0 24 24"
-      width={size === 'large' ? 28 : 18}
-      height={size === 'large' ? 28 : 18}
+      width={size === 'large' ? 40 : 18}
+      height={size === 'large' ? 40 : 18}
       fill="none"
       stroke="currentColor"
       strokeWidth="1.7"
@@ -1898,7 +1898,7 @@ export default function DashboardLayout({
 
                   const content = (
                     <>
-                      <span className="mb-1 flex h-8 items-center justify-center">
+                      <span className="mb-1 flex h-10 items-center justify-center">
                         <RibbonCommandIcon icon={getRibbonCommandIcon(activeTab, command.label)} size="large" />
                       </span>
                       <span className="text-[11px] font-semibold leading-4 sm:text-[12px]">{label(command.label)}</span>
