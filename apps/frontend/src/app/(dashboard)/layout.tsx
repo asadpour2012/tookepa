@@ -889,7 +889,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   );
 
   return (
-    <section dir={direction} aria-labelledby="assessment-audience-title" className="mb-6 rounded-3xl border border-[#d8cde8] bg-white p-5 text-[#2b2440] shadow-[0_12px_36px_rgba(57,41,106,0.08)] sm:p-7">
+    <section dir={direction} className="mb-6">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {items.map(([name, description, icon, active]) => (
           <article key={name} className={'group flex min-h-48 flex-col items-center rounded-2xl border p-4 text-center transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
