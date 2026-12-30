@@ -20,7 +20,6 @@ type OnboardingResponse = {
   goals: Array<{ id: string; title: string; targetMonths: number }>;
 };
 
-
 function calendarParts(isoDate: string, persian: boolean): CalendarParts {
   const date = new Date(`${isoDate}T00:00:00.000Z`);
   const formatter = new Intl.DateTimeFormat(
@@ -66,7 +65,7 @@ function calendarDateToIso(dayInput: string, monthInput: string, yearInput: stri
 const COPY = {
   fa: {
     eyebrow: 'به توکپا خوش آمدید',
-    title: 'برای شروع، کمی بیشتر با شما آشنا شویم',
+    title: 'برای شروع، نیاز است با شما آشنا شویم...',
     description: 'این دو مرحله فقط یک‌بار تکمیل می‌شوند و اطلاعات شما در حساب کاربری‌تان ذخیره خواهد شد.',
     stepOne: 'اطلاعات فردی',
     stepTwo: 'هدف‌ها و آرزوها',
@@ -92,7 +91,6 @@ const COPY = {
     day: 'روز',
     month: 'ماه',
     year: 'سال شمسی',
-    dateHint: 'روز / ماه / سال شمسی',
     monthHint: 'از ۱ تا ۶۰۰ ماه',
   },
   en: {
@@ -123,7 +121,6 @@ const COPY = {
     day: 'Day',
     month: 'Month',
     year: 'Year',
-    dateHint: 'Day / month / year',
     monthHint: 'Between 1 and 600 months',
   },
   ar: {
@@ -154,7 +151,6 @@ const COPY = {
     day: 'اليوم',
     month: 'الشهر',
     year: 'السنة',
-    dateHint: 'اليوم / الشهر / السنة',
     monthHint: 'من 1 إلى 600 شهر',
   },
   zh: {
@@ -185,10 +181,25 @@ const COPY = {
     day: '日',
     month: '月',
     year: '年',
-    dateHint: '日 / 月 / 年',
     monthHint: '1 至 600 个月',
   },
 } as const;
+
+const inputClass = 'h-10 w-full min-w-0 rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10';
+const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#373148]';
+
+function StepMarker({ number, label, active, complete }: { number: number; label: string; active: boolean; complete: boolean }) {
+  return (
+    <div className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
+      <span className={`grid h-9 w-9 place-items-center rounded-full border-2 text-sm font-bold transition-colors ${active || complete ? 'border-white bg-white text-[#39296a] shadow-md' : 'border-white/45 bg-white/10 text-white'}`}>
+        {complete ? (
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        ) : number}
+      </span>
+      <span className={`text-[11px] font-semibold leading-4 sm:text-xs ${active || complete ? 'text-white' : 'text-white/65'}`}>{label}</span>
+    </div>
+  );
+}
 
 export function AccountOnboardingWizard() {
   const { locale, direction } = useLocale();
@@ -305,105 +316,124 @@ export function AccountOnboardingWizard() {
   return (
     <div
       dir={direction}
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-[#171323]/55 p-3 backdrop-blur-md sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#171323]/55 p-3 backdrop-blur-md sm:p-5"
     >
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-onboarding-title"
-        className="my-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-white/70 bg-[#f7f6fb] text-[#252338] shadow-[0_28px_90px_rgba(12,8,28,0.38)]"
+        className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-[#f7f6fb] text-[#252338] shadow-[0_24px_70px_rgba(12,8,28,0.38)] sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-3xl"
       >
-        <div className="bg-gradient-to-l from-[#39296a] to-[#83205e] px-6 py-6 text-white sm:px-9">
-          <p className="text-xs font-semibold tracking-wide text-white/75">{copy.eyebrow}</p>
-          <h1 id="account-onboarding-title" className="mt-2 text-xl font-bold sm:text-2xl">{copy.title}</h1>
-          <p className="mt-2 max-w-xl text-sm leading-7 text-white/80">{copy.description}</p>
-          <div className="mt-6 flex items-center gap-3">
-            <div className={`h-1.5 flex-1 rounded-full ${step === 1 ? 'bg-white' : 'bg-white/35'}`} />
-            <div className={`h-1.5 flex-1 rounded-full ${step === 2 ? 'bg-white' : 'bg-white/35'}`} />
-          </div>
-          <div className="mt-2 flex justify-between text-[11px] text-white/75">
-            <span>{copy.stepOne}</span><span>{copy.stepTwo}</span>
+        <div className="shrink-0 bg-gradient-to-l from-[#39296a] to-[#83205e] px-5 py-4 text-white sm:px-7 sm:py-5">
+          <p className="text-[11px] font-semibold tracking-wide text-white/75">{copy.eyebrow}</p>
+          <h1 id="account-onboarding-title" className="mt-1.5 text-lg font-bold sm:text-xl">{copy.title}</h1>
+          <p className="mt-1.5 max-w-xl text-xs leading-6 text-white/80 sm:text-[13px]">{copy.description}</p>
+          <div className="relative mx-auto mt-4 flex max-w-sm items-start justify-between">
+            <div className="absolute inset-x-[22%] top-[17px] h-px bg-white/35" />
+            <StepMarker number={1} label={copy.stepOne} active={step === 1} complete={step === 2} />
+            <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={false} />
           </div>
         </div>
 
         {loading ? (
-          <div className="flex min-h-64 items-center justify-center p-8 text-sm text-[#68647a]">{copy.loading}</div>
+          <div className="flex min-h-48 flex-1 items-center justify-center p-6 text-sm text-[#68647a]">{copy.loading}</div>
         ) : error && !firstName && !lastName && !birthDay && !birthMonth && !birthYear && !province && !city ? (
-          <div className="p-8 text-center">
+          <div className="p-7 text-center">
             <p role="alert" className="text-sm text-red-700">{copy.error}</p>
-            <button type="button" onClick={() => void load()} className="mt-5 rounded-xl bg-[#39296a] px-5 py-3 text-sm font-semibold text-white">{copy.retry}</button>
+            <button type="button" onClick={() => void load()} className="mt-4 rounded-lg bg-[#39296a] px-4 py-2.5 text-sm font-semibold text-white">{copy.retry}</button>
           </div>
         ) : step === 1 ? (
-          <form onSubmit={saveProfile} className="tk-onboarding-sheet-in space-y-5 p-6 sm:p-9">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold">{copy.firstName}</span>
-                <input required maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+          <form onSubmit={saveProfile} className="tk-onboarding-sheet-in grid min-h-0 gap-4 overflow-y-auto p-5 sm:p-7">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
+              <label className="block min-w-0">
+                <span className={labelClass}>{copy.firstName}</span>
+                <input required maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} className={inputClass} />
               </label>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold">{copy.lastName}</span>
-                <input required maxLength={80} autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+              <label className="block min-w-0">
+                <span className={labelClass}>{copy.lastName}</span>
+                <input required maxLength={80} autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} className={inputClass} />
               </label>
-              <div className="block sm:col-span-2">
-                <span className="mb-1 block text-sm font-semibold">{copy.birthDate}</span>
-                <span className="mb-2 block text-[11px] text-[#777287]">{copy.dateHint}</span>
-                <div className="grid grid-cols-3 gap-3">
-                  <label className="block">
-                    <span className="mb-1 block text-xs text-[#777287]">{copy.day}</span>
-                    <input required type="number" inputMode="numeric" min={1} max={31} value={birthDay} onChange={(event) => setBirthDay(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-3 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+              <div className="col-span-2">
+                <span className={labelClass}>{copy.birthDate}</span>
+                <div className="grid max-w-[19rem] grid-cols-[0.8fr_0.8fr_1.35fr] gap-2">
+                  <label className="block min-w-0">
+                    <span className="mb-1 block text-[11px] text-[#777287]">{copy.day}</span>
+                    <input required type="number" inputMode="numeric" min={1} max={31} value={birthDay} onChange={(event) => setBirthDay(event.target.value)} className={`${inputClass} px-2 text-center tabular-nums`} />
                   </label>
-                  <label className="block">
-                    <span className="mb-1 block text-xs text-[#777287]">{copy.month}</span>
-                    <input required type="number" inputMode="numeric" min={1} max={12} value={birthMonth} onChange={(event) => setBirthMonth(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-3 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                  <label className="block min-w-0">
+                    <span className="mb-1 block text-[11px] text-[#777287]">{copy.month}</span>
+                    <input required type="number" inputMode="numeric" min={1} max={12} value={birthMonth} onChange={(event) => setBirthMonth(event.target.value)} className={`${inputClass} px-2 text-center tabular-nums`} />
                   </label>
-                  <label className="block">
-                    <span className="mb-1 block text-xs text-[#777287]">{copy.year}</span>
-                    <input required type="number" inputMode="numeric" min={locale === 'fa' ? 1200 : 1900} max={locale === 'fa' ? Number(calendarParts(new Date().toISOString().slice(0, 10), true).year) : new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-3 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                  <label className="block min-w-0">
+                    <span className="mb-1 block text-[11px] text-[#777287]">{copy.year}</span>
+                    <input required type="number" inputMode="numeric" min={locale === 'fa' ? 1200 : 1900} max={locale === 'fa' ? Number(calendarParts(new Date().toISOString().slice(0, 10), true).year) : new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} className={`${inputClass} px-2 text-center tabular-nums`} />
                   </label>
                 </div>
               </div>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold">{copy.province}</span>
-                <input required maxLength={100} value={province} onChange={(event) => setProvince(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+              <label className="block min-w-0">
+                <span className={labelClass}>{copy.province}</span>
+                <input required maxLength={100} value={province} onChange={(event) => setProvince(event.target.value)} className={inputClass} />
               </label>
-              <label className="block">
-                <span className="mb-2 block text-sm font-semibold">{copy.city}</span>
-                <input required maxLength={100} value={city} onChange={(event) => setCity(event.target.value)} className="w-full rounded-xl border border-[#d8d4e2] bg-white px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+              <label className="block min-w-0">
+                <span className={labelClass}>{copy.city}</span>
+                <input required maxLength={100} value={city} onChange={(event) => setCity(event.target.value)} className={inputClass} />
               </label>
             </div>
-            {error && <p role="alert" className="text-sm text-red-700">{copy.error}</p>}
-            <button type="submit" disabled={saving} className="w-full rounded-xl bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">{saving ? copy.saving : copy.continue}</button>
+            {error && <p role="alert" className="text-xs text-red-700">{copy.error}</p>}
+            <button type="submit" disabled={saving} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
+              {saving ? (
+                <span>{copy.saving}</span>
+              ) : (
+                <>
+                  <span>{copy.continue}</span>
+                  <svg viewBox="0 0 20 20" className={`h-4 w-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </>
+              )}
+            </button>
           </form>
         ) : (
-          <form onSubmit={saveGoals} className="tk-onboarding-sheet-in space-y-5 p-6 sm:p-9">
-            <div>
-              <h2 className="text-lg font-bold">{copy.goalHeading}</h2>
-              <p className="mt-2 text-sm leading-7 text-[#716d80]">{copy.goalDescription}</p>
+          <form onSubmit={saveGoals} className="tk-onboarding-sheet-in grid min-h-0 gap-3 overflow-hidden p-5 sm:p-7">
+            <div className="shrink-0">
+              <h2 className="text-base font-bold">{copy.goalHeading}</h2>
+              <p className="mt-1.5 text-xs leading-5 text-[#716d80]">{copy.goalDescription}</p>
             </div>
-            <div className="max-h-[42vh] space-y-3 overflow-y-auto pe-1">
+            <div className="min-h-0 space-y-2.5 overflow-y-auto pe-1">
               {goals.map((goal, index) => (
-                <article key={goal.key} className="rounded-2xl border border-[#ded9e8] bg-white p-4 sm:p-5">
-                  <div className="mb-3 flex items-center justify-between">
+                <article key={goal.key} className="rounded-xl border border-[#ded9e8] bg-white p-3">
+                  <div className="mb-2 flex items-center justify-between">
                     <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} {index + 1}</span>
                     {goals.length > 1 && <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} className="text-xs font-semibold text-[#a13c68]">{copy.remove}</button>}
                   </div>
                   <label className="block">
-                    <span className="mb-2 block text-sm font-semibold">{copy.goal}</span>
-                    <input required minLength={2} maxLength={200} value={goal.title} onChange={(event) => updateGoal(goal.key, { title: event.target.value })} placeholder={copy.goalPlaceholder} className="w-full rounded-xl border border-[#d8d4e2] bg-[#fdfcff] px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                    <span className="mb-1 block text-xs font-semibold">{copy.goal}</span>
+                    <input required minLength={2} maxLength={200} value={goal.title} onChange={(event) => updateGoal(goal.key, { title: event.target.value })} placeholder={copy.goalPlaceholder} className={inputClass} />
                   </label>
-                  <label className="mt-3 block max-w-xs">
-                    <span className="mb-2 block text-sm font-semibold">{copy.months}</span>
-                    <input required type="number" min={1} max={600} step={1} value={goal.targetMonths} onChange={(event) => updateGoal(goal.key, { targetMonths: event.target.value })} className="w-full rounded-xl border border-[#d8d4e2] bg-[#fdfcff] px-4 py-3 text-sm outline-none focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
-                    <span className="mt-1 block text-[11px] text-[#777287]">{copy.monthHint}</span>
+                  <label className="mt-2 block max-w-xs">
+                    <span className="mb-1 block text-xs font-semibold">{copy.months}</span>
+                    <input required type="number" min={1} max={600} step={1} value={goal.targetMonths} onChange={(event) => updateGoal(goal.key, { targetMonths: event.target.value })} className={inputClass} />
+                    <span className="mt-1 block text-[10px] text-[#777287]">{copy.monthHint}</span>
                   </label>
                 </article>
               ))}
             </div>
-            <button type="button" disabled={goals.length >= 20} onClick={() => setGoals((current) => [...current, { key: nextGoalKey.current++, title: '', targetMonths: '3' }])} className="w-full rounded-xl border border-dashed border-[#9b8cb5] bg-white/70 px-4 py-3 text-sm font-semibold text-[#514078] hover:bg-white">+ {copy.addGoal}</button>
-            {error && <p role="alert" className="text-sm text-red-700">{copy.error}</p>}
-            <div className="flex flex-col-reverse gap-3 sm:flex-row">
-              <button type="button" disabled={saving} onClick={() => setStep(1)} className="rounded-xl border border-[#d8d4e2] bg-white px-5 py-3.5 text-sm font-semibold text-[#514b61] disabled:opacity-60">{copy.back}</button>
-              <button type="submit" disabled={saving || goals.length === 0} className="flex-1 rounded-xl bg-gradient-to-l from-[#83205e] to-[#39296a] px-5 py-3.5 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">{saving ? copy.saving : copy.finish}</button>
+            <button type="button" disabled={goals.length >= 20} onClick={() => setGoals((current) => [...current, { key: nextGoalKey.current++, title: '', targetMonths: '3' }])} className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-dashed border-[#9b8cb5] bg-white/70 px-4 text-xs font-semibold text-[#514078] hover:bg-white">
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+              {copy.addGoal}
+            </button>
+            {error && <p role="alert" className="text-xs text-red-700">{copy.error}</p>}
+            <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
+              <button type="button" disabled={saving} onClick={() => setStep(1)} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[#d8d4e2] bg-white px-4 text-xs font-semibold text-[#514b61] disabled:opacity-60">
+                <svg viewBox="0 0 20 20" className={`h-4 w-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                {copy.back}
+              </button>
+              <button type="submit" disabled={saving || goals.length === 0} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
+                {saving ? <span>{copy.saving}</span> : (
+                  <>
+                    <span>{copy.finish}</span>
+                    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </>
+                )}
+              </button>
             </div>
           </form>
         )}
