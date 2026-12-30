@@ -436,11 +436,11 @@ export function AccountOnboardingWizard() {
         aria-labelledby="account-onboarding-title"
         className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-[#f7f6fb] text-[#252338] shadow-[0_24px_70px_rgba(12,8,28,0.38)] sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-3xl"
       >
-        <div className="shrink-0 bg-gradient-to-l from-[#39296a] to-[#83205e] px-5 py-4 text-white sm:px-7 sm:py-5">
-          <p className="text-center text-[11px] font-semibold tracking-wide text-white/75">{copy.eyebrow}</p>
-          <h1 id="account-onboarding-title" className="mt-1.5 text-center text-lg font-bold sm:text-xl">{copy.title}</h1>
-          <p className="mx-auto mt-1.5 max-w-xl text-center text-xs leading-6 text-white/80 sm:text-[13px]">{copy.description}</p>
-          <div className="relative mx-auto mt-4 flex max-w-sm items-start justify-between">
+        <div className={`shrink-0 bg-gradient-to-l from-[#39296a] to-[#83205e] text-white ${step === 2 ? 'px-4 py-3 sm:px-6 sm:py-3' : 'px-5 py-4 sm:px-7 sm:py-5'}`}>
+          <p className="text-center text-[10px] font-semibold tracking-wide text-white/75">{copy.eyebrow}</p>
+          <h1 id="account-onboarding-title" className={`text-center font-bold ${step === 2 ? 'mt-1 text-base sm:text-lg' : 'mt-1.5 text-lg sm:text-xl'}`}>{copy.title}</h1>
+          {step !== 2 && <p className="mx-auto mt-1.5 max-w-xl text-center text-xs leading-6 text-white/80 sm:text-[13px]">{copy.description}</p>}
+          <div className={`relative mx-auto flex max-w-sm items-start justify-between ${step === 2 ? 'mt-2.5' : 'mt-4'}`}>
             <div aria-hidden="true" className="absolute inset-x-[16.7%] top-[18px] z-0 h-px -translate-y-1/2 bg-white/35" />
             <StepMarker number={1} label={copy.stepOne} active={step === 1} complete={maxStepReached > 1} canVisit={maxStepReached >= 1} onClick={() => setStep(1)} />
             <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={maxStepReached > 2} canVisit={maxStepReached >= 2} onClick={() => setStep(2)} />
@@ -505,19 +505,19 @@ export function AccountOnboardingWizard() {
             </button>
           </form>
         ) : step === 2 ? (
-          <form onSubmit={saveGoals} className="tk-onboarding-sheet-in grid min-h-0 gap-3 overflow-hidden p-5 sm:p-7">
+          <form onSubmit={saveGoals} className="tk-onboarding-sheet-in flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3 sm:gap-3 sm:p-5">
             <div className="shrink-0">
-              <h2 className="text-base font-bold">{copy.goalHeading}</h2>
-              <p className="mt-1.5 text-xs leading-5 text-[#716d80]">{copy.goalDescription}</p>
+              <h2 className="text-sm font-bold sm:text-base">{copy.goalHeading}</h2>
+              <p className="mt-1 text-[11px] leading-4 text-[#716d80] sm:text-xs sm:leading-5">{copy.goalDescription}</p>
             </div>
-            <div className="min-h-0 space-y-3 overflow-y-auto pe-1">
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5 pe-0.5">
               {goals.length > 0 && (
-                <div className="flex flex-wrap gap-2" aria-label={copy.goalHeading}>
+                <div className="flex shrink-0 flex-wrap gap-1.5" aria-label={copy.goalHeading}>
                   {goals.map((goal) => (
-                    <span key={goal.key} className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#d8cce8] bg-[#eeeaf5] py-1.5 ps-3 pe-1.5 text-xs text-[#44345f] shadow-sm">
+                    <span key={goal.key} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#d8cce8] bg-[#eeeaf5] py-1 ps-2.5 pe-1 text-[11px] text-[#44345f] shadow-sm">
                       <span className="max-w-[190px] truncate font-semibold">{goal.title}</span>
                       <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] text-[#716783]">{goal.targetMonths} {copy.months}</span>
-                      <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} aria-label={`${copy.remove}: ${goal.title}`} title={copy.remove} className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[#8b4568] transition hover:bg-white hover:text-[#a32655] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6a4c99]">
+                      <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} aria-label={`${copy.remove}: ${goal.title}`} title={copy.remove} className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[#8b4568] transition hover:bg-white hover:text-[#a32655] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6a4c99]">
                         <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                       </button>
                     </span>
@@ -525,42 +525,42 @@ export function AccountOnboardingWizard() {
                 </div>
               )}
               {goals.length < 3 ? (
-                <article className="rounded-xl border border-[#ded9e8] bg-white p-3 sm:p-4">
-                  <div className="mb-3 flex items-center justify-between gap-2">
+                <article className="shrink-0 rounded-xl border border-[#ded9e8] bg-white p-2.5 shadow-[0_4px_16px_rgba(57,41,106,0.05)] sm:p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} {goals.length + 1}</span>
                     <span className="text-[10px] tabular-nums text-[#91899f]">{copy.goalProgress(goals.length)}</span>
                   </div>
-                  <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(140px,0.7fr)]">
+                  <div className="grid grid-cols-[minmax(0,1fr)_minmax(5.5rem,0.62fr)] gap-x-2 gap-y-2 sm:grid-cols-[minmax(0,1.5fr)_minmax(140px,0.7fr)]">
                     <label className="block min-w-0">
-                      <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goal}</span>
+                      <span className="mb-1 block text-[10px] font-semibold text-[#514b61] sm:text-[11px]">{copy.goal}</span>
                       <input minLength={2} maxLength={200} value={draftGoal.title} onChange={(event) => { setDraftGoal((current) => ({ ...current, title: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalPlaceholder} className={inputClass} />
                     </label>
                     <label className="block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.months}</span>
                       <input type="number" step={1} value={draftGoal.targetMonths} onChange={(event) => { setDraftGoal((current) => ({ ...current, targetMonths: event.target.value })); setGoalValidationError(''); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
                     </label>
-                    <label className="block min-w-0 sm:col-span-2">
+                    <label className="col-span-2 block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
-                      <textarea rows={2} maxLength={1000} value={draftGoal.description} onChange={(event) => setDraftGoal((current) => ({ ...current, description: event.target.value }))} placeholder={copy.goalDetailsPlaceholder} className="min-h-20 w-full min-w-0 resize-y rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10" />
+                      <textarea rows={2} maxLength={1000} value={draftGoal.description} onChange={(event) => setDraftGoal((current) => ({ ...current, description: event.target.value }))} placeholder={copy.goalDetailsPlaceholder} className="h-14 min-h-14 w-full min-w-0 resize-none rounded-lg border border-[#d8d4e2] bg-white px-3 py-1.5 text-xs leading-5 text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10 sm:h-16 sm:min-h-16 sm:text-sm" />
                     </label>
                   </div>
                   {goalValidationError && <p role="alert" className="mt-2 text-[11px] leading-4 text-red-700">{goalValidationError}</p>}
-                  <button type="button" onClick={addDraftGoal} className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#9b8cb5] bg-[#f8f6fb] px-4 text-xs font-semibold text-[#514078] transition hover:border-[#6b4b91] hover:bg-[#f0ecf7]">
+                  <button type="button" onClick={addDraftGoal} className="mt-2 flex h-8 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#9b8cb5] bg-[#f8f6fb] px-4 text-xs font-semibold text-[#514078] transition hover:border-[#6b4b91] hover:bg-[#f0ecf7]">
                     <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                     {copy.addGoal}
                   </button>
                 </article>
               ) : (
-                <p className="rounded-lg bg-[#f0ecf7] px-3 py-2 text-center text-xs text-[#514078]">{copy.aspirationLimit}</p>
+                <p className="shrink-0 rounded-lg bg-[#f0ecf7] px-3 py-2 text-center text-xs text-[#514078]">{copy.aspirationLimit}</p>
               )}
             </div>
             {error && <p role="alert" className="text-xs text-red-700">{copy.error}</p>}
-            <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
-              <button type="button" disabled={saving} onClick={() => setStep(1)} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[#d8d4e2] bg-white px-4 text-xs font-semibold text-[#514b61] disabled:opacity-60">
+            <div className="flex shrink-0 flex-row gap-2">
+              <button type="button" disabled={saving} onClick={() => setStep(1)} className="flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#d8d4e2] bg-white px-2 text-[11px] font-semibold text-[#514b61] disabled:opacity-60 sm:h-10 sm:px-4 sm:text-xs">
                 <svg viewBox="0 0 20 20" className={`h-4 w-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {copy.back}
               </button>
-              <button type="submit" disabled={saving || goals.length === 0} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
+              <button type="submit" disabled={saving || goals.length === 0} className="flex h-9 flex-[1.5] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
                 {saving ? <span>{copy.saving}</span> : (
                   <>
                     <span>{copy.finish}</span>
