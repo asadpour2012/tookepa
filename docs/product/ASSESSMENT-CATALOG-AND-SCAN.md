@@ -20,7 +20,8 @@ The scan is an aggregation and interpretation surface, not a new psychometric te
 | Social anxiety | Visible, disabled | Not implemented |
 | Social communication, empathy, assertiveness | Visible, disabled | Not implemented |
 | Big Five personality and personal strengths | Visible, disabled | Not implemented |
-| O*NET work values and occupational abilities | Visible, disabled | Not implemented |
+| Official O*NET Interest Profiler Mini-IP (30) and Short Form (60) | Visible, disabled | Requires official integration/licensing review; not the same instrument as Tookepa RIASEC |
+| O*NET Ability Profiler, Work Importance Locator, Work Importance Profiler and Computerized Interest Profiler | Visible, disabled / retired | Historical tools; do not implement as active tests |
 | Resilience, self-esteem, attachment | Visible, disabled | Not implemented |
 
 Disabled entries are deliberate truthful availability states. They must not link to a fake questionnaire or return placeholder scores.
@@ -49,10 +50,12 @@ Disabled entries are deliberate truthful availability states. They must not link
 
 ## Instrument and licensing notes
 
-- O*NET Interest Profiler is an official family of career-interest tools measuring the six RIASEC dimensions. Current official formats include the 30-item Mini-IP and 60-item Short Form; O*NET provides integration and licensing routes. The Tookepa RIASEC test should not be labelled an official O*NET instrument unless the actual official items, scoring, attribution and applicable license are used.
-- The Big Five Inventory-2 is a 60-item instrument. Its authors state that it is not public domain; commercial use requires permission. Do not copy its items into Tookepa without obtaining the appropriate rights.
-- PHQ-9 is identified by authoritative clinical resources as public domain, but screening workflow, translations, scoring interpretation and response escalation still require clinical review.
+- O*NET Interest Profiler is an official family of career-interest tools measuring the six RIASEC dimensions. Current official formats include the 30-item Mini-IP and 60-item Short Form; O*NET provides integration and licensing routes. The Tookepa RIASEC test should not be labelled an official O*NET instrument unless the actual official items, scoring, attribution and applicable license are used. See [O*NET Interest Profiler](https://www.onetcenter.org/IP.html), [O*NET Mini-IP API](https://services.onetcenter.org/reference/mnm/ip/ip_questions_30), and [O*NET developer licensing](https://www.onetcenter.org/license_tools.html).
+- The Big Five Inventory-2 is a 60-item instrument. Its authors state that it is not public domain; commercial use requires permission. Do not copy its items into Tookepa without obtaining the appropriate rights. See [Berkeley Personality Lab BFI-2 information](https://www.ocf.berkeley.edu/~johnlab/bfi).
+- PHQ-9 is identified by authoritative clinical resources as public domain, but screening workflow, translations, scoring interpretation and response escalation still require clinical review. See the [APA depression assessment instruments guidance](https://www.apa.org/depression-guideline/assessment).
 - For every other instrument (including EQ, stress, social anxiety, social communication, resilience and attachment), verify the original manual, psychometric evidence, translation rights and commercial-use terms before adding question content.
+
+- O*NET states that the Ability Profiler, Work Importance Locator, Work Importance Profiler, and Computerized Interest Profiler are retired/archived; Work Importance Locator was retired on June 3, 2024. Do not surface them as active products. See [O*NET tools status](https://www.onetcenter.org/tools.html) and [Work Importance Locator retirement notice](https://www.onetcenter.org/WIL.html).
 
 ## Scan interpretation limitations
 
