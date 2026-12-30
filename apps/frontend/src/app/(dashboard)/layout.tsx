@@ -1648,9 +1648,7 @@ export default function DashboardLayout({
                     ? 'w-fit min-w-0'
                     : 'w-fit min-w-0'
               } ${
-                activeTab === 'tests' && group.title === 'آزمون‌ها'
-                  ? direction === 'rtl' ? 'border-r' : 'border-l'
-                  : direction === 'rtl' ? 'border-l' : 'border-r'
+                direction === 'rtl' ? 'border-l' : 'border-r'
               } border-[#d4d8e0] last:border-0`}
             >
               <div className="flex items-stretch gap-1">
