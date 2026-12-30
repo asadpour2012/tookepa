@@ -98,7 +98,11 @@ function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 
     /رمز|امنیت|نقش‌ها|دسترسی|حریم/.test(label) ? 'shield' :
     /تنظیمات/.test(label) ? 'settings' :
     /اسکن/.test(label) ? 'scan' :
-    /تست عمومی|دانش‌آموزان|دانشجویان|کارمندان|مدیران|سازمان‌ها/.test(label) ? 'brain' :
+    /تست عمومی/.test(label) ? 'brain' :
+    /دانش‌آموزان|دانشجویان/.test(label) ? 'award' :
+    /کارمندان|مدیران/.test(label) ? 'users' :
+    /کسب‌وکارها|سازمان‌ها/.test(label) ? 'workflow' :
+    /تست تخصصی/.test(label) ? 'shield' :
     /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
     /هیجانی|EQ|عادت‌ها/.test(label) ? 'heart' :
     /شخصیت|علایق|ارزش‌های کاری/.test(label) ? 'target' :
