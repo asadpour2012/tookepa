@@ -38,3 +38,6 @@ The Assessment ribbon keeps **اسکن جامع** as its full-size command. Its 
 - [ ] Large commands remain visually distinct from compact columns.
 - [ ] Disabled options remain disabled and visually muted.
 - [ ] Existing navigation destinations and audience-selection behavior remain unchanged.
+
+
+- In the Assessment ribbon, the first compact column (scan report/history/help) is titled «اسکن»; the following audience columns remain under «آزمون‌ها».
