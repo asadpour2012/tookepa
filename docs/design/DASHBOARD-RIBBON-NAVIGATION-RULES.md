@@ -17,6 +17,7 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 ## Icon assignment rules
 
 - Every visible command in every ribbon tab must have its own distinct icon; do not reuse an icon for another command elsewhere in the ribbon.
+- Each icon must communicate the command's actual meaning and be immediately recognizable in the context of its label; uniqueness alone is not sufficient.
 - Assign icons through the explicit command-icon registry, not broad label substring matching or positional/cyclic placeholders.
 - If identical command labels occur in different tabs, use tab-qualified registry keys so those commands can still have different icons.
 - The tab-level navigation icons must also remain distinct from one another.
