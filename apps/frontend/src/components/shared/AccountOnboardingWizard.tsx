@@ -119,6 +119,7 @@ const COPY = {
     monthsValidationError: 'مدت باید عدد صحیحی بین ۱ تا ۶۰۰ ماه باشد.',
     goalValidationError: 'لطفاً عنوان آرزو را حداقل با ۲ نویسه وارد کنید.',
     goalDetailsValidationError: 'لطفاً توضیحات هدف یا آرزو را وارد کنید.',
+    profileValidationError: 'لطفاً همه اطلاعات فردی را کامل و تاریخ تولد را به‌درستی وارد کنید.',
     aspirationLimit: 'در این مرحله حداکثر ۳ آرزو می‌توانید ثبت کنید.',
     draftNotSaved: 'برای ثبت آرزوی واردشده، ابتدا دکمه «ثبت آرزو و افزودن مورد بعدی» را بزنید.',
   },
@@ -170,6 +171,7 @@ const COPY = {
     monthsValidationError: 'Enter a whole number between 1 and 600 months.',
     goalValidationError: 'Please enter an aspiration title with at least 2 characters.',
     goalDetailsValidationError: 'Please enter a description for this goal or aspiration.',
+    profileValidationError: 'Please complete all personal information and enter a valid birth date.',
     aspirationLimit: 'You can add up to 3 aspirations at this stage.',
     draftNotSaved: 'Save the current aspiration before continuing.',
   },
@@ -221,6 +223,7 @@ const COPY = {
     monthsValidationError: 'يجب إدخال عدد صحيح بين 1 و600 شهر.',
     goalValidationError: 'يرجى إدخال عنوان للطموح لا يقل عن حرفين.',
     goalDetailsValidationError: 'يرجى إدخال وصف لهذا الهدف أو الطموح.',
+    profileValidationError: 'يرجى إكمال جميع المعلومات الشخصية وإدخال تاريخ ميلاد صحيح.',
     aspirationLimit: 'يمكنك إضافة 3 طموحات كحد أقصى في هذه المرحلة.',
     draftNotSaved: 'يرجى حفظ الطموح الحالي قبل المتابعة.',
   },
@@ -272,6 +275,7 @@ const COPY = {
     monthsValidationError: '请输入 1 到 600 之间的整数（月）。',
     goalValidationError: '请输入至少包含 2 个字符的愿望名称。',
     goalDetailsValidationError: '请输入此目标或愿望的说明。',
+    profileValidationError: '请填写完整的个人信息并输入有效的出生日期。',
     aspirationLimit: '此阶段最多可以添加 3 个愿望。',
     draftNotSaved: '请先保存当前愿望，然后再继续。',
   },
@@ -299,6 +303,7 @@ export function AccountOnboardingWizard() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const [profileValidationError, setProfileValidationError] = useState(false);
   const [complete, setComplete] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [maxStepReached, setMaxStepReached] = useState<1 | 2 | 3>(1);
@@ -358,10 +363,11 @@ export function AccountOnboardingWizard() {
     event.preventDefault();
     if (saving) return;
     const birthDate = calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa');
-    if (!birthDate) {
-      setError(true);
+    if (!firstName.trim() || !lastName.trim() || !province.trim() || !city.trim() || !birthDate) {
+      setProfileValidationError(true);
       return;
     }
+    setProfileValidationError(false);
     setSaving(true);
     setError(false);
     try {
@@ -476,11 +482,11 @@ export function AccountOnboardingWizard() {
             <button type="button" onClick={() => void load()} className="mt-4 rounded-lg bg-[#39296a] px-4 py-2.5 text-sm font-semibold text-white">{copy.retry}</button>
           </div>
         ) : step === 1 ? (
-          <form onSubmit={saveProfile} className="tk-onboarding-sheet-in grid min-h-0 gap-4 overflow-y-auto p-5 sm:p-7">
+          <form noValidate onSubmit={saveProfile} className="tk-onboarding-sheet-in grid min-h-0 gap-4 overflow-y-auto p-5 sm:p-7">
             <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
               <label className="block min-w-0">
                 <span className={labelClass}>{copy.firstName}</span>
-                <input required maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} className={inputClass} />
+                <input maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} className={inputClass} />
               </label>
               <label className="block min-w-0">
                 <span className={labelClass}>{copy.lastName}</span>
@@ -512,6 +518,7 @@ export function AccountOnboardingWizard() {
                 <input required maxLength={100} value={city} onChange={(event) => setCity(event.target.value)} className={inputClass} />
               </label>
             </div>
+            {profileValidationError && <p role="alert" className="text-xs text-red-700">{copy.profileValidationError}</p>}
             {error && <p role="alert" className="text-xs text-red-700">{copy.error}</p>}
             <button type="submit" disabled={saving} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
               {saving ? (
@@ -525,7 +532,7 @@ export function AccountOnboardingWizard() {
             </button>
           </form>
         ) : step === 2 ? (
-          <form onSubmit={saveGoals} className="tk-onboarding-sheet-in flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3 sm:gap-3 sm:p-5">
+          <form noValidate onSubmit={saveGoals} className="tk-onboarding-sheet-in flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden p-3 sm:gap-3 sm:p-5">
             <div className="shrink-0">
               <h2 className="text-sm font-bold sm:text-base">{copy.goalHeading}</h2>
               <p className="mt-1 text-[11px] leading-4 text-[#716d80] sm:text-xs sm:leading-5">{copy.goalDescription}</p>
