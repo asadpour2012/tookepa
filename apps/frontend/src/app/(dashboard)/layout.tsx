@@ -557,7 +557,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'آزمون‌های دانش‌آموزان و دانشجویان', studentsIntro: 'ابزارهایی برای شناخت توانایی‌ها، سبک یادگیری و انتخاب مسیر تحصیلی.',
       employeesTitle: 'آزمون‌های کارمندان و مدیران', employeesIntro: 'برای توسعه مهارت‌های فردی، حرفه‌ای و مدیریتی در محیط کار.',
       organizationsTitle: 'ارزیابی‌های کسب‌وکارها و سازمان‌ها', organizationsIntro: 'برای شناخت ظرفیت تیم‌ها و برنامه‌ریزی توسعه سازمانی.',
-      about: 'درباره آزمون', start: 'شروع آزمون', planned: 'در حال آماده‌سازی', available: 'قابل اجرا',
+      about: 'درباره آزمون', start: 'شروع آزمون', planned: 'در حال آماده‌سازی', available: 'قابل اجرا', close: 'بستن',
       active: 'آزمون فعال', disabled: 'این آزمون هنوز برای اجرا آماده نشده است.',
       general: [
         ['هوش هیجانی (EQ)', 'شناخت و درک هیجان‌ها و نحوه مدیریت آن‌ها.', 'heart', false],
@@ -598,7 +598,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'Student assessments', studentsIntro: 'Tools for learning, academic strengths and future pathways.',
       employeesTitle: 'Employee and manager assessments', employeesIntro: 'Explore professional, leadership and workplace skills.',
       organizationsTitle: 'Business and organization assessments', organizationsIntro: 'Understand team capabilities and organizational development needs.',
-      about: 'About this test', start: 'Start assessment', planned: 'Coming soon', available: 'Available',
+      about: 'About this test', start: 'Start assessment', planned: 'Coming soon', available: 'Available', close: 'Close',
       active: 'Active assessment', disabled: 'This assessment is not ready to take yet.',
       general: [
         ['Emotional intelligence (EQ)', 'Explore emotional awareness and regulation.', 'heart', false],
@@ -639,7 +639,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'اختبارات الطلاب', studentsIntro: 'أدوات للتعلم والقدرات الدراسية واختيار المسار المستقبلي.',
       employeesTitle: 'اختبارات الموظفين والمديرين', employeesIntro: 'استكشف المهارات المهنية والقيادية ومهارات العمل.',
       organizationsTitle: 'اختبارات الشركات والمؤسسات', organizationsIntro: 'افهم قدرات الفرق واحتياجات التطوير المؤسسي.',
-      about: 'حول الاختبار', start: 'ابدأ الاختبار', planned: 'قريباً', available: 'متاح',
+      about: 'حول الاختبار', start: 'ابدأ الاختبار', planned: 'قريباً', available: 'متاح', close: 'إغلاق',
       active: 'اختبار نشط', disabled: 'هذا الاختبار غير جاهز للتنفيذ بعد.',
       general: [
         ['الذكاء العاطفي (EQ)', 'استكشف الوعي بالعواطف وتنظيمها.', 'heart', false],
@@ -680,7 +680,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: '学生测评', studentsIntro: '探索学习能力、学业优势与未来发展方向。',
       employeesTitle: '员工与管理者测评', employeesIntro: '了解职业能力、领导力与职场技能。',
       organizationsTitle: '企业与组织测评', organizationsIntro: '了解团队能力与组织发展需求。',
-      about: '测评介绍', start: '开始测评', planned: '筹备中', available: '可参与',
+      about: '测评介绍', start: '开始测评', planned: '筹备中', available: '可参与', close: '关闭',
       active: '当前可用', disabled: '此测评目前尚未开放。',
       general: [
         ['情绪智力（EQ）', '了解情绪觉察与情绪管理能力。', 'heart', false],
@@ -721,6 +721,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const title = audience === 'general' ? words.generalTitle : audience === 'students' ? words.studentsTitle : audience === 'employees' ? words.employeesTitle : words.organizationsTitle;
   const intro = audience === 'general' ? words.generalIntro : audience === 'students' ? words.studentsIntro : audience === 'employees' ? words.employeesIntro : words.organizationsIntro;
   const items = words[audience];
+  const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean } | null>(null);
   const icons: Record<string, string> = { heart: '♡', compass: '⌖', user: '◉', brain: '✧', users: '♧', focus: '◎', leaf: '❋', graduation: '⌂', book: '▤', puzzle: '◇', clock: '◷', flag: '⚑', handshake: '⌘', building: '▦', chart: '▥' };
 
   return (
@@ -741,14 +742,38 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
             </div>
             <h2 className="mt-4 text-sm font-semibold text-white">{name}</h2>
             <p className="mt-2 flex-1 text-xs leading-6 text-white/55">{description}</p>
-            {active ? (
-              <Link href="/assessment" className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
-            ) : (
-              <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3 text-[10px] text-white/35"><span>{words.disabled}</span><span className="shrink-0">{words.about}</span></div>
-            )}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
+              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-xs font-semibold text-white/65 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4b5fd]">{words.about}</button>
+              {active ? (
+                <Link href="/assessment" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
+              ) : (
+                <span className="text-[10px] text-white/35">{words.planned}</span>
+              )}
+            </div>
           </article>
         ))}
       </div>
+      {selectedTest && (
+        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-[#100b20]/75 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedTest(null); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="assessment-test-details-title" className="w-full max-w-lg rounded-2xl border border-white/15 bg-[#211a3d] p-6 text-white shadow-2xl">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <span className="text-[10px] font-semibold text-white/45">{words.about}</span>
+                <h2 id="assessment-test-details-title" className="mt-2 text-lg font-bold">{selectedTest.name}</h2>
+              </div>
+              <button type="button" aria-label={words.close} onClick={() => setSelectedTest(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-white/15">×</button>
+            </div>
+            <p className="mt-4 text-sm leading-7 text-white/65">{selectedTest.description}</p>
+            <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.04] p-3 text-xs leading-6 text-white/55">
+              {selectedTest.active ? words.active : words.disabled}
+            </div>
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={() => setSelectedTest(null)} className="rounded-full border border-white/15 px-4 py-2 text-xs font-semibold text-white/70 transition hover:bg-white/10">{words.close}</button>
+              {selectedTest.active && <Link href="/assessment" onClick={() => setSelectedTest(null)} className="rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white">{words.start}</Link>}
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   );
 }
