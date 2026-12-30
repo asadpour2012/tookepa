@@ -4540,6 +4540,23 @@ html[dir="ltr"] .tk-persistent-chat-content {
   }
 }
 
+/* Shared form validation: any control marked invalid gets a clear red border. */
+:where(input, textarea, select, [role="combobox"])[aria-invalid="true"],
+[aria-invalid="true"] input,
+[aria-invalid="true"] textarea,
+[aria-invalid="true"] select {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.12) !important;
+}
+
+:where(input, textarea, select, [role="combobox"])[aria-invalid="true"]:focus,
+[aria-invalid="true"] input:focus,
+[aria-invalid="true"] textarea:focus,
+[aria-invalid="true"] select:focus {
+  border-color: #b91c1c !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) !important;
+}
+
 /* P757: Give translucent card-like surfaces a clear, independent form.
    Keep the site's dark ambient background, but make content panels opaque
    and readable instead of letting them disappear into the page. */
