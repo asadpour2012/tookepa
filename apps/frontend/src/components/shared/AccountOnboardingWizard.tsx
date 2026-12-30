@@ -78,6 +78,7 @@ const COPY = {
     continue: 'ذخیره و ادامه',
     goalHeading: 'دوست دارید به چه چیزهایی برسید؟',
     goalDescription: 'در این مرحله می‌توانید ۳ آرزو ثبت کنید. در ماه‌های آینده امکان افزایش این تعداد تا ۲۰ آرزو فراهم می‌شود.',
+    goalProgress: (count: number) => `${count}/۳`,
     goal: 'هدف یا آرزو',
     goalPlaceholder: 'مثلاً یادگیری زبان انگلیسی',
     months: 'مدت (ماه)',
@@ -126,6 +127,7 @@ const COPY = {
     continue: 'Save and continue',
     goalHeading: 'What would you like to achieve?',
     goalDescription: 'You can add 3 aspirations at this stage. In the coming months, you will be able to increase this to 20.',
+    goalProgress: (count: number) => `${count}/3`,
     goal: 'Goal or aspiration',
     goalPlaceholder: 'For example, learn a new language',
     months: 'Duration (months)',
@@ -174,6 +176,7 @@ const COPY = {
     continue: 'حفظ ومتابعة',
     goalHeading: 'ما الذي ترغب في تحقيقه؟',
     goalDescription: 'يمكنك إضافة 3 طموحات في هذه المرحلة، وستتمكن خلال الأشهر القادمة من زيادة العدد إلى 20.',
+    goalProgress: (count: number) => `${count}/3`,
     goal: 'الهدف أو الطموح',
     goalPlaceholder: 'اكتب هدفك',
     months: 'المدة (بالأشهر)',
@@ -222,6 +225,7 @@ const COPY = {
     continue: '保存并继续',
     goalHeading: '您希望实现什么？',
     goalDescription: '目前可以添加 3 个愿望，未来几个月内可将数量增加到 20 个。',
+    goalProgress: (count: number) => `${count}/3`,
     goal: '目标或愿望',
     goalPlaceholder: '填写您的目标',
     months: '期限（月）',
@@ -524,7 +528,7 @@ export function AccountOnboardingWizard() {
                 <article className="rounded-xl border border-[#ded9e8] bg-white p-3 sm:p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} {goals.length + 1}</span>
-                    <span className="text-[10px] tabular-nums text-[#91899f]">{`${goals.length}/3`}</span>
+                    <span className="text-[10px] tabular-nums text-[#91899f]">{copy.goalProgress(goals.length)}</span>
                   </div>
                   <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(140px,0.7fr)]">
                     <label className="block min-w-0">
