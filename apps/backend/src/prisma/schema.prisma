@@ -23,6 +23,7 @@ model User {
   assessments   Assessment[]
   reports       Report[]
   subscriptions Subscription[]
+  goals         UserGoal[]
 }
 
 enum Role {
