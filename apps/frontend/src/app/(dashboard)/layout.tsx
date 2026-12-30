@@ -1776,7 +1776,7 @@ export default function DashboardLayout({
                           const isSelected = command.audience
                             ? selectedAssessmentAudience === command.audience
                             : false;
-                          const buttonClass = `inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border px-2.5 py-1 text-center text-[11px] font-semibold leading-4 transition sm:px-3 sm:text-xs ${
+                          const buttonClass = `inline-flex min-h-9 shrink-0 items-center justify-center gap-1 rounded-md border px-2.5 py-1 text-center text-[11px] font-semibold leading-4 transition sm:px-3 sm:text-xs ${
                             command.disabled
                               ? 'cursor-not-allowed border-[#d8dce4] bg-[#e5e7ec] text-[#9298a3]'
                               : isSelected
@@ -1857,7 +1857,7 @@ export default function DashboardLayout({
                                       : undefined
                                 }
                                 title={label(command.description)}
-                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0.5 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
+                                className={`flex w-full min-w-0 items-center gap-1 rounded-md px-2 py-0.5 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
                                   command.disabled && !hasOptions
                                     ? 'cursor-not-allowed text-[#9298a3]'
                                     : isSelected
