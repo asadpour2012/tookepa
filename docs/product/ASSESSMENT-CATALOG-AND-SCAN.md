@@ -119,3 +119,19 @@ The UI currently uses truthful disabled states for all unimplemented entries. A 
 - Form comparisons are allowed only when instrument version, locale adaptation, age band, norms and scoring model are compatible. A different or shortened form is not assumed equivalent.
 - The catalogue must not convert raw cognitive scores into a claimed mental age or IQ equivalent without a validated method and appropriate norms.
 
+
+
+## Audience-first Assessment navigation
+
+The Assessment ribbon is organized around user intent rather than exposing the full taxonomy at the same visual level:
+
+1. **Comprehensive Scan** remains the first and only large command.
+2. **General Assessments** contains the broadly useful discovery set. Tookepa RIASEC is the only active questionnaire in this release; personality, EQ, communication, attention and wellbeing entries remain disabled.
+3. **School and university students** groups academic aptitude, study skills, memory/focus, exam management and career exploration.
+4. **Employees and managers** groups professional style, productivity, workplace EQ, leadership, teamwork and occupational wellbeing.
+5. **Businesses and organizations** groups future team-capacity, collaboration, leadership, organizational-culture, training-needs and skills-gap capabilities.
+6. **Other Assessments** retains the wider assessment taxonomy in a compact, disabled discovery area.
+
+Audience groupings are navigation aids, not separate validated populations or claims of instrument readiness. Every future instrument stays disabled until its exact form, target population, scoring, localization, evidence, license and safety requirements are approved. In particular, organization-level features require consent-aware access, privacy-preserving aggregate reporting and safeguards against using individual screening results as automated hiring or performance decisions.
+
+The interface copy is translated for Persian, English, Arabic and Chinese. No future test is activated by this navigation change.
