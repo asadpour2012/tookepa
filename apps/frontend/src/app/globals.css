@@ -4593,3 +4593,27 @@ body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"]
   :is(h1, h2, h3, h4, p, span, label, small, strong, li)[class*="text-white"] {
   color: #fff !important;
 }
+
+
+/* Tookepa dashboard visual refresh: keep the ribbon pin aligned with the brand. */
+.tk-dashboard-shell .tk-ribbon-pin[aria-pressed="true"] svg {
+  filter: none;
+}
+
+.tk-dashboard-shell .tk-ribbon-pin[aria-pressed="true"] svg path:first-child {
+  fill: #83205e;
+  stroke: #83205e;
+}
+
+.tk-dashboard-shell .tk-ribbon-pin[aria-pressed="true"] svg path:last-child,
+.tk-dashboard-shell .tk-ribbon-pin:hover svg path {
+  stroke: #83205e;
+}
+
+.tk-dashboard-shell .tk-ribbon-pin:focus-visible {
+  outline-color: #83205e;
+}
+
+.tk-dashboard-shell .tk-ribbon-pin:not([aria-pressed="true"]):hover svg path:first-child {
+  fill: rgb(131 32 94 / 14%);
+}
