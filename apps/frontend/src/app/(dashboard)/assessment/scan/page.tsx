@@ -12,6 +12,7 @@ type Score = { dimension: Dimension; value: number; algorithmVersion: string };
 type Assessment = {
   id: string;
   band: string;
+  formId?: string;
   status: 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
   startedAt: string;
   scores: Score[];
@@ -210,7 +211,7 @@ export default function AssessmentScanPage() {
 
   const latestAlgorithm = latestCompleted?.scores[0]?.algorithmVersion;
   const comparableHistory = [...history]
-    .filter((record) => record.status === 'COMPLETED' && record.band === latestCompleted?.band)
+    .filter((record) => record.status === 'COMPLETED' && record.band === latestCompleted?.band && record.formId === latestCompleted?.formId)
     .filter((record) => record.scores.length === DIMENSIONS.length &&
       new Set(record.scores.map((score) => score.dimension)).size === DIMENSIONS.length &&
       record.scores.every((score) => score.algorithmVersion === latestAlgorithm))
