@@ -8,7 +8,8 @@ import type { SubmitAnswerDto } from './dto/submit-answer.dto.js';
 function createHarness() {
   const assessment = {
     start: vi.fn().mockResolvedValue({ id: 'assessment-1', items: [] }),
-    getHistoryForUser: vi.fn().mockResolvedValue([{ id: 'assessment-1', userId: 'jwt-user-1' }]),\n    getLatestForUser: vi.fn().mockResolvedValue({
+    getHistoryForUser: vi.fn().mockResolvedValue([{ id: 'assessment-1', userId: 'jwt-user-1' }]),
+    getLatestForUser: vi.fn().mockResolvedValue({
       id: 'assessment-1',
       userId: 'jwt-user-1',
       answers: [],
