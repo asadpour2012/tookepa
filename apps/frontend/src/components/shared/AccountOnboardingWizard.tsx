@@ -51,7 +51,7 @@ function calendarDateToIso(dayInput: string, monthInput: string, yearInput: stri
   const month = Number(monthInput);
   const year = Number(yearInput);
   if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year) ||
-      day < 1 || day > 31 || month < 1 || month > 12 || year < (persian ? 1200 : 1900)) {
+      day < 1 || day > 31 || month < 1 || month > 12 || year < (persian ? 1200 : 1900) || year > currentCalendarYear(persian)) {
     return null;
   }
 
@@ -602,15 +602,15 @@ export function AccountOnboardingWizard() {
                         <span>{copy.goal}</span>
                         <span className="shrink-0 text-[10px] font-medium tabular-nums text-[#91899f]">({copy.goalProgress(goals.length)})</span>
                       </span>
-                      <input minLength={2} maxLength={200} value={draftGoal.title} onChange={(event) => { setDraftGoal((current) => ({ ...current, title: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalPlaceholder} className={inputClass} />
+                      <input minLength={2} maxLength={200} value={draftGoal.title} onChange={(event) => { setDraftGoal((current) => ({ ...current, title: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalPlaceholder} aria-invalid={Boolean(goalValidationError) && draftGoal.title.trim().length < 2} className={inputClass} />
                     </label>
                     <label className="block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.maxExpectation}</span>
-                      <input type="text" inputMode="numeric" value={formatDigits(draftGoal.targetMonths, locale)} onChange={(event) => { setDraftGoal((current) => ({ ...current, targetMonths: normalizeDigits(event.target.value) })); setGoalValidationError(''); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
+                      <input type="text" inputMode="numeric" value={formatDigits(draftGoal.targetMonths, locale)} onChange={(event) => { setDraftGoal((current) => ({ ...current, targetMonths: normalizeDigits(event.target.value) })); setGoalValidationError(''); }} aria-invalid={goalValidationError === copy.monthsValidationError} className={inputClass} />
                     </label>
                     <label className="col-span-2 block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
-                      <textarea rows={2} aria-invalid={Boolean(goalValidationError)} maxLength={1000} value={draftGoal.description} onChange={(event) => { setDraftGoal((current) => ({ ...current, description: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalDetailsPlaceholder} className="h-14 min-h-14 w-full min-w-0 resize-none rounded-lg border border-[#d8d4e2] bg-white px-3 py-1.5 text-xs leading-5 text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10 sm:h-16 sm:min-h-16 sm:text-sm" />
+                      <textarea rows={2} aria-invalid={goalValidationError === copy.goalDetailsValidationError} maxLength={1000} value={draftGoal.description} onChange={(event) => { setDraftGoal((current) => ({ ...current, description: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalDetailsPlaceholder} className="h-14 min-h-14 w-full min-w-0 resize-none rounded-lg border border-[#d8d4e2] bg-white px-3 py-1.5 text-xs leading-5 text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10 sm:h-16 sm:min-h-16 sm:text-sm" />
                     </label>
                   </div>
                   {goalValidationError && <p role="alert" className="mt-2 text-[11px] leading-4 text-red-700">{goalValidationError}</p>}
