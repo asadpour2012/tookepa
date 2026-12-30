@@ -238,8 +238,6 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
           { label: 'گزارش و نمودار اسکن', description: 'مشاهده گزارش جامع و روند نتایج', href: '/assessment/scan' },
           { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
           { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
           { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' },
           { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' },
           { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
@@ -1692,7 +1690,7 @@ export default function DashboardLayout({
                   if (column.kind === 'compact') {
                     return (
                       <div key={`compact-${columnIndex}`} className="flex w-fit min-w-0 flex-col gap-0">
-                        {column.commands.map((command) => {
+                        {column.commands.map((command, commandIndex) => {
                           const menuKey = `${activeTab}:${group.title}:${command.label}`;
                           const hasOptions = Boolean(command.options?.length);
                           const isMenuOpen = openRibbonMenu === menuKey;
@@ -1720,7 +1718,7 @@ export default function DashboardLayout({
                                       : undefined
                                 }
                                 title={label(command.description)}
-                                className={`flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
+                                className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
                                   command.disabled && !hasOptions
                                     ? 'cursor-not-allowed text-[#9298a3]'
                                     : isSelected
@@ -1728,8 +1726,8 @@ export default function DashboardLayout({
                                       : 'text-[#303846] hover:bg-white hover:text-[#0862d9]'
                                 }`}
                               >
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center">
-                                  <RibbonCommandIcon label={command.label} />
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[20px]">
+                                  {['⚙', '◈', '✳'][commandIndex % 3]}
                                 </span>
                                 <span className="min-w-0 flex-1 text-start">{label(command.label)}</span>
                                 {hasOptions && (
