@@ -37,7 +37,7 @@ const COPY = {
     noData: 'هنوز سابقه‌ای برای اسکن وجود ندارد.', start: 'شروع نخستین ارزیابی',
     noCompleted: 'برای تولید گزارش تحلیلی، دست‌کم یک آزمون باید تکمیل شده باشد.',
     history: 'سوابق ارزیابی', completed: 'تکمیل‌شده', inProgress: 'در حال انجام', abandoned: 'متوقف‌شده',
-    chart: 'نمودار آخرین نتیجه RIASEC', chartNote: 'امتیازها در مقیاس ۱ تا ۵ نمایش داده می‌شوند؛ این نمودار رتبه‌بندی علایق است، نه سنجش ضعف یا اختلال.',
+    chart: 'نمودار آخرین نتیجه RIASEC', chartNote: 'امتیازها در مقیاس ۱ تا ۵ نمایش داده می‌شوند؛ این نمودار رتبه‌بندی علایق است، نه سنجش ضعف یا اختلال.',\n    trendTitle: 'روند نتایج در آزمون‌های تکمیل‌شده', trendNote: 'فقط تلاش‌های دارای نسخه، گروه سنی و الگوریتم امتیازدهی یکسان با هم مقایسه می‌شوند.', trendNeedMore: 'برای نمایش روند، حداقل دو آزمون تکمیل‌شده و قابل‌مقایسه لازم است.',
     report: 'گزارش تحلیلی', reportPending: 'گزارش برای آخرین آزمون تکمیل‌شده هنوز آماده نیست.',
     reportLink: 'مشاهده گزارش کامل', suggestions: 'پیشنهادهای گام بعدی',
     suggestionIntro: 'این پیشنهادها فقط بر اساس داده‌های موجود هستند و با تکمیل آزمون‌های دیگر دقیق‌تر می‌شوند.',
@@ -61,7 +61,7 @@ const COPY = {
     noData: 'There is no assessment history to scan yet.', start: 'Start your first assessment',
     noCompleted: 'Complete at least one assessment to generate an analytical report.',
     history: 'Assessment history', completed: 'Completed', inProgress: 'In progress', abandoned: 'Abandoned',
-    chart: 'Latest RIASEC score chart', chartNote: 'Scores use a 1–5 scale. This chart ranks interests; it does not measure deficits or disorders.',
+    chart: 'Latest RIASEC score chart', chartNote: 'Scores use a 1–5 scale. This chart ranks interests; it does not measure deficits or disorders.',\n    trendTitle: 'Results across completed assessments', trendNote: 'Only attempts with the same version, age band, and scoring algorithm are compared.', trendNeedMore: 'At least two completed, comparable assessments are needed to show a trend.',
     report: 'Analytical report', reportPending: 'A report for the latest completed assessment is not available yet.',
     reportLink: 'View full report', suggestions: 'Suggested next steps',
     suggestionIntro: 'These suggestions use only available assessment data and can become more complete after additional assessments.',
@@ -85,7 +85,7 @@ const COPY = {
     noData: 'لا يوجد سجل تقييمات للفحص بعد.', start: 'ابدأ أول تقييم',
     noCompleted: 'يلزم إكمال تقييم واحد على الأقل لإنشاء التقرير التحليلي.',
     history: 'سجل التقييمات', completed: 'مكتمل', inProgress: 'قيد التنفيذ', abandoned: 'متوقف',
-    chart: 'مخطط أحدث نتيجة RIASEC', chartNote: 'الدرجات من ١ إلى ٥؛ يعرض المخطط ترتيب الاهتمامات ولا يقيس الاضطرابات أو أوجه القصور.',
+    chart: 'مخطط أحدث نتيجة RIASEC', chartNote: 'الدرجات من ١ إلى ٥؛ يعرض المخطط ترتيب الاهتمامات ولا يقيس الاضطرابات أو أوجه القصور.',\n    trendTitle: 'اتجاه النتائج عبر التقييمات المكتملة', trendNote: 'تتم مقارنة المحاولات ذات الإصدار والفئة العمرية وخوارزمية التقييم نفسها فقط.', trendNeedMore: 'يلزم تقييمان مكتملان قابلان للمقارنة على الأقل لعرض الاتجاه.',
     report: 'التقرير التحليلي', reportPending: 'لا يتوفر تقرير لأحدث تقييم مكتمل بعد.',
     reportLink: 'عرض التقرير الكامل', suggestions: 'الخطوات التالية المقترحة',
     suggestionIntro: 'تعتمد هذه الاقتراحات على البيانات المتاحة فقط، ويمكن استكمالها بعد إجراء تقييمات إضافية.',
@@ -109,7 +109,7 @@ const COPY = {
     noData: '目前没有可供扫描的测评记录。', start: '开始首次测评',
     noCompleted: '至少完成一项测评后才能生成分析报告。',
     history: '测评记录', completed: '已完成', inProgress: '进行中', abandoned: '已中止',
-    chart: '最新 RIASEC 分数图', chartNote: '分数范围为 1–5。图表用于排列兴趣，不代表缺陷或障碍。',
+    chart: '最新 RIASEC 分数图', chartNote: '分数范围为 1–5。图表用于排列兴趣，不代表缺陷或障碍。',\n    trendTitle: '已完成测评的结果趋势', trendNote: '仅比较版本、年龄组和评分算法相同的测评记录。', trendNeedMore: '至少需要两次可比较的已完成测评才能显示趋势。',
     report: '分析报告', reportPending: '最新已完成测评的报告暂不可用。',
     reportLink: '查看完整报告', suggestions: '后续建议',
     suggestionIntro: '建议仅依据现有数据；完成更多测评后，分析内容可以进一步完善。',
@@ -204,6 +204,27 @@ export default function AssessmentScanPage() {
     .filter((item): item is { dimension: Dimension; value: number } => typeof item.value === 'number' && Number.isFinite(item.value) && item.value >= 1 && item.value <= 5)
     .sort((a, b) => b.value - a.value);
 
+  const latestAlgorithm = latestCompleted?.scores[0]?.algorithmVersion;
+  const comparableHistory = [...history]
+    .filter((record) => record.status === 'COMPLETED' && record.band === latestCompleted?.band)
+    .filter((record) => record.scores.length === DIMENSIONS.length &&
+      new Set(record.scores.map((score) => score.dimension)).size === DIMENSIONS.length &&
+      record.scores.every((score) => score.algorithmVersion === latestAlgorithm))
+    .sort((a, b) => new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime());
+  const trendColors = ['#b99ae8', '#e19bc4', '#a6c7ed', '#e7c48b', '#9fd3c2', '#d8a6a6'];
+  const trendSeries = DIMENSIONS.map((dimension, seriesIndex) => {
+    const values = comparableHistory.map((record) =>
+      record.scores.find((score) => score.dimension === dimension)?.value ?? null,
+    );
+    const path = values.map((value, index) => {
+      if (value === null || !Number.isFinite(value)) return '';
+      const x = comparableHistory.length === 1 ? 300 : 32 + (index * 536) / (comparableHistory.length - 1);
+      const y = 174 - (((value - 1) / 4) * 136);
+      return (index === 0 ? 'M' : 'L') + x + ' ' + y;
+    }).filter(Boolean).join(' ');
+    return { dimension, color: trendColors[seriesIndex], values, path };
+  });
+
   const statusLabel = (status: Assessment['status']) => status === 'COMPLETED'
     ? copy.completed
     : status === 'IN_PROGRESS' ? copy.inProgress : copy.abandoned;
@@ -277,6 +298,46 @@ export default function AssessmentScanPage() {
                 </ol>
               ) : <p className="mt-4 text-sm text-white/55">{copy.noCompleted}</p>}
             </div>
+          </section>
+
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-white">{copy.trendTitle}</h2>
+            <p className="mt-2 text-xs leading-6 text-white/50">{copy.trendNote}</p>
+            {comparableHistory.length < 2 ? (
+              <p className="mt-4 text-sm text-white/55">{copy.trendNeedMore}</p>
+            ) : (
+              <>
+                <svg viewBox="0 0 600 210" role="img" aria-label={copy.trendTitle} className="mt-5 w-full overflow-visible">
+                  {[1, 2, 3, 4, 5].map((value) => {
+                    const y = 174 - (((value - 1) / 4) * 136);
+                    return <g key={value}><line x1="32" y1={y} x2="568" y2={y} stroke="rgba(255,255,255,0.12)" strokeDasharray="4 5" /><text x="18" y={y + 4} fill="rgba(255,255,255,0.5)" fontSize="10" textAnchor="middle">{value}</text></g>;
+                  })}
+                  {trendSeries.map((series) => (
+                    <g key={series.dimension}>
+                      <path d={series.path} fill="none" stroke={series.color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                      {series.values.map((value, index) => {
+                        if (value === null || !Number.isFinite(value)) return null;
+                        const x = comparableHistory.length === 1 ? 300 : 32 + (index * 536) / (comparableHistory.length - 1);
+                        const y = 174 - (((value - 1) / 4) * 136);
+                        return <circle key={index} cx={x} cy={y} r="3.5" fill={series.color} />;
+                      })}
+                    </g>
+                  ))}
+                </svg>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                  {trendSeries.map((series) => (
+                    <span key={series.dimension} className="inline-flex items-center gap-2 text-[11px] text-white/65">
+                      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: series.color }} />
+                      {copy.dimension[series.dimension]}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-3 flex justify-between text-[10px] text-white/45">
+                  <span>{new Date(comparableHistory[0].startedAt).toLocaleDateString(dateLocale)}</span>
+                  <span>{new Date(comparableHistory[comparableHistory.length - 1].startedAt).toLocaleDateString(dateLocale)}</span>
+                </div>
+              </>
+            )}
           </section>
 
           <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-6">
