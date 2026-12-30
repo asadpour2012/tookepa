@@ -25,7 +25,8 @@
     "ai:smoke:conversation": "node scripts/ai-conversation-smoke.mjs",
     "contract:emit": "prisma contract emit",
     "test:identity-benchmark": "vitest run src/modules/users/identity-evaluation-benchmark.spec.ts",
-    "ai:benchmark:conversation": "node scripts/ai-conversation-benchmark.mjs"
+    "ai:benchmark:conversation": "node scripts/ai-conversation-benchmark.mjs",
+    "db:migrate:onboarding": "node scripts/apply-onboarding-migration.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
