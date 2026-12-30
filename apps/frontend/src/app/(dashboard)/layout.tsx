@@ -197,6 +197,12 @@ interface RibbonGroup {
 
 const MAX_COMPACT_COMMANDS_PER_COLUMN = 3;
 
+function getRibbonSeparatorClass(direction: 'rtl' | 'ltr'): string {
+  return direction === 'rtl'
+    ? 'border-l border-[#d4d8e0]'
+    : 'border-r border-[#d4d8e0]';
+}
+
 function createCompactColumns(commands: RibbonCommand[]): RibbonColumn[] {
   const columns: RibbonColumn[] = [];
   for (let index = 0; index < commands.length; index += MAX_COMPACT_COMMANDS_PER_COLUMN) {
@@ -1647,9 +1653,7 @@ export default function DashboardLayout({
                   : activeTab === 'developer'
                     ? 'w-fit min-w-0'
                     : 'w-fit min-w-0'
-              } ${
-                direction === 'rtl' ? 'border-l' : 'border-r'
-              } border-[#d4d8e0] last:border-0`}
+              } ${getRibbonSeparatorClass(direction)} last:border-0`}
             >
               <div className="flex items-stretch gap-1">
                 {(group.columns ?? (group.commands ?? []).map((command) => ({
@@ -1716,9 +1720,7 @@ export default function DashboardLayout({
                       <div
                         key={`compact-${columnIndex}`}
                         className={`flex w-fit min-w-0 flex-col gap-0 ${
-                          separatesAudienceFromAssessment
-                            ? direction === 'rtl' ? 'border-r border-[#d4d8e0]' : 'border-l border-[#d4d8e0]'
-                            : ''
+                          separatesAudienceFromAssessment ? getRibbonSeparatorClass(direction) : ''
                         }`}
                       >
                         {column.commands.map((command, commandIndex) => {
