@@ -39,6 +39,13 @@ function calendarParts(isoDate: string, persian: boolean): CalendarParts {
   return { day: values.day ?? '', month: values.month ?? '', year: values.year ?? '' };
 }
 
+function currentCalendarYear(persian: boolean): number {
+  return Number(new Intl.DateTimeFormat(
+    persian ? 'en-US-u-ca-persian-nu-latn' : 'en-US-u-ca-gregory-nu-latn',
+    { timeZone: 'UTC', year: 'numeric' },
+  ).format(new Date()));
+}
+
 function calendarDateToIso(dayInput: string, monthInput: string, yearInput: string, persian: boolean): string | null {
   const day = Number(dayInput);
   const month = Number(monthInput);
@@ -116,6 +123,8 @@ const COPY = {
     day: 'روز',
     month: 'ماه',
     year: 'سال شمسی',
+    increase: 'افزایش',
+    decrease: 'کاهش',
     monthsValidationError: 'مدت باید عدد صحیحی بین ۱ تا ۶۰۰ ماه باشد.',
     goalValidationError: 'لطفاً عنوان آرزو را حداقل با ۲ نویسه وارد کنید.',
     goalDetailsValidationError: 'لطفاً توضیحات هدف یا آرزو را وارد کنید.',
@@ -168,6 +177,8 @@ const COPY = {
     day: 'Day',
     month: 'Month',
     year: 'Year',
+    increase: 'Increase',
+    decrease: 'Decrease',
     monthsValidationError: 'Enter a whole number between 1 and 600 months.',
     goalValidationError: 'Please enter an aspiration title with at least 2 characters.',
     goalDetailsValidationError: 'Please enter a description for this goal or aspiration.',
@@ -220,6 +231,8 @@ const COPY = {
     day: 'اليوم',
     month: 'الشهر',
     year: 'السنة',
+    increase: 'زيادة',
+    decrease: 'تقليل',
     monthsValidationError: 'يجب إدخال عدد صحيح بين 1 و600 شهر.',
     goalValidationError: 'يرجى إدخال عنوان للطموح لا يقل عن حرفين.',
     goalDetailsValidationError: 'يرجى إدخال وصف لهذا الهدف أو الطموح.',
@@ -272,6 +285,8 @@ const COPY = {
     day: '日',
     month: '月',
     year: '年',
+    increase: '增加',
+    decrease: '减少',
     monthsValidationError: '请输入 1 到 600 之间的整数（月）。',
     goalValidationError: '请输入至少包含 2 个字符的愿望名称。',
     goalDetailsValidationError: '请输入此目标或愿望的说明。',
@@ -283,6 +298,43 @@ const COPY = {
 
 const inputClass = 'h-10 w-full min-w-0 rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10';
 const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#373148]';
+
+function NumericStepper({ value, onChange, min, max, maxLength, locale, ariaLabel, increaseLabel, decreaseLabel }: {
+  value: string;
+  onChange: (value: string) => void;
+  min: number;
+  max: number;
+  maxLength: number;
+  locale: string;
+  ariaLabel: string;
+  increaseLabel: string;
+  decreaseLabel: string;
+}) {
+  function adjust(delta: number) {
+    const current = value === '' ? (delta > 0 ? min - 1 : min) : Number(value);
+    const next = Math.min(max, Math.max(min, current + delta));
+    onChange(String(next));
+  }
+
+  return (
+    <div className="flex min-w-0 items-stretch gap-1">
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        maxLength={maxLength}
+        value={formatDigits(value, locale)}
+        aria-label={ariaLabel}
+        onChange={(event) => onChange(normalizeDigits(event.target.value).replace(/[^0-9]/g, '').slice(0, maxLength))}
+        className={`${inputClass} min-w-0 px-1 text-center tabular-nums`}
+      />
+      <div className="flex shrink-0 flex-col gap-0.5">
+        <button type="button" aria-label={`${increaseLabel} ${ariaLabel}`} onClick={() => adjust(1)} className="grid h-[19px] w-6 place-items-center rounded border border-[#d8d4e2] bg-white text-xs leading-none text-[#514078] hover:bg-[#f0ecf7]">+</button>
+        <button type="button" aria-label={`${decreaseLabel} ${ariaLabel}`} onClick={() => adjust(-1)} className="grid h-[19px] w-6 place-items-center rounded border border-[#d8d4e2] bg-white text-xs leading-none text-[#514078] hover:bg-[#f0ecf7]">−</button>
+      </div>
+    </div>
+  );
+}
 
 function StepMarker({ number, label, active, complete, canVisit, onClick, locale }: { number: number; label: string; active: boolean; complete: boolean; canVisit: boolean; onClick: () => void; locale: string }) {
   return (
@@ -486,36 +538,27 @@ export function AccountOnboardingWizard() {
             <div className="grid grid-cols-2 gap-x-3 gap-y-3.5">
               <label className="block min-w-0">
                 <span className={labelClass}>{copy.firstName}</span>
-                <input maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} className={inputClass} />
+                <input maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} aria-invalid={profileValidationError && !firstName.trim()} className={inputClass} />
               </label>
               <label className="block min-w-0">
                 <span className={labelClass}>{copy.lastName}</span>
-                <input maxLength={80} autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} className={inputClass} />
+                <input maxLength={80} autoComplete="family-name" value={lastName} onChange={(event) => setLastName(event.target.value)} aria-invalid={profileValidationError && !lastName.trim()} className={inputClass} />
               </label>
               <div className="col-span-2">
                 <span className={labelClass}>{copy.birthDate}</span>
                 <div className="grid w-full grid-cols-3 gap-2">
-                  <label className="block min-w-0">
-                    <span className="mb-1 block text-[11px] text-[#777287]">{copy.day}</span>
-                    <input type="text" inputMode="numeric" minLength={1} maxLength={2} value={formatDigits(birthDay, locale)} onChange={(event) => setBirthDay(normalizeDigits(event.target.value))} className={`${inputClass} px-2 text-center tabular-nums`} />
-                  </label>
-                  <label className="block min-w-0">
-                    <span className="mb-1 block text-[11px] text-[#777287]">{copy.month}</span>
-                    <input type="text" inputMode="numeric" minLength={1} maxLength={2} value={formatDigits(birthMonth, locale)} onChange={(event) => setBirthMonth(normalizeDigits(event.target.value))} className={`${inputClass} px-2 text-center tabular-nums`} />
-                  </label>
-                  <label className="block min-w-0">
-                    <span className="mb-1 block text-[11px] text-[#777287]">{copy.year}</span>
-                    <input type="text" inputMode="numeric" minLength={4} maxLength={4} value={formatDigits(birthYear, locale)} onChange={(event) => setBirthYear(normalizeDigits(event.target.value))} className={`${inputClass} px-2 text-center tabular-nums`} />
-                  </label>
+                  <div aria-invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')}><NumericStepper value={birthDay} onChange={setBirthDay} min={1} max={31} maxLength={2} locale={locale} ariaLabel={copy.day} increaseLabel={copy.increase} decreaseLabel={copy.decrease} /></div>
+                  <div aria-invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')}><NumericStepper value={birthMonth} onChange={setBirthMonth} min={1} max={12} maxLength={2} locale={locale} ariaLabel={copy.month} increaseLabel={copy.increase} decreaseLabel={copy.decrease} /></div>
+                  <div aria-invalid={profileValidationError && !calendarDateToIso(birthDay, birthMonth, birthYear, locale === 'fa')}><NumericStepper value={birthYear} onChange={setBirthYear} min={locale === 'fa' ? 1200 : 1900} max={currentCalendarYear(locale === 'fa')} maxLength={4} locale={locale} ariaLabel={copy.year} increaseLabel={copy.increase} decreaseLabel={copy.decrease} /></div>
                 </div>
               </div>
               <label className="block min-w-0">
                 <span className={labelClass}>{copy.province}</span>
-                <input maxLength={100} value={province} onChange={(event) => setProvince(event.target.value)} className={inputClass} />
+                <input maxLength={100} value={province} onChange={(event) => setProvince(event.target.value)} aria-invalid={profileValidationError && !province.trim()} className={inputClass} />
               </label>
               <label className="block min-w-0">
                 <span className={labelClass}>{copy.city}</span>
-                <input maxLength={100} value={city} onChange={(event) => setCity(event.target.value)} className={inputClass} />
+                <input maxLength={100} value={city} onChange={(event) => setCity(event.target.value)} aria-invalid={profileValidationError && !city.trim()} className={inputClass} />
               </label>
             </div>
             {profileValidationError && <p role="alert" className="text-xs text-red-700">{copy.profileValidationError}</p>}
