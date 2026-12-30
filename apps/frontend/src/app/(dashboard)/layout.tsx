@@ -97,7 +97,8 @@ function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 
     /مشخصات|حساب کاربری|اطلاعات حساب|پروفایل/.test(label) ? 'user' :
     /رمز|امنیت|نقش‌ها|دسترسی|حریم/.test(label) ? 'shield' :
     /تنظیمات/.test(label) ? 'settings' :
-    /اسکن/.test(label) ? 'scan' :\n    /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
+    /اسکن/.test(label) ? 'scan' :
+    /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
     /هیجانی|EQ|عادت‌ها/.test(label) ? 'heart' :
     /شخصیت|علایق|ارزش‌های کاری/.test(label) ? 'target' :
     /مهارت|توانمندی/.test(label) ? 'award' :
@@ -764,11 +765,40 @@ export default function DashboardLayout({
       'شروع آزمون علایق شغلی RIASEC': 'Start RIASEC Career Interest Test', 'گزارش و نمودار اسکن': 'Scan Report & Charts', 'سوابق ارزیابی': 'Assessment History',
       'هوش و توانایی شناختی': 'Intelligence & Cognition', 'هوش شناختی IQ': 'Cognitive Ability (IQ)', 'حافظه و توجه': 'Memory & Attention', 'سن ذهنی': 'Mental Age',
       'هیجان و سلامت روان': 'Emotional Wellbeing', 'هوش هیجانی EQ': 'Emotional Intelligence (EQ)', 'ارزیابی استرس': 'Stress Assessment', 'اضطراب اجتماعی': 'Social Anxiety',
-      'غربالگری سلامت روان': 'Mental Health Screening',\n      'غربالگری افسردگی PHQ-9': 'Depression Screening (PHQ-9)',\n      'اضطراب عمومی GAD-7': 'General Anxiety Screening (GAD-7)',\n      'کیفیت خواب': 'Sleep Quality',\n      'ارتباطات و مهارت‌های اجتماعی': 'Communication & Social Skills', 'قدرت ارتباط اجتماعی': 'Social Communication', 'همدلی و درک دیگران': 'Empathy', 'جرئت‌مندی': 'Assertiveness',
-      'تیپ‌شناسی MBTI': 'MBTI Preferences',\n      'انیاگرام': 'Enneagram',\n      'سبک تصمیم‌گیری': 'Decision-Making Style',\n      'شخصیت و خودشناسی': 'Personality & Self-Discovery', 'شخصیت پنج‌عاملی': 'Big Five Personality', 'نقاط قوت فردی': 'Personal Strengths', 'انگیزه و ارزش‌های فردی': 'Motivation & Personal Values',
-      'استعداد و مسیر شغلی': 'Career Interests & Exploration',\n      'ابزارهای رسمی O*NET': 'Official O*NET Tools',\n      'آزمون علایق شغلی توکپا RIASEC': 'Tookepa RIASEC Career Interest Test',\n      'ارزش‌های کاری': 'Work Values',\n      'جست‌وجوی مشاغل و مسیرها': 'Explore Occupations & Career Paths',\n      'O*NET Mini-IP · ۳۰ سؤال': 'O*NET Mini-IP · 30 items',\n      'O*NET Short Form · ۶۰ سؤال': 'O*NET Short Form · 60 items',\n      'O*NET Ability Profiler': 'O*NET Ability Profiler (retired)',\n      'O*NET Work Importance Locator': 'O*NET Work Importance Locator (retired)',\n      'O*NET Work Importance Profiler': 'O*NET Work Importance Profiler (retired)',\n      'O*NET Computerized Interest Profiler': 'O*NET Computerized Interest Profiler (retired)',
+      'غربالگری سلامت روان': 'Mental Health Screening',
+      'غربالگری افسردگی PHQ-9': 'Depression Screening (PHQ-9)',
+      'اضطراب عمومی GAD-7': 'General Anxiety Screening (GAD-7)',
+      'کیفیت خواب': 'Sleep Quality',
+      'ارتباطات و مهارت‌های اجتماعی': 'Communication & Social Skills', 'قدرت ارتباط اجتماعی': 'Social Communication', 'همدلی و درک دیگران': 'Empathy', 'جرئت‌مندی': 'Assertiveness',
+      'تیپ‌شناسی MBTI': 'MBTI Preferences',
+      'انیاگرام': 'Enneagram',
+      'سبک تصمیم‌گیری': 'Decision-Making Style',
+      'شخصیت و خودشناسی': 'Personality & Self-Discovery', 'شخصیت پنج‌عاملی': 'Big Five Personality', 'نقاط قوت فردی': 'Personal Strengths', 'انگیزه و ارزش‌های فردی': 'Motivation & Personal Values',
+      'استعداد و مسیر شغلی': 'Career Interests & Exploration',
+      'ابزارهای رسمی O*NET': 'Official O*NET Tools',
+      'آزمون علایق شغلی توکپا RIASEC': 'Tookepa RIASEC Career Interest Test',
+      'ارزش‌های کاری': 'Work Values',
+      'جست‌وجوی مشاغل و مسیرها': 'Explore Occupations & Career Paths',
+      'O*NET Mini-IP · ۳۰ سؤال': 'O*NET Mini-IP · 30 items',
+      'O*NET Short Form · ۶۰ سؤال': 'O*NET Short Form · 60 items',
+      'O*NET Ability Profiler': 'O*NET Ability Profiler (retired)',
+      'O*NET Work Importance Locator': 'O*NET Work Importance Locator (retired)',
+      'O*NET Work Importance Profiler': 'O*NET Work Importance Profiler (retired)',
+      'O*NET Computerized Interest Profiler': 'O*NET Computerized Interest Profiler (retired)',
       'رشد فردی و تاب‌آوری': 'Personal Growth & Resilience', 'تاب‌آوری روان‌شناختی': 'Psychological Resilience', 'عزت‌نفس و خودپنداره': 'Self-Esteem & Self-Concept', 'سبک دلبستگی': 'Attachment Style',
-      'غربالگری نشانه‌های افسردگی؛ ابزار تشخیصی نیست': 'Screen depressive symptoms; not a diagnostic tool',\n      'غربالگری نشانه‌های اضطراب عمومی؛ ابزار تشخیصی نیست': 'Screen general anxiety symptoms; not a diagnostic tool',\n      'ارزیابی الگوی خواب و کیفیت استراحت': 'Assess sleep patterns and rest quality',\n      'نسخه رسمی ۳۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی': 'Official 30-item form; licensing and official integration review required',\n      'نسخه رسمی ۶۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی': 'Official 60-item form; licensing and official integration review required',\n      'ابزار بازنشسته؛ فقط مستندات آرشیوی موجود است': 'Retired instrument; archived materials only',\n      'ابزار بازنشسته؛ در ۲۰۲۴ بازنشسته شده است': 'Retired instrument; withdrawn in 2024',\n      'ابزار بازنشسته؛ نسخه فعال ارائه نمی‌شود': 'Retired instrument; no active version is provided',\n      'نسخه قدیمی بازنشسته؛ جایگزین فعلی Mini-IP است': 'Legacy retired form; Mini-IP is the current replacement',\n      'الگوی ترجیحات شخصیتی؛ نیازمند ارزیابی اعتبار و مجوز': 'Personality preference framework; validity and licensing review required',\n      'چارچوب خودشناسی اکتشافی، نه ابزار تشخیصی': 'Exploratory self-reflection framework, not a diagnostic tool',\n      'شناخت ترجیحات فرد در تصمیم‌گیری': 'Explore decision-making preferences',\n      'ارزیابی استدلال و توانایی شناختی': 'Assess reasoning and cognitive ability', 'ارزیابی حافظه فعال و تمرکز': 'Assess working memory and attention', 'برآورد آموزشی و غیرتشخیصی سن شناختی': 'A non-diagnostic educational estimate of cognitive age',
+      'غربالگری نشانه‌های افسردگی؛ ابزار تشخیصی نیست': 'Screen depressive symptoms; not a diagnostic tool',
+      'غربالگری نشانه‌های اضطراب عمومی؛ ابزار تشخیصی نیست': 'Screen general anxiety symptoms; not a diagnostic tool',
+      'ارزیابی الگوی خواب و کیفیت استراحت': 'Assess sleep patterns and rest quality',
+      'نسخه رسمی ۳۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی': 'Official 30-item form; licensing and official integration review required',
+      'نسخه رسمی ۶۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی': 'Official 60-item form; licensing and official integration review required',
+      'ابزار بازنشسته؛ فقط مستندات آرشیوی موجود است': 'Retired instrument; archived materials only',
+      'ابزار بازنشسته؛ در ۲۰۲۴ بازنشسته شده است': 'Retired instrument; withdrawn in 2024',
+      'ابزار بازنشسته؛ نسخه فعال ارائه نمی‌شود': 'Retired instrument; no active version is provided',
+      'نسخه قدیمی بازنشسته؛ جایگزین فعلی Mini-IP است': 'Legacy retired form; Mini-IP is the current replacement',
+      'الگوی ترجیحات شخصیتی؛ نیازمند ارزیابی اعتبار و مجوز': 'Personality preference framework; validity and licensing review required',
+      'چارچوب خودشناسی اکتشافی، نه ابزار تشخیصی': 'Exploratory self-reflection framework, not a diagnostic tool',
+      'شناخت ترجیحات فرد در تصمیم‌گیری': 'Explore decision-making preferences',
+      'ارزیابی استدلال و توانایی شناختی': 'Assess reasoning and cognitive ability', 'ارزیابی حافظه فعال و تمرکز': 'Assess working memory and attention', 'برآورد آموزشی و غیرتشخیصی سن شناختی': 'A non-diagnostic educational estimate of cognitive age',
       'غربالگری فشار روانی ادراک‌شده': 'Screen perceived psychological stress', 'غربالگری نشانه‌های اضطراب در موقعیت اجتماعی': 'Screen social anxiety symptoms', 'ارزیابی مهارت‌های ارتباط بین‌فردی': 'Assess interpersonal communication skills',
       'شناخت مهارت درک دیدگاه و احساس دیگران': 'Explore perspective-taking and empathy', 'ارزیابی بیان محترمانه خواسته‌ها و مرزها': 'Assess respectful expression of needs and boundaries',
       'ارزیابی پنج بُعد اصلی شخصیت': 'Assess the five major personality dimensions', 'شناخت توانمندی‌ها و الگوهای برجسته': 'Explore strengths and characteristic patterns', 'شناخت محرک‌ها و اولویت‌های شخصی': 'Explore motivations and personal priorities',
