@@ -165,6 +165,14 @@ const RIBBON_ICON_PATHS: Record<string, string[]> = {
   calendarClock: ['M8 2v4m8-4v4M3 10h12', 'M5 4h10a2 2 0 0 1 2 2v4', 'M17 17v-3l2 1', 'M17 22a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z'],
   family: ['M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M16 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'M2 21v-2a5 5 0 0 1 10 0v2m0-4a5 5 0 0 1 10 0v2'],
   timeCalendar: ['M8 2v4m8-4v4M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z', 'M12 13v3l2 1'],
+
+  chartTrend: ['M3 3v18h18', 'm6 15 4-4 3 3 6-8', 'M15 6h4v4'],
+  alarmBell: ['M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9', 'M10 21h4', 'M19 3l2 2M5 3 3 5'],
+  walletAdd: ['M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14H5a2 2 0 0 1-2-2Z', 'M3 8h18', 'M12 12v5m-2.5-2.5h5'],
+  calendarCog: ['M8 2v4m8-4v4M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v7', 'M3 6a2 2 0 0 1 2-2', 'M17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z', 'M17 14v1m0 8v1m-4-4h1m6 0h1'],
+  roles: ['M12 3 3 7l9 4 9-4-9-4Z', 'M3 12l9 4 9-4', 'M3 17l9 4 9-4', 'M12 11v10'],
+  serviceKey: ['M10 13a5 5 0 1 1 0-7.1 5 5 0 0 1 0 7.1Z', 'm14 10 7 7-3 3-2-2-2 2-3-3', 'M7.5 9.5h.01']
+
 };
 function RibbonCommandIcon({ icon, size = 'compact' }: { icon: string; size?: 'compact' | 'large' }) {
   const paths = RIBBON_ICON_PATHS[icon] ?? RIBBON_ICON_PATHS.info;
@@ -262,7 +270,7 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "growth:عادت‌های من": "sprout",
   "growth:ثبت عملکرد روزانه": "check",
   "growth:برنامه تکرار عادت": "repeat",
-  "growth:روند پایبندی": "chart",
+  "growth:روند پایبندی": "chartTrend",
   "growth:اهداف من": "target",
   "growth:برنامه هفتگی و ماهانه": "calendarClock",
   "growth:نقشه راه ۹۰ روزه": "route",
@@ -275,10 +283,10 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "growth:فضای خانواده": "family",
   "growth:فضای سازمان و تیم": "users",
   "growth:تقویم‌های بیرونی": "timeCalendar",
-  "growth:یادآورها و اعلان‌ها": "alarm",
+  "growth:یادآورها و اعلان‌ها": "alarmBell",
   "growth:منطقه زمانی و تنظیمات": "globe",
   "wallet:موجودی کیف پول": "wallet",
-  "wallet:افزایش اعتبار": "plus",
+  "wallet:افزایش اعتبار": "walletAdd",
   "wallet:تراکنش‌ها": "receipt",
   "wallet:پرداخت‌ها": "card",
   "connections:فرزندان من": "baby",
@@ -288,13 +296,13 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "developer:هویت و اطلاعات سایت": "site",
   "developer:زبان و منطقه": "languages",
   "developer:برند و لوگو": "brand",
-  "developer:تنظیمات تاریخ": "calendar",
+  "developer:تنظیمات تاریخ": "calendarCog",
   "developer:سقف مصرف API": "api",
   "developer:مسیریابی مدل‌ها": "network",
   "developer:Failover": "failover",
-  "developer:نقش‌ها و دسترسی‌ها": "key",
+  "developer:نقش‌ها و دسترسی‌ها": "roles",
   "developer:حریم خصوصی": "privacy",
-  "developer:کلیدهای سرویس": "key",
+  "developer:کلیدهای سرویس": "serviceKey",
   "developer:حالت تعمیر": "wrench",
   "developer:قابلیت‌های فعال": "sliders",
   "developer:گزارش رویدادها": "scroll",
