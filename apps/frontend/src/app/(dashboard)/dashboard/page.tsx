@@ -188,21 +188,21 @@ export default function DashboardPage() {
   };
 
   return (
-    <div dir={direction} className="tk-dashboard-content mx-auto w-full max-w-6xl space-y-6 pb-8">
+    <main dir={direction} className="mx-auto w-full max-w-6xl space-y-6 pb-8">
       <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-[#39296a] via-[#49306f] to-[#83205e] px-5 py-7 shadow-[0_24px_70px_rgba(27,17,58,0.22)] sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute -end-16 -top-24 h-64 w-64 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -end-4 -top-12 h-44 w-44 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-28 start-1/3 h-64 w-64 rounded-full bg-white/[0.045] blur-2xl" />
         <div className="relative grid gap-7 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
           <div className="max-w-2xl">
-            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-white/80">{t('dashboard', 'welcomeEyebrow')}</p>
+            <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-white/65">{t('dashboard', 'welcomeEyebrow')}</p>
             <h1 className="text-2xl font-semibold leading-relaxed text-white sm:text-3xl">
               {displayName ? t('dashboard', 'welcomeBack') + ' ' + displayName : t('dashboard', 'welcomeTitle')}
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/85 sm:text-base">{t('dashboard', 'welcomeDescription')}</p>
+            <p className="mt-3 max-w-xl text-sm leading-7 text-white/75 sm:text-base">{t('dashboard', 'welcomeDescription')}</p>
           </div>
           <div className="flex flex-col items-start gap-2 md:items-end">
-            <span className="text-xs text-white/75">{t('dashboard', 'lastAssessment')}</span>
+            <span className="text-xs text-white/60">{t('dashboard', 'lastAssessment')}</span>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/10 px-4 py-2 text-sm text-white backdrop-blur">
               <span className={'h-2 w-2 rounded-full ' + (assessmentState === 'completed' ? 'bg-emerald-300' : assessmentState === 'error' ? 'bg-rose-300' : 'bg-white/60')} />
               {assessmentState === 'loading'
@@ -222,13 +222,13 @@ export default function DashboardPage() {
       )}
 
       <section aria-label={t('dashboard', 'dashboardActions')} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <Link href="/profile" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#2b2140] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+        <Link href="/profile" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#39296a]/70 text-white ring-1 ring-white/10"><ActionIcon kind="profile" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-white">{t('dashboard', 'profileShortcutTitle')}</span>
-            <span className="mt-1 block text-xs leading-5 text-white/70">{t('dashboard', 'profileShortcutDescription')}</span>
+            <span className="mt-1 block text-xs leading-5 text-white/55">{t('dashboard', 'profileShortcutDescription')}</span>
           </span>
-          <span className="text-white/60 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+          <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
         </Link>
 
         {(assessmentState === 'none' || assessmentState === 'inProgress' || assessmentState === 'abandoned') && (
@@ -239,9 +239,9 @@ export default function DashboardPage() {
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#83205e]/35 text-white ring-1 ring-white/10"><ActionIcon kind="assessment" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-white">{t('dashboard', 'assessmentShortcutTitle')}</span>
-              <span className="mt-1 block text-xs leading-5 text-white/75">{t('dashboard', 'assessmentShortcutDescription')}</span>
+              <span className="mt-1 block text-xs leading-5 text-white/60">{t('dashboard', 'assessmentShortcutDescription')}</span>
             </span>
-            <span className="text-white/60 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+            <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
           </Link>
         )}
 
@@ -250,19 +250,19 @@ export default function DashboardPage() {
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#83205e]/35 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold text-white">{t('dashboard', 'matchingShortcutTitle')}</span>
-              <span className="mt-1 block text-xs leading-5 text-white/75">{t('dashboard', 'matchingShortcutDescription')}</span>
+              <span className="mt-1 block text-xs leading-5 text-white/60">{t('dashboard', 'matchingShortcutDescription')}</span>
             </span>
-            <span className="text-white/60 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+            <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
           </Link>
         )}
 
-        <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)] transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#2b2140] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
+        <Link href="/" className="group flex min-h-28 items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.075] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e]">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white ring-1 ring-white/10"><ActionIcon kind="explore" /></span>
           <span className="min-w-0 flex-1">
             <span className="block text-sm font-semibold text-white">{t('dashboard', 'exploreShortcutTitle')}</span>
-            <span className="mt-1 block text-xs leading-5 text-white/70">{t('dashboard', 'exploreShortcutDescription')}</span>
+            <span className="mt-1 block text-xs leading-5 text-white/55">{t('dashboard', 'exploreShortcutDescription')}</span>
           </span>
-          <span className="text-white/60 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
+          <span className="text-white/45 transition group-hover:text-white"><ArrowIcon direction={direction} /></span>
         </Link>
       </section>
 
@@ -271,51 +271,51 @@ export default function DashboardPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="collaboration-spaces-title" className="text-lg font-semibold text-white">{t('dashboard', 'collaborationTitle')}</h2>
-            <p className="mt-1 max-w-2xl text-xs leading-6 text-white/70">{t('dashboard', 'collaborationDescription')}</p>
+            <p className="mt-1 max-w-2xl text-xs leading-6 text-white/55">{t('dashboard', 'collaborationDescription')}</p>
           </div>
-          <span className="rounded-full border border-white/15 bg-[#2b2140] px-3 py-1.5 text-[11px] text-white/70">{t('dashboard', 'collaborationPlanned')}</span>
+          <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/55">{t('dashboard', 'collaborationPlanned')}</span>
         </div>
 
         <div className="grid gap-3 md:grid-cols-3">
-          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
+          <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#39296a]/60 text-white ring-1 ring-white/10">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 20v-1a6 6 0 0 1 12 0v1m1-5a5 5 0 0 1 5 5" />
               </svg>
             </div>
             <h3 className="text-sm font-semibold text-white">{t('dashboard', 'referralSpaceTitle')}</h3>
-            <p className="mt-2 text-xs leading-6 text-white/70">{t('dashboard', 'referralSpaceDescription')}</p>
+            <p className="mt-2 text-xs leading-6 text-white/55">{t('dashboard', 'referralSpaceDescription')}</p>
           </article>
 
-          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
+          <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#83205e]/35 text-white ring-1 ring-white/10">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="16" rx="2" /><path d="M8 4v4h8V4M7 13h3m4 0h3m-10 3h10" />
               </svg>
             </div>
             <h3 className="text-sm font-semibold text-white">{t('dashboard', 'organizationSpaceTitle')}</h3>
-            <p className="mt-2 text-xs leading-6 text-white/70">{t('dashboard', 'organizationSpaceDescription')}</p>
+            <p className="mt-2 text-xs leading-6 text-white/55">{t('dashboard', 'organizationSpaceDescription')}</p>
           </article>
 
-          <article className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
+          <article className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
             <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.08] text-white ring-1 ring-white/10">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="3" y="4" width="8" height="7" rx="1.5" /><rect x="13" y="4" width="8" height="7" rx="1.5" /><rect x="8" y="14" width="8" height="7" rx="1.5" />
               </svg>
             </div>
             <h3 className="text-sm font-semibold text-white">{t('dashboard', 'teamSpaceTitle')}</h3>
-            <p className="mt-2 text-xs leading-6 text-white/70">{t('dashboard', 'teamSpaceDescription')}</p>
+            <p className="mt-2 text-xs leading-6 text-white/55">{t('dashboard', 'teamSpaceDescription')}</p>
           </article>
         </div>
-        <p className="text-[11px] leading-5 text-white/60">{t('dashboard', 'collaborationPrivacyNote')}</p>
+        <p className="text-[11px] leading-5 text-white/40">{t('dashboard', 'collaborationPrivacyNote')}</p>
       </section>
 
       <section className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(17rem,0.85fr)]">
-        <div className="min-w-0 rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)] shadow-[0_12px_32px_rgba(0,0,0,0.18)] sm:p-7">
+        <div className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.045] p-5 sm:p-7">
           <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-lg font-semibold text-white">{t('dashboard', 'journeyTitle')}</h2>
-              <p className="mt-1 text-xs leading-6 text-white/65">{t('dashboard', 'journeyDescription')}</p>
+              <p className="mt-1 text-xs leading-6 text-white/50">{t('dashboard', 'journeyDescription')}</p>
             </div>
             {assessmentState === 'completed' && <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs text-emerald-100">{t('dashboard', 'completed')}</span>}
           </div>
@@ -324,11 +324,11 @@ export default function DashboardPage() {
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-white/10 bg-black/10 p-4">
-                  <p className="text-xs text-white/65">{t('dashboard', 'topDimension')}</p>
+                  <p className="text-xs text-white/50">{t('dashboard', 'topDimension')}</p>
                   <p className="mt-2 text-lg font-semibold text-white">{topDim ? t('dashboard', DIMENSION_KEYS[topDim]) : '—'}</p>
                 </div>
                 <div className="rounded-xl border border-white/10 bg-black/10 p-4">
-                  <p className="text-xs text-white/65">{t('dashboard', 'scoreScale')}</p>
+                  <p className="text-xs text-white/50">{t('dashboard', 'scoreScale')}</p>
                   <p className="mt-2 text-lg font-semibold text-white" dir="ltr">{t('dashboard', 'scoreScaleValue')}</p>
                 </div>
               </div>
@@ -336,19 +336,19 @@ export default function DashboardPage() {
               <div className="space-y-4 pt-2">
                 {DIMENSIONS.map((dimension) => (
                   <div key={dimension} className="grid grid-cols-[minmax(5.5rem,0.8fr)_minmax(0,2fr)_2.5rem] items-center gap-3 sm:grid-cols-[minmax(7rem,0.9fr)_minmax(0,2fr)_3rem]">
-                    <span className="truncate text-xs text-white/85">{t('dashboard', DIMENSION_KEYS[dimension])}</span>
+                    <span className="truncate text-xs text-white/75">{t('dashboard', DIMENSION_KEYS[dimension])}</span>
                     <div className="h-2.5 overflow-hidden rounded-full bg-white/10" dir="ltr">
                       <div className="h-full rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] transition-[width] duration-700" style={{ width: ((scores[dimension] / 5) * 100) + '%' }} role="img" aria-label={t('dashboard', DIMENSION_KEYS[dimension]) + ': ' + formatNumber(scores[dimension], locale) + ' / 5'} />
                     </div>
-                    <span className="text-end text-xs tabular-nums text-white/85" dir="ltr">{formatNumber(scores[dimension], locale) + ' / ' + formatNumber(5, locale)}</span>
+                    <span className="text-end text-xs tabular-nums text-white/75" dir="ltr">{formatNumber(scores[dimension], locale) + ' / ' + formatNumber(5, locale)}</span>
                   </div>
                 ))}
               </div>
-              <p className="border-t border-white/10 pt-4 text-xs leading-6 text-white/60">{t('dashboard', 'relativeHighestNote')}</p>
+              <p className="border-t border-white/10 pt-4 text-xs leading-6 text-white/45">{t('dashboard', 'relativeHighestNote')}</p>
             </div>
           ) : (
-            <div className="rounded-xl border border-dashed border-white/15 bg-[#181222] px-5 py-8 text-center">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] text-white/85"><ActionIcon kind="explore" /></div>
+            <div className="rounded-xl border border-dashed border-white/15 bg-black/[0.08] px-5 py-8 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] text-white/75"><ActionIcon kind="explore" /></div>
               <h3 className="mt-4 text-base font-semibold text-white">
                 {assessmentState === 'loading'
                   ? t('dashboard', 'loadingAssessment')
@@ -360,7 +360,7 @@ export default function DashboardPage() {
                         ? t('dashboard', 'assessmentAbandonedTitle')
                         : t('dashboard', 'assessmentEmptyTitle')}
               </h3>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-white/70">
+              <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-white/55">
                 {assessmentState === 'none'
                   ? t('dashboard', 'assessmentEmptyDescription')
                   : assessmentState === 'inProgress'
@@ -374,55 +374,55 @@ export default function DashboardPage() {
         </div>
 
         <aside className="space-y-5">
-          <div className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
             <h2 className="text-base font-semibold text-white">{t('dashboard', 'dashboardTipTitle')}</h2>
-            <p className="mt-2 text-sm leading-7 text-white/70">{t('dashboard', 'dashboardTipDescription')}</p>
+            <p className="mt-2 text-sm leading-7 text-white/55">{t('dashboard', 'dashboardTipDescription')}</p>
           </div>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-            <p className="text-xs font-semibold text-white/70">{t('dashboard', 'profileSummaryTitle')}</p>
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'profileSummaryTitle')}</p>
             <h3 className="mt-2 text-base font-semibold text-white">
               {profileUser ? [profileUser.firstName, profileUser.lastName].filter(Boolean).join(' ') || displayName || '—' : displayName || '—'}
             </h3>
-            <p dir="ltr" className="mt-2 text-xs text-white/65">{profileUser?.phone ?? '—'}</p>
+            <p dir="ltr" className="mt-2 text-xs text-white/50">{profileUser?.phone ?? '—'}</p>
             <Link href="/profile" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-white/80 transition hover:text-white">
               {t('dashboard', 'profileShortcutAction')} <ArrowIcon direction={direction} />
             </Link>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-            <p className="text-xs font-semibold text-white/70">{t('dashboard', 'reportSummaryTitle')}</p>
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'reportSummaryTitle')}</p>
             {reportState === 'loading' ? (
-              <p className="mt-3 text-sm text-white/70">{t('dashboard', 'reportLoading')}</p>
+              <p className="mt-3 text-sm text-white/55">{t('dashboard', 'reportLoading')}</p>
             ) : reportState === 'available' && latestReport ? (
               <>
                 <p className="mt-3 text-sm font-semibold text-white">{t('dashboard', 'status' + latestReport.status.charAt(0) + latestReport.status.slice(1).toLowerCase())}</p>
-                <p className="mt-2 text-xs text-white/60">{t('dashboard', 'createdAt')}: {formatDate(latestReport.createdAt, locale, { dateStyle: 'medium' })}</p>
+                <p className="mt-2 text-xs text-white/45">{t('dashboard', 'createdAt')}: {formatDate(latestReport.createdAt, locale, { dateStyle: 'medium' })}</p>
                 <Link href={'/report/' + encodeURIComponent(latestReport.id)} className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                   {t('dashboard', 'reportSummaryOpen')} <ArrowIcon direction={direction} />
                 </Link>
               </>
             ) : (
-              <p className="mt-3 text-sm leading-6 text-white/70">
+              <p className="mt-3 text-sm leading-6 text-white/55">
                 {t('dashboard', reportState === 'error' ? 'reportSummaryError' : 'reportSummaryEmpty')}
               </p>
             )}
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-            <p className="text-xs font-semibold text-white/70">{t('dashboard', 'insightProfileTitle')}</p>
-            <p className="mt-3 text-sm leading-6 text-white/70">{t('dashboard', 'insightProfileUnavailable')}</p>
-            <span className="mt-4 inline-flex rounded-full border border-white/10 bg-[#2b2140] px-3 py-1.5 text-[11px] text-white/60">{t('dashboard', 'collaborationPlanned')}</span>
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'insightProfileTitle')}</p>
+            <p className="mt-3 text-sm leading-6 text-white/55">{t('dashboard', 'insightProfileUnavailable')}</p>
+            <span className="mt-4 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/45">{t('dashboard', 'collaborationPlanned')}</span>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-[#211832] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.18)]">
-            <p className="text-xs font-semibold text-white/70">{t('dashboard', 'growthPlanSummaryTitle')}</p>
-            <p className="mt-3 text-sm leading-6 text-white/70">{t('dashboard', 'growthPlanUnavailable')}</p>
-            <span className="mt-4 inline-flex rounded-full border border-white/10 bg-[#2b2140] px-3 py-1.5 text-[11px] text-white/60">{t('dashboard', 'collaborationPlanned')}</span>
+          <section className="rounded-2xl border border-white/10 bg-white/[0.045] p-5">
+            <p className="text-xs font-semibold text-white/55">{t('dashboard', 'growthPlanSummaryTitle')}</p>
+            <p className="mt-3 text-sm leading-6 text-white/55">{t('dashboard', 'growthPlanUnavailable')}</p>
+            <span className="mt-4 inline-flex rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/45">{t('dashboard', 'collaborationPlanned')}</span>
           </section>
 
         </aside>
       </section>
-    </div>
+    </main>
   );
 }
