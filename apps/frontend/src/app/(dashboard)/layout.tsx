@@ -195,6 +195,19 @@ interface RibbonGroup {
   columns?: RibbonColumn[];
 }
 
+const MAX_COMPACT_COMMANDS_PER_COLUMN = 3;
+
+function createCompactColumns(commands: RibbonCommand[]): RibbonColumn[] {
+  const columns: RibbonColumn[] = [];
+  for (let index = 0; index < commands.length; index += MAX_COMPACT_COMMANDS_PER_COLUMN) {
+    columns.push({
+      kind: 'compact',
+      commands: commands.slice(index, index + MAX_COMPACT_COMMANDS_PER_COLUMN),
+    });
+  }
+  return columns;
+}
+
 const RIBBON_TABS: { id: RibbonTab; label: string; icon: string }[] = [
   { id: 'profile', label: 'پروفایل', icon: '◉' },
   { id: 'tests', label: 'آزمون‌ها', icon: '✳' },
@@ -234,7 +247,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       title: 'آزمون‌ها',
       columns: [
         { kind: 'large', command: { label: 'اسکن جامع', description: 'تحلیل نتایج معتبر قبلی، روندها و پیشنهادهای مبتنی بر شواهد', href: '/assessment/scan' } },
-        { kind: 'compact', commands: [
+        ...createCompactColumns([
           { label: 'گزارش و نمودار اسکن', description: 'مشاهده گزارش جامع و روند نتایج', href: '/assessment/scan' },
           { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
           { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
@@ -243,7 +256,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
           { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
           { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' },
           { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true },
-        ] },
+        ]),
       ],
     },
   ],
@@ -427,6 +440,16 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     },
   ],
 };
+
+for (const groups of Object.values(RIBBON_GROUPS)) {
+  for (const group of groups) {
+    for (const column of group.columns ?? []) {
+      if (column.kind === 'compact' && column.commands.length > MAX_COMPACT_COMMANDS_PER_COLUMN) {
+        throw new Error(`Ribbon compact column "${group.title}" exceeds the maximum of ${MAX_COMPACT_COMMANDS_PER_COLUMN} commands.`);
+      }
+    }
+  }
+}
 
 const EN_TEXT: Record<string, string> = {
   'پروفایل': 'Profile',
