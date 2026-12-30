@@ -186,7 +186,8 @@ interface RibbonCommand {
 
 type RibbonColumn =
   | { kind: 'large'; command: RibbonCommand }
-  | { kind: 'compact'; commands: [RibbonCommand, RibbonCommand, RibbonCommand] };
+  | { kind: 'compact'; commands: RibbonCommand[] }
+  | { kind: 'inline'; commands: RibbonCommand[] };
 
 interface RibbonGroup {
   title: string;
@@ -233,11 +234,18 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       title: 'آزمون‌ها',
       columns: [
         { kind: 'large', command: { label: 'اسکن جامع', description: 'تحلیل نتایج معتبر قبلی، روندها و پیشنهادهای مبتنی بر شواهد', href: '/assessment/scan' } },
-        { kind: 'large', command: { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' } },
-        { kind: 'large', command: { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' } },
-        { kind: 'large', command: { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' } },
-        { kind: 'large', command: { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' } },
-        { kind: 'large', command: { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true } },
+        { kind: 'compact', commands: [
+          { label: 'گزارش و نمودار اسکن', description: 'مشاهده گزارش جامع و روند نتایج', href: '/assessment/scan' },
+          { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
+          { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
+        ] },
+        { kind: 'inline', commands: [
+          { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' },
+          { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' },
+          { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
+          { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' },
+          { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true },
+        ] },
       ],
     },
   ],
@@ -1627,6 +1635,60 @@ export default function DashboardLayout({
                   kind: 'large' as const,
                   command,
                 }))).map((column, columnIndex) => {
+                  if (column.kind === 'inline') {
+                    return (
+                      <div key={`inline-${columnIndex}`} className="flex min-w-max flex-row items-center gap-1 px-1">
+                        {column.commands.map((command) => {
+                          const isSelected = command.audience
+                            ? selectedAssessmentAudience === command.audience
+                            : false;
+                          const buttonClass = `inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-md border px-2.5 py-1 text-center text-[11px] font-semibold leading-4 transition sm:px-3 sm:text-xs ${
+                            command.disabled
+                              ? 'cursor-not-allowed border-[#d8dce4] bg-[#e5e7ec] text-[#9298a3]'
+                              : isSelected
+                                ? 'border-[#39296a]/25 bg-white text-[#39296a] shadow-sm'
+                                : 'border-transparent bg-transparent text-[#303846] hover:border-[#d8dce4] hover:bg-white hover:text-[#0862d9]'
+                          }`;
+                          const content = (
+                            <>
+                              <RibbonCommandIcon label={command.label} />
+                              <span>{label(command.label)}</span>
+                            </>
+                          );
+                          if (command.audience) {
+                            return (
+                              <button
+                                key={command.label}
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() => {
+                                  setSelectedAssessmentAudience(command.audience ?? null);
+                                  setActiveTab('tests');
+                                  if (pathname !== '/dashboard') router.push('/dashboard');
+                                }}
+                                title={label(command.description)}
+                                className={buttonClass}
+                              >
+                                {content}
+                              </button>
+                            );
+                          }
+                          return (
+                            <button
+                              key={command.label}
+                              type="button"
+                              disabled={command.disabled}
+                              title={label(command.description)}
+                              className={buttonClass}
+                            >
+                              {content}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    );
+                  }
+
                   if (column.kind === 'compact') {
                     return (
                       <div key={`compact-${columnIndex}`} className="flex w-fit min-w-0 flex-col gap-0">
