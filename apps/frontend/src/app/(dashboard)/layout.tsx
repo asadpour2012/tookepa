@@ -98,6 +98,7 @@ function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 
     /رمز|امنیت|نقش‌ها|دسترسی|حریم/.test(label) ? 'shield' :
     /تنظیمات/.test(label) ? 'settings' :
     /اسکن/.test(label) ? 'scan' :
+    /تست عمومی|دانش‌آموزان|دانشجویان|کارمندان|مدیران|سازمان‌ها/.test(label) ? 'brain' :
     /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
     /هیجانی|EQ|عادت‌ها/.test(label) ? 'heart' :
     /شخصیت|علایق|ارزش‌های کاری/.test(label) ? 'target' :
@@ -176,6 +177,7 @@ interface RibbonCommand {
   disabled?: boolean;
   icon?: 'user';
   options?: RibbonMenuOption[];
+  audience?: 'general' | 'students' | 'employees' | 'organizations';
 }
 
 type RibbonColumn =
@@ -224,109 +226,13 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   tests: [
     {
-      title: 'اسکن جامع',
-      columns: [
-        { kind: 'large', command: { label: 'اسکن جامع', description: 'تحلیل نتایج معتبر قبلی، روندها و پیشنهادهای مبتنی بر شواهد', href: '/assessment/scan' } },
-        { kind: 'compact', commands: [
-          { label: 'گزارش و نمودار اسکن', description: 'مشاهده گزارش جامع و روند نتایج', href: '/assessment/scan' },
-          { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
-          { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'تست‌های عمومی',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'آزمون علایق شغلی توکپا RIASEC', description: 'تنها آزمون فعال این نسخه؛ شناخت علایق در شش بُعد هالند', href: '/assessment' },
-          { label: 'شخصیت و خودشناسی', description: 'ابزارهای شخصیت تا تکمیل اعتبارسنجی و مجوز غیرفعال‌اند', disabled: true },
-          { label: 'هوش هیجانی EQ', description: 'در انتظار انتخاب ابزار معتبر، ترجمه و مدل نمره‌گذاری', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'ارتباطات و مهارت‌های اجتماعی', description: 'در انتظار ابزار معتبر و هنجارهای متناسب با گروه هدف', disabled: true },
-          { label: 'تمرکز و توجه', description: 'در انتظار ابزار معتبر و تعیین دامنه سنی', disabled: true },
-          { label: 'بهزیستی و مدیریت استرس', description: 'غربالگری‌ها تا تأیید مجوز و پروتکل ایمنی غیرفعال‌اند', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'دانش‌آموزان و دانشجویان',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'استعداد تحصیلی و انتخاب رشته', description: 'ابزار راهنمای تحصیلی؛ طراحی و هنجاریابی هنوز کامل نیست', disabled: true },
-          { label: 'سبک یادگیری و مهارت مطالعه', description: 'در انتظار تعریف ابزار معتبر و گزارش توسعه‌ای', disabled: true },
-          { label: 'حافظه و تمرکز تحصیلی', description: 'نیازمند تکلیف معتبر و هنجارهای سنی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'مدیریت امتحان و اضطراب تحصیلی', description: 'نیازمند ابزار معتبر و مسیر پشتیبانی مناسب سن', disabled: true },
-          { label: 'استعداد و مسیر شغلی', description: 'RIASEC فعال در بخش تست‌های عمومی؛ سایر ابزارها غیرفعال‌اند', disabled: true },
-          { label: 'توانایی شناختی و استدلال', description: 'تا انتخاب آزمون معتبر و هنجار مناسب غیرفعال است', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'کارمندان و مدیران',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'سبک کاری و شخصیت حرفه‌ای', description: 'بازخورد توسعه‌ای؛ نیازمند ابزار معتبر و مجاز', disabled: true },
-          { label: 'مدیریت زمان و بهره‌وری', description: 'در انتظار طراحی و اعتبارسنجی ابزار', disabled: true },
-          { label: 'هوش هیجانی در محیط کار', description: 'در انتظار نسخه معتبر و هنجارهای شغلی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'رهبری و تصمیم‌گیری', description: 'برای توسعه فردی؛ نه معیار قطعی استخدام یا ارتقا', disabled: true },
-          { label: 'کار تیمی و حل تعارض', description: 'در انتظار ابزار معتبر و شیوه تفسیر مسئولانه', disabled: true },
-          { label: 'فرسودگی شغلی و بازیابی', description: 'غربالگری تا تأیید مجوز و مسیر ارجاع غیرفعال است', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'کسب‌وکارها و سازمان‌ها',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'ظرفیت و ترکیب توانمندی تیم', description: 'نیازمند مدل ارزیابی تیمی و گزارش تجمیعی', disabled: true },
-          { label: 'سبک همکاری کارکنان', description: 'نیازمند ابزار معتبر و کنترل دسترسی مبتنی بر رضایت', disabled: true },
-          { label: 'رهبری و اثربخشی مدیران', description: 'بازخورد توسعه‌ای؛ نه تصمیم خودکار استخدامی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'فرهنگ و سلامت سازمانی', description: 'نیازمند روش‌شناسی معتبر و گزارش ناشناس/تجمیعی', disabled: true },
-          { label: 'نیازسنجی آموزشی', description: 'نیازمند چارچوب شایستگی و اعتبارسنجی', disabled: true },
-          { label: 'شکاف مهارتی سازمان', description: 'نیازمند مدل مهارت، شواهد عملکرد و گزارش تجمیعی', disabled: true },
-        ] },
-      ],
-    },
-    {
-      title: 'سایر آزمون‌ها',
-      columns: [
-        { kind: 'compact', commands: [
-          { label: 'هوش و توانایی شناختی', description: 'خانواده آزمون در انتظار ابزار، نمره‌گذاری و هنجار معتبر', disabled: true },
-          { label: 'هیجان و سلامت روان', description: 'ابزارهای این خانواده هنوز برای اجرا تأیید نشده‌اند', disabled: true },
-          { label: 'غربالگری سلامت روان', description: 'غربالگری تشخیص نیست؛ نیازمند بازبینی بالینی و ایمنی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'حافظه و یادگیری', description: 'در انتظار طراحی و هنجاریابی', disabled: true },
-          { label: 'توجه و عملکرد اجرایی', description: 'در انتظار ابزار معتبر و تطبیق سنی', disabled: true },
-          { label: 'اضطراب و ترس‌ها', description: 'غربالگری تا تکمیل مجوز و مسیر ارجاع غیرفعال است', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'خواب، انرژی و بازیابی', description: 'در انتظار ابزار معتبر و بررسی مجوز', disabled: true },
-          { label: 'استرس و فرسودگی', description: 'در انتظار انتخاب نسخه و تأیید حقوق استفاده', disabled: true },
-          { label: 'روابط و تعامل نزدیک', description: 'در انتظار ابزار و تفسیر علمی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'مهارت‌های حرفه‌ای', description: 'در انتظار ابزار معتبر و چارچوب شایستگی', disabled: true },
-          { label: 'خلاقیت و تفکر', description: 'در انتظار تکلیف و معیار نمره‌گذاری معتبر', disabled: true },
-          { label: 'انگیزه و بهره‌وری', description: 'در انتظار طراحی و اعتبارسنجی', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'تفاوت‌های عصب‌شناختی', description: 'غربالگری تخصصی؛ نیازمند نسخه مجاز و مسیر ارجاع', disabled: true },
-          { label: 'غربالگری‌های تخصصی', description: 'انتشار منوط به پروتکل ایمنی و متخصص مسئول', disabled: true },
-          { label: 'سبک زندگی و بهزیستی', description: 'در انتظار تعریف شاخص و ابزار معتبر', disabled: true },
-        ] },
-        { kind: 'compact', commands: [
-          { label: 'ارزش‌ها و علایق شخصی', description: 'در انتظار ابزار معتبر و شیوه گزارش', disabled: true },
-          { label: 'ابزارهای رسمی O*NET', description: 'اتصال رسمی و بررسی مجوز هنوز تکمیل نشده است', disabled: true },
-          { label: 'رشد فردی و تاب‌آوری', description: 'در انتظار انتخاب نسخه و اعتبارسنجی', disabled: true },
-        ] },
+      title: 'گروه مخاطب',
+      commands: [
+        { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' },
+        { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' },
+        { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
+        { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' },
+        { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true },
       ],
     },
   ],
@@ -637,7 +543,214 @@ const EN_TEXT: Record<string, string> = {
   'مدیریت ارتباطات': 'Manage your connections',
 };
 
-export default function DashboardLayout({
+export default 
+type AssessmentAudience = 'general' | 'students' | 'employees' | 'organizations';
+
+function AssessmentAudienceCards({ audience, locale, direction }: { audience: AssessmentAudience; locale: string; direction: 'rtl' | 'ltr' }) {
+  const copy = {
+    fa: {
+      generalTitle: 'آزمون‌های عمومی', generalIntro: 'برای شناخت بهتر خود، توانایی‌ها، علایق و مسیر رشد فردی.',
+      studentsTitle: 'آزمون‌های دانش‌آموزان و دانشجویان', studentsIntro: 'ابزارهایی برای شناخت توانایی‌ها، سبک یادگیری و انتخاب مسیر تحصیلی.',
+      employeesTitle: 'آزمون‌های کارمندان و مدیران', employeesIntro: 'برای توسعه مهارت‌های فردی، حرفه‌ای و مدیریتی در محیط کار.',
+      organizationsTitle: 'ارزیابی‌های کسب‌وکارها و سازمان‌ها', organizationsIntro: 'برای شناخت ظرفیت تیم‌ها و برنامه‌ریزی توسعه سازمانی.',
+      about: 'درباره آزمون', start: 'شروع آزمون', planned: 'در حال آماده‌سازی', available: 'قابل اجرا',
+      active: 'آزمون فعال', disabled: 'این آزمون هنوز برای اجرا آماده نشده است.',
+      general: [
+        ['هوش هیجانی (EQ)', 'شناخت و درک هیجان‌ها و نحوه مدیریت آن‌ها.', 'heart', false],
+        ['علایق شغلی (RIASEC)', 'شناخت علایق در شش بُعد هالند و مسیرهای شغلی مرتبط.', 'compass', true],
+        ['شخصیت و خودشناسی', 'شناخت الگوهای شخصیتی و ترجیحات فردی.', 'user', false],
+        ['هوش و توانایی شناختی (IQ)', 'بررسی استدلال و توانایی‌های شناختی با ابزار معتبر.', 'brain', false],
+        ['ارتباطات و مهارت‌های اجتماعی', 'شناخت سبک تعامل، همدلی و مهارت ارتباطی.', 'users', false],
+        ['تمرکز و توجه', 'بررسی توجه، تمرکز و برخی کارکردهای اجرایی.', 'focus', false],
+        ['بهزیستی و مدیریت استرس', 'شناخت وضعیت بهزیستی و شیوه مواجهه با فشار روانی.', 'leaf', false],
+      ],
+      students: [
+        ['استعداد تحصیلی و انتخاب رشته', 'شناخت زمینه‌های توانمندی و علایق تحصیلی.', 'graduation', false],
+        ['سبک یادگیری و مهارت مطالعه', 'شناخت ترجیحات یادگیری و عادت‌های مطالعه.', 'book', false],
+        ['حافظه و تمرکز تحصیلی', 'بررسی مهارت‌های مرتبط با یادگیری و توجه.', 'brain', false],
+        ['مدیریت امتحان و اضطراب تحصیلی', 'شناخت عوامل فشار در موقعیت‌های ارزیابی.', 'heart', false],
+        ['توانایی شناختی و استدلال', 'آشنایی با توانایی‌های استدلالی و شناختی.', 'puzzle', false],
+        ['علایق شغلی و مسیر آینده', 'کشف علایق شغلی برای برنامه‌ریزی آینده.', 'compass', true],
+      ],
+      employees: [
+        ['شخصیت و سبک کاری', 'شناخت ترجیحات رفتاری و سبک فعالیت حرفه‌ای.', 'user', false],
+        ['مدیریت زمان و بهره‌وری', 'شناخت الگوهای مدیریت زمان و انجام کارها.', 'clock', false],
+        ['هوش هیجانی در محیط کار', 'شناخت مهارت‌های هیجانی در تعاملات شغلی.', 'heart', false],
+        ['رهبری و تصمیم‌گیری', 'بررسی رویکردهای رهبری و تصمیم‌گیری.', 'flag', false],
+        ['کار تیمی و حل تعارض', 'شناخت شیوه همکاری و مواجهه با اختلاف‌نظر.', 'users', false],
+        ['فرسودگی شغلی و بازیابی', 'شناخت فشارهای شغلی و الگوهای بازیابی انرژی.', 'leaf', false],
+      ],
+      organizations: [
+        ['ظرفیت و توانمندی تیم', 'نمای کلی ظرفیت‌ها و ترکیب توانمندی‌های تیم.', 'users', false],
+        ['سبک همکاری کارکنان', 'شناخت ترجیحات همکاری و تعامل در تیم.', 'handshake', false],
+        ['رهبری و اثربخشی مدیران', 'بازخورد توسعه‌ای درباره مهارت‌های مدیریتی.', 'flag', false],
+        ['فرهنگ و سلامت سازمانی', 'بررسی تجربه همکاری و فضای سازمان.', 'building', false],
+        ['نیازسنجی آموزشی', 'شناسایی حوزه‌های اولویت‌دار برای یادگیری.', 'book', false],
+        ['شکاف مهارتی سازمان', 'شناسایی فاصله مهارت‌های موجود و موردنیاز.', 'chart', false],
+      ],
+    },
+    en: {
+      generalTitle: 'General assessments', generalIntro: 'Explore your strengths, interests, wellbeing and personal growth.',
+      studentsTitle: 'Student assessments', studentsIntro: 'Tools for learning, academic strengths and future pathways.',
+      employeesTitle: 'Employee and manager assessments', employeesIntro: 'Explore professional, leadership and workplace skills.',
+      organizationsTitle: 'Business and organization assessments', organizationsIntro: 'Understand team capabilities and organizational development needs.',
+      about: 'About this test', start: 'Start assessment', planned: 'Coming soon', available: 'Available',
+      active: 'Active assessment', disabled: 'This assessment is not ready to take yet.',
+      general: [
+        ['Emotional intelligence (EQ)', 'Explore emotional awareness and regulation.', 'heart', false],
+        ['Career interests (RIASEC)', 'Explore six Holland interest dimensions and career themes.', 'compass', true],
+        ['Personality and self-discovery', 'Explore personality patterns and preferences.', 'user', false],
+        ['IQ and cognitive ability', 'Explore reasoning and cognitive abilities with a validated tool.', 'brain', false],
+        ['Social and communication skills', 'Explore interaction, empathy and communication.', 'users', false],
+        ['Attention and focus', 'Explore attention, focus and executive skills.', 'focus', false],
+        ['Wellbeing and stress', 'Explore wellbeing and responses to stress.', 'leaf', false],
+      ],
+      students: [
+        ['Academic aptitude and pathways', 'Explore academic strengths and interests.', 'graduation', false],
+        ['Learning style and study skills', 'Explore learning preferences and study habits.', 'book', false],
+        ['Memory and academic focus', 'Explore learning-related memory and attention.', 'brain', false],
+        ['Exam stress and anxiety', 'Explore responses to assessment pressure.', 'heart', false],
+        ['Cognitive reasoning', 'Explore reasoning and cognitive abilities.', 'puzzle', false],
+        ['Career interests and future pathways', 'Explore career interests for future planning.', 'compass', true],
+      ],
+      employees: [
+        ['Personality and work style', 'Explore professional behavior and work preferences.', 'user', false],
+        ['Time management and productivity', 'Explore time-management and work patterns.', 'clock', false],
+        ['Emotional intelligence at work', 'Explore emotional skills in workplace interactions.', 'heart', false],
+        ['Leadership and decision-making', 'Explore leadership and decision approaches.', 'flag', false],
+        ['Teamwork and conflict resolution', 'Explore collaboration and conflict approaches.', 'users', false],
+        ['Burnout and recovery', 'Explore workplace strain and recovery patterns.', 'leaf', false],
+      ],
+      organizations: [
+        ['Team capability profile', 'Understand team strengths and capability mix.', 'users', false],
+        ['Employee collaboration', 'Explore collaboration and interaction preferences.', 'handshake', false],
+        ['Leadership effectiveness', 'Developmental feedback on leadership skills.', 'flag', false],
+        ['Organizational culture and wellbeing', 'Explore collaboration climate and organizational experience.', 'building', false],
+        ['Learning needs analysis', 'Identify priority areas for learning and development.', 'book', false],
+        ['Organizational skills gap', 'Identify gaps between current and required skills.', 'chart', false],
+      ],
+    },
+    ar: {
+      generalTitle: 'الاختبارات العامة', generalIntro: 'اكتشف قدراتك واهتماماتك ورفاهك ومسارات نموك.',
+      studentsTitle: 'اختبارات الطلاب', studentsIntro: 'أدوات للتعلم والقدرات الدراسية واختيار المسار المستقبلي.',
+      employeesTitle: 'اختبارات الموظفين والمديرين', employeesIntro: 'استكشف المهارات المهنية والقيادية ومهارات العمل.',
+      organizationsTitle: 'اختبارات الشركات والمؤسسات', organizationsIntro: 'افهم قدرات الفرق واحتياجات التطوير المؤسسي.',
+      about: 'حول الاختبار', start: 'ابدأ الاختبار', planned: 'قريباً', available: 'متاح',
+      active: 'اختبار نشط', disabled: 'هذا الاختبار غير جاهز للتنفيذ بعد.',
+      general: [
+        ['الذكاء العاطفي (EQ)', 'استكشف الوعي بالعواطف وتنظيمها.', 'heart', false],
+        ['الميول المهنية (RIASEC)', 'استكشف أبعاد هولاند الستة والميول المهنية.', 'compass', true],
+        ['الشخصية واكتشاف الذات', 'استكشف أنماط الشخصية والتفضيلات.', 'user', false],
+        ['الذكاء والقدرات المعرفية (IQ)', 'استكشف الاستدلال والقدرات المعرفية بأداة موثوقة.', 'brain', false],
+        ['التواصل والمهارات الاجتماعية', 'استكشف التفاعل والتعاطف والتواصل.', 'users', false],
+        ['الانتباه والتركيز', 'استكشف الانتباه والتركيز والوظائف التنفيذية.', 'focus', false],
+        ['الرفاه وإدارة التوتر', 'استكشف الرفاه وأساليب التعامل مع الضغط.', 'leaf', false],
+      ],
+      students: [
+        ['الاستعداد الأكاديمي والتخصص', 'استكشف القدرات والاهتمامات الدراسية.', 'graduation', false],
+        ['أسلوب التعلم ومهارات الدراسة', 'استكشف تفضيلات التعلم وعادات الدراسة.', 'book', false],
+        ['الذاكرة والتركيز الدراسي', 'استكشف الذاكرة والانتباه المرتبطين بالتعلم.', 'brain', false],
+        ['قلق الاختبارات', 'استكشف الاستجابة لضغوط التقييم.', 'heart', false],
+        ['الاستدلال المعرفي', 'استكشف مهارات الاستدلال والقدرات المعرفية.', 'puzzle', false],
+        ['الميول المهنية والمسار المستقبلي', 'اكتشف الميول المهنية للتخطيط للمستقبل.', 'compass', true],
+      ],
+      employees: [
+        ['الشخصية وأسلوب العمل', 'استكشف السلوك المهني وتفضيلات العمل.', 'user', false],
+        ['إدارة الوقت والإنتاجية', 'استكشف أنماط إدارة الوقت والعمل.', 'clock', false],
+        ['الذكاء العاطفي في العمل', 'استكشف المهارات العاطفية في بيئة العمل.', 'heart', false],
+        ['القيادة واتخاذ القرار', 'استكشف أساليب القيادة واتخاذ القرار.', 'flag', false],
+        ['العمل الجماعي وحل النزاعات', 'استكشف التعاون والتعامل مع الخلاف.', 'users', false],
+        ['الاحتراق الوظيفي والتعافي', 'استكشف ضغوط العمل وأنماط استعادة الطاقة.', 'leaf', false],
+      ],
+      organizations: [
+        ['قدرات الفريق', 'افهم نقاط القوة ومزيج قدرات الفريق.', 'users', false],
+        ['تعاون الموظفين', 'استكشف تفضيلات التعاون والتفاعل.', 'handshake', false],
+        ['فاعلية القيادة', 'تغذية راجعة تطويرية حول مهارات القيادة.', 'flag', false],
+        ['الثقافة والرفاه المؤسسي', 'استكشف مناخ التعاون وتجربة العمل.', 'building', false],
+        ['تحليل الاحتياجات التدريبية', 'حدد أولويات التعلم والتطوير.', 'book', false],
+        ['فجوة المهارات المؤسسية', 'حدد الفجوات بين المهارات الحالية والمطلوبة.', 'chart', false],
+      ],
+    },
+    zh: {
+      generalTitle: '通用测评', generalIntro: '了解自身优势、兴趣、幸福感与个人成长方向。',
+      studentsTitle: '学生测评', studentsIntro: '探索学习能力、学业优势与未来发展方向。',
+      employeesTitle: '员工与管理者测评', employeesIntro: '了解职业能力、领导力与职场技能。',
+      organizationsTitle: '企业与组织测评', organizationsIntro: '了解团队能力与组织发展需求。',
+      about: '测评介绍', start: '开始测评', planned: '筹备中', available: '可参与',
+      active: '当前可用', disabled: '此测评目前尚未开放。',
+      general: [
+        ['情绪智力（EQ）', '了解情绪觉察与情绪管理能力。', 'heart', false],
+        ['职业兴趣（RIASEC）', '探索霍兰德六种兴趣维度与职业主题。', 'compass', true],
+        ['人格与自我探索', '了解人格模式与个人偏好。', 'user', false],
+        ['智力与认知能力（IQ）', '通过经过验证的工具探索推理与认知能力。', 'brain', false],
+        ['社交与沟通能力', '了解互动、共情与沟通方式。', 'users', false],
+        ['注意力与专注力', '了解注意力、专注力与执行能力。', 'focus', false],
+        ['幸福感与压力管理', '了解幸福感及应对压力的方式。', 'leaf', false],
+      ],
+      students: [
+        ['学业能力与专业选择', '探索学业优势与兴趣。', 'graduation', false],
+        ['学习方式与学习技能', '了解学习偏好与学习习惯。', 'book', false],
+        ['记忆与学习专注', '了解与学习相关的记忆和注意力。', 'brain', false],
+        ['考试压力与焦虑', '了解面对测评压力时的反应。', 'heart', false],
+        ['认知推理能力', '探索推理与认知能力。', 'puzzle', false],
+        ['职业兴趣与未来方向', '探索职业兴趣并规划未来。', 'compass', true],
+      ],
+      employees: [
+        ['人格与工作风格', '了解职业行为模式与工作偏好。', 'user', false],
+        ['时间管理与效率', '了解时间管理与工作模式。', 'clock', false],
+        ['职场情绪智力', '了解职场互动中的情绪技能。', 'heart', false],
+        ['领导力与决策', '探索领导方式与决策风格。', 'flag', false],
+        ['团队合作与冲突解决', '了解协作与处理分歧的方式。', 'users', false],
+        ['职业倦怠与恢复', '了解工作压力与精力恢复模式。', 'leaf', false],
+      ],
+      organizations: [
+        ['团队能力画像', '了解团队优势与能力组合。', 'users', false],
+        ['员工协作方式', '了解协作与互动偏好。', 'handshake', false],
+        ['领导效能', '提供领导技能方面的发展性反馈。', 'flag', false],
+        ['组织文化与福祉', '了解协作氛围与组织体验。', 'building', false],
+        ['培训需求分析', '识别学习与发展的优先领域。', 'book', false],
+        ['组织技能差距', '识别现有技能与所需技能之间的差距。', 'chart', false],
+      ],
+    },
+  } as const;
+  const words = copy[locale as keyof typeof copy] ?? copy.en;
+  const title = audience === 'general' ? words.generalTitle : audience === 'students' ? words.studentsTitle : audience === 'employees' ? words.employeesTitle : words.organizationsTitle;
+  const intro = audience === 'general' ? words.generalIntro : audience === 'students' ? words.studentsIntro : audience === 'employees' ? words.employeesIntro : words.organizationsIntro;
+  const items = words[audience];
+  const icons: Record<string, string> = { heart: '♡', compass: '⌖', user: '◉', brain: '✧', users: '♧', focus: '◎', leaf: '❋', graduation: '⌂', book: '▤', puzzle: '◇', clock: '◷', flag: '⚑', handshake: '⌘', building: '▦', chart: '▥' };
+
+  return (
+    <section dir={direction} aria-labelledby="assessment-audience-title" className="mb-6 rounded-3xl border border-white/10 bg-gradient-to-br from-[#211a3d] via-[#30234e] to-[#452343] p-5 shadow-[0_18px_50px_rgba(20,12,40,0.2)] sm:p-7">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold tracking-wide text-white/45">TOOKEPA · ASSESSMENT</p>
+          <h1 id="assessment-audience-title" className="mt-2 text-xl font-bold text-white sm:text-2xl">{title}</h1>
+          <p className="mt-2 max-w-2xl text-sm leading-7 text-white/65">{intro}</p>
+        </div>
+        <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-[11px] text-white/55">{items.length} {locale === 'fa' ? 'آزمون' : locale === 'ar' ? 'اختبارات' : locale === 'zh' ? '项测评' : 'assessments'}</span>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {items.map(([name, description, icon, active]) => (
+          <article key={name} className={'group flex min-h-48 flex-col rounded-2xl border p-4 transition ' + (active ? 'border-[#a78bfa]/35 bg-white/[0.085] hover:-translate-y-0.5 hover:border-[#c4b5fd]/60' : 'border-white/[0.09] bg-black/10')}>
+            <div className="flex items-start justify-between gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#39296a] to-[#83205e] text-xl text-white shadow-sm">{icons[icon]}</span>
+              <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold ' + (active ? 'bg-emerald-300/10 text-emerald-200' : 'bg-white/[0.06] text-white/40')}>{active ? words.available : words.planned}</span>
+            </div>
+            <h2 className="mt-4 text-sm font-semibold text-white">{name}</h2>
+            <p className="mt-2 flex-1 text-xs leading-6 text-white/55">{description}</p>
+            {active ? (
+              <Link href="/assessment" className="mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
+            ) : (
+              <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3 text-[10px] text-white/35"><span>{words.disabled}</span><span className="shrink-0">{words.about}</span></div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -646,6 +759,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const { locale, direction, t } = useLocale();
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
+  const [selectedAssessmentAudience, setSelectedAssessmentAudience] = useState<'general' | 'students' | 'employees' | 'organizations' | null>(null);
   const [hoveredTab, setHoveredTab] = useState<RibbonTab | null>(null);
   const [isSubmenuPinned, setIsSubmenuPinned] = useState(false);
   const [openRibbonMenu, setOpenRibbonMenu] = useState<string | null>(null);
@@ -1543,6 +1657,27 @@ export default function DashboardLayout({
                     </>
                   );
 
+                  if (command.audience) {
+                    const audienceLabel = command.label;
+                    const isSelected = selectedAssessmentAudience === command.audience;
+                    return (
+                      <button
+                        key={command.label}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => {
+                          setSelectedAssessmentAudience(command.audience ?? null);
+                          setActiveTab('tests');
+                          if (pathname !== '/dashboard') router.push('/dashboard');
+                        }}
+                        title={label(command.description)}
+                        className={className + (isSelected ? ' bg-white text-[#39296a] ring-1 ring-[#39296a]/20' : '')}
+                      >
+                        {content}
+                      </button>
+                    );
+                  }
+
                   return command.href ? (
                     <Link key={command.label} href={command.href} title={label(command.description)} className={className}>
                       {content}
@@ -1577,6 +1712,9 @@ export default function DashboardLayout({
       </header>
 
       <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-[1800px] px-4 py-5 sm:px-5 sm:py-6">
+        {pathname === '/dashboard' && activeTab === 'tests' && selectedAssessmentAudience && (
+          <AssessmentAudienceCards audience={selectedAssessmentAudience} locale={locale} direction={direction} />
+        )}
         <div className="tk-dashboard-workspace">
           <div className="tk-dashboard-page-content">
             {children}
