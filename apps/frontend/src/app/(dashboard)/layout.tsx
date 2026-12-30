@@ -547,7 +547,6 @@ const EN_TEXT: Record<string, string> = {
   'مدیریت ارتباطات': 'Manage your connections',
 };
 
-export default 
 type AssessmentAudience = 'general' | 'students' | 'employees' | 'organizations';
 
 function AssessmentAudienceCards({ audience, locale, direction }: { audience: AssessmentAudience; locale: string; direction: 'rtl' | 'ltr' }) {
@@ -778,7 +777,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   );
 }
 
-function DashboardLayout({
+export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
