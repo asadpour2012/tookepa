@@ -903,7 +903,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
                 <span className="text-[10px] font-semibold text-[#777083]">{words.about}</span>
                 <h2 id="assessment-test-details-title" className="mt-2 text-lg font-bold">{selectedTest.name}</h2>
               </div>
-              <button type="button" aria-label={words.close} onClick={() => setSelectedTest(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white/70 transition hover:bg-white/15">×</button>
+              <button type="button" aria-label={words.close} onClick={() => setSelectedTest(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f3eff8] text-[#51416f] transition hover:bg-[#e9e3f2]">×</button>
             </div>
             <p className="mt-4 text-sm leading-7 text-[#655d76]">{selectedTest.description}</p>
             <div className="mt-5 rounded-xl border border-[#e1dbea] bg-[#f7f5fa] p-3 text-xs leading-6 text-[#655d76]">
