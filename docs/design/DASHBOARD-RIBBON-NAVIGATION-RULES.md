@@ -25,10 +25,16 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 - Ribbon group separators and internal column separators share a minimum height of 72px, matching the large-command baseline. The group row must stretch its compact columns so an internal separator reaches the same full row height; do not let a divider's height be determined only by the number of commands in its own compact column.
 - Use `tk-ribbon-separator--group` for a group's logical trailing edge and `tk-ribbon-separator--column` for an internal column's logical leading edge. These edge modifiers preserve the separator's structural position in both RTL and LTR; do not duplicate color, width, or border-style declarations in JSX.
 - Keep separator placement and the ribbon's existing DOM/column structure unchanged when applying the shared visual contract.
+- Render each ribbon section title below its commands, as in the Developer tab; section titles must not be placed above their command columns.
 
 ## Assessment navigation application
 
-The Assessment ribbon keeps **اسکن جامع** as its full-size command. Its eight compact commands (three scan-related entries and five audience choices) are displayed in three adjacent compact columns containing **3, 3, and 2** options respectively. A vertical divider must appear at the leading edge of the second compact column, immediately before **تست عمومی**, separating the audience/test choices from the scan assessment commands. Place the divider on the right in RTL and on the left in LTR. The Specialized tests option remains disabled. Selecting an enabled audience retains the existing dashboard navigation and card-list behavior.
+The Assessment ribbon is divided into two independent sections, following the same section pattern used by the Developer tab:
+
+- **اسکن** contains the full-size **اسکن جامع** command and one compact column with the three scan-related commands.
+- **آزمون‌ها** contains the five audience/test choices, split into adjacent compact columns containing **3 and 2** options.
+
+Each section title is rendered **below** its own commands, matching the Developer tab. The section boundary supplies the vertical divider between the scan section and the test section; do not add a title above either section or an extra internal divider. The Specialized tests option remains disabled. Selecting an enabled audience retains the existing dashboard navigation and card-list behavior.
 
 ## Verification checklist
 
@@ -39,5 +45,3 @@ The Assessment ribbon keeps **اسکن جامع** as its full-size command. Its 
 - [ ] Disabled options remain disabled and visually muted.
 - [ ] Existing navigation destinations and audience-selection behavior remain unchanged.
 
-
-- In the Assessment ribbon, the first compact column (scan report/history/help) is titled «اسکن»; the following audience columns remain under «آزمون‌ها».
