@@ -190,8 +190,9 @@ export class UsersService implements OnModuleDestroy {
       id: string;
       title: string;
       targetMonths: number;
+      description: string | null;
     }>(
-      'SELECT "id", "title", "targetMonths" FROM "public"."UserGoal" WHERE "userId" = $1 ORDER BY "position" ASC, "createdAt" ASC',
+      'SELECT "id", "title", "targetMonths", "description" FROM "public"."UserGoal" WHERE "userId" = $1 ORDER BY "position" ASC, "createdAt" ASC',
       [id],
     );
     const stored = profileResult.rows[0];
@@ -263,8 +264,9 @@ export class UsersService implements OnModuleDestroy {
         throw new BadRequestException('USER_ONBOARDING_GOAL_INVALID');
       }
       const record = item as Record<string, unknown>;
-      if (Object.keys(record).some((key) => !['title', 'targetMonths'].includes(key)) ||
+      if (Object.keys(record).some((key) => !['title', 'targetMonths', 'description'].includes(key)) ||
           typeof record.title !== 'string' ||
+          (record.description !== undefined && typeof record.description !== 'string') ||
           typeof record.targetMonths !== 'number' ||
           !Number.isInteger(record.targetMonths) ||
           record.targetMonths < 1 || record.targetMonths > 600) {
@@ -274,7 +276,11 @@ export class UsersService implements OnModuleDestroy {
       if (title.length < 2 || title.length > 200) {
         throw new BadRequestException('USER_ONBOARDING_GOAL_TITLE_INVALID');
       }
-      return { title, targetMonths: record.targetMonths };
+      const description = typeof record.description === 'string' ? record.description.normalize('NFC').trim() : '';
+      if (description.length > 1000) {
+        throw new BadRequestException('USER_ONBOARDING_GOAL_DESCRIPTION_INVALID');
+      }
+      return { title, targetMonths: record.targetMonths, description: description || null };
     });
 
     const pool = this.getOnboardingPool();
@@ -284,8 +290,8 @@ export class UsersService implements OnModuleDestroy {
       await client.query('DELETE FROM "public"."UserGoal" WHERE "userId" = $1', [id]);
       for (const [position, goal] of normalized.entries()) {
         await client.query(
-          'INSERT INTO "public"."UserGoal" ("id", "userId", "title", "targetMonths", "position") VALUES ($1, $2, $3, $4, $5)',
-          [randomUUID(), id, goal.title, goal.targetMonths, position],
+          'INSERT INTO "public"."UserGoal" ("id", "userId", "title", "targetMonths", "description", "position") VALUES ($1, $2, $3, $4, $5, $6)',
+          [randomUUID(), id, goal.title, goal.targetMonths, goal.description, position],
         );
       }
       await client.query('UPDATE "public"."User" SET "updatedAt" = now() WHERE "id" = $1', [id]);
