@@ -88,7 +88,7 @@ const COPY = {
     goalDescription: 'فعلا می‌توانید ۳ هدف یا آرزو ثبت کنید. در ماه های بعد، امکان افزایش این تعداد تا ۲۰ گزینه فراهم می‌شود.',
     goalProgress: (count: number) => `${formatDigits(count, 'fa')}/۳`,
     goal: 'هدف یا آرزو',
-    goalPlaceholder: 'مثلاً یادگیری زبان انگلیسی',
+    goalPlaceholder: 'مثلاً یادگیری یک مهارت جدید',
     months: 'مدت (ماه)',
     goalDetails: 'توضیحات',
     goalDetailsPlaceholder: 'جزئیات یا نتیجه‌ای که می‌خواهید به آن برسید...',
