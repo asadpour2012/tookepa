@@ -34,7 +34,7 @@ export default function AssessmentStartPage() {
     setStarting(true);
     setError(false);
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
+      const apiBase = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3101';
       const response = await fetch(apiBase + '/assessment/start', {
         method: 'POST',
         headers: {
