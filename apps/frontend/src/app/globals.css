@@ -4103,8 +4103,20 @@ html[dir="ltr"] .tk-persistent-chat-content {
   transition: grid-template-columns 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tk-dashboard-workspace:has(.tk-inbox--compact) {
+/* Keep every dashboard tab page in the first grid track. The chat panel is
+   fixed-positioned, so the workspace must explicitly reserve its column. */
+.tk-dashboard-shell .tk-dashboard-workspace:has(> .tk-dashboard-page-content):has(> .tk-persistent-chat-panel) {
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+}
+
+.tk-dashboard-shell .tk-dashboard-workspace:has(> .tk-dashboard-page-content):has(> .tk-persistent-chat-panel):has(.tk-inbox--compact) {
   grid-template-columns: minmax(0, 1fr) 64px !important;
+}
+
+.tk-dashboard-shell .tk-dashboard-page-content {
+  grid-column: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 .tk-dashboard-shell .tk-persistent-chat-panel {
@@ -4209,7 +4221,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 @media (max-width: 900px) {
-  .tk-dashboard-workspace:has(.tk-inbox--compact) {
+  .tk-dashboard-shell .tk-dashboard-workspace:has(> .tk-dashboard-page-content):has(> .tk-persistent-chat-panel) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
