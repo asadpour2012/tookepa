@@ -189,7 +189,7 @@ const RIBBON_TABS: { id: RibbonTab; label: string; icon: string }[] = [
   { id: 'profile', label: 'پروفایل', icon: '◉' },
   { id: 'tests', label: 'آزمون‌ها', icon: '✳' },
   { id: 'reports', label: 'گزارش‌ها', icon: '▤' },
-  { id: 'growth', label: 'روتین', icon: '↗' },
+  { id: 'growth', label: 'برنامه رشد', icon: '↗' },
   { id: 'wallet', label: 'کیف پول', icon: '◈' },
   { id: 'connections', label: 'ارتباطات', icon: '◎' },
   { id: 'developer', label: 'توسعه‌دهنده', icon: '</>' },
@@ -426,7 +426,7 @@ const EN_TEXT: Record<string, string> = {
   'پروفایل': 'Profile',
   'آزمون‌ها': 'Assessments',
   'گزارش‌ها': 'Reports',
-  'روتین': 'Routine',
+  'برنامه رشد': 'Growth Plan',
   'کیف پول': 'Wallet',
   'ارتباطات': 'Connections',
   'توسعه‌دهنده': 'Developer',
@@ -994,7 +994,7 @@ export default function DashboardLayout({
         <div className="w-full max-w-sm rounded-xl border border-[#d4d8e0] bg-white p-6 text-center shadow-sm">
           {authStatus === 'checking' ? (
             <>
-              <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[#d4d8e0] border-t-[#83205e]" />
+              <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-[#d4d8e0] border-t-[#0862d9]" />
               <p className="text-sm font-medium">
                 {t('dashboard', 'authChecking')}
               </p>
@@ -1010,7 +1010,7 @@ export default function DashboardLayout({
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="mt-5 rounded-lg bg-[#39296a] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2b1e50]"
+                className="mt-5 rounded-lg bg-[#0862d9] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0754ba]"
               >
                 {t('dashboard', 'retry')}
               </button>
@@ -1022,11 +1022,11 @@ export default function DashboardLayout({
   }
 
   return (
-    <div ref={shellRef} dir={direction} className="tk-dashboard-shell min-h-screen bg-[#120d1d] text-white">
+    <div ref={shellRef} dir={direction} className="tk-dashboard-shell min-h-screen bg-[#e0e3e8] text-[#252b38]">
       <header ref={headerRef} className="sticky top-0 z-[100] shadow-sm">
         <div
           dir={direction === 'ltr' ? 'rtl' : 'ltr'}
-          className="relative z-[110] flex min-h-[64px] items-center justify-between gap-3 bg-[#24183d] px-3 text-white sm:px-6"
+          className="relative z-[110] flex min-h-[58px] items-center justify-between gap-3 bg-[#0862d9] px-3 text-white sm:px-6"
         >
           <Link
             href="/dashboard"
@@ -1086,10 +1086,10 @@ export default function DashboardLayout({
                     dir={direction}
                     role="status"
                     aria-live="polite"
-                    className={`absolute ${direction === 'rtl' ? 'right-0' : 'left-0'} top-full z-[60] mt-2 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-md border border-[#d4d8e0] bg-[#eef0f4] p-4 text-[#2b2440] shadow-md sm:w-80`}
+                    className={`absolute ${direction === 'rtl' ? 'right-0' : 'left-0'} top-full z-[60] mt-2 w-72 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-md border border-[#d4d8e0] bg-[#eef0f4] p-4 text-[#202633] shadow-md sm:w-80`}
                   >
                     <div className="flex items-center gap-2 border-b border-[#d4d8e0] pb-3">
-                      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#83205e]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[#0862d9]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
                         <path d="M10 21h4" />
                       </svg>
@@ -1174,7 +1174,7 @@ export default function DashboardLayout({
                         logout();
                         router.replace('/login');
                       }}
-                      className="min-w-24 rounded-lg bg-[#39296a] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#2b1e50]"
+                      className="min-w-24 rounded-lg bg-[#0862d9] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0754ba]"
                     >
                       {t('dashboard', 'logoutYes')}
                     </button>
@@ -1197,7 +1197,7 @@ export default function DashboardLayout({
         <nav
           dir={direction}
           aria-label={t('dashboard', 'workspaceSections')}
-          className="relative z-10 flex items-stretch gap-0 overflow-x-auto bg-[#39296a] px-2 pt-2 text-white sm:px-4"
+          className="relative z-10 flex items-stretch gap-0 overflow-x-auto bg-[#0862d9] px-2 pt-2 text-white sm:px-4"
         >
           {RIBBON_TABS.map((tab) => (
             <button
@@ -1214,9 +1214,9 @@ export default function DashboardLayout({
               }}
               onMouseLeave={() => setHoveredTab(null)}
               aria-pressed={activeTab === tab.id && isSubmenuPinned}
-              className={`relative inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1 leading-none border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
+              className={`relative inline-flex min-h-[30px] shrink-0 items-center justify-center gap-1 leading-none border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
                 (isSubmenuPinned && activeTab === tab.id) || hoveredTab === tab.id
-                  ? 'rounded-t-md bg-[#f3eff8] text-[#2b2440]'
+                  ? 'rounded-t-md bg-[#edeef3] text-[#202633]'
                   : 'text-white/95'
               }`}
             >
@@ -1230,7 +1230,7 @@ export default function DashboardLayout({
         <div
           ref={submenuRef}
           dir={direction}
-          className="tk-ribbon-submenu relative flex min-h-0 items-start gap-1 overflow-x-auto border-b border-[#d9d1e5] bg-[#f3eff8] m-0 px-2 py-1 sm:px-4"
+          className="tk-ribbon-submenu relative flex min-h-0 items-start gap-1 overflow-x-auto border-b border-[#d8dce4] bg-[#edeef3] m-0 px-2 py-1 sm:px-4"
         >
           {RIBBON_GROUPS[activeTab].map((group) => (
             <section
@@ -1270,7 +1270,7 @@ export default function DashboardLayout({
                                 className={`flex w-full min-w-0 items-center gap-0 rounded-md px-2 py-0 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
                                   command.disabled && !hasOptions
                                     ? 'cursor-not-allowed text-[#9298a3]'
-                                    : 'text-[#303846] hover:bg-white hover:text-[#83205e]'
+                                    : 'text-[#303846] hover:bg-white hover:text-[#0862d9]'
                                 }`}
                               >
                                 <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[20px]">
@@ -1303,7 +1303,7 @@ export default function DashboardLayout({
                   const className = `flex min-h-[72px] min-w-[76px] flex-col items-center justify-center rounded-md px-1 py-1 text-center transition ${
                     command.disabled
                       ? 'cursor-not-allowed text-[#9298a3]'
-                      : 'text-[#303846] hover:text-[#83205e]'
+                      : 'text-[#303846] hover:text-[#0862d9]'
                   }`;
 
                   const content = (
