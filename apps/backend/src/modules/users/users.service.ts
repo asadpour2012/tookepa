@@ -4,8 +4,11 @@ import {
   Injectable,
   Optional,
   NotFoundException,
+  OnModuleDestroy,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { randomUUID } from 'node:crypto';
+import { Pool } from 'pg';
 import { IdentityContextEvaluator } from './identity-context-evaluator.js';
 import type { IdentityConversationContext } from './identity-context.types.js';
 import {
@@ -31,7 +34,13 @@ export interface IdentityStatus {
 }
 
 @Injectable()
-export class UsersService {
+export class UsersService implements OnModuleDestroy {
+  private onboardingPool: Pool | null = null;
+
+  async onModuleDestroy(): Promise<void> {
+    await this.onboardingPool?.end();
+  }
+
   constructor(
     private readonly prisma: PrismaService,
     @Inject(IDENTITY_SEMANTIC_CLASSIFIER)
@@ -164,6 +173,161 @@ export class UsersService {
         abstain: analysis.abstain,
       },
     };
+  }
+
+  async getOnboarding(id: string) {
+    const user = await this.findOne(id);
+    const pool = this.getOnboardingPool();
+    const profileResult = await pool.query<{
+      birthDate: string | null;
+      province: string | null;
+      city: string | null;
+    }>(
+      'SELECT "birthDate"::text AS "birthDate", "province", "city" FROM "public"."User" WHERE "id" = $1',
+      [id],
+    );
+    const goalsResult = await pool.query<{
+      id: string;
+      title: string;
+      targetMonths: number;
+    }>(
+      'SELECT "id", "title", "targetMonths" FROM "public"."UserGoal" WHERE "userId" = $1 ORDER BY "position" ASC, "createdAt" ASC',
+      [id],
+    );
+    const stored = profileResult.rows[0];
+    const profile = {
+      firstName: user.firstName,
+      lastName: user.lastName,
+      birthDate: stored?.birthDate ?? null,
+      province: stored?.province ?? null,
+      city: stored?.city ?? null,
+    };
+    const goals = goalsResult.rows;
+    const complete =
+      this.identityAnalyzer.isStoredName(profile.firstName, 'firstName') &&
+      this.identityAnalyzer.isStoredName(profile.lastName, 'lastName') &&
+      Boolean(profile.birthDate && profile.province?.trim() && profile.city?.trim()) &&
+      goals.length > 0;
+    return { complete, profile, goals };
+  }
+
+  async saveOnboardingProfile(id: string, input: unknown) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new BadRequestException('USER_ONBOARDING_PROFILE_INVALID');
+    }
+    const record = input as Record<string, unknown>;
+    const allowed = ['firstName', 'lastName', 'birthDate', 'province', 'city'];
+    if (Object.keys(record).length !== allowed.length ||
+        allowed.some((field) => !(field in record)) ||
+        Object.keys(record).some((field) => !allowed.includes(field))) {
+      throw new BadRequestException('USER_ONBOARDING_PROFILE_INVALID_FIELDS');
+    }
+
+    const firstName = this.validateOnboardingName(record.firstName, 'firstName');
+    const lastName = this.validateOnboardingName(record.lastName, 'lastName');
+    const birthDate = typeof record.birthDate === 'string' ? record.birthDate.trim() : '';
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(birthDate) ||
+        Number.isNaN(Date.parse(`${birthDate}T00:00:00.000Z`)) ||
+        new Date(`${birthDate}T00:00:00.000Z`).toISOString().slice(0, 10) !== birthDate ||
+        birthDate > new Date().toISOString().slice(0, 10)) {
+      throw new BadRequestException('USER_ONBOARDING_BIRTH_DATE_INVALID');
+    }
+    const province = this.validateOnboardingLocation(record.province, 'PROVINCE');
+    const city = this.validateOnboardingLocation(record.city, 'CITY');
+
+    const pool = this.getOnboardingPool();
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await client.query(
+        'UPDATE "public"."User" SET "firstName" = $2, "lastName" = $3, "birthDate" = $4::date, "province" = $5, "city" = $6, "updatedAt" = now() WHERE "id" = $1',
+        [id, firstName, lastName, birthDate, province, city],
+      );
+      if (result.rowCount !== 1) throw new NotFoundException('USER_NOT_FOUND');
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    return this.getOnboarding(id);
+  }
+
+  async saveOnboardingGoals(id: string, input: unknown) {
+    if (!Array.isArray(input) || input.length < 1 || input.length > 20) {
+      throw new BadRequestException('USER_ONBOARDING_GOALS_INVALID');
+    }
+    const normalized = input.map((item) => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        throw new BadRequestException('USER_ONBOARDING_GOAL_INVALID');
+      }
+      const record = item as Record<string, unknown>;
+      if (Object.keys(record).some((key) => !['title', 'targetMonths'].includes(key)) ||
+          typeof record.title !== 'string' ||
+          typeof record.targetMonths !== 'number' ||
+          !Number.isInteger(record.targetMonths) ||
+          record.targetMonths < 1 || record.targetMonths > 600) {
+        throw new BadRequestException('USER_ONBOARDING_GOAL_INVALID');
+      }
+      const title = record.title.normalize('NFC').trim();
+      if (title.length < 2 || title.length > 200) {
+        throw new BadRequestException('USER_ONBOARDING_GOAL_TITLE_INVALID');
+      }
+      return { title, targetMonths: record.targetMonths };
+    });
+
+    const pool = this.getOnboardingPool();
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query('DELETE FROM "public"."UserGoal" WHERE "userId" = $1', [id]);
+      for (const [position, goal] of normalized.entries()) {
+        await client.query(
+          'INSERT INTO "public"."UserGoal" ("id", "userId", "title", "targetMonths", "position") VALUES ($1, $2, $3, $4, $5)',
+          [randomUUID(), id, goal.title, goal.targetMonths, position],
+        );
+      }
+      await client.query('UPDATE "public"."User" SET "updatedAt" = now() WHERE "id" = $1', [id]);
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+    return this.getOnboarding(id);
+  }
+
+  private validateOnboardingName(value: unknown, field: IdentityField): string {
+    if (typeof value !== 'string') throw new BadRequestException(`USER_ONBOARDING_${field.toUpperCase()}_INVALID`);
+    const normalized = value.normalize('NFC').trim();
+    const analysis = this.identityAnalyzer.analyze(normalized, field);
+    if (normalized.length < 1 || normalized.length > 80 ||
+        analysis.intent !== 'identity_answer' ||
+        analysis.source !== 'plain' ||
+        analysis.fields[field] !== normalized) {
+      throw new BadRequestException(`USER_ONBOARDING_${field.toUpperCase()}_INVALID`);
+    }
+    return normalized;
+  }
+
+  private validateOnboardingLocation(value: unknown, field: string): string {
+    if (typeof value !== 'string') throw new BadRequestException(`USER_ONBOARDING_${field}_INVALID`);
+    const normalized = value.normalize('NFC').trim();
+    if (normalized.length < 1 || normalized.length > 100) {
+      throw new BadRequestException(`USER_ONBOARDING_${field}_INVALID`);
+    }
+    return normalized;
+  }
+
+  private getOnboardingPool(): Pool {
+    if (!this.onboardingPool) {
+      const connectionString = process.env.DATABASE_URL;
+      if (!connectionString) throw new Error('DATABASE_URL is required for account onboarding persistence.');
+      this.onboardingPool = new Pool({ connectionString, max: 5 });
+    }
+    return this.onboardingPool;
   }
 
   private normalizeIdentityContext(value: unknown): IdentityConversationContext | undefined {
