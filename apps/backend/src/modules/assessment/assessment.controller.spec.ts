@@ -8,7 +8,7 @@ import type { SubmitAnswerDto } from './dto/submit-answer.dto.js';
 function createHarness() {
   const assessment = {
     start: vi.fn().mockResolvedValue({ id: 'assessment-1', items: [] }),
-    getLatestForUser: vi.fn().mockResolvedValue({
+    getHistoryForUser: vi.fn().mockResolvedValue([{ id: 'assessment-1', userId: 'jwt-user-1' }]),\n    getLatestForUser: vi.fn().mockResolvedValue({
       id: 'assessment-1',
       userId: 'jwt-user-1',
       answers: [],
@@ -46,6 +46,14 @@ describe('AssessmentController authenticated actor provenance', () => {
     await controller.me(request);
 
     expect(assessment.getLatestForUser).toHaveBeenCalledWith('jwt-user-1');
+  });
+
+  it('lists only the authenticated user assessment history', async () => {
+    const { controller, assessment, request } = createHarness();
+
+    await controller.history(request);
+
+    expect(assessment.getHistoryForUser).toHaveBeenCalledWith('jwt-user-1');
   });
 
   it('scopes assessment reads to the JWT user id', async () => {
