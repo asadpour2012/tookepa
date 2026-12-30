@@ -22,6 +22,7 @@ These rules govern the shared dashboard ribbon, including the Developer tab and 
 - Any future ribbon changes must preserve command labels, disabled states, destinations, selection behavior, and order while splitting columns.
 - When changing a ribbon group, inspect the Developer tab's existing large/compact pattern before editing other tabs.
 - All ribbon separators use the shared `tk-ribbon-separator` visual class: 1px solid `#d4d8e0`.
+- Ribbon group separators and internal column separators share a minimum height of 72px, matching the large-command baseline. The group row must stretch its compact columns so an internal separator reaches the same full row height; do not let a divider's height be determined only by the number of commands in its own compact column.
 - Use `tk-ribbon-separator--group` for a group's logical trailing edge and `tk-ribbon-separator--column` for an internal column's logical leading edge. These edge modifiers preserve the separator's structural position in both RTL and LTR; do not duplicate color, width, or border-style declarations in JSX.
 - Keep separator placement and the ribbon's existing DOM/column structure unchanged when applying the shared visual contract.
 
