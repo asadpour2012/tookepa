@@ -20,6 +20,14 @@ type OnboardingResponse = {
   goals: Array<{ id: string; title: string; targetMonths: number; description: string | null }>;
 };
 
+function formatDigits(value: string | number, locale: string): string {
+  return locale === 'fa' ? String(value).replace(/\d/g, (digit) => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)]) : String(value);
+}
+
+function normalizeDigits(value: string): string {
+  return value.replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+}
+
 function calendarParts(isoDate: string, persian: boolean): CalendarParts {
   const date = new Date(`${isoDate}T00:00:00.000Z`);
   const formatter = new Intl.DateTimeFormat(
@@ -78,7 +86,7 @@ const COPY = {
     continue: 'ذخیره و ادامه',
     goalHeading: 'دوست دارید به چه چیزهایی برسید؟',
     goalDescription: 'در این مرحله می‌توانید ۳ آرزو ثبت کنید. در ماه‌های آینده امکان افزایش این تعداد تا ۲۰ آرزو فراهم می‌شود.',
-    goalProgress: (count: number) => `${count}/۳`,
+    goalProgress: (count: number) => `${formatDigits(count, 'fa')}/۳`,
     goal: 'هدف یا آرزو',
     goalPlaceholder: 'مثلاً یادگیری زبان انگلیسی',
     months: 'مدت (ماه)',
@@ -264,7 +272,7 @@ const COPY = {
 const inputClass = 'h-10 w-full min-w-0 rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10';
 const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#373148]';
 
-function StepMarker({ number, label, active, complete, canVisit, onClick }: { number: number; label: string; active: boolean; complete: boolean; canVisit: boolean; onClick: () => void }) {
+function StepMarker({ number, label, active, complete, canVisit, onClick, locale }: { number: number; label: string; active: boolean; complete: boolean; canVisit: boolean; onClick: () => void; locale: string }) {
   return (
     <button type="button" onClick={onClick} disabled={!canVisit} aria-current={active ? 'step' : undefined} className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center disabled:cursor-not-allowed">
       <span className={`relative z-10 grid h-9 w-9 place-items-center rounded-full border-2 text-sm font-bold transition-colors ${active || complete ? 'border-white bg-white text-[#39296a] shadow-md' : 'border-white/55 bg-[#39296a] text-white'}`}>
@@ -442,9 +450,9 @@ export function AccountOnboardingWizard() {
           {step !== 2 && <p className="mx-auto mt-1.5 max-w-xl text-center text-xs leading-6 text-white/80 sm:text-[13px]">{copy.description}</p>}
           <div className={`relative mx-auto flex max-w-sm items-start justify-between ${step === 2 ? 'mt-2.5' : 'mt-4'}`}>
             <div aria-hidden="true" className="absolute inset-x-[16.7%] top-[18px] z-0 h-px -translate-y-1/2 bg-white/35" />
-            <StepMarker number={1} label={copy.stepOne} active={step === 1} complete={maxStepReached > 1} canVisit={maxStepReached >= 1} onClick={() => setStep(1)} />
-            <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={maxStepReached > 2} canVisit={maxStepReached >= 2} onClick={() => setStep(2)} />
-            <StepMarker number={3} label={copy.stepThree} active={step === 3} complete={false} canVisit={maxStepReached >= 3} onClick={() => setStep(3)} />
+            <StepMarker locale={locale} number={1} label={copy.stepOne} active={step === 1} complete={maxStepReached > 1} canVisit={maxStepReached >= 1} onClick={() => setStep(1)} />
+            <StepMarker locale={locale} number={2} label={copy.stepTwo} active={step === 2} complete={maxStepReached > 2} canVisit={maxStepReached >= 2} onClick={() => setStep(2)} />
+            <StepMarker locale={locale} number={3} label={copy.stepThree} active={step === 3} complete={false} canVisit={maxStepReached >= 3} onClick={() => setStep(3)} />
           </div>
         </div>
 
@@ -471,15 +479,15 @@ export function AccountOnboardingWizard() {
                 <div className="grid w-full grid-cols-3 gap-2">
                   <label className="block min-w-0">
                     <span className="mb-1 block text-[11px] text-[#777287]">{copy.day}</span>
-                    <input required type="number" inputMode="numeric" min={1} max={31} value={birthDay} onChange={(event) => setBirthDay(event.target.value)} className={`${inputClass} px-2 text-center tabular-nums`} />
+                    <input required type="text" inputMode="numeric" minLength={1} maxLength={2} value={formatDigits(birthDay, locale)} onChange={(event) => setBirthDay(normalizeDigits(event.target.value))} className={`${inputClass} px-2 text-center tabular-nums`} />
                   </label>
                   <label className="block min-w-0">
                     <span className="mb-1 block text-[11px] text-[#777287]">{copy.month}</span>
-                    <input required type="number" inputMode="numeric" min={1} max={12} value={birthMonth} onChange={(event) => setBirthMonth(event.target.value)} className={`${inputClass} px-2 text-center tabular-nums`} />
+                    <input required type="text" inputMode="numeric" minLength={1} maxLength={2} value={formatDigits(birthMonth, locale)} onChange={(event) => setBirthMonth(normalizeDigits(event.target.value))} className={`${inputClass} px-2 text-center tabular-nums`} />
                   </label>
                   <label className="block min-w-0">
                     <span className="mb-1 block text-[11px] text-[#777287]">{copy.year}</span>
-                    <input required type="number" inputMode="numeric" min={locale === 'fa' ? 1200 : 1900} max={locale === 'fa' ? Number(calendarParts(new Date().toISOString().slice(0, 10), true).year) : new Date().getFullYear()} value={birthYear} onChange={(event) => setBirthYear(event.target.value)} className={`${inputClass} px-2 text-center tabular-nums`} />
+                    <input required type="text" inputMode="numeric" minLength={4} maxLength={4} value={formatDigits(birthYear, locale)} onChange={(event) => setBirthYear(normalizeDigits(event.target.value))} className={`${inputClass} px-2 text-center tabular-nums`} />
                   </label>
                 </div>
               </div>
@@ -516,7 +524,7 @@ export function AccountOnboardingWizard() {
                   {goals.map((goal) => (
                     <span key={goal.key} className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#d8cce8] bg-[#eeeaf5] py-1 ps-2.5 pe-1 text-[11px] text-[#44345f] shadow-sm">
                       <span className="max-w-[190px] truncate font-semibold">{goal.title}</span>
-                      <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] text-[#716783]">{goal.targetMonths} {copy.months}</span>
+                      <span className="shrink-0 rounded-full bg-white/80 px-2 py-0.5 text-[10px] text-[#716783]">{formatDigits(goal.targetMonths, locale)} {copy.months}</span>
                       <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} aria-label={`${copy.remove}: ${goal.title}`} title={copy.remove} className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-[#8b4568] transition hover:bg-white hover:text-[#a32655] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6a4c99]">
                         <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
                       </button>
@@ -536,7 +544,7 @@ export function AccountOnboardingWizard() {
                     </label>
                     <label className="block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.months}</span>
-                      <input type="number" step={1} value={draftGoal.targetMonths} onChange={(event) => { setDraftGoal((current) => ({ ...current, targetMonths: event.target.value })); setGoalValidationError(''); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
+                      <input type="text" inputMode="numeric" value={formatDigits(draftGoal.targetMonths, locale)} onChange={(event) => { setDraftGoal((current) => ({ ...current, targetMonths: normalizeDigits(event.target.value) })); setGoalValidationError(''); }} aria-invalid={Boolean(goalValidationError)} className={inputClass} />
                     </label>
                     <label className="col-span-2 block min-w-0">
                       <span className="mb-1.5 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
@@ -583,7 +591,7 @@ export function AccountOnboardingWizard() {
               ].map((item, index) => (
                 <li key={item.title} className="relative flex gap-3">
                   <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d9cce9] bg-white text-xs font-bold tabular-nums text-[#6b4b91] shadow-sm">
-                    {index + 1}
+                    {formatDigits(index + 1, locale)}
                   </span>
                   <div className="min-w-0 flex-1 rounded-xl border border-[#e4deec] bg-white px-3 py-2.5">
                     <div className="flex items-start gap-2.5">
