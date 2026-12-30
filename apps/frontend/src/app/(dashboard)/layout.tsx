@@ -245,20 +245,28 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   tests: [
     {
-      title: 'آزمون‌ها',
+      title: 'اسکن',
       columns: [
         { kind: 'large', command: { label: 'اسکن جامع', description: 'تحلیل نتایج معتبر قبلی، روندها و پیشنهادهای مبتنی بر شواهد', href: '/assessment/scan' } },
-        ...createCompactColumns([
-          { label: 'گزارش و نمودار اسکن', description: 'مشاهده گزارش جامع و روند نتایج', href: '/assessment/scan' },
-          { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
-          { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
-          { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' },
-          { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' },
-          { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
-          { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' },
-          { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true },
-        ]),
+        {
+          kind: 'compact',
+          commands: [
+            { label: 'گزارش و نمودار اسکن', description: 'مشاهده گزارش جامع و روند نتایج', href: '/assessment/scan' },
+            { label: 'سوابق ارزیابی', description: 'مرور آزمون‌های انجام‌شده و وضعیت آن‌ها', href: '/assessment/scan' },
+            { label: 'راهنمای گزارش اسکن', description: 'راهنمای تفسیر مسئولانه نتایج و محدودیت‌های گزارش', disabled: true },
+          ],
+        },
       ],
+    },
+    {
+      title: 'آزمون‌ها',
+      columns: createCompactColumns([
+        { label: 'تست عمومی', description: 'آزمون‌های عمومی برای شناخت و رشد فردی', audience: 'general' },
+        { label: 'دانش‌آموزان و دانشجویان', description: 'آزمون‌های تحصیلی، یادگیری و انتخاب مسیر', audience: 'students' },
+        { label: 'کارمندان و مدیران', description: 'آزمون‌های توسعه شغلی و مهارت‌های حرفه‌ای', audience: 'employees' },
+        { label: 'کسب‌وکارها و سازمان‌ها', description: 'ارزیابی تیم، همکاری و توسعه سازمانی', audience: 'organizations' },
+        { label: 'تست تخصصی', description: 'آزمون‌های تخصصی در حال آماده‌سازی', disabled: true },
+      ]),
     },
   ],
 
@@ -1712,7 +1720,7 @@ export default function DashboardLayout({
                   }
 
                   if (column.kind === 'compact') {
-                    const separatesAudienceFromAssessment = activeTab === 'tests' && group.title === 'آزمون‌ها' && columnIndex === 2;
+                    const separatesAudienceFromAssessment = false;
                     return (
                       <div
                         key={`compact-${columnIndex}`}
@@ -1722,11 +1730,6 @@ export default function DashboardLayout({
                             : ''
                         }`}
                       >
-                        {activeTab === 'tests' && group.title === 'آزمون‌ها' && columnIndex === 1 && (
-                          <div className="mb-1 px-2 text-center text-[10px] font-semibold leading-4 text-[#777f8d]">
-                            {label('اسکن')}
-                          </div>
-                        )}
                         {column.commands.map((command, commandIndex) => {
                           const menuKey = `${activeTab}:${group.title}:${command.label}`;
                           const hasOptions = Boolean(command.options?.length);
