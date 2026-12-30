@@ -5,7 +5,7 @@ import { apiFetch } from '@/lib/api';
 import { saveUser, type AuthUser } from '@/lib/auth';
 import { useLocale } from '@/i18n/LocaleProvider';
 
-type GoalDraft = { key: number; title: string; targetMonths: string };
+type GoalDraft = { key: number; title: string; targetMonths: string; description: string };
 type CalendarParts = { day: string; month: string; year: string };
 
 type OnboardingResponse = {
@@ -17,7 +17,7 @@ type OnboardingResponse = {
     province: string | null;
     city: string | null;
   };
-  goals: Array<{ id: string; title: string; targetMonths: number }>;
+  goals: Array<{ id: string; title: string; targetMonths: number; description: string | null }>;
 };
 
 function calendarParts(isoDate: string, persian: boolean): CalendarParts {
@@ -80,7 +80,9 @@ const COPY = {
     goalDescription: 'حداکثر ۲۰ هدف یا آرزو اضافه کنید و برای هرکدام، حداکثر زمان مورد انتظارتان را به ماه بنویسید.',
     goal: 'هدف یا آرزو',
     goalPlaceholder: 'مثلاً یادگیری زبان انگلیسی',
-    months: 'حداکثر زمان (ماه)',
+    months: 'مدت (ماه)',
+    goalDetails: 'توضیحات',
+    goalDetailsPlaceholder: 'جزئیات یا نتیجه‌ای که می‌خواهید به آن برسید...',
     addGoal: 'افزودن هدف دیگر',
     remove: 'حذف',
     finish: 'ذخیره هدف‌ها و ادامه',
@@ -123,7 +125,9 @@ const COPY = {
     goalDescription: 'Add up to 20 goals or aspirations. For each one, enter the maximum time you expect it to take, in months.',
     goal: 'Goal or aspiration',
     goalPlaceholder: 'For example, learn a new language',
-    months: 'Maximum time (months)',
+    months: 'Duration (months)',
+    goalDetails: 'Description',
+    goalDetailsPlaceholder: 'Add details about what you want to achieve...',
     addGoal: 'Add another goal',
     remove: 'Remove',
     finish: 'Save goals and continue',
@@ -166,7 +170,9 @@ const COPY = {
     goalDescription: 'أضف حتى 20 هدفاً أو طموحاً، وحدد لكل منها المدة القصوى المتوقعة بالأشهر.',
     goal: 'الهدف أو الطموح',
     goalPlaceholder: 'اكتب هدفك',
-    months: 'المدة القصوى (بالأشهر)',
+    months: 'المدة (بالأشهر)',
+    goalDetails: 'التفاصيل',
+    goalDetailsPlaceholder: 'اكتب تفاصيل ما ترغب في تحقيقه...',
     addGoal: 'إضافة هدف آخر',
     remove: 'حذف',
     finish: 'حفظ الأهداف والمتابعة',
@@ -209,7 +215,9 @@ const COPY = {
     goalDescription: '最多可添加 20 个目标或愿望，并为每个目标填写预计完成所需的最长月数。',
     goal: '目标或愿望',
     goalPlaceholder: '填写您的目标',
-    months: '最长时间（月）',
+    months: '期限（月）',
+    goalDetails: '说明',
+    goalDetailsPlaceholder: '补充您希望实现的具体内容...',
     addGoal: '添加另一个目标',
     remove: '删除',
     finish: '保存目标并继续',
@@ -270,7 +278,7 @@ export function AccountOnboardingWizard() {
   const [province, setProvince] = useState('');
   const [city, setCity] = useState('');
   const nextGoalKey = useRef(2);
-  const [goals, setGoals] = useState<GoalDraft[]>([{ key: 1, title: '', targetMonths: '3' }]);
+  const [goals, setGoals] = useState<GoalDraft[]>([{ key: 1, title: '', targetMonths: '3', description: '' }]);
 
   async function load() {
     setLoading(true);
@@ -301,6 +309,7 @@ export function AccountOnboardingWizard() {
           key: index + 1,
           title: goal.title,
           targetMonths: String(goal.targetMonths),
+          description: goal.description ?? '',
         })));
         nextGoalKey.current = data.goals.length + 1;
       }
@@ -348,9 +357,10 @@ export function AccountOnboardingWizard() {
       await apiFetch('/users/me/onboarding/goals', {
         method: 'PATCH',
         body: JSON.stringify({
-          goals: goals.map(({ title, targetMonths }) => ({
+          goals: goals.map(({ title, targetMonths, description }) => ({
             title,
             targetMonths: Number(targetMonths),
+            description,
           })),
         }),
       });
@@ -458,22 +468,27 @@ export function AccountOnboardingWizard() {
               {goals.map((goal, index) => (
                 <article key={goal.key} className="rounded-xl border border-[#ded9e8] bg-white p-3">
                   <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} {index + 1}</span>
+                    <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} ({index + 1})</span>
                     {goals.length > 1 && <button type="button" onClick={() => setGoals((current) => current.filter((item) => item.key !== goal.key))} className="text-xs font-semibold text-[#a13c68]">{copy.remove}</button>}
                   </div>
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-semibold">{copy.goal}</span>
-                    <input required minLength={2} maxLength={200} value={goal.title} onChange={(event) => updateGoal(goal.key, { title: event.target.value })} placeholder={copy.goalPlaceholder} className={inputClass} />
-                  </label>
-                  <label className="mt-2 block max-w-xs">
-                    <span className="mb-1 block text-xs font-semibold">{copy.months}</span>
-                    <input required type="number" min={1} max={600} step={1} value={goal.targetMonths} onChange={(event) => updateGoal(goal.key, { targetMonths: event.target.value })} className={inputClass} />
-                    <span className="mt-1 block text-[10px] text-[#777287]">{copy.monthHint}</span>
-                  </label>
+                  <div className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[minmax(0,1.25fr)_minmax(112px,0.55fr)_minmax(0,1fr)]">
+                    <label className="block min-w-0">
+                      <input required minLength={2} maxLength={200} aria-label={`${copy.goal} ${index + 1}`} value={goal.title} onChange={(event) => updateGoal(goal.key, { title: event.target.value })} placeholder={copy.goalPlaceholder} className={inputClass} />
+                    </label>
+                    <label className="block min-w-0">
+                      <span className="mb-1 block text-[11px] font-semibold text-[#514b61]">{copy.months}</span>
+                      <input required type="number" min={1} max={600} step={1} value={goal.targetMonths} onChange={(event) => updateGoal(goal.key, { targetMonths: event.target.value })} className={inputClass} />
+                      <span className="mt-1 block text-[10px] text-[#777287]">{copy.monthHint}</span>
+                    </label>
+                    <label className="block min-w-0">
+                      <span className="mb-1 block text-[11px] font-semibold text-[#514b61]">{copy.goalDetails}</span>
+                      <input maxLength={1000} value={goal.description} onChange={(event) => updateGoal(goal.key, { description: event.target.value })} placeholder={copy.goalDetailsPlaceholder} className={inputClass} />
+                    </label>
+                  </div>
                 </article>
               ))}
             </div>
-            <button type="button" disabled={goals.length >= 20} onClick={() => setGoals((current) => [...current, { key: nextGoalKey.current++, title: '', targetMonths: '3' }])} className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-dashed border-[#9b8cb5] bg-white/70 px-4 text-xs font-semibold text-[#514078] hover:bg-white">
+            <button type="button" disabled={goals.length >= 20} onClick={() => setGoals((current) => [...current, { key: nextGoalKey.current++, title: '', targetMonths: '3', description: '' }])} className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg border border-dashed border-[#9b8cb5] bg-white/70 px-4 text-xs font-semibold text-[#514078] hover:bg-white">
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
               {copy.addGoal}
             </button>
@@ -504,27 +519,37 @@ export function AccountOnboardingWizard() {
                 { title: copy.roadmapReportTitle, body: copy.roadmapReportBody, icon: 'report' },
                 { title: copy.roadmapRoutineTitle, body: copy.roadmapRoutineBody, icon: 'routine' },
                 { title: copy.roadmapCycleTitle, body: copy.roadmapCycleBody, icon: 'cycle' },
-              ].map((item) => (
+              ].map((item, index) => (
                 <li key={item.title} className="relative flex gap-3">
-                  <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#d9cce9] bg-white text-[#6b4b91] shadow-sm">
-                    {item.icon === 'assessment' ? (
-                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="19" cy="6" r="1.5" fill="currentColor" /></svg>
-                    ) : item.icon === 'report' ? (
-                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M7 3.75h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M14 4v4h4M9 12h6M9 15h6M9 18h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
-                    ) : item.icon === 'routine' ? (
-                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.7" /><path d="M8 3v4m8-4v4M4 9h16m-11 5 2 2 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    ) : (
-                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M6.1 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 11.9-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    )}
+                  <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d9cce9] bg-white text-xs font-bold tabular-nums text-[#6b4b91] shadow-sm">
+                    {index + 1}
                   </span>
                   <div className="min-w-0 flex-1 rounded-xl border border-[#e4deec] bg-white px-3 py-2.5">
-                    <h3 className="text-xs font-bold text-[#39296a]">{item.title}</h3>
-                    <p className="mt-1 text-xs leading-5 text-[#6f6a7d]">{item.body}</p>
+                    <div className="flex items-start gap-2.5">
+                      <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#f0ecf7] text-[#6b4b91]">
+                        {item.icon === 'assessment' ? (
+                          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="19" cy="6" r="1.5" fill="currentColor" /></svg>
+                        ) : item.icon === 'report' ? (
+                          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M7 3.75h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M14 4v4h4M9 12h6M9 15h6M9 18h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+                        ) : item.icon === 'routine' ? (
+                          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.7" /><path d="M8 3v4m8-4v4M4 9h16m-11 5 2 2 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M6.1 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 11.9-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                        )}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-xs font-bold text-[#39296a]">{item.title}</h3>
+                        <p className="mt-1 text-xs leading-5 text-[#6f6a7d]">{item.body}</p>
+                      </div>
+                    </div>
                   </div>
                 </li>
               ))}
             </ol>
-            <div className="shrink-0 rounded-xl bg-[#eeeaf5] px-3 py-2 text-[11px] leading-5 text-[#514078]">{copy.roadmapIntro}</div>
+            <div className="flex shrink-0 items-start gap-2 rounded-xl bg-[#eeeaf5] px-3 py-2 text-[11px] leading-5 text-[#514078]">
+              <svg viewBox="0 0 24 24" className="mt-0.5 h-4 w-4 shrink-0" fill="none" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" strokeWidth="1.7"/></svg>
+              <p>{copy.roadmapIntro}</p>
+            </div>
             <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
               <button type="button" disabled={saving} onClick={() => setStep(2)} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[#d8d4e2] bg-white px-4 text-xs font-semibold text-[#514b61] disabled:opacity-60">
                 <svg viewBox="0 0 20 20" className={`h-4 w-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
