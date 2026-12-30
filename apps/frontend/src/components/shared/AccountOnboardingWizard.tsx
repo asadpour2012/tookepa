@@ -109,6 +109,7 @@ const COPY = {
     monthsValidationError: 'مدت باید عدد صحیحی بین ۱ تا ۶۰۰ ماه باشد.',
     goalValidationError: 'لطفاً عنوان آرزو را حداقل با ۲ نویسه وارد کنید.',
     aspirationLimit: 'در این مرحله حداکثر ۳ آرزو می‌توانید ثبت کنید.',
+    draftNotSaved: 'برای ثبت آرزوی واردشده، ابتدا دکمه «ثبت آرزو و افزودن مورد بعدی» را بزنید.',
   },
   en: {
     eyebrow: 'Welcome to Tookepa',
@@ -156,6 +157,7 @@ const COPY = {
     monthsValidationError: 'Enter a whole number between 1 and 600 months.',
     goalValidationError: 'Please enter an aspiration title with at least 2 characters.',
     aspirationLimit: 'You can add up to 3 aspirations at this stage.',
+    draftNotSaved: 'Save the current aspiration before continuing.',
   },
   ar: {
     eyebrow: 'مرحباً بك في توكيبا',
@@ -203,6 +205,7 @@ const COPY = {
     monthsValidationError: 'يجب إدخال عدد صحيح بين 1 و600 شهر.',
     goalValidationError: 'يرجى إدخال عنوان للطموح لا يقل عن حرفين.',
     aspirationLimit: 'يمكنك إضافة 3 طموحات كحد أقصى في هذه المرحلة.',
+    draftNotSaved: 'يرجى حفظ الطموح الحالي قبل المتابعة.',
   },
   zh: {
     eyebrow: '欢迎来到 Tookepa',
@@ -250,6 +253,7 @@ const COPY = {
     monthsValidationError: '请输入 1 到 600 之间的整数（月）。',
     goalValidationError: '请输入至少包含 2 个字符的愿望名称。',
     aspirationLimit: '此阶段最多可以添加 3 个愿望。',
+    draftNotSaved: '请先保存当前愿望，然后再继续。',
   },
 } as const;
 
@@ -359,6 +363,10 @@ export function AccountOnboardingWizard() {
   async function saveGoals(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
+    if (draftGoal.title.trim() || draftGoal.description.trim()) {
+      setGoalValidationError(copy.draftNotSaved);
+      return;
+    }
     if (goals.length === 0) {
       setGoalValidationError(copy.goalValidationError);
       return;
