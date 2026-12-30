@@ -526,13 +526,12 @@ export function AccountOnboardingWizard() {
               )}
               {goals.length < 3 ? (
                 <article className="shrink-0 rounded-xl border border-[#ded9e8] bg-white p-2.5 shadow-[0_4px_16px_rgba(57,41,106,0.05)] sm:p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#6b5b88]">{copy.goal} {goals.length + 1}</span>
-                    <span className="text-[10px] tabular-nums text-[#91899f]">{copy.goalProgress(goals.length)}</span>
-                  </div>
                   <div className="grid grid-cols-[minmax(0,1fr)_minmax(5.5rem,0.62fr)] gap-x-2 gap-y-2 sm:grid-cols-[minmax(0,1.5fr)_minmax(140px,0.7fr)]">
                     <label className="block min-w-0">
-                      <span className="mb-1 block text-[10px] font-semibold text-[#514b61] sm:text-[11px]">{copy.goal}</span>
+                      <span className="mb-1 flex items-center justify-between gap-2 text-[10px] font-semibold text-[#514b61] sm:text-[11px]">
+                        <span>{copy.goal}</span>
+                        <span className="shrink-0 text-[10px] font-medium tabular-nums text-[#91899f]">{copy.goalProgress(goals.length)}</span>
+                      </span>
                       <input minLength={2} maxLength={200} value={draftGoal.title} onChange={(event) => { setDraftGoal((current) => ({ ...current, title: event.target.value })); setGoalValidationError(''); }} placeholder={copy.goalPlaceholder} className={inputClass} />
                     </label>
                     <label className="block min-w-0">
