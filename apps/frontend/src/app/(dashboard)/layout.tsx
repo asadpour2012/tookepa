@@ -1720,15 +1720,10 @@ export default function DashboardLayout({
                   }
 
                   if (column.kind === 'compact') {
-                    const separatesAudienceFromAssessment = false;
                     return (
                       <div
                         key={`compact-${columnIndex}`}
-                        className={`flex w-fit min-w-0 self-stretch flex-col gap-0 ${
-                          separatesAudienceFromAssessment
-                            ? 'tk-ribbon-separator tk-ribbon-separator--column'
-                            : ''
-                        }`}
+                        className="flex w-fit min-w-0 self-stretch flex-col gap-0"
                       >
                         {column.commands.map((command, commandIndex) => {
                           const menuKey = `${activeTab}:${group.title}:${command.label}`;
