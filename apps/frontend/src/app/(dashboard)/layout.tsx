@@ -250,6 +250,14 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       ] }],
     },
     {
+      title: 'غربالگری سلامت روان',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'غربالگری افسردگی PHQ-9', description: 'غربالگری نشانه‌های افسردگی؛ ابزار تشخیصی نیست', disabled: true },
+        { label: 'اضطراب عمومی GAD-7', description: 'غربالگری نشانه‌های اضطراب عمومی؛ ابزار تشخیصی نیست', disabled: true },
+        { label: 'کیفیت خواب', description: 'ارزیابی الگوی خواب و کیفیت استراحت', disabled: true },
+      ] }],
+    },
+    {
       title: 'ارتباطات و مهارت‌های اجتماعی',
       columns: [{ kind: 'compact', commands: [
         { label: 'قدرت ارتباط اجتماعی', description: 'ارزیابی مهارت‌های ارتباط بین‌فردی', disabled: true },
@@ -263,15 +271,35 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
         { label: 'شخصیت پنج‌عاملی', description: 'ارزیابی پنج بُعد اصلی شخصیت', disabled: true },
         { label: 'نقاط قوت فردی', description: 'شناخت توانمندی‌ها و الگوهای برجسته', disabled: true },
         { label: 'انگیزه و ارزش‌های فردی', description: 'شناخت محرک‌ها و اولویت‌های شخصی', disabled: true },
+      ] },
+      { kind: 'compact', commands: [
+        { label: 'تیپ‌شناسی MBTI', description: 'الگوی ترجیحات شخصیتی؛ نیازمند ارزیابی اعتبار و مجوز', disabled: true },
+        { label: 'انیاگرام', description: 'چارچوب خودشناسی اکتشافی، نه ابزار تشخیصی', disabled: true },
+        { label: 'سبک تصمیم‌گیری', description: 'شناخت ترجیحات فرد در تصمیم‌گیری', disabled: true },
       ] }],
     },
     {
-      title: 'استعداد و مسیر شغلی O*NET',
+      title: 'استعداد و مسیر شغلی',
       columns: [{ kind: 'compact', commands: [
-        { label: 'علایق شغلی RIASEC', description: 'پروفایل علایق شغلی در شش بُعد هالند', href: '/assessment' },
-        { label: 'ارزش‌های کاری O*NET', description: 'شناخت اولویت‌ها و ارزش‌های محیط کار', disabled: true },
-        { label: 'توانایی‌ها و مهارت‌های شغلی', description: 'بررسی توانایی‌ها و مهارت‌های مرتبط با مشاغل', disabled: true },
+        { label: 'آزمون علایق شغلی توکپا RIASEC', description: 'پروفایل علایق شغلی در شش بُعد هالند', href: '/assessment' },
+        { label: 'ارزش‌های کاری', description: 'شناخت اولویت‌ها و ارزش‌های محیط کار', disabled: true },
+        { label: 'جست‌وجوی مشاغل و مسیرها', description: 'اتصال نتایج علایق به اطلاعات مشاغل', disabled: true },
       ] }],
+    },
+    {
+      title: 'ابزارهای رسمی O*NET',
+      columns: [
+        { kind: 'compact', commands: [
+          { label: 'O*NET Mini-IP · ۳۰ سؤال', description: 'نسخه رسمی ۳۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی', disabled: true },
+          { label: 'O*NET Short Form · ۶۰ سؤال', description: 'نسخه رسمی ۶۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی', disabled: true },
+          { label: 'O*NET Ability Profiler', description: 'ابزار بازنشسته؛ فقط مستندات آرشیوی موجود است', disabled: true },
+        ] },
+        { kind: 'compact', commands: [
+          { label: 'O*NET Work Importance Locator', description: 'ابزار بازنشسته؛ در ۲۰۲۴ بازنشسته شده است', disabled: true },
+          { label: 'O*NET Work Importance Profiler', description: 'ابزار بازنشسته؛ نسخه فعال ارائه نمی‌شود', disabled: true },
+          { label: 'O*NET Computerized Interest Profiler', description: 'نسخه قدیمی بازنشسته؛ جایگزین فعلی Mini-IP است', disabled: true },
+        ] },
+      ],
     },
     {
       title: 'رشد فردی و تاب‌آوری',
@@ -736,11 +764,11 @@ export default function DashboardLayout({
       'شروع آزمون علایق شغلی RIASEC': 'Start RIASEC Career Interest Test', 'گزارش و نمودار اسکن': 'Scan Report & Charts', 'سوابق ارزیابی': 'Assessment History',
       'هوش و توانایی شناختی': 'Intelligence & Cognition', 'هوش شناختی IQ': 'Cognitive Ability (IQ)', 'حافظه و توجه': 'Memory & Attention', 'سن ذهنی': 'Mental Age',
       'هیجان و سلامت روان': 'Emotional Wellbeing', 'هوش هیجانی EQ': 'Emotional Intelligence (EQ)', 'ارزیابی استرس': 'Stress Assessment', 'اضطراب اجتماعی': 'Social Anxiety',
-      'ارتباطات و مهارت‌های اجتماعی': 'Communication & Social Skills', 'قدرت ارتباط اجتماعی': 'Social Communication', 'همدلی و درک دیگران': 'Empathy', 'جرئت‌مندی': 'Assertiveness',
-      'شخصیت و خودشناسی': 'Personality & Self-Discovery', 'شخصیت پنج‌عاملی': 'Big Five Personality', 'نقاط قوت فردی': 'Personal Strengths', 'انگیزه و ارزش‌های فردی': 'Motivation & Personal Values',
-      'استعداد و مسیر شغلی O*NET': 'O*NET Career Exploration', 'علایق شغلی RIASEC': 'RIASEC Career Interests', 'ارزش‌های کاری O*NET': 'O*NET Work Values', 'توانایی‌ها و مهارت‌های شغلی': 'Career Abilities & Skills',
+      'غربالگری سلامت روان': 'Mental Health Screening',\n      'غربالگری افسردگی PHQ-9': 'Depression Screening (PHQ-9)',\n      'اضطراب عمومی GAD-7': 'General Anxiety Screening (GAD-7)',\n      'کیفیت خواب': 'Sleep Quality',\n      'ارتباطات و مهارت‌های اجتماعی': 'Communication & Social Skills', 'قدرت ارتباط اجتماعی': 'Social Communication', 'همدلی و درک دیگران': 'Empathy', 'جرئت‌مندی': 'Assertiveness',
+      'تیپ‌شناسی MBTI': 'MBTI Preferences',\n      'انیاگرام': 'Enneagram',\n      'سبک تصمیم‌گیری': 'Decision-Making Style',\n      'شخصیت و خودشناسی': 'Personality & Self-Discovery', 'شخصیت پنج‌عاملی': 'Big Five Personality', 'نقاط قوت فردی': 'Personal Strengths', 'انگیزه و ارزش‌های فردی': 'Motivation & Personal Values',
+      'استعداد و مسیر شغلی': 'Career Interests & Exploration',\n      'ابزارهای رسمی O*NET': 'Official O*NET Tools',\n      'آزمون علایق شغلی توکپا RIASEC': 'Tookepa RIASEC Career Interest Test',\n      'ارزش‌های کاری': 'Work Values',\n      'جست‌وجوی مشاغل و مسیرها': 'Explore Occupations & Career Paths',\n      'O*NET Mini-IP · ۳۰ سؤال': 'O*NET Mini-IP · 30 items',\n      'O*NET Short Form · ۶۰ سؤال': 'O*NET Short Form · 60 items',\n      'O*NET Ability Profiler': 'O*NET Ability Profiler (retired)',\n      'O*NET Work Importance Locator': 'O*NET Work Importance Locator (retired)',\n      'O*NET Work Importance Profiler': 'O*NET Work Importance Profiler (retired)',\n      'O*NET Computerized Interest Profiler': 'O*NET Computerized Interest Profiler (retired)',
       'رشد فردی و تاب‌آوری': 'Personal Growth & Resilience', 'تاب‌آوری روان‌شناختی': 'Psychological Resilience', 'عزت‌نفس و خودپنداره': 'Self-Esteem & Self-Concept', 'سبک دلبستگی': 'Attachment Style',
-      'ارزیابی استدلال و توانایی شناختی': 'Assess reasoning and cognitive ability', 'ارزیابی حافظه فعال و تمرکز': 'Assess working memory and attention', 'برآورد آموزشی و غیرتشخیصی سن شناختی': 'A non-diagnostic educational estimate of cognitive age',
+      'غربالگری نشانه‌های افسردگی؛ ابزار تشخیصی نیست': 'Screen depressive symptoms; not a diagnostic tool',\n      'غربالگری نشانه‌های اضطراب عمومی؛ ابزار تشخیصی نیست': 'Screen general anxiety symptoms; not a diagnostic tool',\n      'ارزیابی الگوی خواب و کیفیت استراحت': 'Assess sleep patterns and rest quality',\n      'نسخه رسمی ۳۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی': 'Official 30-item form; licensing and official integration review required',\n      'نسخه رسمی ۶۰ سؤالی؛ نیازمند بررسی مجوز و اتصال رسمی': 'Official 60-item form; licensing and official integration review required',\n      'ابزار بازنشسته؛ فقط مستندات آرشیوی موجود است': 'Retired instrument; archived materials only',\n      'ابزار بازنشسته؛ در ۲۰۲۴ بازنشسته شده است': 'Retired instrument; withdrawn in 2024',\n      'ابزار بازنشسته؛ نسخه فعال ارائه نمی‌شود': 'Retired instrument; no active version is provided',\n      'نسخه قدیمی بازنشسته؛ جایگزین فعلی Mini-IP است': 'Legacy retired form; Mini-IP is the current replacement',\n      'الگوی ترجیحات شخصیتی؛ نیازمند ارزیابی اعتبار و مجوز': 'Personality preference framework; validity and licensing review required',\n      'چارچوب خودشناسی اکتشافی، نه ابزار تشخیصی': 'Exploratory self-reflection framework, not a diagnostic tool',\n      'شناخت ترجیحات فرد در تصمیم‌گیری': 'Explore decision-making preferences',\n      'ارزیابی استدلال و توانایی شناختی': 'Assess reasoning and cognitive ability', 'ارزیابی حافظه فعال و تمرکز': 'Assess working memory and attention', 'برآورد آموزشی و غیرتشخیصی سن شناختی': 'A non-diagnostic educational estimate of cognitive age',
       'غربالگری فشار روانی ادراک‌شده': 'Screen perceived psychological stress', 'غربالگری نشانه‌های اضطراب در موقعیت اجتماعی': 'Screen social anxiety symptoms', 'ارزیابی مهارت‌های ارتباط بین‌فردی': 'Assess interpersonal communication skills',
       'شناخت مهارت درک دیدگاه و احساس دیگران': 'Explore perspective-taking and empathy', 'ارزیابی بیان محترمانه خواسته‌ها و مرزها': 'Assess respectful expression of needs and boundaries',
       'ارزیابی پنج بُعد اصلی شخصیت': 'Assess the five major personality dimensions', 'شناخت توانمندی‌ها و الگوهای برجسته': 'Explore strengths and characteristic patterns', 'شناخت محرک‌ها و اولویت‌های شخصی': 'Explore motivations and personal priorities',
