@@ -100,6 +100,7 @@ const COPY = {
     error: 'دریافت یا ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.',
     retry: 'تلاش دوباره',
     back: 'بازگشت به اطلاعات فردی',
+    backToGoals: 'بازگشت به هدف‌ها',
     day: 'روز',
     month: 'ماه',
     year: 'سال شمسی',
@@ -142,6 +143,7 @@ const COPY = {
     error: 'Could not load or save your information. Please try again.',
     retry: 'Retry',
     back: 'Back to personal details',
+    backToGoals: 'Back to goals',
     day: 'Day',
     month: 'Month',
     year: 'Year',
@@ -184,6 +186,7 @@ const COPY = {
     error: 'تعذر تحميل المعلومات أو حفظها. حاول مرة أخرى.',
     retry: 'إعادة المحاولة',
     back: 'العودة إلى المعلومات الشخصية',
+    backToGoals: 'العودة إلى الأهداف',
     day: 'اليوم',
     month: 'الشهر',
     year: 'السنة',
@@ -226,6 +229,7 @@ const COPY = {
     error: '无法加载或保存信息，请重试。',
     retry: '重试',
     back: '返回个人信息',
+    backToGoals: '返回目标',
     day: '日',
     month: '月',
     year: '年',
@@ -236,16 +240,16 @@ const COPY = {
 const inputClass = 'h-10 w-full min-w-0 rounded-lg border border-[#d8d4e2] bg-white px-3 py-2 text-sm text-[#252338] outline-none transition focus:border-[#6a4c99] focus:ring-2 focus:ring-[#39296a]/10';
 const labelClass = 'mb-1.5 block text-[13px] font-semibold text-[#373148]';
 
-function StepMarker({ number, label, active, complete }: { number: number; label: string; active: boolean; complete: boolean }) {
+function StepMarker({ number, label, active, complete, canVisit, onClick }: { number: number; label: string; active: boolean; complete: boolean; canVisit: boolean; onClick: () => void }) {
   return (
-    <div className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center">
-      <span className={`grid h-9 w-9 place-items-center rounded-full border-2 text-sm font-bold transition-colors ${active || complete ? 'border-white bg-white text-[#39296a] shadow-md' : 'border-white/45 bg-white/10 text-white'}`}>
+    <button type="button" onClick={onClick} disabled={!canVisit} aria-current={active ? 'step' : undefined} className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center disabled:cursor-not-allowed">
+      <span className={`relative z-10 grid h-9 w-9 place-items-center rounded-full border-2 text-sm font-bold transition-colors ${active || complete ? 'border-white bg-white text-[#39296a] shadow-md' : 'border-white/55 bg-[#39296a] text-white'}`}>
         {complete ? (
           <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         ) : number}
       </span>
       <span className={`text-[11px] font-semibold leading-4 sm:text-xs ${active || complete ? 'text-white' : 'text-white/65'}`}>{label}</span>
-    </div>
+    </button>
   );
 }
 
@@ -257,6 +261,7 @@ export function AccountOnboardingWizard() {
   const [error, setError] = useState(false);
   const [complete, setComplete] = useState(false);
   const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [maxStepReached, setMaxStepReached] = useState<1 | 2 | 3>(1);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [birthDay, setBirthDay] = useState('');
@@ -287,9 +292,10 @@ export function AccountOnboardingWizard() {
       }
       setProvince(data.profile.province ?? '');
       setCity(data.profile.city ?? '');
-      if (data.profile.firstName && data.profile.lastName && data.profile.birthDate && data.profile.province && data.profile.city) {
-        setStep(2);
-      }
+      const hasProfile = Boolean(data.profile.firstName && data.profile.lastName && data.profile.birthDate && data.profile.province && data.profile.city);
+      const highestStep: 1 | 2 | 3 = data.goals.length ? 3 : hasProfile ? 2 : 1;
+      setMaxStepReached(highestStep);
+      setStep(highestStep);
       if (data.goals.length) {
         setGoals(data.goals.map((goal, index) => ({
           key: index + 1,
@@ -325,6 +331,7 @@ export function AccountOnboardingWizard() {
       const session = await apiFetch<{ user: AuthUser }>('/auth/me');
       saveUser(session.user);
       setStep(2);
+      setMaxStepReached((current) => current < 2 ? 2 : current);
     } catch {
       setError(true);
     } finally {
@@ -348,6 +355,7 @@ export function AccountOnboardingWizard() {
         }),
       });
       setStep(3);
+      setMaxStepReached(3);
     } catch {
       setError(true);
     } finally {
@@ -373,14 +381,14 @@ export function AccountOnboardingWizard() {
         className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-[#f7f6fb] text-[#252338] shadow-[0_24px_70px_rgba(12,8,28,0.38)] sm:max-h-[calc(100dvh-2.5rem)] sm:rounded-3xl"
       >
         <div className="shrink-0 bg-gradient-to-l from-[#39296a] to-[#83205e] px-5 py-4 text-white sm:px-7 sm:py-5">
-          <p className="text-[11px] font-semibold tracking-wide text-white/75">{copy.eyebrow}</p>
-          <h1 id="account-onboarding-title" className="mt-1.5 text-lg font-bold sm:text-xl">{copy.title}</h1>
-          <p className="mt-1.5 max-w-xl text-xs leading-6 text-white/80 sm:text-[13px]">{copy.description}</p>
+          <p className="text-center text-[11px] font-semibold tracking-wide text-white/75">{copy.eyebrow}</p>
+          <h1 id="account-onboarding-title" className="mt-1.5 text-center text-lg font-bold sm:text-xl">{copy.title}</h1>
+          <p className="mx-auto mt-1.5 max-w-xl text-center text-xs leading-6 text-white/80 sm:text-[13px]">{copy.description}</p>
           <div className="relative mx-auto mt-4 flex max-w-sm items-start justify-between">
-            <div className="absolute inset-x-[16.7%] top-[17px] h-px bg-white/35" />
-            <StepMarker number={1} label={copy.stepOne} active={step === 1} complete={step === 2} />
-            <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={step === 3} />
-            <StepMarker number={3} label={copy.stepThree} active={step === 3} complete={false} />
+            <div aria-hidden="true" className="absolute inset-x-[16.7%] top-[18px] z-0 h-px -translate-y-1/2 bg-white/35" />
+            <StepMarker number={1} label={copy.stepOne} active={step === 1} complete={maxStepReached > 1} canVisit={maxStepReached >= 1} onClick={() => setStep(1)} />
+            <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={maxStepReached > 2} canVisit={maxStepReached >= 2} onClick={() => setStep(2)} />
+            <StepMarker number={3} label={copy.stepThree} active={step === 3} complete={false} canVisit={maxStepReached >= 3} onClick={() => setStep(3)} />
           </div>
         </div>
 
@@ -489,17 +497,26 @@ export function AccountOnboardingWizard() {
           <div className="tk-onboarding-sheet-in flex min-h-0 flex-col gap-4 overflow-y-auto p-5 sm:p-7">
             <div className="shrink-0">
               <h2 className="text-base font-bold text-[#302846]">{copy.roadmapTitle}</h2>
-              <p className="mt-1.5 text-xs leading-6 text-[#716d80]">{copy.roadmapIntro}</p>
             </div>
             <ol className="relative space-y-3 before:absolute before:bottom-5 before:start-[15px] before:top-5 before:w-px before:bg-[#d9cfe8]">
               {[
-                { title: copy.roadmapTestTitle, body: copy.roadmapTestBody },
-                { title: copy.roadmapReportTitle, body: copy.roadmapReportBody },
-                { title: copy.roadmapRoutineTitle, body: copy.roadmapRoutineBody },
-                { title: copy.roadmapCycleTitle, body: copy.roadmapCycleBody },
-              ].map((item, index) => (
+                { title: copy.roadmapTestTitle, body: copy.roadmapTestBody, icon: 'assessment' },
+                { title: copy.roadmapReportTitle, body: copy.roadmapReportBody, icon: 'report' },
+                { title: copy.roadmapRoutineTitle, body: copy.roadmapRoutineBody, icon: 'routine' },
+                { title: copy.roadmapCycleTitle, body: copy.roadmapCycleBody, icon: 'cycle' },
+              ].map((item) => (
                 <li key={item.title} className="relative flex gap-3">
-                  <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d9cce9] bg-white text-sm font-bold text-[#6b4b91] shadow-sm">{index + 1}</span>
+                  <span className="relative z-10 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#d9cce9] bg-white text-[#6b4b91] shadow-sm">
+                    {item.icon === 'assessment' ? (
+                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><circle cx="19" cy="6" r="1.5" fill="currentColor" /></svg>
+                    ) : item.icon === 'report' ? (
+                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M7 3.75h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.75a1 1 0 0 1 1-1Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M14 4v4h4M9 12h6M9 15h6M9 18h3" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>
+                    ) : item.icon === 'routine' ? (
+                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" strokeWidth="1.7" /><path d="M8 3v4m8-4v4M4 9h16m-11 5 2 2 4-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /><path d="M6.1 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 11.9-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    )}
+                  </span>
                   <div className="min-w-0 flex-1 rounded-xl border border-[#e4deec] bg-white px-3 py-2.5">
                     <h3 className="text-xs font-bold text-[#39296a]">{item.title}</h3>
                     <p className="mt-1 text-xs leading-5 text-[#6f6a7d]">{item.body}</p>
@@ -508,10 +525,16 @@ export function AccountOnboardingWizard() {
               ))}
             </ol>
             <div className="shrink-0 rounded-xl bg-[#eeeaf5] px-3 py-2 text-[11px] leading-5 text-[#514078]">{copy.roadmapIntro}</div>
-            <button type="button" disabled={saving} onClick={() => setComplete(true)} className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
+            <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
+              <button type="button" disabled={saving} onClick={() => setStep(2)} className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[#d8d4e2] bg-white px-4 text-xs font-semibold text-[#514b61] disabled:opacity-60">
+                <svg viewBox="0 0 20 20" className={`h-4 w-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                {copy.backToGoals}
+              </button>
+              <button type="button" disabled={saving} onClick={() => setComplete(true)} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
               <span>{copy.enterDashboard}</span>
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
+              </button>
+            </div>
           </div>
         )}
       </section>
