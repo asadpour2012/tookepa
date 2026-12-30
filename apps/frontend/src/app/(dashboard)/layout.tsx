@@ -1649,8 +1649,8 @@ export default function DashboardLayout({
                     ? 'w-fit min-w-0'
                     : 'w-fit min-w-0'
               } ${
-                direction === 'rtl' ? 'border-l' : 'border-r'
-              } border-[#d4d8e0] last:border-0`}
+                'tk-ribbon-separator tk-ribbon-separator--group'
+              } last:border-0`}
             >
               <div className="flex items-stretch gap-1">
                 {(group.columns ?? (group.commands ?? []).map((command) => ({
@@ -1718,7 +1718,7 @@ export default function DashboardLayout({
                         key={`compact-${columnIndex}`}
                         className={`flex w-fit min-w-0 flex-col gap-0 ${
                           separatesAudienceFromAssessment
-                            ? direction === 'rtl' ? 'border-r border-[#d4d8e0]' : 'border-l border-[#d4d8e0]'
+                            ? 'tk-ribbon-separator tk-ribbon-separator--column'
                             : ''
                         }`}
                       >
