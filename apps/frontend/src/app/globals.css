@@ -4557,18 +4557,19 @@ html[dir="ltr"] .tk-persistent-chat-content {
   box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) !important;
 }
 
-/* P757: Use a clean white page canvas and visibly distinct card surfaces. */
+/* P757: Give translucent card-like surfaces a clear, independent form.
+   Keep the site's dark ambient background, but make content panels opaque
+   and readable instead of letting them disappear into the page. */
 :root {
-  --tk-page-background: #ffffff;
-  --tk-surface: #f3eff8;
-  --tk-surface-border: #d8cde8;
+  --tk-surface: #fbfaff;
+  --tk-surface-border: #d8d0e5;
   --tk-surface-foreground: #2b2440;
   --tk-surface-muted: #655d76;
 }
 
 body {
-  background-color: var(--tk-page-background) !important;
-  color: var(--tk-surface-foreground) !important;
+  background-color: #120d1d !important;
+  color: #fff !important;
 }
 
 /* Shared cards and panels across public, account, and dashboard pages. */
