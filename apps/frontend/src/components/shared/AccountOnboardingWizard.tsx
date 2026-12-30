@@ -66,9 +66,10 @@ const COPY = {
   fa: {
     eyebrow: 'به توکپا خوش آمدید',
     title: 'برای شروع، نیاز است با شما آشنا شویم...',
-    description: 'این دو مرحله فقط یک‌بار تکمیل می‌شوند و اطلاعات شما در حساب کاربری‌تان ذخیره خواهد شد.',
+    description: 'این سه مرحله مسیر شروع و ادامه رشد شما در توکپا را مشخص می‌کنند.',
     stepOne: 'اطلاعات فردی',
     stepTwo: 'هدف‌ها و آرزوها',
+    stepThree: 'نقشه راه',
     firstName: 'نام',
     lastName: 'نام خانوادگی',
     birthDate: 'تاریخ تولد',
@@ -82,7 +83,18 @@ const COPY = {
     months: 'حداکثر زمان (ماه)',
     addGoal: 'افزودن هدف دیگر',
     remove: 'حذف',
-    finish: 'ثبت هدف‌ها و ورود به پنل',
+    finish: 'ذخیره هدف‌ها و ادامه',
+    roadmapTitle: 'مسیر رشد شما در توکپا',
+    roadmapIntro: 'این مسیر یک چرخه پیوسته است؛ با شناخت بهتر خودتان شروع می‌کنید، اقدام می‌کنید، نتیجه را می‌سنجید و مسیرتان را تا رسیدن به خواسته‌هایتان به‌روز می‌کنید.',
+    roadmapTestTitle: 'انجام آزمون‌های شناختی و شخصیتی',
+    roadmapTestBody: 'ابتدا آزمون‌های IQ، EQ، شخصیت، سن ذهنی، اضطراب اجتماعی و آزمون‌های متناسب با شرایطتان را انجام می‌دهید.',
+    roadmapReportTitle: 'دریافت گزارش تحلیلی پس از هر آزمون',
+    roadmapReportBody: 'پس از هر آزمون، گزارشی تحلیلی دریافت می‌کنید. نقاط قوت و زمینه‌های قابل‌بهبود شما در ارتباط با هدف‌ها و آرزوهایتان بررسی می‌شوند.',
+    roadmapRoutineTitle: 'مدیریت روتین روزانه',
+    roadmapRoutineBody: 'روتین روزانه دلخواهتان را تنظیم و مدیریت می‌کنید؛ وظایف و اقدام‌های روزانه به حرکت شما در مسیر هدف‌ها کمک می‌کنند.',
+    roadmapCycleTitle: 'ارزیابی دوباره پس از ۳۰ روز',
+    roadmapCycleBody: 'پس از گذشت ۳۰ روز، مجموعه‌ای متفاوت از آزمون‌ها را انجام می‌دهید تا تغییرات و پیشرفتتان سنجیده شود. سپس گزارش و روتین شما به‌روز می‌شود و این چرخه تا رسیدن به هدف‌ها و آرزوهایتان ادامه پیدا می‌کند.',
+    enterDashboard: 'متوجه شدم؛ ورود به پنل',
     saving: 'در حال ذخیره...',
     loading: 'در حال آماده‌سازی فرم‌ها...',
     error: 'دریافت یا ذخیره اطلاعات انجام نشد. لطفاً دوباره تلاش کنید.',
@@ -96,9 +108,10 @@ const COPY = {
   en: {
     eyebrow: 'Welcome to Tookepa',
     title: 'Let’s get to know you',
-    description: 'Complete these two steps once. Your information will be saved to your account.',
+    description: 'These three steps introduce your personal growth journey in Tookepa.',
     stepOne: 'Personal details',
     stepTwo: 'Goals & aspirations',
+    stepThree: 'Your roadmap',
     firstName: 'First name',
     lastName: 'Last name',
     birthDate: 'Date of birth',
@@ -112,7 +125,18 @@ const COPY = {
     months: 'Maximum time (months)',
     addGoal: 'Add another goal',
     remove: 'Remove',
-    finish: 'Save goals and enter dashboard',
+    finish: 'Save goals and continue',
+    roadmapTitle: 'Your Tookepa growth roadmap',
+    roadmapIntro: 'Your journey is a continuous cycle: understand yourself, take action, measure progress, and refine your path until you reach your aspirations.',
+    roadmapTestTitle: 'Complete assessments',
+    roadmapTestBody: 'Start with IQ, EQ, personality, mental-age, social-anxiety, and other assessments suited to your needs.',
+    roadmapReportTitle: 'Receive an analytical report after each test',
+    roadmapReportBody: 'Each assessment produces an analytical report that reviews your strengths and areas for improvement in relation to your goals and aspirations.',
+    roadmapRoutineTitle: 'Manage your daily routine',
+    roadmapRoutineBody: 'Build and manage a daily routine that suits you. Your daily tasks and actions help turn your goals into consistent progress.',
+    roadmapCycleTitle: 'Reassess after 30 days',
+    roadmapCycleBody: 'After 30 days, take a different set of assessments to measure changes and progress. Your report and routine are then updated, and the cycle continues until you reach your goals.',
+    enterDashboard: 'Got it; enter dashboard',
     saving: 'Saving...',
     loading: 'Preparing your forms...',
     error: 'Could not load or save your information. Please try again.',
@@ -126,9 +150,10 @@ const COPY = {
   ar: {
     eyebrow: 'مرحباً بك في توكيبا',
     title: 'لنتعرف عليك أكثر',
-    description: 'أكمل هاتين الخطوتين مرة واحدة. سيتم حفظ معلوماتك في حسابك.',
+    description: 'تعرّفك هذه الخطوات الثلاث على رحلة نموك في توكيبا.',
     stepOne: 'المعلومات الشخصية',
     stepTwo: 'الأهداف والطموحات',
+    stepThree: 'خطة الطريق',
     firstName: 'الاسم الأول',
     lastName: 'اسم العائلة',
     birthDate: 'تاريخ الميلاد',
@@ -142,7 +167,18 @@ const COPY = {
     months: 'المدة القصوى (بالأشهر)',
     addGoal: 'إضافة هدف آخر',
     remove: 'حذف',
-    finish: 'حفظ الأهداف ودخول لوحة التحكم',
+    finish: 'حفظ الأهداف والمتابعة',
+    roadmapTitle: 'خطة نموك في توكيبا',
+    roadmapIntro: 'رحلتك دورة مستمرة: تعرف على نفسك، واتخذ خطوات عملية، وقِس تقدمك، وطوّر مسارك حتى تحقق طموحاتك.',
+    roadmapTestTitle: 'إجراء الاختبارات',
+    roadmapTestBody: 'ابدأ باختبارات الذكاء IQ والذكاء العاطفي EQ والشخصية والعمر العقلي والقلق الاجتماعي وغيرها مما يناسب احتياجاتك.',
+    roadmapReportTitle: 'تقرير تحليلي بعد كل اختبار',
+    roadmapReportBody: 'بعد كل اختبار تحصل على تقرير تحليلي يراجع نقاط قوتك والجوانب التي تحتاج إلى تطوير، ويربطها بأهدافك وطموحاتك.',
+    roadmapRoutineTitle: 'إدارة روتينك اليومي',
+    roadmapRoutineBody: 'أنشئ روتينك اليومي المفضل وأدره. تساعدك المهام والخطوات اليومية على التقدم بثبات نحو أهدافك.',
+    roadmapCycleTitle: 'إعادة التقييم بعد 30 يوماً',
+    roadmapCycleBody: 'بعد 30 يوماً، أجرِ مجموعة مختلفة من الاختبارات لقياس التغير والتقدم. ثم يتم تحديث تقريرك وروتينك، وتتكرر الدورة حتى تحقق أهدافك.',
+    enterDashboard: 'فهمت؛ دخول لوحة التحكم',
     saving: 'جارٍ الحفظ...',
     loading: 'جارٍ إعداد النماذج...',
     error: 'تعذر تحميل المعلومات أو حفظها. حاول مرة أخرى.',
@@ -156,9 +192,10 @@ const COPY = {
   zh: {
     eyebrow: '欢迎来到 Tookepa',
     title: '让我们进一步了解您',
-    description: '只需完成以下两个步骤一次，信息将保存到您的账户。',
+    description: '这三个步骤将帮助您了解在 Tookepa 的个人成长路径。',
     stepOne: '个人信息',
     stepTwo: '目标与愿望',
+    stepThree: '成长路线图',
     firstName: '名字',
     lastName: '姓氏',
     birthDate: '出生日期',
@@ -172,7 +209,18 @@ const COPY = {
     months: '最长时间（月）',
     addGoal: '添加另一个目标',
     remove: '删除',
-    finish: '保存目标并进入控制台',
+    finish: '保存目标并继续',
+    roadmapTitle: '您的 Tookepa 成长路线图',
+    roadmapIntro: '这是一段持续循环的旅程：认识自己、采取行动、衡量进步，并不断调整路径，直到实现目标。',
+    roadmapTestTitle: '完成测评',
+    roadmapTestBody: '首先完成 IQ、EQ、人格、心理年龄、社交焦虑及其他适合您的测评。',
+    roadmapReportTitle: '每项测评后获取分析报告',
+    roadmapReportBody: '每次测评后，您都会收到分析报告，了解与目标和愿望相关的优势及待提升领域。',
+    roadmapRoutineTitle: '管理每日习惯计划',
+    roadmapRoutineBody: '制定并管理适合自己的日常计划，通过每日任务和行动持续向目标迈进。',
+    roadmapCycleTitle: '30 天后重新评估',
+    roadmapCycleBody: '30 天后完成一组不同的测评，以衡量变化和进步。随后更新报告与日常计划，并持续这一循环，直到实现目标。',
+    enterDashboard: '我明白了，进入控制台',
     saving: '正在保存...',
     loading: '正在准备表单...',
     error: '无法加载或保存信息，请重试。',
@@ -208,7 +256,7 @@ export function AccountOnboardingWizard() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const [complete, setComplete] = useState(false);
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [birthDay, setBirthDay] = useState('');
@@ -299,7 +347,7 @@ export function AccountOnboardingWizard() {
           })),
         }),
       });
-      setComplete(true);
+      setStep(3);
     } catch {
       setError(true);
     } finally {
@@ -331,7 +379,8 @@ export function AccountOnboardingWizard() {
           <div className="relative mx-auto mt-4 flex max-w-sm items-start justify-between">
             <div className="absolute inset-x-[22%] top-[17px] h-px bg-white/35" />
             <StepMarker number={1} label={copy.stepOne} active={step === 1} complete={step === 2} />
-            <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={false} />
+            <StepMarker number={2} label={copy.stepTwo} active={step === 2} complete={step === 3} />
+            <StepMarker number={3} label={copy.stepThree} active={step === 3} complete={false} />
           </div>
         </div>
 
@@ -355,7 +404,7 @@ export function AccountOnboardingWizard() {
               </label>
               <div className="col-span-2">
                 <span className={labelClass}>{copy.birthDate}</span>
-                <div className="grid max-w-[19rem] grid-cols-[0.8fr_0.8fr_1.35fr] gap-2">
+                <div className="grid w-full grid-cols-3 gap-2">
                   <label className="block min-w-0">
                     <span className="mb-1 block text-[11px] text-[#777287]">{copy.day}</span>
                     <input required type="number" inputMode="numeric" min={1} max={31} value={birthDay} onChange={(event) => setBirthDay(event.target.value)} className={`${inputClass} px-2 text-center tabular-nums`} />
@@ -391,7 +440,7 @@ export function AccountOnboardingWizard() {
               )}
             </button>
           </form>
-        ) : (
+        ) : step === 2 ? (
           <form onSubmit={saveGoals} className="tk-onboarding-sheet-in grid min-h-0 gap-3 overflow-hidden p-5 sm:p-7">
             <div className="shrink-0">
               <h2 className="text-base font-bold">{copy.goalHeading}</h2>
@@ -436,6 +485,34 @@ export function AccountOnboardingWizard() {
               </button>
             </div>
           </form>
+        ) : (
+          <div className="tk-onboarding-sheet-in flex min-h-0 flex-col gap-4 overflow-y-auto p-5 sm:p-7">
+            <div className="shrink-0">
+              <h2 className="text-base font-bold text-[#302846]">{copy.roadmapTitle}</h2>
+              <p className="mt-1.5 text-xs leading-6 text-[#716d80]">{copy.roadmapIntro}</p>
+            </div>
+            <ol className="relative space-y-3 before:absolute before:bottom-5 before:right-[15px] before:top-5 before:w-px before:bg-[#d9cfe8]">
+              {[
+                { title: copy.roadmapTestTitle, body: copy.roadmapTestBody, icon: '◎' },
+                { title: copy.roadmapReportTitle, body: copy.roadmapReportBody, icon: '▤' },
+                { title: copy.roadmapRoutineTitle, body: copy.roadmapRoutineBody, icon: '✓' },
+                { title: copy.roadmapCycleTitle, body: copy.roadmapCycleBody, icon: '↻' },
+              ].map((item, index) => (
+                <li key={item.title} className="relative flex gap-3">
+                  <span className="relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#d9cce9] bg-white text-sm font-bold text-[#6b4b91] shadow-sm">{index + 1}</span>
+                  <div className="min-w-0 flex-1 rounded-xl border border-[#e4deec] bg-white px-3 py-2.5">
+                    <h3 className="text-xs font-bold text-[#39296a]">{item.title}</h3>
+                    <p className="mt-1 text-xs leading-5 text-[#6f6a7d]">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <div className="shrink-0 rounded-xl bg-[#eeeaf5] px-3 py-2 text-[11px] leading-5 text-[#514078]">{copy.roadmapIntro}</div>
+            <button type="button" disabled={saving} onClick={() => setComplete(true)} className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
+              <span>{copy.enterDashboard}</span>
+              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
         )}
       </section>
     </div>
