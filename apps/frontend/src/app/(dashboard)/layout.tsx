@@ -98,6 +98,15 @@ function RibbonCommandIcon({ label, size = 'compact' }: { label: string; size?: 
     /رمز|امنیت|نقش‌ها|دسترسی|حریم/.test(label) ? 'shield' :
     /تنظیمات/.test(label) ? 'settings' :
     /اسکن/.test(label) ? 'scan' :
+    /غربالگری سلامت روان|غربالگری‌های تخصصی/.test(label) ? 'shield' :
+    /ارتباطات و مهارت‌های اجتماعی|روابط و تعامل نزدیک/.test(label) ? 'users' :
+    /علایق شغلی|ارزش‌ها و علایق/.test(label) ? 'target' :
+    /ابزارهای رسمی O\\*NET/.test(label) ? 'globe' :
+    /حافظه و یادگیری/.test(label) ? 'brain' :
+    /توجه و عملکرد اجرایی|خلاقیت و تفکر|تفاوت‌های عصب‌شناختی/.test(label) ? 'workflow' :
+    /خواب، انرژی|سبک زندگی/.test(label) ? 'calendar' :
+    /استرس و فرسودگی/.test(label) ? 'gauge' :
+    /مهارت‌های حرفه‌ای|رشد فردی و تاب‌آوری|انگیزه و بهره‌وری/.test(label) ? 'award' :
     /هوش شناختی|IQ|توانایی/.test(label) ? 'brain' :
     /هیجانی|EQ|عادت‌ها/.test(label) ? 'heart' :
     /شخصیت|علایق|ارزش‌های کاری/.test(label) ? 'target' :
