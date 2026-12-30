@@ -1677,7 +1677,7 @@ export default function DashboardLayout({
                               ? 'cursor-not-allowed border-[#d8dce4] bg-[#e5e7ec] text-[#9298a3]'
                               : isSelected
                                 ? 'border-[#39296a]/25 bg-white text-[#39296a] shadow-sm'
-                                : 'border-transparent bg-transparent text-[#303846] hover:border-[#d8dce4] hover:bg-white hover:text-[#0862d9]'
+                                : 'border-transparent bg-transparent text-[#303846] hover:text-[#0862d9]'
                           }`;
                           const content = (
                             <>
@@ -1758,7 +1758,7 @@ export default function DashboardLayout({
                                     ? 'cursor-not-allowed text-[#9298a3]'
                                     : isSelected
                                       ? 'bg-white text-[#39296a] shadow-sm'
-                                      : 'text-[#303846] hover:bg-white hover:text-[#0862d9]'
+                                      : 'text-[#303846] hover:text-[#0862d9]'
                                 }`}
                               >
                                 <span className="flex h-6 w-6 shrink-0 items-center justify-center text-[20px]">
@@ -1796,7 +1796,7 @@ export default function DashboardLayout({
 
                   const content = (
                     <>
-                      <span className="mb-1 flex h-8 items-center justify-center text-[#596579]">
+                      <span className="mb-1 flex h-8 items-center justify-center">
                         <RibbonCommandIcon label={command.label} size="large" />
                       </span>
                       <span className="text-[11px] font-semibold leading-4 sm:text-[12px]">{label(command.label)}</span>
