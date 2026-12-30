@@ -4635,3 +4635,19 @@ body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"]
     animation: none;
   }
 }
+
+/* Shared visual contract for dashboard ribbon separators.
+   Logical edges preserve each separator's existing position in RTL and LTR. */
+.tk-ribbon-separator {
+  border-color: #d4d8e0;
+  border-style: solid;
+  border-width: 0;
+}
+
+.tk-ribbon-separator--group {
+  border-inline-end-width: 1px;
+}
+
+.tk-ribbon-separator--column {
+  border-inline-start-width: 1px;
+}
