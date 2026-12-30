@@ -583,6 +583,7 @@ model UserGoal {
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   title        String
   targetMonths Int
+  description  String?
   position     Int      @default(0)
   createdAt    DateTime @default(now())
 
