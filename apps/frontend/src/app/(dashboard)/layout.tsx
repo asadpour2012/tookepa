@@ -890,7 +890,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
 
   return (
     <section dir={direction} className="mb-6">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {items.map(([name, description, icon, active]) => (
           <article key={name} className={'group flex min-h-48 flex-col items-center rounded-2xl border p-4 text-center transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
             <div className="flex w-full flex-col items-center justify-center gap-3">
