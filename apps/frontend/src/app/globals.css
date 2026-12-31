@@ -4665,6 +4665,78 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 
+/* Shared macOS-inspired Genie entrance and dismissal motion for project modals. */
+@keyframes tk-modal-backdrop-in {
+  from { opacity: 0; backdrop-filter: blur(0); }
+  to { opacity: 1; backdrop-filter: blur(6px); }
+}
+@keyframes tk-modal-genie-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(48% 49% 48% 49% round 999px);
+    transform: perspective(1200px) translate3d(var(--tk-modal-travel-x, 0), var(--tk-modal-travel-y, 34vh), 0) scale3d(.055, .018, 1) skewX(17deg);
+    filter: blur(2px);
+  }
+  32% {
+    opacity: .82;
+    clip-path: inset(22% 30% 34% 30% round 999px);
+    transform: perspective(1200px) translate3d(0, 18vh, 0) scale3d(.34, .22, 1) skewX(10deg);
+    filter: blur(1px);
+  }
+  68% {
+    opacity: 1;
+    clip-path: inset(3% 2% 5% 2% round 1.25rem);
+    transform: perspective(1200px) translate3d(0, 1.5vh, 0) scale3d(.88, .78, 1) skewX(-5deg);
+    filter: blur(.25px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1200px) translate3d(0, 0, 0) scale3d(1, 1, 1) skewX(0deg);
+    filter: blur(0);
+  }
+}
+@keyframes tk-modal-panel-genie-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(48% 49% 48% 49% round 999px);
+    transform: perspective(1200px) translate3d(8vw, 16vh, 0) scale3d(.055, .018, 1) skewX(17deg);
+    filter: blur(2px);
+  }
+  32% {
+    opacity: .82;
+    clip-path: inset(22% 30% 34% 30% round 999px);
+    transform: perspective(1200px) translate3d(0, 9vh, 0) scale3d(.34, .22, 1) skewX(10deg);
+    filter: blur(1px);
+  }
+  68% {
+    opacity: 1;
+    clip-path: inset(3% 2% 5% 2% round 1.25rem);
+    transform: perspective(1200px) translate3d(0, 1vh, 0) scale3d(.88, .78, 1) skewX(-5deg);
+    filter: blur(.25px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1200px) translate3d(0, 0, 0) scale3d(1, 1, 1) skewX(0deg);
+    filter: blur(0);
+  }
+}
+.tk-modal-is-opening {
+  animation: tk-modal-backdrop-in 460ms ease-out both;
+}
+.tk-modal-is-opening [role="dialog"],
+.tk-modal-is-opening [role="alertdialog"],
+.tk-modal-is-opening .tk-memory-panel {
+  --tk-modal-travel-x: 0;
+  --tk-modal-travel-y: 34vh;
+  transform-origin: bottom center;
+  animation: tk-modal-genie-in 480ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.tk-modal-panel-is-opening {
+  transform-origin: bottom right;
+  animation: tk-modal-panel-genie-in 480ms cubic-bezier(.16, 1, .3, 1) both;
+}
 /* Shared macOS-inspired Genie dismissal motion for project modals. */
 @keyframes tk-modal-backdrop-out {
   from { opacity: 1; backdrop-filter: blur(6px); }
