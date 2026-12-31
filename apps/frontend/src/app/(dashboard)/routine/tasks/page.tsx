@@ -230,32 +230,6 @@ export default function RoutineTasksPage() {
   return (
     <main dir={direction} className="mx-auto w-full max-w-[1760px] space-y-4">
       <section className="overflow-hidden rounded-xl border border-[#dedbe5] bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8e6ec] px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#ded7ed] bg-[#f4f0fa] px-3 py-1.5 text-xs font-semibold text-[#5b477b]">
-              <span className="h-2 w-2 rounded-full bg-[#7655a6]" />{copy.status}
-            </span>
-            <div className="flex items-center gap-1 rounded-lg border border-slate-200 p-0.5" role="group" aria-label={copy.status}>
-              {(['all', 'open', 'done'] as const).map((value) => (
-                <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}
-                  className={['rounded-md px-2.5 py-1.5 text-[11px] font-medium transition', filter === value ? 'bg-[#39296a] text-white' : 'text-slate-600 hover:bg-slate-100'].join(' ')}>
-                  {value === 'all' ? copy.filterAll : value === 'open' ? copy.filterOpen : copy.filterDone}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="relative">
-              <span className="sr-only">{copy.search}</span>
-              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search}
-                className="w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition placeholder:text-slate-400 focus:border-[#7655a6] sm:w-52" />
-            </label>
-            <button type="button" onClick={() => setAddingGroup(true)} className="rounded-lg border border-[#d9d3e3] px-3 py-2 text-xs font-semibold text-[#594477] hover:bg-[#f7f5fa]">{copy.addGroup}</button>
-            <button type="button" onClick={() => { setAddingTo(groups[0]?.id ?? null); setExpanded((current) => ({ ...current, [groups[0]?.id ?? 0]: true })); }} className="rounded-lg bg-[#24232a] px-3 py-2 text-xs font-semibold text-white hover:bg-[#39296a]">+ {copy.add}</button>
-          </div>
-        </div>
-
-
         <div className="flex items-center gap-0.5 overflow-x-auto border-b border-[#e8e6ec] bg-white px-3 py-2" role="tablist" aria-label={copy.title}>
           {VIEW_ORDER.map((item) => <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => setView(item)}
             className={['inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition', view === item ? 'border-b-2 border-[#39296a] bg-[#f4f0fa] text-[#39296a]' : 'text-slate-500 hover:bg-slate-50'].join(' ')}><ViewIcon view={item} /><span>{viewCopy[item]}</span></button>)}
