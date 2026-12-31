@@ -4663,3 +4663,35 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .tk-ribbon-separator--column {
   border-inline-start-width: 1px;
 }
+
+
+/* Shared modal dismissal motion: a soft brand-tinted fade, lift and scale. */
+@keyframes tk-modal-backdrop-out {
+  from { opacity: 1; backdrop-filter: blur(5px); }
+  to { opacity: 0; backdrop-filter: blur(0); }
+}
+@keyframes tk-modal-panel-out {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateX(0); filter: blur(0); }
+  55% { opacity: 0.72; transform: translate3d(0, 8px, 0) scale(0.965) rotateX(-2deg); filter: blur(1px); }
+  100% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.92) rotateX(-4deg); filter: blur(5px); }
+}
+.tk-modal-is-closing {
+  pointer-events: none !important;
+  animation: tk-modal-backdrop-out 280ms ease-in both;
+}
+.tk-modal-is-closing [role="dialog"],
+.tk-modal-is-closing [role="alertdialog"],
+.tk-modal-is-closing .tk-memory-panel,
+.tk-modal-is-closing .tk-ai-assistant__panel {
+  transform-origin: center center;
+  animation: tk-modal-panel-out 280ms cubic-bezier(0.4, 0, 0.8, 0.3) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-modal-is-closing,
+  .tk-modal-is-closing [role="dialog"],
+  .tk-modal-is-closing [role="alertdialog"],
+  .tk-modal-is-closing .tk-memory-panel,
+  .tk-modal-is-closing .tk-ai-assistant__panel {
+    animation-duration: 1ms !important;
+  }
+}
