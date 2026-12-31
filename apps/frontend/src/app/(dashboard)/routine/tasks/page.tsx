@@ -169,7 +169,20 @@ export default function RoutineTasksPage() {
                           </button>
                           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px] text-slate-500">◌</span>
                           <span className="font-semibold text-[#35313d]">{group.title}</span>
-                          <span className="text-[10px] text-slate-400">{total}</span>
+                          {total > 0 && (
+                            <span
+                              className="ms-1 inline-flex items-center gap-1 text-[11px] font-medium leading-none text-[#737373]"
+                              title={`${total} ${copy.subtasks}`}
+                              aria-label={`${copy.subtasks}: ${total}`}
+                            >
+                              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <circle cx="6" cy="4.5" r="2.5" />
+                                <circle cx="18" cy="19.5" r="2.5" />
+                                <path d="M6 7c0 6 2.5 9 8 10.5H15.5" />
+                              </svg>
+                              <span className="tabular-nums">{total}</span>
+                            </span>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -182,20 +195,7 @@ export default function RoutineTasksPage() {
                             {task.completed ? '✓' : ''}
                           </button>
                           <span className={task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'}>{task.title}</span>
-                          {task.subtasks.length > 0 && (
-                            <span
-                              className="ms-2 inline-flex items-center gap-1 text-[11px] font-medium leading-none text-[#737373]"
-                              title={`${task.subtasks.length} ${copy.subtasks}`}
-                              aria-label={`${copy.subtasks}: ${task.subtasks.length}`}
-                            >
-                              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <circle cx="6" cy="4" r="2.5" />
-                                <circle cx="18" cy="20" r="2.5" />
-                                <path d="M6 6.5v8.5a5 5 0 0 0 5 5h4.5" />
-                              </svg>
-                              <span className="tabular-nums">{task.subtasks.length}</span>
-                            </span>
-                          )}
+
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">▣</span></td>
