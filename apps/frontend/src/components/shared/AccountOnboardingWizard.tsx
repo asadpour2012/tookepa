@@ -503,7 +503,9 @@ export function AccountOnboardingWizard() {
     setGoalValidationError('');
   }
 
-  if (complete) return null;
+  // Do not mount the onboarding dialog while the account state is being resolved.
+  // This prevents a completed user's form from flashing before the API response arrives.
+  if (loading || complete) return null;
 
   return (
     <div
