@@ -14,7 +14,7 @@ export class AvalAiLlmProvider implements LlmProvider {
     this.baseUrl = process.env.AVALAI_BASE_URL ?? 'https://api.avalai.ir/v1';
     this.apiKey = process.env.AVALAI_API_KEY ?? '';
     this.model = process.env.AVALAI_MODEL ?? 'gpt-6.1-terra';
-    const configuredTimeout = Number(process.env.AI_PROVIDER_REQUEST_TIMEOUT_MS ?? 30_000);
+    const configuredTimeout = Number(process.env.REPORT_PROVIDER_REQUEST_TIMEOUT_MS ?? 30_000);
     this.timeoutMs =
       Number.isFinite(configuredTimeout) && configuredTimeout > 0
         ? configuredTimeout
@@ -22,6 +22,7 @@ export class AvalAiLlmProvider implements LlmProvider {
   }
 
   async generate(input: LlmReportInput): Promise<LlmReportOutput> {
+    const language = { fa: 'Persian (fa-IR)', en: 'English (en)', ar: 'Arabic (ar)', zh: 'Simplified Chinese (zh)' }[input.locale];
     if (!this.apiKey) {
       throw new LlmProviderError(
         'AVALAI_API_KEY is not configured',
@@ -36,17 +37,22 @@ export class AvalAiLlmProvider implements LlmProvider {
         {
           role: 'system',
           content:
-            'You are a career-path report writer. You receive ONLY numeric scores and labels — never free text. ' +
-            'Write a concise, encouraging report in Persian (fa-IR). Do NOT diagnose, do NOT guarantee success, ' +
+            'You are a career-path report writer. You receive numeric RIASEC interest scores only. ' +
+            'Each score is the mean of Likert answers on a 1-to-5 scale; no categorical labels or population norms are provided. ' +
+            'Do not invent levels, percentiles, standardized scores, or population comparisons. Describe only cautious relative patterns ' +
+            'within this assessment. Write a concise, encouraging report in ' + language + '. Do NOT diagnose, do NOT guarantee success, ' +
             'do NOT give clinical advice (Section 15-1 red lines). Include a disclaimer.',
         },
         {
           role: 'user',
           content: JSON.stringify({
             scores: input.scores,
-            labels: input.labels,
+            ranking: input.ranking,
+            hollandCode: input.hollandCode,
+            algorithmVersion: input.algorithmVersion,
+            scoreScale: input.scoreScale,
             ageBand: input.ageBand,
-            locale: 'fa-IR',
+            locale: input.locale,
           }),
         },
       ],
