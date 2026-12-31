@@ -4680,25 +4680,25 @@ html[dir="ltr"] .tk-persistent-chat-content {
 @keyframes tk-modal-genie-in {
   0% {
     opacity: 0;
-    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
     transform: perspective(1400px) translate3d(28vw, 32vh, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
   24% {
     opacity: .72;
-    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
     transform: perspective(1400px) translate3d(17vw, 20vh, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   52% {
     opacity: .94;
-    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
     transform: perspective(1400px) translate3d(5vw, 6vh, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
   78% {
     opacity: 1;
-    clip-path: polygon(2% 0, 100% 0, 100% 100%, 2% 100%);
+    clip-path: inset(1% 0 1% 1% round 1.5rem);
     transform: perspective(1400px) translate3d(-.5vw, -.5vh, 0) scale3d(1.015, .985, 1) skewX(2deg) skewY(-.5deg);
     filter: blur(0);
   }
@@ -4724,19 +4724,19 @@ html[dir="ltr"] .tk-persistent-chat-content {
   }
   52% {
     opacity: .94;
-    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
     transform: perspective(1400px) translate3d(5vw, 6vh, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
   78% {
     opacity: .72;
-    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
     transform: perspective(1400px) translate3d(17vw, 20vh, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   100% {
     opacity: 0;
-    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
     transform: perspective(1400px) translate3d(28vw, 32vh, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
@@ -4756,19 +4756,19 @@ html[dir="ltr"] .tk-persistent-chat-content {
   }
   52% {
     opacity: .94;
-    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
     transform: perspective(1400px) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
   78% {
     opacity: .72;
-    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
     transform: perspective(1400px) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   100% {
     opacity: 0;
-    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
     transform: perspective(1400px) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
@@ -4776,19 +4776,19 @@ html[dir="ltr"] .tk-persistent-chat-content {
 @keyframes tk-modal-panel-genie-in {
   0% {
     opacity: 0;
-    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
     transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
   24% {
     opacity: .72;
-    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
     transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   52% {
     opacity: .94;
-    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
     transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
