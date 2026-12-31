@@ -978,8 +978,8 @@ export default function DashboardLayout({
   const { locale, direction, t } = useLocale();
   const [activeTab, setActiveTab] = useState<RibbonTab>('profile');
   const [selectedAssessmentAudience, setSelectedAssessmentAudience] = useState<'general' | 'students' | 'employees' | 'organizations' | null>(null);
-  const [hoveredTab, setHoveredTab] = useState<RibbonTab | null>(null);
   const [isSubmenuPinned, setIsSubmenuPinned] = useState(false);
+  const [isRibbonHovered, setIsRibbonHovered] = useState(false);
   const [openRibbonMenu, setOpenRibbonMenu] = useState<string | null>(null);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
@@ -1760,7 +1760,11 @@ export default function DashboardLayout({
           </div>
         </div>
 
-        <div className={`tk-ribbon-workspace${isSubmenuPinned ? ' is-pinned' : ''}`}>
+        <div
+          className={`tk-ribbon-workspace${isSubmenuPinned ? ' is-pinned' : ''}`}
+          onMouseEnter={() => setIsRibbonHovered(true)}
+          onMouseLeave={() => setIsRibbonHovered(false)}
+        >
         <nav
           dir={direction}
           aria-label={t('dashboard', 'workspaceSections')}
@@ -1776,13 +1780,11 @@ export default function DashboardLayout({
               }}
               onMouseEnter={() => {
                 setActiveTab(tab.id);
-                setHoveredTab(tab.id);
                 setOpenRibbonMenu(null);
               }}
-              onMouseLeave={() => setHoveredTab(null)}
               aria-pressed={activeTab === tab.id}
               className={`relative inline-flex min-h-[30px] shrink-0 items-center justify-center gap-1 leading-none border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
-                activeTab === tab.id
+                activeTab === tab.id && (isSubmenuPinned || isRibbonHovered)
                   ? 'rounded-t-md bg-[#edeef3] text-[#202633]'
                   : 'text-white/95'
               }`}
