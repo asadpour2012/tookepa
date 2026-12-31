@@ -183,17 +183,14 @@ export default function RoutineTasksPage() {
                           </button>
                           <span className={task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'}>{task.title}</span>
                           <span
-                            className="ms-2 inline-flex items-center gap-1 text-[11px] font-medium leading-none text-[#656d76]"
+                            className="ms-2 inline-flex items-center gap-1 text-[11px] font-medium leading-none text-[#737373]"
                             title={`${task.subtasks.length} ${copy.subtasks}`}
                             aria-label={`${copy.subtasks}: ${task.subtasks.length}`}
                           >
-                            <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                              <path d="M3 2.5v11" />
-                              <path d="M3 4.5h3.5a2 2 0 0 1 2 2v0" />
-                              <path d="M3 11.5h3.5a2 2 0 0 0 2-2v0" />
-                              <circle cx="3" cy="2.5" r="1" fill="currentColor" stroke="none" />
-                              <circle cx="3" cy="13.5" r="1" fill="currentColor" stroke="none" />
-                              <path d="M8.5 6.5h4.5M8.5 9.5h4.5" />
+                            <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <circle cx="7" cy="5" r="3" />
+                              <circle cx="17" cy="19" r="3" />
+                              <path d="M7 8v4c0 3 2 4 5 4h2" />
                             </svg>
                             <span className="tabular-nums">{task.subtasks.length}</span>
                           </span>
