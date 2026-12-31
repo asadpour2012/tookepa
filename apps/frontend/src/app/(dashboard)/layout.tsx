@@ -2212,7 +2212,16 @@ export default function DashboardLayout({
                   }
 
                   return command.href ? (
-                    <Link key={command.label} href={command.href} title={label(command.description)} className={className}>
+                    <Link
+                      key={command.label}
+                      href={command.href}
+                      title={label(command.description)}
+                      className={className}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        router.push(command.href as string);
+                      }}
+                    >
                       {content}
                     </Link>
                   ) : (
