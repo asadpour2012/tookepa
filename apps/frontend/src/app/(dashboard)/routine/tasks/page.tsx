@@ -171,7 +171,7 @@ export default function RoutineTasksPage() {
                           <span className="font-semibold text-[#35313d]">{group.title}</span>
                           {total > 0 && (
                             <span
-                              className="ms-1 inline-flex items-center gap-1 text-[11px] font-medium leading-none text-[#737373]"
+                              className="ms-0 inline-flex items-center gap-0.5 text-[13px] font-semibold leading-none text-[#737373]"
                               title={`${total} ${copy.subtasks}`}
                               aria-label={`${copy.subtasks}: ${total}`}
                             >
@@ -194,7 +194,7 @@ export default function RoutineTasksPage() {
                             className={['me-3 inline-flex h-4 w-4 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
                             {task.completed ? '✓' : ''}
                           </button>
-                          <span className={task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'}>{task.title}</span>
+                          <span className={task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'}>{task.title}</span>
 
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
