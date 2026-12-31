@@ -223,9 +223,9 @@ export default function RoutineTasksPage() {
                               aria-label={`${copy.priority}: ${copy[task.priority]}`}
                               aria-haspopup="menu"
                               aria-expanded={priorityMenuFor === task.id}
-                              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${PRIORITY_STYLE[task.priority]}`}
+                              className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${PRIORITY_STYLE[task.priority]}`}
                             >
-                              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
                                 <path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                                 <path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
                               </svg>
