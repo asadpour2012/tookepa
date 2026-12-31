@@ -2195,9 +2195,11 @@ export default function DashboardLayout({
                   );
                 })}
               </div>
-              <div className="pt-1 text-center text-[10px] font-medium leading-4 text-[#777f8d]">
-                {label(group.title)}
-              </div>
+              {!(activeTab === 'growth' && group.title === 'عملکرد') && (
+                <div className="pt-1 text-center text-[10px] font-medium leading-4 text-[#777f8d]">
+                  {label(group.title)}
+                </div>
+              )}
             </section>
           ))}
           <button
