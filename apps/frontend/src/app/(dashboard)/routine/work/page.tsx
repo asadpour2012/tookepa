@@ -99,7 +99,7 @@ export default function RoutineWorkPage() {
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#f1edf7] px-3 py-1 text-[11px] font-semibold text-[#5b477d]">
               <span className="h-2 w-2 rounded-full bg-[#83205e]" />
-              {copy.days} · 30
+              {copy.days}
             </div>
             <h1 className="text-xl font-bold text-[#39296a] sm:text-2xl">{copy.title}</h1>
             <p className="mt-1 text-sm text-[#6d6878]">{copy.subtitle}</p>
@@ -116,7 +116,7 @@ export default function RoutineWorkPage() {
           <table className="w-max min-w-full border-separate border-spacing-0 text-center text-xs" dir={direction}>
             <thead>
               <tr className="bg-[#f3f1f7]">
-                <th scope="col" className="sticky right-0 z-20 min-w-[220px] border-b border-[#d8d2e2] bg-[#f3f1f7] px-4 py-3 text-start font-bold text-[#39296a]">
+                <th scope="col" className="sticky start-0 z-20 min-w-[220px] border-b border-[#d8d2e2] bg-[#f3f1f7] px-4 py-3 text-start font-bold text-[#39296a]">
                   {copy.taskColumn}
                 </th>
                 {days.map((date, index) => {
@@ -137,7 +137,7 @@ export default function RoutineWorkPage() {
             <tbody>
               {tasks.map((task, taskIndex) => (
                 <tr key={task.id} className={taskIndex % 2 === 0 ? 'bg-white' : 'bg-[#faf9fc]'}>
-                  <th scope="row" className={`sticky right-0 z-10 min-w-[220px] border-b border-e border-[#e4e1e9] px-4 py-2.5 text-start font-medium text-[#343044] ${taskIndex % 2 === 0 ? 'bg-white' : 'bg-[#faf9fc]'}`}>
+                  <th scope="row" className={`sticky start-0 z-10 min-w-[220px] border-b border-e border-[#e4e1e9] px-4 py-2.5 text-start font-medium text-[#343044] ${taskIndex % 2 === 0 ? 'bg-white' : 'bg-[#faf9fc]'}`}>
                     <span className="me-2 inline-flex h-6 w-6 items-center justify-center rounded-md bg-[#f0edf6] text-[10px] font-bold text-[#6a568a]">{numberFormatter.format(taskIndex + 1)}</span>
                     {task.title}
                   </th>
@@ -156,7 +156,7 @@ export default function RoutineWorkPage() {
                 </tr>
               ))}
               <tr className="bg-[#f8f6fa]">
-                <td className="sticky right-0 z-10 min-w-[220px] border-t border-[#ddd7e7] bg-[#f8f6fa] p-3 text-start">
+                <td className="sticky start-0 z-10 min-w-[220px] border-t border-[#ddd7e7] bg-[#f8f6fa] p-3 text-start">
                   {isAdding ? (
                     <form onSubmit={submitTask} className="flex min-w-[190px] flex-col gap-2">
                       <input autoFocus value={newTask} onChange={(event) => setNewTask(event.target.value)} placeholder={copy.addPlaceholder} maxLength={100} className="w-full rounded-lg border border-[#cfc8db] bg-white px-3 py-2 text-xs text-[#303846] outline-none focus:border-[#39296a] focus:ring-2 focus:ring-[#39296a]/15" />
