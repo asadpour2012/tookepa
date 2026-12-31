@@ -281,6 +281,12 @@ export function FloatingAssistant() {
   const copy = COPY[locale as Locale] ?? COPY.fa;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeAssistant = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(() => { setIsOpen(false); setIsClosing(false); }, 480);
+  };
   const [view, setView] = useState<View>('experts');
   const [selectedExpertId, setSelectedExpertId] = useState<ExpertId>('general');
   const [activeExpertId, setActiveExpertId] = useState<ExpertId>('general');
@@ -304,11 +310,11 @@ export function FloatingAssistant() {
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') closeAssistant();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]);
+  }, [isOpen, isClosing]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -533,7 +539,7 @@ export function FloatingAssistant() {
     <div className="tk-ai-assistant" dir={direction}>
       {isOpen && (
         <section
-          className="tk-ai-assistant__panel tk-ai-assistant__messenger"
+          className={"tk-ai-assistant__panel tk-ai-assistant__messenger " + (isClosing ? "tk-modal-panel-is-closing" : "tk-modal-panel-is-opening")}
           role="dialog"
           aria-modal="false"
           aria-labelledby="tk-ai-assistant-title"
@@ -553,7 +559,7 @@ export function FloatingAssistant() {
             <button
               type="button"
               className="tk-ai-assistant__icon-button"
-              onClick={() => setIsOpen(false)}
+              onClick={closeAssistant}
               aria-label={copy.close}
             >
               <ChatIcon type="close" />
@@ -778,7 +784,7 @@ export function FloatingAssistant() {
             window.dispatchEvent(new Event('tookepa-auth-required'));
             return;
           }
-          setIsOpen((current) => !current);
+          if (isOpen) closeAssistant(); else { setIsClosing(false); setIsOpen(true); }
         }}
         aria-label={copy.open}
         aria-expanded={isOpen}

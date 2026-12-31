@@ -217,6 +217,12 @@ export function UserMemoryPanel({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [isClosing, setIsClosing] = useState(false);
+  const closePanel = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(onClose, 480);
+  };
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -302,8 +308,8 @@ export function UserMemoryPanel({
   }
 
   return (
-    <div className="tk-memory-overlay" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
+    <div className={"tk-memory-overlay " + (isClosing ? "tk-modal-is-closing" : "tk-modal-is-opening")} role="presentation" onMouseDown={(event) => {
+      if (event.target === event.currentTarget) closePanel();
     }}>
       <section
         className="tk-memory-panel"
@@ -318,7 +324,7 @@ export function UserMemoryPanel({
             <h2 id="tk-memory-title">{copy.title}</h2>
             <p>{copy.subtitle}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={copy.close}>×</button>
+          <button type="button" onClick={closePanel} aria-label={copy.close}>×</button>
         </header>
 
         <p className="tk-memory-panel__privacy">{copy.privacy}</p>

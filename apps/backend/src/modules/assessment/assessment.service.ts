@@ -23,6 +23,7 @@ export interface AssessmentRecord {
   id: string;
   userId: string;
   band: string;
+  formId?: string;
   status: 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED';
   startedAt: string;
   answers: { itemId: string; valueNum: number }[];
@@ -104,6 +105,16 @@ export class AssessmentService {
       .orderBy((a) => a.startedAt.desc())
       .first();
     return record ? this.toRecord(record) : null;
+  }
+
+  async getHistoryForUser(userId: string): Promise<AssessmentRecord[]> {
+    const records = await this.prisma.orm.public.Assessment
+      .where({ userId })
+      .include('responses')
+      .include('scores')
+      .orderBy((a) => a.startedAt.desc())
+      .all();
+    return records.map((record: any) => this.toRecord(record));
   }
 
   async submitAnswer(
@@ -215,6 +226,7 @@ export class AssessmentService {
       id: r.id,
       userId: r.userId,
       band: r.band,
+      formId: r.formId,
       status: r.status,
       startedAt: r.startedAt instanceof Date ? r.startedAt.toISOString() : String(r.startedAt),
       answers: (r.responses ?? []).map((response: any) => ({

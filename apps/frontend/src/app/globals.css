@@ -2034,6 +2034,11 @@ body {
   to { translate: -1rem -1.2rem; }
 }
 
+/* TEMPORARY: use the full dashboard width while chat is disabled pending the provider support response. */
+.tk-dashboard-workspace:has(.tk-dashboard-page-content):not(:has(.tk-persistent-chat-panel)) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
 /* P716: Chat belongs to the dashboard workspace, below the complete ribbon. */
 .tk-dashboard-workspace {
   display: grid;
@@ -4098,8 +4103,20 @@ html[dir="ltr"] .tk-persistent-chat-content {
   transition: grid-template-columns 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tk-dashboard-workspace:has(.tk-inbox--compact) {
+/* Keep every dashboard tab page in the first grid track. The chat panel is
+   fixed-positioned, so the workspace must explicitly reserve its column. */
+.tk-dashboard-shell .tk-dashboard-workspace:has(> .tk-dashboard-page-content):has(> .tk-persistent-chat-panel) {
+  grid-template-columns: minmax(0, 1fr) 340px !important;
+}
+
+.tk-dashboard-shell .tk-dashboard-workspace:has(> .tk-dashboard-page-content):has(> .tk-persistent-chat-panel):has(.tk-inbox--compact) {
   grid-template-columns: minmax(0, 1fr) 64px !important;
+}
+
+.tk-dashboard-shell .tk-dashboard-page-content {
+  grid-column: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 .tk-dashboard-shell .tk-persistent-chat-panel {
@@ -4204,7 +4221,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 @media (max-width: 900px) {
-  .tk-dashboard-workspace:has(.tk-inbox--compact) {
+  .tk-dashboard-shell .tk-dashboard-workspace:has(> .tk-dashboard-page-content):has(> .tk-persistent-chat-panel) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
@@ -4540,56 +4557,334 @@ html[dir="ltr"] .tk-persistent-chat-content {
   }
 }
 
-/* P757: Give translucent card-like surfaces a clear, independent form.
-   Keep the site's dark ambient background, but make content panels opaque
-   and readable instead of letting them disappear into the page. */
-:root {
-  --tk-surface: #fbfaff;
-  --tk-surface-border: #d8d0e5;
-  --tk-surface-foreground: #2b2440;
-  --tk-surface-muted: #655d76;
+/* Shared form validation: any control marked invalid gets a clear red border. */
+:where(input, textarea, select, [role="combobox"])[aria-invalid="true"],
+[aria-invalid="true"] input,
+[aria-invalid="true"] textarea,
+[aria-invalid="true"] select {
+  border-color: #dc2626 !important;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.12) !important;
 }
 
-body {
-  background-color: #120d1d !important;
-  color: #fff !important;
+:where(input, textarea, select, [role="combobox"])[aria-invalid="true"]:focus,
+[aria-invalid="true"] input:focus,
+[aria-invalid="true"] textarea:focus,
+[aria-invalid="true"] select:focus {
+  border-color: #b91c1c !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) !important;
 }
 
-/* Shared cards and panels across public, account, and dashboard pages. */
-body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"] {
-  border-color: var(--tk-surface-border) !important;
-  background-color: var(--tk-surface) !important;
+/* P757: White, high-contrast content canvas for dashboard tab pages only.
+   Public pages and the persistent chat panel retain their existing themes. */
+.tk-dashboard-page-content {
+  min-width: 0;
+  background-color: #fff;
+  color: #252b38;
+  color-scheme: light;
+}
+
+.tk-dashboard-shell > main {
+  background-color: #fff;
+}
+
+/* Distinct light cards on the white dashboard page canvas. */
+.tk-dashboard-page-content :is(div, section, article, form)[class*="rounded-"][class*="border"][class*="bg-white/"] {
+  border-color: #d8cde8 !important;
+  background-color: #f3eff8 !important;
   box-shadow:
-    0 8px 24px rgba(18, 13, 29, 0.12),
+    0 5px 18px rgba(57, 41, 106, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-/* Text utilities authored for the former dark translucent cards must
-   remain readable after those cards become light surfaces. */
-body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+/* Formerly white-on-dark card copy becomes dark and readable. */
+.tk-dashboard-page-content :is(div, section, article, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
   :is(h1, h2, h3, h4, p, span, label, small, strong, li)[class*="text-white"] {
-  color: var(--tk-surface-foreground) !important;
+  color: #2b2440 !important;
 }
 
-body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+.tk-dashboard-page-content :is(div, section, article, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
   :is(p, small, label)[class*="text-white/"] {
-  color: var(--tk-surface-muted) !important;
+  color: #655d76 !important;
 }
 
-/* Keep nested brand-colored controls and their white labels intact. */
-body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+/* Keep brand-colored actions and deliberately dark inset panels unchanged. */
+.tk-dashboard-page-content :is(div, section, article, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
   :is(button, a)[class*="bg-[#"] {
   color: #fff;
 }
 
-/* The light surface must remain distinct in keyboard focus and hover states. */
-body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]:hover {
+.tk-dashboard-page-content :is(div, section, article, form)[class*="rounded-"][class*="border"][class*="bg-white/"]:hover {
   border-color: #b8a8d0 !important;
 }
 
-/* Preserve contrast for intentionally dark inset panels inside light cards. */
-body :is(div, section, article, aside, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
+.tk-dashboard-page-content :is(div, section, article, form)[class*="rounded-"][class*="border"][class*="bg-white/"]
   :is([class*="bg-black"], [class*="bg-[#39296a"], [class*="bg-[#83205e"], [class*="bg-gradient-to-"])
   :is(h1, h2, h3, h4, p, span, label, small, strong, li)[class*="text-white"] {
   color: #fff !important;
+}
+
+@keyframes tk-onboarding-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.965);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.005);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.tk-onboarding-sheet-in {
+  animation: tk-onboarding-sheet-in 460ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-onboarding-sheet-in {
+    animation: none;
+  }
+}
+
+/* Shared visual contract for dashboard ribbon separators.
+   Logical edges preserve each separator's existing position in RTL and LTR. */
+.tk-ribbon-separator {
+  border-color: #d4d8e0;
+  border-style: solid;
+  border-width: 0;
+}
+
+.tk-ribbon-separator--group {
+  border-inline-end-width: 1px;
+}
+
+.tk-ribbon-separator--column {
+  border-inline-start-width: 1px;
+}
+
+
+/* Corner-anchored macOS-inspired Genie motion shared by project modals. */
+@keyframes tk-modal-backdrop-in {
+  from { opacity: 0; backdrop-filter: blur(0); }
+  to { opacity: 1; backdrop-filter: blur(6px); }
+}
+@keyframes tk-modal-backdrop-out {
+  from { opacity: 1; backdrop-filter: blur(6px); }
+  to { opacity: 0; backdrop-filter: blur(0); }
+}
+
+/* The lower trailing corner stays visually attached while the panel bends,
+   narrows and travels toward the screen corner. Exit is the exact reverse. */
+@keyframes tk-modal-genie-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
+    transform: perspective(1400px) translate3d(28vw, 32vh, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
+    filter: blur(1.8px);
+  }
+  24% {
+    opacity: .72;
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
+    transform: perspective(1400px) translate3d(17vw, 20vh, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
+    filter: blur(1px);
+  }
+  52% {
+    opacity: .94;
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
+    transform: perspective(1400px) translate3d(5vw, 6vh, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
+    filter: blur(.35px);
+  }
+  78% {
+    opacity: 1;
+    clip-path: inset(1% 0 1% 1% round 1.5rem);
+    transform: perspective(1400px) translate3d(-.5vw, -.5vh, 0) scale3d(1.015, .985, 1) skewX(2deg) skewY(-.5deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1400px) translate3d(0, 0, 0) scale3d(1, 1, 1) skewX(0) skewY(0);
+    filter: blur(0);
+  }
+}
+@keyframes tk-modal-genie-out {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1400px) translate3d(0, 0, 0) scale3d(1, 1, 1) skewX(0) skewY(0);
+    filter: blur(0);
+  }
+  22% {
+    opacity: 1;
+    clip-path: inset(2% 0 2% 2% round 1.4rem);
+    transform: perspective(1400px) translate3d(-.5vw, -.5vh, 0) scale3d(1.015, .985, 1) skewX(2deg) skewY(-.5deg);
+    filter: blur(0);
+  }
+  52% {
+    opacity: .94;
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
+    transform: perspective(1400px) translate3d(5vw, 6vh, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
+    filter: blur(.35px);
+  }
+  78% {
+    opacity: .72;
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
+    transform: perspective(1400px) translate3d(17vw, 20vh, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
+    transform: perspective(1400px) translate3d(28vw, 32vh, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
+    filter: blur(1.8px);
+  }
+}
+@keyframes tk-modal-panel-genie-out {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1400px) scale3d(1, 1, 1) skewX(0) skewY(0);
+    filter: blur(0);
+  }
+  22% {
+    opacity: 1;
+    clip-path: inset(2% 0 2% 2% round 1.4rem);
+    transform: perspective(1400px) scale3d(1.015, .985, 1) skewX(2deg) skewY(-.5deg);
+    filter: blur(0);
+  }
+  52% {
+    opacity: .94;
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
+    transform: perspective(1400px) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
+    filter: blur(.35px);
+  }
+  78% {
+    opacity: .72;
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
+    transform: perspective(1400px) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
+    transform: perspective(1400px) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
+    filter: blur(1.8px);
+  }
+}
+@keyframes tk-modal-panel-genie-in {
+  0% {
+    opacity: 0;
+    clip-path: inset(44% 0 44% 70% round 999px / 50%);
+    transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
+    filter: blur(1.8px);
+  }
+  24% {
+    opacity: .72;
+    clip-path: inset(30% 0 24% 40% round 58% / 48%);
+    transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
+    filter: blur(1px);
+  }
+  52% {
+    opacity: .94;
+    clip-path: inset(12% 0 8% 12% round 2.2rem 1.4rem 1.4rem 2.2rem / 2.2rem 1.4rem 1.4rem 2.2rem);
+    transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
+    filter: blur(.35px);
+  }
+  78% {
+    opacity: 1;
+    clip-path: inset(2% 0 2% 2% round 1.4rem);
+    transform: perspective(1400px) translate3d(0, 0, 0) scale3d(1.015, .985, 1) skewX(2deg) skewY(-.5deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1400px) translate3d(0, 0, 0) scale3d(1, 1, 1) skewX(0) skewY(0);
+    filter: blur(0);
+  }
+}
+.tk-modal-is-opening {
+  animation: tk-modal-backdrop-in 480ms ease-out both;
+}
+.tk-modal-is-opening [role="dialog"],
+.tk-modal-is-opening [role="alertdialog"],
+.tk-modal-is-opening .tk-memory-panel {
+  transform-origin: bottom right;
+  animation: tk-modal-genie-in 520ms cubic-bezier(.18, .82, .22, 1) both;
+}
+.tk-modal-panel-is-opening {
+  transform-origin: bottom right;
+  animation: tk-modal-panel-genie-in 520ms cubic-bezier(.18, .82, .22, 1) both;
+}
+.tk-modal-is-closing {
+  pointer-events: none !important;
+  animation: tk-modal-backdrop-out 480ms ease-in both;
+}
+.tk-modal-is-closing [role="dialog"],
+.tk-modal-is-closing [role="alertdialog"],
+.tk-modal-is-closing .tk-memory-panel {
+  transform-origin: bottom right;
+  animation: tk-modal-genie-out 520ms cubic-bezier(.55, 0, .82, .18) both;
+}
+.tk-modal-panel-is-closing {
+  pointer-events: none !important;
+  transform-origin: bottom right;
+  animation: tk-modal-panel-genie-out 520ms cubic-bezier(.55, 0, .82, .18) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-modal-is-opening,
+  .tk-modal-is-opening [role="dialog"],
+  .tk-modal-is-opening [role="alertdialog"],
+  .tk-modal-is-opening .tk-memory-panel,
+  .tk-modal-panel-is-opening,
+  .tk-modal-is-closing,
+  .tk-modal-is-closing [role="dialog"],
+  .tk-modal-is-closing [role="alertdialog"],
+  .tk-modal-is-closing .tk-memory-panel,
+  .tk-modal-panel-is-closing {
+    animation-duration: 1ms !important;
+  }
+}
+
+
+/* Clearly visible breathing glow on the assessment-card info icon only. */
+.tk-assessment-about-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.tk-assessment-about-icon svg {
+  animation: tk-assessment-about-icon-glow 2.2s ease-in-out infinite;
+  will-change: filter;
+}
+
+@keyframes tk-assessment-about-icon-glow {
+  0%, 100% {
+    filter:
+      brightness(1.08)
+      drop-shadow(0 0 2px rgba(168, 85, 247, 0.62))
+      drop-shadow(0 0 5px rgba(131, 32, 94, 0.38));
+  }
+  50% {
+    filter:
+      brightness(1.42)
+      drop-shadow(0 0 6px rgba(192, 132, 252, 1))
+      drop-shadow(0 0 15px rgba(168, 85, 247, 0.92))
+      drop-shadow(0 0 24px rgba(131, 32, 94, 0.72));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tk-assessment-about-icon svg {
+    animation: none;
+    filter:
+      drop-shadow(0 0 3px rgba(168, 85, 247, 0.72))
+      drop-shadow(0 0 8px rgba(131, 32, 94, 0.42));
+    will-change: auto;
+  }
 }
