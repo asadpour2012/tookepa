@@ -1780,9 +1780,9 @@ export default function DashboardLayout({
                 setOpenRibbonMenu(null);
               }}
               onMouseLeave={() => setHoveredTab(null)}
-              aria-pressed={activeTab === tab.id && isSubmenuPinned}
+              aria-pressed={activeTab === tab.id}
               className={`relative inline-flex min-h-[30px] shrink-0 items-center justify-center gap-1 leading-none border-x border-transparent px-3 text-[12px] font-semibold transition sm:px-4 sm:text-sm ${
-                (isSubmenuPinned && activeTab === tab.id) || hoveredTab === tab.id
+                activeTab === tab.id
                   ? 'rounded-t-md bg-[#edeef3] text-[#202633]'
                   : 'text-white/95'
               }`}
