@@ -244,9 +244,9 @@ export default function RoutineTasksPage() {
         </div>
 
 
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-[#e8e6ec] bg-white px-3 py-2" role="tablist" aria-label={copy.title}>
+        <div className="flex items-center gap-0.5 overflow-x-auto border-b border-[#e8e6ec] bg-white px-3 py-2" role="tablist" aria-label={copy.title}>
           {VIEW_ORDER.map((item) => <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => setView(item)}
-            className={['inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition', view === item ? 'border-b-2 border-[#39296a] bg-[#f4f0fa] text-[#39296a]' : 'text-slate-500 hover:bg-slate-50'].join(' ')}><ViewIcon view={item} /><span>{viewCopy[item]}</span></button>)}
+            className={['inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-2 text-xs font-semibold transition', view === item ? 'border-b-2 border-[#39296a] bg-[#f4f0fa] text-[#39296a]' : 'text-slate-500 hover:bg-slate-50'].join(' ')}><ViewIcon view={item} /><span>{viewCopy[item]}</span></button>)}
           <button type="button" disabled className="shrink-0 rounded-md px-3 py-2 text-xs font-semibold text-slate-300">＋ {locale === 'fa' ? 'نمای جدید' : locale === 'ar' ? 'عرض جديد' : locale === 'zh' ? '新视图' : 'View'}</button>
         </div>
 
