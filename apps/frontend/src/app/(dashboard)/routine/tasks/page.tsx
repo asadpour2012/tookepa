@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
-type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'high' | 'normal' | 'low'; due: string };
+type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'high' | 'normal' | 'low'; due: string; subtasks: string[] };
 type TaskGroup = { id: number; title: string };
 
 const COPY: Record<Locale, {
@@ -12,7 +12,7 @@ const COPY: Record<Locale, {
   assignee: string; due: string; priority: string; high: string; normal: string; low: string;
   empty: string; placeholder: string; groupPlaceholder: string; cancel: string; save: string;
   groups: string[]; tasks: string[]; filterAll: string; filterOpen: string; filterDone: string;
-  search: string; completed: string; pending: string;
+  search: string; completed: string; pending: string; subtasks: string;
 }> = {
   fa: {
     title: 'فهرست کارها', status: 'وضعیت', todo: 'در انتظار انجام', add: 'افزودن کار جدید',
@@ -22,7 +22,7 @@ const COPY: Record<Locale, {
     save: 'ثبت', groups: ['سازمان‌ها', 'کاربر', 'تماس با ما', 'شبکه اجتماعی', 'صفحه تعرفه'],
     tasks: ['باید اختیار ثبت کاربر را داشته باشد', 'برترین سازمان‌ها باید لیست شود', 'هر سازمان باید صفحه شخصی داشته باشد', 'صفحه درآمد', 'تکمیل اطلاعات حساب', 'بازبینی دسترسی‌ها', 'طراحی صفحه ارتباط با ما', 'فرم تماس و پیگیری', 'انتشار محتوای شبکه اجتماعی', 'بازبینی تعرفه‌ها'],
     filterAll: 'همه', filterOpen: 'باز', filterDone: 'انجام‌شده', search: 'جست‌وجوی کارها',
-    completed: 'انجام‌شده', pending: 'انجام‌نشده',
+    completed: 'انجام‌شده', pending: 'انجام‌نشده', subtasks: 'زیرمجموعه‌ها',
   },
   en: {
     title: 'Task list', status: 'Status', todo: 'To do', add: 'Add a new task', addGroup: 'Add group',
@@ -31,7 +31,7 @@ const COPY: Record<Locale, {
     groupPlaceholder: 'New group name...', cancel: 'Cancel', save: 'Save',
     groups: ['Organizations', 'Users', 'Contact us', 'Social network', 'Pricing page'],
     tasks: ['Allow users to register tasks', 'List the top organizations', 'Give each organization a profile page', 'Revenue page', 'Complete account details', 'Review access permissions', 'Design the contact page', 'Contact and follow-up form', 'Publish social content', 'Review pricing'],
-    filterAll: 'All', filterOpen: 'Open', filterDone: 'Done', search: 'Search tasks', completed: 'Completed', pending: 'Not completed',
+    filterAll: 'All', filterOpen: 'Open', filterDone: 'Done', search: 'Search tasks', completed: 'Completed', pending: 'Not completed', subtasks: 'Subtasks',
   },
   ar: {
     title: 'قائمة المهام', status: 'الحالة', todo: 'قيد التنفيذ', add: 'إضافة مهمة جديدة', addGroup: 'إضافة مجموعة',
@@ -40,7 +40,7 @@ const COPY: Record<Locale, {
     groupPlaceholder: 'اسم المجموعة الجديدة...', cancel: 'إلغاء', save: 'حفظ',
     groups: ['المؤسسات', 'المستخدم', 'اتصل بنا', 'الشبكة الاجتماعية', 'صفحة الأسعار'],
     tasks: ['يجب السماح بتسجيل المستخدم', 'عرض أفضل المؤسسات', 'صفحة خاصة لكل مؤسسة', 'صفحة الإيرادات', 'استكمال بيانات الحساب', 'مراجعة الصلاحيات', 'تصميم صفحة التواصل', 'نموذج الاتصال والمتابعة', 'نشر محتوى اجتماعي', 'مراجعة الأسعار'],
-    filterAll: 'الكل', filterOpen: 'مفتوحة', filterDone: 'مكتملة', search: 'البحث عن المهام', completed: 'مكتملة', pending: 'غير مكتملة',
+    filterAll: 'الكل', filterOpen: 'مفتوحة', filterDone: 'مكتملة', search: 'البحث عن المهام', completed: 'مكتملة', pending: 'غير مكتملة', subtasks: 'المهام الفرعية',
   },
   zh: {
     title: '任务列表', status: '状态', todo: '待办', add: '添加新任务', addGroup: '添加分组',
@@ -49,7 +49,7 @@ const COPY: Record<Locale, {
     groupPlaceholder: '新分组名称...', cancel: '取消', save: '保存',
     groups: ['组织', '用户', '联系我们', '社交网络', '价格页面'],
     tasks: ['允许用户注册任务', '列出优秀组织', '为每个组织建立个人页面', '收入页面', '完善账户信息', '检查访问权限', '设计联系页面', '联系与跟进表单', '发布社交内容', '检查价格'],
-    filterAll: '全部', filterOpen: '未完成', filterDone: '已完成', search: '搜索任务', completed: '已完成', pending: '未完成',
+    filterAll: '全部', filterOpen: '未完成', filterDone: '已完成', search: '搜索任务', completed: '已完成', pending: '未完成', subtasks: '子任务',
   },
 };
 
@@ -66,7 +66,7 @@ export default function RoutineTasksPage() {
   const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title })));
   const [tasks, setTasks] = useState<Task[]>(() => copy.tasks.map((title, index) => ({
     id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
-    completed: false, priority: index === 1 || index === 2 ? 'high' : 'normal', due: '',
+    completed: false, priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', subtasks: [],
   })));
   const [expanded, setExpanded] = useState<Record<number, boolean>>({ 1: true, 2: false, 3: false, 4: false, 5: false });
   const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all');
@@ -89,7 +89,7 @@ export default function RoutineTasksPage() {
     event.preventDefault();
     const title = taskName.trim();
     if (!title || addingTo === null) return;
-    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: addingTo, completed: false, priority: 'normal', due: '' }]);
+    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: addingTo, completed: false, priority: 'normal', due: '', subtasks: [] }]);
     setTaskName('');
     setAddingTo(null);
     setExpanded((current) => ({ ...current, [addingTo]: true }));
@@ -182,6 +182,18 @@ export default function RoutineTasksPage() {
                             {task.completed ? '✓' : ''}
                           </button>
                           <span className={task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'}>{task.title}</span>
+                          <span
+                            className="ms-3 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-slate-500"
+                            title={`${task.subtasks.length} ${copy.subtasks}`}
+                            aria-label={`${copy.subtasks}: ${task.subtasks.length}`}
+                          >
+                            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                              <path d="M5.25 3.25h7.5v7.5h-7.5z" />
+                              <path d="M3.25 5.25v7.5h7.5" />
+                              <path d="M7.5 6.75h3M7.5 8.75h3" />
+                            </svg>
+                            <span>{task.subtasks.length}</span>
+                          </span>
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">▣</span></td>
