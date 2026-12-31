@@ -127,7 +127,7 @@ export default function RoutineWorkPage() {
                   return (
                     <th key={date.toISOString()} scope="col" aria-label={date.toLocaleDateString(dateLocale)} className={`min-w-[48px] border-b border-[#d8d2e2] px-1.5 py-2 ${isSaturday ? 'border-s-[3px] border-s-[#7c6b98]' : ''} ${isFriday ? 'border-e-[3px] border-e-[#7c6b98]' : ''} ${isToday ? 'bg-[#eae4f3]' : ''}`}>
                       <span className="block whitespace-nowrap text-[10px] font-semibold text-[#777084]">{weekdayFormatter.format(date)}</span>
-                      <span className={`mt-1 block text-xs font-bold tabular-nums ${isToday ? 'text-[#83205e]' : 'text-[#303846]'}`}>{numberFormatter.format(Number(new Intl.DateTimeFormat(dateLocale, { day: 'numeric' }).format(date)))}</span>
+                      <span className={`mt-1 block text-xs font-bold tabular-nums ${isToday ? 'text-[#83205e]' : 'text-[#303846]'}`}>{new Intl.DateTimeFormat(dateLocale, { day: 'numeric' }).format(date)}</span>
                       <span className="mt-0.5 block whitespace-nowrap text-[9px] text-[#898392]">{dateFormatter.format(date)}</span>
                     </th>
                   );
