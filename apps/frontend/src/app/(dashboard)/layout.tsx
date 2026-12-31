@@ -417,6 +417,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
           command: {
             label: 'برنامه کاری',
             description: 'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها',
+            href: '/routine/work',
           },
         },
         {
