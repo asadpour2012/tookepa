@@ -187,6 +187,8 @@ export default function RoutineTasksPage() {
   const [taskName, setTaskName] = useState('');
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
   const [editingTaskTitle, setEditingTaskTitle] = useState('');
+  const [editingGroupId, setEditingGroupId] = useState<number | null>(null);
+  const [editingGroupTitle, setEditingGroupTitle] = useState('');
   const [addingSubtaskFor, setAddingSubtaskFor] = useState<number | null>(null);
   const [subtaskTitle, setSubtaskTitle] = useState('');
   const [categoryMenuFor, setCategoryMenuFor] = useState<number | null>(null);
@@ -283,13 +285,13 @@ export default function RoutineTasksPage() {
                 const isExpanded = Boolean(expanded[group.id]);
                 return (
                   <tbody key={group.id}>
-                    <tr className="h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
+                    <tr className="group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
                       <td className="px-3 text-start" colSpan={4}>
                         <div className="flex items-center gap-2">
                           <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
                             onClick={() => setExpanded((current) => ({ ...current, [group.id]: !current[group.id] }))}
                             className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
-                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', isExpanded ? 'rotate-90' : ''].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', direction === 'rtl' ? (isExpanded ? '-rotate-90' : 'rotate-180') : (isExpanded ? 'rotate-90' : '')].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
                           </button>
                           <button
                             type="button"
@@ -301,7 +303,13 @@ export default function RoutineTasksPage() {
                           >
                             {isGroupCompleted ? '✓' : ''}
                           </button>
-                          <span className={isGroupCompleted ? 'font-semibold text-slate-400 line-through' : 'font-semibold text-[#35313d]'}>{group.title}</span>
+                          {editingGroupId === group.id ? (
+                            <form className="flex min-w-0 items-center gap-1" onSubmit={(event) => { event.preventDefault(); const title = editingGroupTitle.trim(); if (title) setGroups((current) => current.map((item) => item.id === group.id ? { ...item, title } : item)); setEditingGroupId(null); }}>
+                              <input autoFocus value={editingGroupTitle} onChange={(event) => setEditingGroupTitle(event.target.value)} className="min-w-0 rounded border border-[#cfc5df] bg-white px-2 py-1 text-xs outline-none focus:border-[#7655a6]" />
+                              <button type="submit" title={copy.save} aria-label={copy.save} className="rounded px-2 py-1 text-xs text-[#39296a]">✓</button>
+                              <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingGroupId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
+                            </form>
+                          ) : <span className={isGroupCompleted ? 'font-semibold text-slate-400 line-through' : 'font-semibold text-[#35313d]'}>{group.title}</span>}
                           {total > 0 && (
                             <span
                               className="ms-0 inline-flex items-center gap-0.5 text-[13px] font-semibold leading-none text-[#a1a1aa]"
@@ -316,12 +324,20 @@ export default function RoutineTasksPage() {
                               <span className="tabular-nums">{formatLocalizedDigits(total, locale)}</span>
                             </span>
                           )}
+                          <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                            <button type="button" title={copy.add} aria-label={copy.add} onClick={() => { setAddingTo(group.id); setTaskName(''); setExpanded((current) => ({ ...current, [group.id]: true })); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
+                            </button>
+                            <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingGroupId(group.id); setEditingGroupTitle(group.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg>
+                            </button>
+                          </div>
                         </div>
                       </td>
                     </tr>
                     {isExpanded && groupTasks.map((task) => (
                       <tr key={task.id} className="group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
-                        <td className="px-4 py-1 text-start">
+                        <td className="py-1 pe-4 ps-10 text-start">
                           <div className="flex min-w-0 items-center gap-2">
                             <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
                               aria-label={task.completed ? copy.completed : copy.pending}
