@@ -58,6 +58,23 @@ const COPY: Record<Locale, {
 type RoutineView = 'list' | 'board' | 'calendar' | 'timeline' | 'activity' | 'workload' | 'mindmap' | 'table' | 'map' | 'gantt';
 type ActivityEntry = { id: number; message: string; at: Date };
 const VIEW_ORDER: RoutineView[] = ['list', 'board', 'calendar', 'timeline', 'activity', 'workload', 'mindmap', 'table', 'map', 'gantt'];
+
+const VIEW_ICON_PATHS: Record<RoutineView, string> = {
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+  board: 'M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v16h-4z',
+  calendar: 'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16',
+  timeline: 'M3 12h18M6 8l-3 4 3 4M18 8l3 4-3 4M8 6v12M16 6v12',
+  activity: 'M3 12h4l3-7 4 14 3-7h4',
+  workload: 'M4 20V11h4v9M10 20V4h4v16M16 20v-6h4v6',
+  mindmap: 'M12 12V5M12 12H5M12 12h7M12 12v7M9 5a3 3 0 1 1 6 0 3 3 0 0 1-6 0M2 12a3 3 0 1 1 6 0 3 3 0 0 1-6 0M16 12a3 3 0 1 1 6 0 3 3 0 0 1-6 0M9 19a3 3 0 1 1 6 0 3 3 0 0 1-6 0',
+  table: 'M3 4h18v16H3zM3 10h18M9 4v16M15 4v16',
+  map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
+  gantt: 'M3 5h18M3 10h18M3 15h18M3 20h18M6 3v4M10 8v4M14 13v4M18 18v4',
+};
+function ViewIcon({ view }: { view: RoutineView }) {
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={VIEW_ICON_PATHS[view]} /></svg>;
+}
+
 const VIEW_COPY: Record<Locale, Record<RoutineView, string>> = {
  fa: {list:'فهرست',board:'برد',calendar:'تقویم',timeline:'خط زمانی',activity:'فعالیت‌ها',workload:'حجم کار',mindmap:'نقشه ذهنی',table:'جدول',map:'نقشه',gantt:'گانت'},
  en: {list:'List',board:'Board',calendar:'Calendar',timeline:'Timeline',activity:'Activity',workload:'Workload',mindmap:'Mind Map',table:'Table',map:'Map',gantt:'Gantt'},
@@ -229,7 +246,7 @@ export default function RoutineTasksPage() {
 
         <div className="flex items-center gap-1 overflow-x-auto border-b border-[#e8e6ec] bg-white px-3 py-2" role="tablist" aria-label={copy.title}>
           {VIEW_ORDER.map((item) => <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => setView(item)}
-            className={['shrink-0 rounded-md px-3 py-2 text-xs font-semibold transition', view === item ? 'border-b-2 border-[#39296a] bg-[#f4f0fa] text-[#39296a]' : 'text-slate-500 hover:bg-slate-50'].join(' ')}>{viewCopy[item]}</button>)}
+            className={['inline-flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-xs font-semibold transition', view === item ? 'border-b-2 border-[#39296a] bg-[#f4f0fa] text-[#39296a]' : 'text-slate-500 hover:bg-slate-50'].join(' ')}><ViewIcon view={item} /><span>{viewCopy[item]}</span></button>)}
           <button type="button" disabled className="shrink-0 rounded-md px-3 py-2 text-xs font-semibold text-slate-300">＋ {locale === 'fa' ? 'نمای جدید' : locale === 'ar' ? 'عرض جديد' : locale === 'zh' ? '新视图' : 'View'}</button>
         </div>
 
