@@ -1,0 +1,216 @@
+'use client';
+
+import { useMemo, useState, type FormEvent } from 'react';
+import { useLocale } from '@/i18n/LocaleProvider';
+
+type Locale = 'fa' | 'en' | 'ar' | 'zh';
+type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'high' | 'normal' | 'low'; due: string };
+type TaskGroup = { id: number; title: string };
+
+const COPY: Record<Locale, {
+  title: string; status: string; todo: string; add: string; addGroup: string; name: string;
+  assignee: string; due: string; priority: string; high: string; normal: string; low: string;
+  empty: string; placeholder: string; groupPlaceholder: string; cancel: string; save: string;
+  groups: string[]; tasks: string[]; filterAll: string; filterOpen: string; filterDone: string;
+  search: string; completed: string; pending: string;
+}> = {
+  fa: {
+    title: 'فهرست کارها', status: 'وضعیت', todo: 'در انتظار انجام', add: 'افزودن کار جدید',
+    addGroup: 'افزودن گروه', name: 'نام کار', assignee: 'مسئول', due: 'موعد انجام',
+    priority: 'اولویت', high: 'زیاد', normal: 'معمولی', low: 'کم', empty: 'کاری در این گروه وجود ندارد.',
+    placeholder: 'عنوان کار را وارد کنید...', groupPlaceholder: 'نام گروه جدید...', cancel: 'انصراف',
+    save: 'ثبت', groups: ['سازمان‌ها', 'کاربر', 'تماس با ما', 'شبکه اجتماعی', 'صفحه تعرفه'],
+    tasks: ['باید اختیار ثبت کاربر را داشته باشد', 'برترین سازمان‌ها باید لیست شود', 'هر سازمان باید صفحه شخصی داشته باشد', 'صفحه درآمد', 'تکمیل اطلاعات حساب', 'بازبینی دسترسی‌ها', 'طراحی صفحه ارتباط با ما', 'فرم تماس و پیگیری', 'انتشار محتوای شبکه اجتماعی', 'بازبینی تعرفه‌ها'],
+    filterAll: 'همه', filterOpen: 'باز', filterDone: 'انجام‌شده', search: 'جست‌وجوی کارها',
+    completed: 'انجام‌شده', pending: 'انجام‌نشده',
+  },
+  en: {
+    title: 'Task list', status: 'Status', todo: 'To do', add: 'Add a new task', addGroup: 'Add group',
+    name: 'Name', assignee: 'Assignee', due: 'Due date', priority: 'Priority', high: 'High',
+    normal: 'Normal', low: 'Low', empty: 'There are no tasks in this group.', placeholder: 'Enter a task title...',
+    groupPlaceholder: 'New group name...', cancel: 'Cancel', save: 'Save',
+    groups: ['Organizations', 'Users', 'Contact us', 'Social network', 'Pricing page'],
+    tasks: ['Allow users to register tasks', 'List the top organizations', 'Give each organization a profile page', 'Revenue page', 'Complete account details', 'Review access permissions', 'Design the contact page', 'Contact and follow-up form', 'Publish social content', 'Review pricing'],
+    filterAll: 'All', filterOpen: 'Open', filterDone: 'Done', search: 'Search tasks', completed: 'Completed', pending: 'Not completed',
+  },
+  ar: {
+    title: 'قائمة المهام', status: 'الحالة', todo: 'قيد التنفيذ', add: 'إضافة مهمة جديدة', addGroup: 'إضافة مجموعة',
+    name: 'اسم المهمة', assignee: 'المسؤول', due: 'تاريخ الاستحقاق', priority: 'الأولوية', high: 'مرتفع',
+    normal: 'عادي', low: 'منخفض', empty: 'لا توجد مهام في هذه المجموعة.', placeholder: 'أدخل عنوان المهمة...',
+    groupPlaceholder: 'اسم المجموعة الجديدة...', cancel: 'إلغاء', save: 'حفظ',
+    groups: ['المؤسسات', 'المستخدم', 'اتصل بنا', 'الشبكة الاجتماعية', 'صفحة الأسعار'],
+    tasks: ['يجب السماح بتسجيل المستخدم', 'عرض أفضل المؤسسات', 'صفحة خاصة لكل مؤسسة', 'صفحة الإيرادات', 'استكمال بيانات الحساب', 'مراجعة الصلاحيات', 'تصميم صفحة التواصل', 'نموذج الاتصال والمتابعة', 'نشر محتوى اجتماعي', 'مراجعة الأسعار'],
+    filterAll: 'الكل', filterOpen: 'مفتوحة', filterDone: 'مكتملة', search: 'البحث عن المهام', completed: 'مكتملة', pending: 'غير مكتملة',
+  },
+  zh: {
+    title: '任务列表', status: '状态', todo: '待办', add: '添加新任务', addGroup: '添加分组',
+    name: '任务名称', assignee: '负责人', due: '截止日期', priority: '优先级', high: '高',
+    normal: '普通', low: '低', empty: '此分组暂无任务。', placeholder: '输入任务名称...',
+    groupPlaceholder: '新分组名称...', cancel: '取消', save: '保存',
+    groups: ['组织', '用户', '联系我们', '社交网络', '价格页面'],
+    tasks: ['允许用户注册任务', '列出优秀组织', '为每个组织建立个人页面', '收入页面', '完善账户信息', '检查访问权限', '设计联系页面', '联系与跟进表单', '发布社交内容', '检查价格'],
+    filterAll: '全部', filterOpen: '未完成', filterDone: '已完成', search: '搜索任务', completed: '已完成', pending: '未完成',
+  },
+};
+
+const PRIORITY_STYLE = {
+  high: 'text-rose-600',
+  normal: 'text-slate-500',
+  low: 'text-slate-400',
+};
+
+export default function RoutineTasksPage() {
+  const { locale: rawLocale, direction } = useLocale();
+  const locale: Locale = rawLocale === 'en' || rawLocale === 'ar' || rawLocale === 'zh' ? rawLocale : 'fa';
+  const copy = COPY[locale];
+  const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title })));
+  const [tasks, setTasks] = useState<Task[]>(() => copy.tasks.map((title, index) => ({
+    id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
+    completed: false, priority: index === 1 || index === 2 ? 'high' : 'normal', due: '',
+  })));
+  const [expanded, setExpanded] = useState<Record<number, boolean>>({ 1: true, 2: false, 3: false, 4: false, 5: false });
+  const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all');
+  const [search, setSearch] = useState('');
+  const [addingGroup, setAddingGroup] = useState(false);
+  const [groupName, setGroupName] = useState('');
+  const [addingTo, setAddingTo] = useState<number | null>(null);
+  const [taskName, setTaskName] = useState('');
+
+  const visibleTasks = useMemo(() => tasks.filter((task) =>
+    (filter === 'all' || (filter === 'done' ? task.completed : !task.completed)) &&
+    task.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
+  ), [tasks, filter, search]);
+
+  function toggleTask(id: number) {
+    setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task));
+  }
+
+  function submitTask(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const title = taskName.trim();
+    if (!title || addingTo === null) return;
+    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: addingTo, completed: false, priority: 'normal', due: '' }]);
+    setTaskName('');
+    setAddingTo(null);
+    setExpanded((current) => ({ ...current, [addingTo]: true }));
+  }
+
+  function submitGroup(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const title = groupName.trim();
+    if (!title) return;
+    const id = Math.max(0, ...groups.map((group) => group.id)) + 1;
+    setGroups((current) => [...current, { id, title }]);
+    setExpanded((current) => ({ ...current, [id]: true }));
+    setGroupName('');
+    setAddingGroup(false);
+  }
+
+  return (
+    <main dir={direction} className="mx-auto w-full max-w-[1760px] space-y-4">
+      <section className="overflow-hidden rounded-xl border border-[#dedbe5] bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e8e6ec] px-4 py-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#ded7ed] bg-[#f4f0fa] px-3 py-1.5 text-xs font-semibold text-[#5b477b]">
+              <span className="h-2 w-2 rounded-full bg-[#7655a6]" />{copy.status}
+            </span>
+            <div className="flex items-center gap-1 rounded-lg border border-slate-200 p-0.5" role="group" aria-label={copy.status}>
+              {(['all', 'open', 'done'] as const).map((value) => (
+                <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}
+                  className={\`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition \${filter === value ? 'bg-[#39296a] text-white' : 'text-slate-600 hover:bg-slate-100'}\`}>
+                  {value === 'all' ? copy.filterAll : value === 'open' ? copy.filterOpen : copy.filterDone}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="relative">
+              <span className="sr-only">{copy.search}</span>
+              <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search}
+                className="w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none transition placeholder:text-slate-400 focus:border-[#7655a6] sm:w-52" />
+            </label>
+            <button type="button" onClick={() => setAddingGroup(true)} className="rounded-lg border border-[#d9d3e3] px-3 py-2 text-xs font-semibold text-[#594477] hover:bg-[#f7f5fa]">{copy.addGroup}</button>
+            <button type="button" onClick={() => { setAddingTo(groups[0]?.id ?? null); setExpanded((current) => ({ ...current, [groups[0]?.id ?? 0]: true })); }} className="rounded-lg bg-[#24232a] px-3 py-2 text-xs font-semibold text-white hover:bg-[#39296a]">+ {copy.add}</button>
+          </div>
+        </div>
+
+        {addingGroup && (
+          <form onSubmit={submitGroup} className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-[#faf9fc] px-4 py-3">
+            <input autoFocus value={groupName} onChange={(event) => setGroupName(event.target.value)} placeholder={copy.groupPlaceholder}
+              className="min-w-48 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
+            <button type="submit" disabled={!groupName.trim()} className="rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
+            <button type="button" onClick={() => { setAddingGroup(false); setGroupName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
+          </form>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] border-collapse text-xs">
+            <thead>
+              <tr className="h-11 border-b border-[#e8e6ec] bg-[#fbfafc] text-slate-500">
+                <th scope="col" className="w-[58%] px-4 text-start font-medium">{copy.name}</th>
+                <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.assignee}</th>
+                <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.due}</th>
+                <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.priority}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {groups.map((group) => {
+                const groupTasks = visibleTasks.filter((task) => task.groupId === group.id);
+                const total = tasks.filter((task) => task.groupId === group.id).length;
+                const isExpanded = Boolean(expanded[group.id]);
+                return (
+                  <tbody key={group.id}>
+                    <tr className="h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
+                      <td className="px-3 text-start" colSpan={4}>
+                        <div className="flex items-center gap-2">
+                          <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
+                            onClick={() => setExpanded((current) => ({ ...current, [group.id]: !current[group.id] }))}
+                            className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
+                            <svg viewBox="0 0 12 12" className={\`h-3 w-3 transition-transform \${isExpanded ? 'rotate-90' : ''}\`} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                          </button>
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px] text-slate-500">◌</span>
+                          <span className="font-semibold text-[#35313d]">{group.title}</span>
+                          <span className="text-[10px] text-slate-400">{total}</span>
+                        </div>
+                      </td>
+                    </tr>
+                    {isExpanded && groupTasks.map((task) => (
+                      <tr key={task.id} className="h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
+                        <td className="px-4 text-start">
+                          <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
+                            aria-label={task.completed ? copy.completed : copy.pending}
+                            className={\`me-3 inline-flex h-4 w-4 items-center justify-center rounded-full border align-middle transition \${task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'}\`}>
+                            {task.completed ? '✓' : ''}
+                          </button>
+                          <span className={task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'}>{task.title}</span>
+                        </td>
+                        <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
+                        <td className="px-3 text-start text-slate-300"><span aria-hidden="true">▣</span></td>
+                        <td className={\`px-3 text-start \${PRIORITY_STYLE[task.priority]}\`}><span aria-hidden="true">⚑</span><span className="sr-only">{copy[task.priority]}</span></td>
+                      </tr>
+                    ))}
+                    {isExpanded && addingTo === group.id && (
+                      <tr>
+                        <td colSpan={4} className="border-b border-slate-200 bg-[#faf9fc] px-4 py-2">
+                          <form onSubmit={submitTask} className="flex items-center gap-2">
+                            <input autoFocus value={taskName} onChange={(event) => setTaskName(event.target.value)} placeholder={copy.placeholder}
+                              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
+                            <button type="submit" disabled={!taskName.trim()} className="rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
+                            <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
+                          </form>
+                        </td>
+                      </tr>
+                    )}
+                    {isExpanded && groupTasks.length === 0 && (
+                      <tr><td colSpan={4} className="border-b border-slate-100 px-12 py-3 text-start text-xs text-slate-400">{copy.empty}</td></tr>
+                    )}
+                  </tbody>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  );
+}
