@@ -949,7 +949,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
                   disabled
                   aria-disabled="true"
                   title={words.disabled}
-                  className="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-full border border-[#d8d3df] bg-[#eeecf1] px-4 py-2 text-xs font-semibold text-[#858091]"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white opacity-90"
                 >
                   {words.start}
                   <span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span>
