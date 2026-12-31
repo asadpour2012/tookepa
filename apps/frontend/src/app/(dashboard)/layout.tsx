@@ -702,7 +702,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'آزمون‌های دانش‌آموزان و دانشجویان', studentsIntro: 'ابزارهایی برای شناخت توانایی‌ها، سبک یادگیری و انتخاب مسیر تحصیلی.',
       employeesTitle: 'آزمون‌های کارمندان و مدیران', employeesIntro: 'برای توسعه مهارت‌های فردی، حرفه‌ای و مدیریتی در محیط کار.',
       organizationsTitle: 'ارزیابی‌های کسب‌وکارها و سازمان‌ها', organizationsIntro: 'برای شناخت ظرفیت تیم‌ها و برنامه‌ریزی توسعه سازمانی.',
-      about: 'درباره آزمون', start: 'شروع آزمون', share: 'اشتراک‌گذاری', planned: 'در حال آماده‌سازی', available: 'قابل اجرا', close: 'بستن',
+      about: 'درباره آزمون', start: 'شروع آزمون', share: 'اشتراک‌گذاری', planned: 'در حال آماده‌سازی', available: 'فعال', close: 'بستن',
       active: 'آزمون فعال', disabled: 'این آزمون هنوز برای اجرا آماده نشده است.',
       general: [
         ['هوش هیجانی (EQ)', 'شناخت و درک هیجان‌ها و نحوه مدیریت آن‌ها.', 'heart', true],
@@ -743,7 +743,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'Student assessments', studentsIntro: 'Tools for learning, academic strengths and future pathways.',
       employeesTitle: 'Employee and manager assessments', employeesIntro: 'Explore professional, leadership and workplace skills.',
       organizationsTitle: 'Business and organization assessments', organizationsIntro: 'Understand team capabilities and organizational development needs.',
-      about: 'About this test', start: 'Start assessment', share: 'Share', planned: 'Coming soon', available: 'Available', close: 'Close',
+      about: 'About this test', start: 'Start assessment', share: 'Share', planned: 'Coming soon', available: 'Active', close: 'Close',
       active: 'Active assessment', disabled: 'This assessment is not ready to take yet.',
       general: [
         ['Emotional intelligence (EQ)', 'Explore emotional awareness and regulation.', 'heart', true],
@@ -784,7 +784,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'اختبارات الطلاب', studentsIntro: 'أدوات للتعلم والقدرات الدراسية واختيار المسار المستقبلي.',
       employeesTitle: 'اختبارات الموظفين والمديرين', employeesIntro: 'استكشف المهارات المهنية والقيادية ومهارات العمل.',
       organizationsTitle: 'اختبارات الشركات والمؤسسات', organizationsIntro: 'افهم قدرات الفرق واحتياجات التطوير المؤسسي.',
-      about: 'حول الاختبار', start: 'ابدأ الاختبار', share: 'مشاركة', planned: 'قريباً', available: 'متاح', close: 'إغلاق',
+      about: 'حول الاختبار', start: 'ابدأ الاختبار', share: 'مشاركة', planned: 'قريباً', available: 'نشط', close: 'إغلاق',
       active: 'اختبار نشط', disabled: 'هذا الاختبار غير جاهز للتنفيذ بعد.',
       general: [
         ['الذكاء العاطفي (EQ)', 'استكشف الوعي بالعواطف وتنظيمها.', 'heart', true],
@@ -825,7 +825,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: '学生测评', studentsIntro: '探索学习能力、学业优势与未来发展方向。',
       employeesTitle: '员工与管理者测评', employeesIntro: '了解职业能力、领导力与职场技能。',
       organizationsTitle: '企业与组织测评', organizationsIntro: '了解团队能力与组织发展需求。',
-      about: '测评介绍', start: '开始测评', share: '分享', planned: '筹备中', available: '可参与', close: '关闭',
+      about: '测评介绍', start: '开始测评', share: '分享', planned: '筹备中', available: '已启用', close: '关闭',
       active: '当前可用', disabled: '此测评目前尚未开放。',
       general: [
         ['情绪智力（EQ）', '了解情绪觉察与情绪管理能力。', 'heart', true],
