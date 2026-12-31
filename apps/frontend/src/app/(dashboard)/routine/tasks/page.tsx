@@ -4,12 +4,12 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
-type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'high' | 'normal' | 'low'; due: string; subtasks: string[] };
+type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; subtasks: string[] };
 type TaskGroup = { id: number; title: string };
 
 const COPY: Record<Locale, {
   title: string; status: string; todo: string; add: string; addGroup: string; name: string;
-  assignee: string; due: string; priority: string; high: string; normal: string; low: string;
+  assignee: string; due: string; priority: string; veryHigh: string; high: string; normal: string; low: string; none: string;
   empty: string; placeholder: string; groupPlaceholder: string; cancel: string; save: string;
   groups: string[]; tasks: string[]; filterAll: string; filterOpen: string; filterDone: string;
   search: string; completed: string; pending: string; subtasks: string;
@@ -17,7 +17,7 @@ const COPY: Record<Locale, {
   fa: {
     title: 'فهرست کارها', status: 'وضعیت', todo: 'در انتظار انجام', add: 'افزودن کار جدید',
     addGroup: 'افزودن گروه', name: 'نام کار', assignee: 'مسئول', due: 'موعد انجام',
-    priority: 'اولویت', high: 'زیاد', normal: 'معمولی', low: 'کم', empty: 'کاری در این گروه وجود ندارد.',
+    priority: 'اولویت', veryHigh: 'خیلی زیاد', high: 'زیاد', normal: 'عادی', low: 'کم', none: 'مهم نیست', empty: 'کاری در این گروه وجود ندارد.',
     placeholder: 'عنوان کار را وارد کنید...', groupPlaceholder: 'نام گروه جدید...', cancel: 'انصراف',
     save: 'ثبت', groups: ['سازمان‌ها', 'کاربر', 'تماس با ما', 'شبکه اجتماعی', 'صفحه تعرفه'],
     tasks: ['باید اختیار ثبت کاربر را داشته باشد', 'برترین سازمان‌ها باید لیست شود', 'هر سازمان باید صفحه شخصی داشته باشد', 'صفحه درآمد', 'تکمیل اطلاعات حساب', 'بازبینی دسترسی‌ها', 'طراحی صفحه ارتباط با ما', 'فرم تماس و پیگیری', 'انتشار محتوای شبکه اجتماعی', 'بازبینی تعرفه‌ها'],
@@ -53,11 +53,15 @@ const COPY: Record<Locale, {
   },
 };
 
-const PRIORITY_STYLE = {
-  high: 'text-rose-600',
-  normal: 'text-slate-500',
-  low: 'text-slate-400',
+const PRIORITY_STYLE: Record<Task['priority'], string> = {
+  veryHigh: 'text-rose-600',
+  high: 'text-orange-500',
+  normal: 'text-sky-600',
+  low: 'text-emerald-600',
+  none: 'text-slate-300',
 };
+
+const PRIORITY_OPTIONS: Task['priority'][] = ['veryHigh', 'high', 'normal', 'low', 'none'];
 
 export default function RoutineTasksPage() {
   const { locale: rawLocale, direction } = useLocale();
@@ -74,7 +78,7 @@ export default function RoutineTasksPage() {
   const [addingGroup, setAddingGroup] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [addingTo, setAddingTo] = useState<number | null>(null);
-  const [taskName, setTaskName] = useState('');
+  const [taskName, setTaskName] = useState('');\n  const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
 
   const visibleTasks = useMemo(() => tasks.filter((task) =>
     (filter === 'all' || (filter === 'done' ? task.completed : !task.completed)) &&
@@ -210,7 +214,46 @@ export default function RoutineTasksPage() {
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">▣</span></td>
-                        <td className={['px-3 text-start', PRIORITY_STYLE[task.priority]].join(' ')}><span aria-hidden="true">⚑</span><span className="sr-only">{copy[task.priority]}</span></td>
+                        <td className="px-3 text-start">
+                          <div className="relative inline-flex">
+                            <button
+                              type="button"
+                              onClick={() => setPriorityMenuFor((current) => current === task.id ? null : task.id)}
+                              aria-label={`${copy.priority}: ${copy[task.priority]}`}
+                              aria-haspopup="menu"
+                              aria-expanded={priorityMenuFor === task.id}
+                              className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${PRIORITY_STYLE[task.priority]}`}
+                            >
+                              <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" aria-hidden="true">
+                                <path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                <path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+                              </svg>
+                            </button>
+                            {priorityMenuFor === task.id && (
+                              <div role="menu" aria-label={copy.priority} className="absolute end-0 top-full z-30 mt-1 min-w-40 overflow-hidden rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                                {PRIORITY_OPTIONS.map((value) => (
+                                  <button
+                                    key={value}
+                                    type="button"
+                                    role="menuitemradio"
+                                    aria-checked={task.priority === value}
+                                    onClick={() => {
+                                      setTasks((current) => current.map((item) => item.id === task.id ? { ...item, priority: value } : item));
+                                      setPriorityMenuFor(null);
+                                    }}
+                                    className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-xs transition hover:bg-slate-50 ${task.priority === value ? 'bg-slate-50 font-semibold' : ''}`}
+                                  >
+                                    <svg viewBox="0 0 24 24" className={`h-6 w-6 shrink-0 ${PRIORITY_STYLE[value]}`} fill="none" aria-hidden="true">
+                                      <path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                      <path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+                                    </svg>
+                                    <span>{copy[value]}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </td>
                       </tr>
                     ))}
                     {isExpanded && addingTo === group.id && (
