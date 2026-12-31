@@ -717,7 +717,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['استعداد تحصیلی و انتخاب رشته', 'شناخت زمینه‌های توانمندی و علایق تحصیلی.', 'graduation', false],
         ['سبک یادگیری و مهارت مطالعه', 'شناخت ترجیحات یادگیری و عادت‌های مطالعه.', 'book', false],
         ['حافظه و تمرکز تحصیلی', 'بررسی مهارت‌های مرتبط با یادگیری و توجه.', 'brain', false],
-        ['مدیریت امتحان و اضطراب تحصیلی', 'شناخت عوامل فشار در موقعیت‌های ارزیابی.', 'heart', false],
+        ['مدیریت امتحان و اضطراب تحصیلی', 'شناخت عوامل فشار در موقعیت‌های ارزیابی.', 'clipboardAlert', false],
         ['توانایی شناختی و استدلال', 'آشنایی با توانایی‌های استدلالی و شناختی.', 'puzzle', false],
         ['علایق شغلی و مسیر آینده', 'کشف علایق شغلی برای برنامه‌ریزی آینده.', 'compass', true],
       ],
@@ -725,14 +725,14 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['شخصیت و سبک کاری', 'شناخت ترجیحات رفتاری و سبک فعالیت حرفه‌ای.', 'user', false],
         ['مدیریت زمان و بهره‌وری', 'شناخت الگوهای مدیریت زمان و انجام کارها.', 'clock', false],
         ['هوش هیجانی در محیط کار', 'شناخت مهارت‌های هیجانی در تعاملات شغلی.', 'heart', false],
-        ['رهبری و تصمیم‌گیری', 'بررسی رویکردهای رهبری و تصمیم‌گیری.', 'flag', false],
+        ['رهبری و تصمیم‌گیری', 'بررسی رویکردهای رهبری و تصمیم‌گیری.', 'leadership', false],
         ['کار تیمی و حل تعارض', 'شناخت شیوه همکاری و مواجهه با اختلاف‌نظر.', 'users', false],
-        ['فرسودگی شغلی و بازیابی', 'شناخت فشارهای شغلی و الگوهای بازیابی انرژی.', 'leaf', false],
+        ['فرسودگی شغلی و بازیابی', 'شناخت فشارهای شغلی و الگوهای بازیابی انرژی.', 'batteryLow', false],
       ],
       organizations: [
         ['ظرفیت و توانمندی تیم', 'نمای کلی ظرفیت‌ها و ترکیب توانمندی‌های تیم.', 'users', false],
         ['سبک همکاری کارکنان', 'شناخت ترجیحات همکاری و تعامل در تیم.', 'handshake', false],
-        ['رهبری و اثربخشی مدیران', 'بازخورد توسعه‌ای درباره مهارت‌های مدیریتی.', 'flag', false],
+        ['رهبری و اثربخشی مدیران', 'بازخورد توسعه‌ای درباره مهارت‌های مدیریتی.', 'leadership', false],
         ['فرهنگ و سلامت سازمانی', 'بررسی تجربه همکاری و فضای سازمان.', 'building', false],
         ['نیازسنجی آموزشی', 'شناسایی حوزه‌های اولویت‌دار برای یادگیری.', 'book', false],
         ['شکاف مهارتی سازمان', 'شناسایی فاصله مهارت‌های موجود و موردنیاز.', 'chart', false],
@@ -758,7 +758,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['Academic aptitude and pathways', 'Explore academic strengths and interests.', 'graduation', false],
         ['Learning style and study skills', 'Explore learning preferences and study habits.', 'book', false],
         ['Memory and academic focus', 'Explore learning-related memory and attention.', 'brain', false],
-        ['Exam stress and anxiety', 'Explore responses to assessment pressure.', 'heart', false],
+        ['Exam stress and anxiety', 'Explore responses to assessment pressure.', 'clipboardAlert', false],
         ['Cognitive reasoning', 'Explore reasoning and cognitive abilities.', 'puzzle', false],
         ['Career interests and future pathways', 'Explore career interests for future planning.', 'compass', true],
       ],
@@ -766,14 +766,14 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['Personality and work style', 'Explore professional behavior and work preferences.', 'user', false],
         ['Time management and productivity', 'Explore time-management and work patterns.', 'clock', false],
         ['Emotional intelligence at work', 'Explore emotional skills in workplace interactions.', 'heart', false],
-        ['Leadership and decision-making', 'Explore leadership and decision approaches.', 'flag', false],
+        ['Leadership and decision-making', 'Explore leadership and decision approaches.', 'leadership', false],
         ['Teamwork and conflict resolution', 'Explore collaboration and conflict approaches.', 'users', false],
-        ['Burnout and recovery', 'Explore workplace strain and recovery patterns.', 'leaf', false],
+        ['Burnout and recovery', 'Explore workplace strain and recovery patterns.', 'batteryLow', false],
       ],
       organizations: [
         ['Team capability profile', 'Understand team strengths and capability mix.', 'users', false],
         ['Employee collaboration', 'Explore collaboration and interaction preferences.', 'handshake', false],
-        ['Leadership effectiveness', 'Developmental feedback on leadership skills.', 'flag', false],
+        ['Leadership effectiveness', 'Developmental feedback on leadership skills.', 'leadership', false],
         ['Organizational culture and wellbeing', 'Explore collaboration climate and organizational experience.', 'building', false],
         ['Learning needs analysis', 'Identify priority areas for learning and development.', 'book', false],
         ['Organizational skills gap', 'Identify gaps between current and required skills.', 'chart', false],
@@ -799,7 +799,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['الاستعداد الأكاديمي والتخصص', 'استكشف القدرات والاهتمامات الدراسية.', 'graduation', false],
         ['أسلوب التعلم ومهارات الدراسة', 'استكشف تفضيلات التعلم وعادات الدراسة.', 'book', false],
         ['الذاكرة والتركيز الدراسي', 'استكشف الذاكرة والانتباه المرتبطين بالتعلم.', 'brain', false],
-        ['قلق الاختبارات', 'استكشف الاستجابة لضغوط التقييم.', 'heart', false],
+        ['قلق الاختبارات', 'استكشف الاستجابة لضغوط التقييم.', 'clipboardAlert', false],
         ['الاستدلال المعرفي', 'استكشف مهارات الاستدلال والقدرات المعرفية.', 'puzzle', false],
         ['الميول المهنية والمسار المستقبلي', 'اكتشف الميول المهنية للتخطيط للمستقبل.', 'compass', true],
       ],
@@ -807,14 +807,14 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['الشخصية وأسلوب العمل', 'استكشف السلوك المهني وتفضيلات العمل.', 'user', false],
         ['إدارة الوقت والإنتاجية', 'استكشف أنماط إدارة الوقت والعمل.', 'clock', false],
         ['الذكاء العاطفي في العمل', 'استكشف المهارات العاطفية في بيئة العمل.', 'heart', false],
-        ['القيادة واتخاذ القرار', 'استكشف أساليب القيادة واتخاذ القرار.', 'flag', false],
+        ['القيادة واتخاذ القرار', 'استكشف أساليب القيادة واتخاذ القرار.', 'leadership', false],
         ['العمل الجماعي وحل النزاعات', 'استكشف التعاون والتعامل مع الخلاف.', 'users', false],
-        ['الاحتراق الوظيفي والتعافي', 'استكشف ضغوط العمل وأنماط استعادة الطاقة.', 'leaf', false],
+        ['الاحتراق الوظيفي والتعافي', 'استكشف ضغوط العمل وأنماط استعادة الطاقة.', 'batteryLow', false],
       ],
       organizations: [
         ['قدرات الفريق', 'افهم نقاط القوة ومزيج قدرات الفريق.', 'users', false],
         ['تعاون الموظفين', 'استكشف تفضيلات التعاون والتفاعل.', 'handshake', false],
-        ['فاعلية القيادة', 'تغذية راجعة تطويرية حول مهارات القيادة.', 'flag', false],
+        ['فاعلية القيادة', 'تغذية راجعة تطويرية حول مهارات القيادة.', 'leadership', false],
         ['الثقافة والرفاه المؤسسي', 'استكشف مناخ التعاون وتجربة العمل.', 'building', false],
         ['تحليل الاحتياجات التدريبية', 'حدد أولويات التعلم والتطوير.', 'book', false],
         ['فجوة المهارات المؤسسية', 'حدد الفجوات بين المهارات الحالية والمطلوبة.', 'chart', false],
@@ -840,7 +840,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['学业能力与专业选择', '探索学业优势与兴趣。', 'graduation', false],
         ['学习方式与学习技能', '了解学习偏好与学习习惯。', 'book', false],
         ['记忆与学习专注', '了解与学习相关的记忆和注意力。', 'brain', false],
-        ['考试压力与焦虑', '了解面对测评压力时的反应。', 'heart', false],
+        ['考试压力与焦虑', '了解面对测评压力时的反应。', 'clipboardAlert', false],
         ['认知推理能力', '探索推理与认知能力。', 'puzzle', false],
         ['职业兴趣与未来方向', '探索职业兴趣并规划未来。', 'compass', true],
       ],
@@ -848,14 +848,14 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ['人格与工作风格', '了解职业行为模式与工作偏好。', 'user', false],
         ['时间管理与效率', '了解时间管理与工作模式。', 'clock', false],
         ['职场情绪智力', '了解职场互动中的情绪技能。', 'heart', false],
-        ['领导力与决策', '探索领导方式与决策风格。', 'flag', false],
+        ['领导力与决策', '探索领导方式与决策风格。', 'leadership', false],
         ['团队合作与冲突解决', '了解协作与处理分歧的方式。', 'users', false],
-        ['职业倦怠与恢复', '了解工作压力与精力恢复模式。', 'leaf', false],
+        ['职业倦怠与恢复', '了解工作压力与精力恢复模式。', 'batteryLow', false],
       ],
       organizations: [
         ['团队能力画像', '了解团队优势与能力组合。', 'users', false],
         ['员工协作方式', '了解协作与互动偏好。', 'handshake', false],
-        ['领导效能', '提供领导技能方面的发展性反馈。', 'flag', false],
+        ['领导效能', '提供领导技能方面的发展性反馈。', 'leadership', false],
         ['组织文化与福祉', '了解协作氛围与组织体验。', 'building', false],
         ['培训需求分析', '识别学习与发展的优先领域。', 'book', false],
         ['组织技能差距', '识别现有技能与所需技能之间的差距。', 'chart', false],
@@ -883,6 +883,9 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
     handshake: ['m8 12 3 3a2 2 0 0 0 3-3l-2-2', 'm14 10 2-2 5 5-4 4-3-3', 'M3 13l4 4 4-4-5-5-4 5Z'],
     building: ['M3 21h18', 'M5 21V5l7-3 7 3v16', 'M9 9h1m4 0h1m-6 4h1m4 0h1m-4 8v-4h2v4'],
     chart: ['M3 3v18h18', 'M8 16v-5', 'M13 16V7', 'M18 16v-8'],
+    clipboardAlert: ['M9 4h6', 'M9 2h6a2 2 0 0 1 2 2v2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2V4a2 2 0 0 1 2-2Z', 'M12 10v4', 'M12 17h.01'],
+    leadership: ['M12 3 14.5 8.5 20.5 9.2 16 13.4 17.2 19.5 12 16.5 6.8 19.5 8 13.4 3.5 9.2 9.5 8.5 12 3Z', 'M5 21h14'],
+    batteryLow: ['M7 7h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z', 'M22 10v4', 'M8 10v4']
   };
 
   const renderIcon = (name: string, className = 'h-6 w-6') => (
@@ -896,7 +899,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {items.map(([name, description, icon, active]) => (
           <article key={name} className={'group relative flex min-h-48 flex-col items-center overflow-hidden rounded-2xl border p-4 text-center transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-2 -left-8 z-0 text-[#39296a]/[0.08]">
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 -left-8 z-0 text-[#39296a]/[0.08]">
               {renderIcon(icon, 'h-40 w-40')}
             </span>
             <div className="relative z-10 flex w-full flex-col items-center justify-center gap-3">
