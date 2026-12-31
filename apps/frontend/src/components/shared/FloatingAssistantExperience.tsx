@@ -539,7 +539,7 @@ export function FloatingAssistant() {
     <div className="tk-ai-assistant" dir={direction}>
       {isOpen && (
         <section
-          className={"tk-ai-assistant__panel tk-ai-assistant__messenger " + (isClosing ? "tk-modal-panel-is-closing" : "")}
+          className={"tk-ai-assistant__panel tk-ai-assistant__messenger " + (isClosing ? "tk-modal-panel-is-closing" : "tk-modal-panel-is-opening")}
           role="dialog"
           aria-modal="false"
           aria-labelledby="tk-ai-assistant-title"
