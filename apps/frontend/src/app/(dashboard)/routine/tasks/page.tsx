@@ -128,7 +128,8 @@ export default function RoutineTasksPage() {
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const [taskName, setTaskName] = useState('');
   const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
-  const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);\n  const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
+  const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
+  const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
 
   const visibleTasks = useMemo(() => tasks.filter((task) =>
     (filter === 'all' || (filter === 'done' ? task.completed : !task.completed)) &&
