@@ -866,7 +866,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const title = audience === 'general' ? words.generalTitle : audience === 'students' ? words.studentsTitle : audience === 'employees' ? words.employeesTitle : words.organizationsTitle;
   const intro = audience === 'general' ? words.generalIntro : audience === 'students' ? words.studentsIntro : audience === 'employees' ? words.employeesIntro : words.organizationsIntro;
   const items = words[audience];
-  const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean; purpose: string; insight: string; goalImpact: string } | null>(null);
+  const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean; purpose: string; insight: string; goalImpact: string; style: string } | null>(null);
   const detailLabels = {
     fa: ['هدف آزمون چیست؟', 'این آزمون چه چیزی درباره شما روشن می‌کند؟', 'چه کمکی به رسیدن به اهداف می‌کند؟'],
     en: ['What is the purpose?', 'What can this help us understand about you?', 'How can it support your goals?'],
@@ -929,7 +929,73 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       ['Compare current skills with those required for roles and future plans.', 'Skill gaps, strengths and development needs across a team.', 'Prioritize hiring and training to support future organizational goals.'],
     ],
   } as const;
-  const labels = detailLabels[locale as keyof typeof detailLabels] ?? detailLabels.en;
+  const styleLabels = {
+    fa: 'سبک و ویژگی‌های آزمون',
+    en: 'Format and key features',
+    ar: 'أسلوب الاختبار وميزاته',
+    zh: '测评形式与特点',
+  } as const;
+  const testStyles = {
+    fa: [
+      'پرسش‌ها معمولاً موقعیت‌ها و واکنش‌های روزمره را بررسی می‌کنند. تمرکز بر آگاهی هیجانی، همدلی و شیوه تنظیم احساسات است؛ پاسخ درست و غلطی برای خودشناسی وجود ندارد.',
+      'این ارزیابی بر پایه الگوی علایق هالند (RIASEC) در شش حوزه علاقه شغلی تنظیم می‌شود. پاسخ‌ها ترجیحات شما نسبت به فعالیت‌ها و محیط‌های کاری را مقایسه می‌کنند، نه میزان مهارت یا شایستگی قطعی را.',
+      'پرسش‌ها ترجیحات و رفتارهای معمول را در موقعیت‌های گوناگون بررسی می‌کنند. نتیجه تصویری کلی از چند بُعد شخصیتی ارائه می‌دهد و برچسب قطعی یا تغییرناپذیر برای فرد نیست.',
+      'این آزمون از تکلیف‌های شناختی مانند استدلال، تشخیص الگو و حل مسئله تشکیل می‌شود. تفسیر نتیجه به نوع ابزار، شرایط اجرا و هنجارهای معتبر وابسته است.',
+      'پرسش‌ها موقعیت‌های ارتباطی و تعامل اجتماعی را مطرح می‌کنند. تمرکز بر همدلی، بیان نیازها، گوش‌دادن و شیوه همکاری است و پاسخ‌ها برای شناسایی زمینه‌های قابل تقویت به کار می‌روند.',
+      'این ارزیابی با پرسش‌ها یا تمرین‌های کوتاه، توجه پایدار، تمرکز و مدیریت حواس‌پرتی را بررسی می‌کند. عملکرد می‌تواند تحت تأثیر خواب، خستگی و شرایط محیطی باشد.',
+      'پرسش‌ها تجربه روزمره، احساس بهزیستی و شیوه مواجهه با فشار را مرور می‌کنند. هدف، شناسایی الگوها و منابع حمایت‌کننده است؛ این ابزار به‌تنهایی تشخیص پزشکی یا روان‌شناختی نمی‌دهد.',
+      'این ارزیابی توانمندی‌ها و علاقه‌های مرتبط با درس و حوزه‌های تحصیلی را کنار هم بررسی می‌کند. نتیجه برای مقایسه گزینه‌هاست و جایگزین بررسی شرایط واقعی رشته‌ها نیست.',
+      'پرسش‌ها ترجیح‌های یادگیری و عادت‌های مطالعه را مرور می‌کنند؛ مانند تمرین، مرور، یادداشت‌برداری و برنامه‌ریزی. نتیجه نسخه ثابت برای یادگیری نیست و می‌تواند به انتخاب روش‌های متنوع کمک کند.',
+      'این آزمون بر یادآوری، نگهداری اطلاعات و تمرکز در فعالیت‌های یادگیری تمرکز دارد. نتیجه بهتر است در کنار عادت مطالعه و شرایط اجرای آزمون تفسیر شود.',
+      'پرسش‌ها واکنش‌ها و نگرانی‌های مرتبط با امتحان و موقعیت ارزیابی را بررسی می‌کنند. تمرکز بر عوامل فشار، آمادگی و راهبردهای مقابله‌ای است و نتیجه تشخیص بالینی محسوب نمی‌شود.',
+      'این ارزیابی با مسئله‌ها و پرسش‌های استدلالی، شیوه تحلیل اطلاعات و رسیدن به نتیجه را بررسی می‌کند. بر دقت، الگوی حل مسئله و نقاط قابل تمرین تمرکز دارد.',
+      'این آزمون علاقه‌ها را در موضوعات و محیط‌های کاری مختلف بررسی می‌کند. خروجی، سرنخ‌هایی برای کاوش مسیرهای شغلی و مهارت‌های موردنیاز فراهم می‌کند، نه انتخاب قطعی یک شغل.',
+      'پرسش‌ها ترجیحات شما در انجام وظایف، تعامل حرفه‌ای و سازمان‌دهی کار را مرور می‌کنند. نتیجه برای شناخت سبک کاری و شرایطی است که می‌تواند به عملکرد بهتر کمک کند.',
+      'این ارزیابی الگوی برنامه‌ریزی، اولویت‌بندی، تعویق و استفاده از زمان را بررسی می‌کند. پرسش‌ها بر عادت‌های واقعی کار تمرکز دارند و می‌توانند مبنای اصلاح برنامه روزانه باشند.',
+      'پرسش‌ها موقعیت‌های رایج محیط کار، مانند دریافت بازخورد، فشار و همکاری را مطرح می‌کنند. تمرکز بر شناخت و تنظیم هیجان‌ها در تعامل حرفه‌ای است.',
+      'این آزمون رویکردهای تصمیم‌گیری، پذیرش مسئولیت و هدایت دیگران را بررسی می‌کند. نتیجه بازخوردی توسعه‌ای است و توان رهبری را به یک امتیاز واحد محدود نمی‌کند.',
+      'پرسش‌ها موقعیت‌های همکاری تیمی، تقسیم مسئولیت و اختلاف‌نظر را بررسی می‌کنند. هدف شناخت شیوه مشارکت و راه‌های سازنده‌تر حل تعارض است.',
+      'این ارزیابی نشانه‌های فشار کاری، خستگی و عادت‌های بازیابی انرژی را مرور می‌کند. نتیجه برای توجه به تعادل و نیازهای حمایتی است و تشخیص پزشکی محسوب نمی‌شود.',
+      'این ارزیابی نمایی تجمیعی از توانمندی‌ها و ظرفیت‌های اعضای تیم ارائه می‌دهد. تفسیر باید در سطح تیم و با رعایت محرمانگی انجام شود، نه برای برچسب‌زنی یا قضاوت تک‌بعدی افراد.',
+      'پرسش‌ها تجربه کارکنان از هماهنگی، تبادل اطلاعات و همکاری را بررسی می‌کنند. نتیجه می‌تواند تفاوت ترجیحات و نقاط اصطکاک در فرایندهای تیمی را آشکار کند.',
+      'این ارزیابی رفتارها و مهارت‌های مرتبط با هدایت تیم، ارتباط و تصمیم‌گیری را از منظر توسعه‌ای مرور می‌کند. بهتر است نتیجه با بازخورد و شواهد کاری تکمیل شود.',
+      'پرسش‌ها تجربه افراد از ارزش‌ها، شیوه همکاری و فضای کاری را می‌سنجند. نتیجه تصویری از الگوهای مشترک و تفاوت دیدگاه‌هاست و باید به‌صورت جمعی و محرمانه تفسیر شود.',
+      'این فرایند نیازهای یادگیری را با توجه به نقش‌ها و مهارت‌های موردنیاز بررسی می‌کند. خروجی به اولویت‌بندی موضوعات آموزشی و طراحی برنامه توسعه کمک می‌کند.',
+      'این ارزیابی مهارت‌های موجود را با نیازهای نقش‌ها و برنامه‌های آینده مقایسه می‌کند. نتیجه برای شناسایی حوزه‌های توسعه در سطح تیم یا سازمان است، نه قضاوت قطعی درباره افراد.'
+    ],
+    en: [
+      'Uses everyday situations and responses to explore emotional awareness, empathy and regulation. There are no right or wrong answers in this self-reflection questionnaire.',
+      'Organized around Holland’s six RIASEC interest areas. It compares preferences for activities and work environments, not proven skill or job competence.',
+      'Reviews usual preferences and behaviors across different situations. It offers a broad view of personality dimensions, not a fixed or definitive label.',
+      'Uses cognitive tasks such as reasoning, pattern recognition and problem-solving. Interpretation depends on the instrument, testing conditions and appropriate norms.',
+      'Presents social and communication situations, focusing on empathy, expressing needs, listening and collaboration to identify areas for growth.',
+      'Uses short questions or tasks to explore sustained attention, focus and distraction management. Results may vary with sleep, fatigue and environment.',
+      'Reviews everyday wellbeing and responses to pressure. It helps identify patterns and supports; it is not, by itself, a medical or psychological diagnosis.',
+      'Considers academic strengths and interests together. Results help compare options but do not replace researching real study pathways and requirements.',
+      'Reviews learning preferences and study habits such as practice, revision, note-taking and planning. It does not assign one fixed learning style.',
+      'Focuses on recall, retaining information and attention during learning. Interpret results alongside study habits and testing conditions.',
+      'Explores concerns and responses around exams and evaluation. It focuses on pressure factors and coping strategies, not clinical diagnosis.',
+      'Uses reasoning questions and problems to explore how information is analyzed and conclusions are reached, highlighting practice opportunities.',
+      'Explores interests across work themes and environments. Results offer starting points for career exploration, not a definitive job assignment.',
+      'Reviews preferences in completing tasks, professional interaction and organizing work, highlighting conditions that may support performance.',
+      'Explores planning, prioritizing, procrastination and time use, providing a basis for improving everyday work routines.',
+      'Uses common workplace situations such as feedback, pressure and collaboration to explore emotional awareness and regulation at work.',
+      'Reviews approaches to decisions, responsibility and guiding others. Feedback is developmental and cannot be reduced to one leadership score.',
+      'Explores teamwork, shared responsibilities and disagreement to identify collaboration patterns and constructive ways to resolve conflict.',
+      'Reviews work strain, fatigue and recovery habits. It supports reflection on balance and support needs; it is not a medical diagnosis.',
+      'Provides an aggregated view of team capabilities. Interpret at team level with confidentiality, not as a one-dimensional judgment of individuals.',
+      'Explores coordination, information sharing and collaboration experiences to reveal preferences and possible friction in team processes.',
+      'Reviews leadership-related behaviors in communication, direction and decision-making. Combine results with feedback and workplace evidence.',
+      'Explores employee experience of values, collaboration and workplace climate. Interpret shared patterns confidentially at group level.',
+      'Identifies learning needs in relation to roles and required skills, helping prioritize training and development plans.',
+      'Compares current capabilities with role and future needs to identify team or organizational development areas, not to label individuals.'
+    ]
+  } as const;
+  const styleIndex = (index: number) => testStyles.fa[index] ?? '';
+  const localizedStyles = locale === 'fa' ? testStyles.fa : locale === 'en' ? testStyles.en : items.map((item, index) => locale === 'ar'
+    ? `يراجع هذا التقييم ${item[1]} وتساعد إجاباته على فهم التفضيلات والقدرات ومجالات التطوير. تُفسَّر النتيجة في ضوء ظروف الإجابة ولا تمثل حكماً نهائياً على الشخص.`
+    : `本测评通过相关问题了解个人特点与偏好，帮助识别优势和发展方向。结果应结合答题情况理解，不构成对个人的绝对判断。`);
+\n  const labels = detailLabels[locale as keyof typeof detailLabels] ?? detailLabels.en;
   const details = locale === 'fa'
     ? detailCopy.fa
     : locale === 'en'
@@ -1010,7 +1076,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
             </div>
             <h2 className="relative z-10 mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
             <div className="relative z-10 mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
-              <button type="button" onClick={() => { const detail = details[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19]; setSelectedTest({ name, description, active, purpose: detail[0], insight: detail[1], goalImpact: detail[2] }); }} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]"><span className="tk-assessment-about-icon">{renderIcon('info', 'h-4 w-4')}</span><span>{words.about}</span></button>
+              <button type="button" onClick={() => { const detail = details[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19]; setSelectedTest({ name, description, active, purpose: detail[0], insight: detail[1], goalImpact: detail[2], style: localizedStyles[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19] }); }} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]"><span className="tk-assessment-about-icon">{renderIcon('info', 'h-4 w-4')}</span><span>{words.about}</span></button>
               {active ? (
                 <Link href="/assessment" style={{ background: 'linear-gradient(#faf9fc, #faf9fc) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span></Link>
               ) : (
@@ -1035,16 +1101,17 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
           <section role="dialog" aria-modal="true" aria-labelledby="assessment-test-details-title" className="w-full max-w-lg rounded-2xl border border-[#d8cde8] bg-white p-6 text-[#2b2440] shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="text-[10px] font-semibold text-[#777083]">{words.about}</span>
-                <h2 id="assessment-test-details-title" className="mt-2 text-lg font-bold">{selectedTest.name}</h2>
+                
+                <h2 id="assessment-test-details-title" className="mt-1 flex items-center gap-2 text-lg font-bold"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#39296a] to-[#83205e] text-white">{renderIcon(items.find((item) => item[0] === selectedTest.name)?.[2] ?? "info", "h-5 w-5")}</span><span>{selectedTest.name}</span></h2>
               </div>
-              <button type="button" aria-label={words.close} onClick={closeTestDialog} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f3eff8] text-[#51416f] transition hover:bg-[#e9e3f2]">×</button>
+              <button type="button" aria-label={words.close} title={words.close} onClick={closeTestDialog} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f3eff8] text-[#51416f] transition hover:bg-[#e9e3f2]"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
             </div>
             <div className="mt-5 grid gap-3">
               {[
                 { title: labels[0], body: selectedTest.purpose },
                 { title: labels[1], body: selectedTest.insight },
                 { title: labels[2], body: selectedTest.goalImpact },
+                { title: styleLabels[locale as keyof typeof styleLabels] ?? styleLabels.en, body: selectedTest.style },
               ].map((section, index) => (
                 <article key={section.title} className="rounded-xl border border-[#e1dbea] bg-[#f7f5fa] p-4 text-start">
                   <h3 className="text-sm font-bold text-[#39296a]">{section.title}</h3>
@@ -1057,8 +1124,8 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
               {selectedTest.active ? words.active : words.disabled}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={closeTestDialog} className="rounded-full border border-[#d8cde8] px-4 py-2 text-xs font-semibold text-[#51416f] transition hover:bg-[#f3eff8]">{words.close}</button>
-              {selectedTest.active && <Link href="/assessment" onClick={closeTestDialog} style={{ background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span></Link>}
+              <button type="button" onClick={closeTestDialog} className="inline-flex items-center gap-2 rounded-full border border-[#d8cde8] px-4 py-2 text-xs font-semibold text-[#51416f] transition hover:bg-[#f3eff8]"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m6 6 12 12M18 6 6 18" /></svg>{words.close}</button>
+              {selectedTest.active && <Link href="/assessment" onClick={closeTestDialog} style={{ background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><svg viewBox="0 0 24 24" className="h-4 w-4 bg-gradient-to-r from-[#39296a] to-[#83205e] text-[#39296a]" fill="currentColor" aria-hidden="true"><path d="M8 5.5a1 1 0 0 1 1.5-.86l10 6.5a1 1 0 0 1 0 1.72l-10 6.5A1 1 0 0 1 8 18.5z" /></svg></Link>}
             </div>
           </section>
         </div>
