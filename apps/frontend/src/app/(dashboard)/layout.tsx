@@ -931,7 +931,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {items.map(([name, description, icon, active]) => (
           <article key={name} className={'group relative flex min-h-48 flex-col items-center overflow-hidden rounded-2xl border p-4 text-center transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 z-0 text-[#39296a]/[0.08]" style={{ left: "2rem" }}>
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 z-0 text-[#39296a]/[0.08]" style={{ left: "-2rem" }}>
               {renderIcon(icon, 'h-40 w-40')}
             </span>
             <div className="relative z-10 flex w-full flex-col items-center justify-center gap-3">
