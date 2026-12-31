@@ -4849,30 +4849,53 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 
-/* Subtle breathing light for assessment-card info icons. */
+/* A small star glows behind the assessment-card info icon. */
 .tk-assessment-about-icon {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  animation: tk-assessment-about-light 2.8s ease-in-out infinite;
-  transform-origin: center;
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
-@keyframes tk-assessment-about-light {
+.tk-assessment-about-icon::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.08rem;
+  background: #b58cff;
+  clip-path: polygon(50% 0%, 61% 35%, 100% 50%, 61% 65%, 50% 100%, 39% 65%, 0% 50%, 39% 35%);
+  filter: blur(2px);
+  opacity: 0.3;
+  transform: scale(0.72) rotate(0deg);
+  animation: tk-assessment-about-star-glow 2.4s ease-in-out infinite;
+}
+
+.tk-assessment-about-icon svg {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes tk-assessment-about-star-glow {
   0%, 100% {
-    opacity: 0.72;
-    filter: brightness(0.96) drop-shadow(0 0 0 rgba(131, 32, 94, 0));
+    opacity: 0.22;
+    filter: blur(2px);
+    transform: scale(0.68) rotate(0deg);
   }
   50% {
-    opacity: 1;
-    filter: brightness(1.22) drop-shadow(0 0 5px rgba(131, 32, 94, 0.58));
+    opacity: 0.9;
+    filter: blur(3px);
+    transform: scale(1.18) rotate(22deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tk-assessment-about-icon {
+  .tk-assessment-about-icon::before {
     animation: none;
-    opacity: 1;
-    filter: drop-shadow(0 0 2px rgba(131, 32, 94, 0.3));
+    opacity: 0.45;
+    filter: blur(2px);
+    transform: scale(0.9);
   }
 }
