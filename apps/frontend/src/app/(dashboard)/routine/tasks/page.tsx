@@ -54,6 +54,17 @@ const COPY: Record<Locale, {
 };
 
 
+
+type RoutineView = 'list' | 'board' | 'calendar' | 'timeline' | 'activity' | 'workload' | 'mindmap' | 'table' | 'map' | 'gantt';
+type ActivityEntry = { id: number; message: string; at: Date };
+const VIEW_ORDER: RoutineView[] = ['list', 'board', 'calendar', 'timeline', 'activity', 'workload', 'mindmap', 'table', 'map', 'gantt'];
+const VIEW_COPY: Record<Locale, Record<RoutineView, string>> = {
+ fa: {list:'فهرست',board:'برد',calendar:'تقویم',timeline:'خط زمانی',activity:'فعالیت‌ها',workload:'حجم کار',mindmap:'نقشه ذهنی',table:'جدول',map:'نقشه',gantt:'گانت'},
+ en: {list:'List',board:'Board',calendar:'Calendar',timeline:'Timeline',activity:'Activity',workload:'Workload',mindmap:'Mind Map',table:'Table',map:'Map',gantt:'Gantt'},
+ ar: {list:'القائمة',board:'لوحة',calendar:'التقويم',timeline:'الخط الزمني',activity:'النشاط',workload:'عبء العمل',mindmap:'الخريطة الذهنية',table:'جدول',map:'الخريطة',gantt:'مخطط جانت'},
+ zh: {list:'列表',board:'看板',calendar:'日历',timeline:'时间线',activity:'活动',workload:'工作量',mindmap:'思维导图',table:'表格',map:'地图',gantt:'甘特图'},
+};
+
 type CalendarParts = { year: number; month: number; day: number };
 function calendarParts(date: Date, locale: Locale): CalendarParts {
   const calendar = locale === 'fa' ? 'persian' : locale === 'ar' ? 'islamic' : 'gregory';
@@ -147,6 +158,11 @@ export default function RoutineTasksPage() {
   const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
   const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
+  const [view, setView] = useState<RoutineView>('list');
+  const [activity, setActivity] = useState<ActivityEntry[]>([]);
+  const [viewMonth, setViewMonth] = useState<Date>(() => new Date());
+  const viewCopy = VIEW_COPY[locale];
+  const recordActivity = (message: string) => setActivity((current) => [{ id: Date.now(), message, at: new Date() }, ...current].slice(0, 100));
 
   const visibleTasks = useMemo(() => tasks.filter((task) =>
     (filter === 'all' || (filter === 'done' ? task.completed : !task.completed)) &&
@@ -154,6 +170,8 @@ export default function RoutineTasksPage() {
   ), [tasks, filter, search]);
 
   function toggleTask(id: number) {
+    const target = tasks.find((task) => task.id === id);
+    if (target) recordActivity(`${target.title}: ${target.completed ? copy.pending : copy.completed}`);
     setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task));
   }
 
@@ -162,6 +180,7 @@ export default function RoutineTasksPage() {
     const title = taskName.trim();
     if (!title || addingTo === null) return;
     setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: addingTo, completed: false, priority: 'normal', due: '', dueTime: '', subtasks: [] }]);
+    recordActivity(`${copy.add}: ${title}`);
     setTaskName('');
     setAddingTo(null);
     setExpanded((current) => ({ ...current, [addingTo]: true }));
@@ -173,6 +192,7 @@ export default function RoutineTasksPage() {
     if (!title) return;
     const id = Math.max(0, ...groups.map((group) => group.id)) + 1;
     setGroups((current) => [...current, { id, title }]);
+    recordActivity(`${copy.addGroup}: ${title}`);
     setExpanded((current) => ({ ...current, [id]: true }));
     setGroupName('');
     setAddingGroup(false);
@@ -206,6 +226,13 @@ export default function RoutineTasksPage() {
           </div>
         </div>
 
+
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-[#e8e6ec] bg-white px-3 py-2" role="tablist" aria-label={copy.title}>
+          {VIEW_ORDER.map((item) => <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => setView(item)}
+            className={['shrink-0 rounded-md px-3 py-2 text-xs font-semibold transition', view === item ? 'border-b-2 border-[#39296a] bg-[#f4f0fa] text-[#39296a]' : 'text-slate-500 hover:bg-slate-50'].join(' ')}>{viewCopy[item]}</button>)}
+          <button type="button" disabled className="shrink-0 rounded-md px-3 py-2 text-xs font-semibold text-slate-300">＋ {locale === 'fa' ? 'نمای جدید' : locale === 'ar' ? 'عرض جديد' : locale === 'zh' ? '新视图' : 'View'}</button>
+        </div>
+
         {addingGroup && (
           <form onSubmit={submitGroup} className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-[#faf9fc] px-4 py-3">
             <input autoFocus value={groupName} onChange={(event) => setGroupName(event.target.value)} placeholder={copy.groupPlaceholder}
@@ -215,6 +242,20 @@ export default function RoutineTasksPage() {
           </form>
         )}
 
+
+        {view !== 'list' && (
+          <div className="min-h-[420px] bg-[#fcfbfd] p-4">
+            {view === 'board' && <div className="grid min-w-[720px] grid-cols-3 gap-3">{[{label:copy.filterOpen,items:visibleTasks.filter(t=>!t.completed)},{label:copy.filterDone,items:visibleTasks.filter(t=>t.completed)},{label:copy.filterAll,items:visibleTasks}].map((col,i)=><section key={i} className="rounded-xl border border-slate-200 bg-white p-3"><h3 className="mb-3 text-sm font-semibold">{col.label} <span className="text-slate-400">{formatLocalizedDigits(col.items.length,locale)}</span></h3>{col.items.map(task=><article key={task.id} className="mb-2 rounded-lg border border-slate-200 p-3"><button type="button" onClick={()=>toggleTask(task.id)} className="float-end text-slate-400">{task.completed?'✓':'○'}</button><p className="text-xs font-medium">{task.title}</p><p className="mt-2 text-[10px] text-slate-400">{groups.find(g=>g.id===task.groupId)?.title}</p></article>)}</section>)}</div>}
+            {view === 'calendar' && <section className="rounded-xl border border-slate-200 bg-white p-3"><div className="mb-3 flex items-center justify-between"><button type="button" onClick={()=>setViewMonth(d=>moveCalendarMonth(d,-1,locale))}>‹</button><h3 className="text-sm font-semibold">{new Intl.DateTimeFormat(locale==='fa'?'fa-IR-u-ca-persian':locale==='ar'?'ar-u-ca-islamic':locale==='zh'?'zh-CN-u-ca-gregory':'en-US-u-ca-gregory',{month:'long',year:'numeric'}).format(viewMonth)}</h3><button type="button" onClick={()=>setViewMonth(d=>moveCalendarMonth(d,1,locale))}>›</button></div><div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-slate-200">{Array.from({length:7},(_,i)=><div key={i} className="bg-slate-50 p-2 text-center text-[10px]">{new Intl.DateTimeFormat(locale,{weekday:'short'}).format(new Date(2024,0,7+i))}</div>)}{(()=>{const days=calendarMonthDays(viewMonth,locale);const leading=(days[0]?.date.getDay()??0);return <>{Array.from({length:leading},(_,i)=><div key={'b'+i} className="min-h-24 bg-white"/>)}{days.map(({date,day})=><div key={localDateValue(date)} className="min-h-24 bg-white p-1"><div className="text-[11px]">{formatLocalizedDigits(day,locale)}</div>{visibleTasks.filter(t=>t.due===localDateValue(date)).map(t=><button key={t.id} onClick={()=>toggleTask(t.id)} className="mb-1 block w-full truncate rounded bg-[#f1edf7] p-1 text-start text-[10px] text-[#39296a]">{t.title}</button>)}</div>)}</>;})()}</div><p className="mt-3 text-xs text-slate-400">{locale==='fa'?'کارهای بدون موعد در تقویم روزانه نمایش داده نمی‌شوند.':'Tasks without due dates are not shown on calendar days.'}</p></section>}
+            {(view === 'timeline' || view === 'gantt') && <section className="rounded-xl border border-slate-200 bg-white p-4"><h3 className="mb-4 text-sm font-semibold">{viewCopy[view]}</h3>{[...visibleTasks].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).map(task=><div key={task.id} className="mb-3 grid grid-cols-[minmax(130px,1fr)_2fr] items-center gap-3 border-b pb-3"><div><p className="text-xs">{task.title}</p><p className="text-[10px] text-slate-400">{task.due?formatDueDate(task.due,locale):(locale==='fa'?'بدون موعد':'Unscheduled')}</p></div><div className="h-3 rounded-full bg-slate-100"><div className={['h-full rounded-full',task.completed?'w-full bg-emerald-500':task.due?'w-2/3 bg-[#7655a6]':'w-1/4 bg-slate-300'].join(' ')}/></div></div>)}<p className="text-[10px] text-slate-400">{locale==='fa'?'نوارها وضعیت انجام را نشان می‌دهند؛ زمان‌بندی دقیق به تاریخ شروع و پایان نیاز دارد.':'Bars show completion state; precise scheduling needs start and end dates.'}</p></section>}
+            {view === 'activity' && <section className="rounded-xl border bg-white p-4"><h3 className="mb-3 text-sm font-semibold">{viewCopy.activity}</h3>{activity.length?activity.map(entry=><div key={entry.id} className="mb-3 border-b pb-3"><p className="text-xs">{entry.message}</p><time className="text-[10px] text-slate-400">{new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(entry.at)}</time></div>):<p className="py-10 text-center text-xs text-slate-400">{locale==='fa'?'هنوز فعالیتی در این نشست ثبت نشده است.':'No activity recorded in this session yet.'}</p>}</section>}
+            {view === 'workload' && <section className="rounded-xl border bg-white p-8 text-center"><h3 className="mb-3 text-sm font-semibold">{viewCopy.workload}</h3><p className="text-xs text-slate-500">{locale==='fa'?'برای محاسبه حجم کار، ابتدا باید مسئول هر کار مشخص شود.':'Assign task owners to calculate workload.'}</p></section>}
+            {view === 'mindmap' && <section className="rounded-xl border bg-white p-4"><h3 className="mb-4 text-sm font-semibold">{viewCopy.mindmap}</h3><div className="mb-4 text-center"><span className="inline-block rounded-xl bg-[#39296a] px-5 py-3 text-sm font-bold text-white">{copy.title}</span></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{groups.map(group=><div key={group.id} className="rounded-lg border border-[#dcd5e8] bg-[#f8f6fb] p-3"><p className="mb-2 font-semibold text-[#39296a]">{group.title}</p>{tasks.filter(t=>t.groupId===group.id).map(task=><p key={task.id} className="mb-1 rounded bg-white px-2 py-1.5 text-xs">{task.title}</p>)}</div>)}</div></section>}
+            {view === 'table' && <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full min-w-[680px] text-xs"><thead className="bg-slate-50"><tr><th className="p-3 text-start">{copy.name}</th><th className="p-3 text-start">{copy.status}</th><th className="p-3 text-start">{copy.due}</th><th className="p-3 text-start">{copy.priority}</th></tr></thead><tbody>{visibleTasks.map(task=><tr key={task.id} className="border-t"><td className="p-3">{task.title}</td><td className="p-3"><button onClick={()=>toggleTask(task.id)}>{task.completed?copy.completed:copy.pending}</button></td><td className="p-3">{task.due?formatDueDate(task.due,locale):'—'}</td><td className="p-3">{copy[task.priority]}</td></tr>)}</tbody></table></div>}
+            {view === 'map' && <section className="rounded-xl border bg-white p-8 text-center"><div className="mx-auto mb-3 flex h-56 max-w-2xl items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-3xl text-slate-300">⌖</div><p className="text-xs font-semibold">{locale==='fa'?'اطلاعات مکانی ثبت نشده است':'No location data available'}</p><p className="mt-2 text-xs text-slate-400">{locale==='fa'?'برای نمایش کارها روی نقشه باید مکان یا نشانی به هر کار اضافه شود.':'Add a location or address to tasks before plotting them on a map.'}</p></section>}
+          </div>
+        )}
+        {view === 'list' && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-xs">
             <thead>
@@ -422,6 +463,7 @@ export default function RoutineTasksPage() {
             })}
           </table>
         </div>
+        )}
       </section>
     </main>
   );
