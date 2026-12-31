@@ -259,6 +259,7 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "reports:گزارش جامع": "chart",
   "reports:مقایسه نتایج": "compare",
   "reports:دریافت PDF": "download",
+  "growth:عملکرد": "chartTrend",
   "growth:خلاصه امروز": "sun",
   "growth:کارهای زمان‌دار": "timer",
   "growth:کارهای بدون زمان": "note",
@@ -395,78 +396,91 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   growth: [
     {
-      title: 'نمای امروز',
-      commands: [
-        { label: 'خلاصه امروز', description: 'مرور کارها، عادت‌ها و رویدادهای امروز', disabled: true },
-        { label: 'کارهای زمان‌دار', description: 'مشاهده اقدام‌های دارای زمان مشخص', disabled: true },
-        { label: 'کارهای بدون زمان', description: 'مرور کارهایی که زمان مشخص ندارند', disabled: true },
+      title: 'عملکرد',
+      columns: [
+        {
+          kind: 'large',
+          command: {
+            label: 'عملکرد',
+            description: 'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما',
+            href: '/dashboard',
+          },
+        },
       ],
     },
     {
+      title: 'نمای امروز',
+      columns: [{ kind: 'compact', commands: [
+        { label: 'خلاصه امروز', description: 'مرور کارها، عادت‌ها و رویدادهای امروز', disabled: true },
+        { label: 'کارهای زمان‌دار', description: 'مشاهده اقدام‌های دارای زمان مشخص', disabled: true },
+        { label: 'کارهای بدون زمان', description: 'مرور کارهایی که زمان مشخص ندارند', disabled: true },
+      ] }],
+    },
+    {
       title: 'تقویم',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'نمای روزانه', description: 'برنامه و رویدادهای روز', disabled: true },
         { label: 'نمای هفتگی', description: 'مرور برنامه هفتگی', disabled: true },
         { label: 'نمای ماهانه', description: 'مرور تقویم ماهانه', disabled: true },
         { label: 'رویدادها و مناسبت‌ها', description: 'مدیریت رویدادهای شخصی و مناسبت‌ها', disabled: true },
-      ],
+      ] }],
     },
     {
       title: 'کارها',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'فهرست کارها', description: 'مدیریت کارهای شخصی', disabled: true },
         { label: 'ایجاد کار جدید', description: 'ثبت یک اقدام تازه', disabled: true },
         { label: 'دسته‌بندی و اولویت', description: 'سامان‌دهی کارها بر اساس دسته و اولویت', disabled: true },
         { label: 'کارهای عقب‌افتاده', description: 'مرور کارهای عبورکرده از موعد', disabled: true },
-      ],
+      ] }],
     },
     {
       title: 'عادت‌ها',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'عادت‌های من', description: 'ساخت و مدیریت عادت‌های شخصی', disabled: true },
         { label: 'ثبت عملکرد روزانه', description: 'ثبت انجام، انجام ناقص یا استراحت', disabled: true },
         { label: 'برنامه تکرار عادت', description: 'تنظیم روزها و دفعات تکرار', disabled: true },
         { label: 'روند پایبندی', description: 'مشاهده روند اجرای عادت‌ها', disabled: true },
-      ],
+      ] }],
     },
     {
       title: 'اهداف و برنامه‌ها',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'اهداف من', description: 'تعریف و پیگیری هدف‌های شخصی', disabled: true },
         { label: 'برنامه هفتگی و ماهانه', description: 'تبدیل هدف‌ها به برنامه‌های بازه‌ای', disabled: true },
         { label: 'نقشه راه ۹۰ روزه', description: 'مسیر پیشنهادی رشد فردی', disabled: true },
-      ],
+      ] }],
     },
     {
       title: 'آمار و گزارش',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'گزارش روزانه', description: 'مرور اقدام‌ها و پیشرفت امروز', disabled: true },
         { label: 'گزارش هفتگی', description: 'بررسی روند هفته', disabled: true },
         { label: 'زمان و بار کاری', description: 'تحلیل زمان برنامه‌ریزی‌شده و ظرفیت', disabled: true },
-      ],
+      ] }],
     },
     {
       title: 'برنامه‌ریزی هوشمند',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'پیشنهاد زمان‌بندی', description: 'پیشنهاد زمان مناسب برای کارها', disabled: true },
         { label: 'اولویت‌بندی هوشمند', description: 'پیشنهاد اولویت بر اساس هدف و موعد', disabled: true },
         { label: 'بازبرنامه‌ریزی پس از تأخیر', description: 'پیشنهاد اصلاح برنامه پس از تغییر شرایط', disabled: true },
-      ],
+      ] }],
     },
     {
       title: 'خانواده و تیم',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'فضای خانواده', description: 'برنامه‌ریزی مشترک با اعضای خانواده', disabled: true },
         { label: 'فضای سازمان و تیم', description: 'مدیریت کارهای مشترک تیمی', disabled: true },
-      ],
+      ] }],
     },
     {
       title: 'اتصال‌ها و تنظیمات',
-      commands: [
+      columns: [{ kind: 'compact', commands: [
         { label: 'تقویم‌های بیرونی', description: 'اتصال کنترل‌شده به تقویم‌های دیگر', disabled: true },
         { label: 'یادآورها و اعلان‌ها', description: 'تنظیم زمان و شیوه یادآوری', disabled: true },
         { label: 'منطقه زمانی و تنظیمات', description: 'مدیریت تقویم، منطقه زمانی و ترجیحات', disabled: true },
-      ],
+      ] }],
     },
   ],
   wallet: [
@@ -1490,6 +1504,8 @@ export default function DashboardLayout({
 
   const ROUTINE_TEXT: Record<string, Record<string, string>> = {
     en: {
+      'عملکرد': 'Performance',
+      'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': 'An overview of your progress, tasks, and habits',
       'روتین': 'Routine',
       'نمای امروز': 'Today',
       'تقویم': 'Calendar',
@@ -1560,6 +1576,8 @@ export default function DashboardLayout({
       'مدیریت تقویم، منطقه زمانی و ترجیحات': 'Manage calendar, time zone, and preferences',
     },
     ar: {
+      'عملکرد': 'الأداء',
+      'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': 'نظرة شاملة على تقدمك ومهامك وعاداتك',
       'روتین': 'الروتين',
       'نمای امروز': 'اليوم',
       'تقویم': 'التقويم',
@@ -1630,6 +1648,8 @@ export default function DashboardLayout({
       'مدیریت تقویم، منطقه زمانی و ترجیحات': 'إدارة التقويم والمنطقة الزمنية والتفضيلات',
     },
     zh: {
+      'عملکرد': '表现',
+      'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': '全面查看你的进展、任务和习惯',
       'روتین': '日常规划',
       'نمای امروز': '今日',
       'تقویم': '日历',
@@ -1712,6 +1732,8 @@ export default function DashboardLayout({
       zh: { 'تست عمومی': '通用测评', 'دانش‌آموزان و دانشجویان': '学生测评', 'کارمندان و مدیران': '员工与管理者', 'کسب‌وکارها و سازمان‌ها': '企业与组织', 'تست تخصصی': '专业测评' },
     };
     if (audienceLabels[locale]?.[value]) return audienceLabels[locale][value];
+    const routineTranslation = ROUTINE_TEXT[locale]?.[value];
+    if (routineTranslation) return routineTranslation;
     const developerTranslation =
       DEVELOPER_TEXT[locale]?.[value] ??
       DEVELOPER_DETAIL_TEXT[locale]?.[value] ??
