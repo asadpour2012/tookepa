@@ -4741,6 +4741,38 @@ html[dir="ltr"] .tk-persistent-chat-content {
     filter: blur(1.8px);
   }
 }
+@keyframes tk-modal-panel-genie-out {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1400px) scale3d(1, 1, 1) skewX(0) skewY(0);
+    filter: blur(0);
+  }
+  22% {
+    opacity: 1;
+    clip-path: inset(2% 0 2% 2% round 1.4rem);
+    transform: perspective(1400px) scale3d(1.015, .985, 1) skewX(2deg) skewY(-.5deg);
+    filter: blur(0);
+  }
+  52% {
+    opacity: .94;
+    clip-path: inset(14% 0 12% 12% round 58% 1.2rem 1.2rem 58%);
+    transform: perspective(1400px) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
+    filter: blur(.35px);
+  }
+  78% {
+    opacity: .72;
+    clip-path: inset(35% 0 28% 38% round 999px 0 0 999px);
+    transform: perspective(1400px) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(46% 0 46% 58% round 999px 0 0 999px);
+    transform: perspective(1400px) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
+    filter: blur(1.8px);
+  }
+}
 @keyframes tk-modal-panel-genie-in {
   0% {
     opacity: 0;
@@ -4799,7 +4831,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .tk-modal-panel-is-closing {
   pointer-events: none !important;
   transform-origin: bottom right;
-  animation: tk-modal-genie-out 520ms cubic-bezier(.55, 0, .82, .18) both;
+  animation: tk-modal-panel-genie-out 520ms cubic-bezier(.55, 0, .82, .18) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .tk-modal-is-opening,
