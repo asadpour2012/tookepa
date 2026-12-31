@@ -930,7 +930,13 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
     ],
   } as const;
   const labels = detailLabels[locale as keyof typeof detailLabels] ?? detailLabels.en;
-  const details = detailCopy[locale === 'fa' ? 'fa' : 'en'];
+  const details = locale === 'fa'
+    ? detailCopy.fa
+    : locale === 'en'
+      ? detailCopy.en
+      : items.map((item) => locale === 'ar'
+        ? [item[1], 'تساعد إجاباتك على تكوين فهم أوضح لأسلوبك واحتياجاتك ونقاط القوة والجوانب التي يمكن تطويرها.', 'تمنحك النتائج مؤشرات عملية لاختيار خطوات مناسبة وتحسين تقدمك نحو أهدافك.']
+        : [item[1], '你的回答有助于进一步了解你的特点、需求、优势以及可以提升的方面。', '结果可以提供实用参考，帮助你选择合适的行动，并逐步实现目标。']);
   const [isTestDialogClosing, setIsTestDialogClosing] = useState(false);
   const closeTestDialog = () => {
     if (isTestDialogClosing) return;
