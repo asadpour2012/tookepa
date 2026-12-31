@@ -221,7 +221,7 @@ export function UserMemoryPanel({
   const closePanel = () => {
     if (isClosing) return;
     setIsClosing(true);
-    window.setTimeout(onClose, 280);
+    window.setTimeout(onClose, 480);
   };
 
   const load = useCallback(async () => {
