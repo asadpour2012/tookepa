@@ -940,7 +940,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
             </div>
             <h2 className="relative z-10 mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
             <div className="relative z-10 mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
-              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{renderIcon('info', 'h-4 w-4')}<span>{words.about}</span></button>
+              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]"><span className="tk-assessment-about-icon">{renderIcon('info', 'h-4 w-4')}</span><span>{words.about}</span></button>
               {active ? (
                 <Link href="/assessment" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
               ) : (
