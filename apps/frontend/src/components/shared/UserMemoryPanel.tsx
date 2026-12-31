@@ -308,7 +308,7 @@ export function UserMemoryPanel({
   }
 
   return (
-    <div className={"tk-memory-overlay " + (isClosing ? "tk-modal-is-closing" : "")} role="presentation" onMouseDown={(event) => {
+    <div className={"tk-memory-overlay " + (isClosing ? "tk-modal-is-closing" : "tk-modal-is-opening")} role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget) closePanel();
     }}>
       <section
