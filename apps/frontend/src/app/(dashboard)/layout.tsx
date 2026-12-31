@@ -871,7 +871,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const closeTestDialog = () => {
     if (isTestDialogClosing) return;
     setIsTestDialogClosing(true);
-    window.setTimeout(() => { setSelectedTest(null); setIsTestDialogClosing(false); }, 280);
+    window.setTimeout(() => { setSelectedTest(null); setIsTestDialogClosing(false); }, 480);
   };
   const iconPaths: Record<string, string[]> = {
     heart: ['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z'],
@@ -1003,7 +1003,7 @@ export default function DashboardLayout({
   const closeLogoutDialog = () => {
     if (isLogoutDialogClosing) return;
     setIsLogoutDialogClosing(true);
-    window.setTimeout(() => { setIsLogoutConfirmOpen(false); setIsLogoutDialogClosing(false); }, 280);
+    window.setTimeout(() => { setIsLogoutConfirmOpen(false); setIsLogoutDialogClosing(false); }, 480);
   };
   const [authStatus, setAuthStatus] = useState<'checking' | 'authorized' | 'error'>('checking');
   const shellRef = useRef<HTMLDivElement | null>(null);
@@ -1763,7 +1763,7 @@ export default function DashboardLayout({
                         window.setTimeout(() => {
                           logout();
                           router.replace('/login');
-                        }, 280);
+                        }, 480);
                       }}
                       className="min-w-24 rounded-lg bg-[#0862d9] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#0754ba]"
                     >
