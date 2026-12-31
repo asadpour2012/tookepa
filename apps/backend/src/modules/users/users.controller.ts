@@ -69,29 +69,6 @@ export class UsersController {
     );
   }
 
-  @Get('me/onboarding')
-  async getOnboarding(@Req() request: AuthenticatedRequest) {
-    return this.usersService.getOnboarding(request.user.userId);
-  }
-
-  @Patch('me/onboarding/profile')
-  async saveOnboardingProfile(@Req() request: AuthenticatedRequest, @Body() body: unknown) {
-    return this.usersService.saveOnboardingProfile(request.user.userId, body);
-  }
-
-  @Patch('me/onboarding/goals')
-  async saveOnboardingGoals(@Req() request: AuthenticatedRequest, @Body() body: unknown) {
-    if (!body || typeof body !== 'object' || Array.isArray(body) ||
-        Object.keys(body as Record<string, unknown>).length !== 1 ||
-        !('goals' in (body as Record<string, unknown>))) {
-      throw new BadRequestException('USER_ONBOARDING_GOALS_INVALID_REQUEST');
-    }
-    return this.usersService.saveOnboardingGoals(
-      request.user.userId,
-      (body as Record<string, unknown>).goals,
-    );
-  }
-
   @Get(':id')
   async findOne(
     @Param('id') id: string,
