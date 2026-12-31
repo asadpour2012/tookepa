@@ -113,7 +113,7 @@ function parseLocalDate(value: string) {
 }
 function formatLocalizedDigits(value: string | number, locale: Locale) {
   const digits = new Intl.NumberFormat(locale, { useGrouping: false });
-  return String(value).replace(/\\d/g, (digit) => digits.format(Number(digit)));
+  return String(value).replace(/\d/g, (digit) => digits.format(Number(digit)));
 }
 
 function formatDueDate(value: string, locale: Locale) {
