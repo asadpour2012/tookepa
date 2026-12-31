@@ -702,7 +702,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'آزمون‌های دانش‌آموزان و دانشجویان', studentsIntro: 'ابزارهایی برای شناخت توانایی‌ها، سبک یادگیری و انتخاب مسیر تحصیلی.',
       employeesTitle: 'آزمون‌های کارمندان و مدیران', employeesIntro: 'برای توسعه مهارت‌های فردی، حرفه‌ای و مدیریتی در محیط کار.',
       organizationsTitle: 'ارزیابی‌های کسب‌وکارها و سازمان‌ها', organizationsIntro: 'برای شناخت ظرفیت تیم‌ها و برنامه‌ریزی توسعه سازمانی.',
-      about: 'درباره آزمون', start: 'شروع آزمون', planned: 'در حال آماده‌سازی', available: 'قابل اجرا', close: 'بستن',
+      about: 'درباره آزمون', start: 'شروع آزمون', share: 'اشتراک‌گذاری', planned: 'در حال آماده‌سازی', available: 'قابل اجرا', close: 'بستن',
       active: 'آزمون فعال', disabled: 'این آزمون هنوز برای اجرا آماده نشده است.',
       general: [
         ['هوش هیجانی (EQ)', 'شناخت و درک هیجان‌ها و نحوه مدیریت آن‌ها.', 'heart', true],
@@ -743,7 +743,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'Student assessments', studentsIntro: 'Tools for learning, academic strengths and future pathways.',
       employeesTitle: 'Employee and manager assessments', employeesIntro: 'Explore professional, leadership and workplace skills.',
       organizationsTitle: 'Business and organization assessments', organizationsIntro: 'Understand team capabilities and organizational development needs.',
-      about: 'About this test', start: 'Start assessment', planned: 'Coming soon', available: 'Available', close: 'Close',
+      about: 'About this test', start: 'Start assessment', share: 'Share', planned: 'Coming soon', available: 'Available', close: 'Close',
       active: 'Active assessment', disabled: 'This assessment is not ready to take yet.',
       general: [
         ['Emotional intelligence (EQ)', 'Explore emotional awareness and regulation.', 'heart', true],
@@ -784,7 +784,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: 'اختبارات الطلاب', studentsIntro: 'أدوات للتعلم والقدرات الدراسية واختيار المسار المستقبلي.',
       employeesTitle: 'اختبارات الموظفين والمديرين', employeesIntro: 'استكشف المهارات المهنية والقيادية ومهارات العمل.',
       organizationsTitle: 'اختبارات الشركات والمؤسسات', organizationsIntro: 'افهم قدرات الفرق واحتياجات التطوير المؤسسي.',
-      about: 'حول الاختبار', start: 'ابدأ الاختبار', planned: 'قريباً', available: 'متاح', close: 'إغلاق',
+      about: 'حول الاختبار', start: 'ابدأ الاختبار', share: 'مشاركة', planned: 'قريباً', available: 'متاح', close: 'إغلاق',
       active: 'اختبار نشط', disabled: 'هذا الاختبار غير جاهز للتنفيذ بعد.',
       general: [
         ['الذكاء العاطفي (EQ)', 'استكشف الوعي بالعواطف وتنظيمها.', 'heart', true],
@@ -825,7 +825,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       studentsTitle: '学生测评', studentsIntro: '探索学习能力、学业优势与未来发展方向。',
       employeesTitle: '员工与管理者测评', employeesIntro: '了解职业能力、领导力与职场技能。',
       organizationsTitle: '企业与组织测评', organizationsIntro: '了解团队能力与组织发展需求。',
-      about: '测评介绍', start: '开始测评', planned: '筹备中', available: '可参与', close: '关闭',
+      about: '测评介绍', start: '开始测评', share: '分享', planned: '筹备中', available: '可参与', close: '关闭',
       active: '当前可用', disabled: '此测评目前尚未开放。',
       general: [
         ['情绪智力（EQ）', '了解情绪觉察与情绪管理能力。', 'heart', true],
@@ -1075,10 +1075,11 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
               <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold ' + (active ? 'bg-emerald-50 text-emerald-700' : 'bg-[#efedf2] text-[#858091]')}>{active ? words.available : words.planned}</span>
             </div>
             <h2 className="relative z-10 mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
-            <div className="relative z-10 mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
+            <div className="relative z-10 mt-4 flex w-full flex-wrap items-center justify-center gap-2 border-t border-[#e1dbea] pt-3">
               <button type="button" onClick={() => { const detail = details[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19]; setSelectedTest({ name, description, active, purpose: detail[0], insight: detail[1], goalImpact: detail[2], style: localizedStyles[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19] }); }} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]"><span className="tk-assessment-about-icon">{renderIcon('info', 'h-4 w-4')}</span><span>{words.about}</span></button>
               {active ? (
                 <Link href="/assessment" style={{ background: 'linear-gradient(#faf9fc, #faf9fc) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span></Link>
+                <button type="button" disabled aria-disabled="true" title={words.share} className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-full border-2 border-[#d8d1e2] bg-white px-4 py-2 text-xs font-semibold text-[#8a8298] opacity-65"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" /></svg><span>{words.share}</span></button>
               ) : (
                 <button
                   type="button"
@@ -1091,6 +1092,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
                   <span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span>
                   <span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span>
                 </button>
+                <button type="button" disabled aria-disabled="true" title={words.share} className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-full border-2 border-[#d8d1e2] bg-white px-4 py-2 text-xs font-semibold text-[#8a8298] opacity-65"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" /></svg><span>{words.share}</span></button>
               )}
             </div>
           </article>
@@ -1124,6 +1126,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
               {selectedTest.active ? words.active : words.disabled}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <button type="button" disabled aria-disabled="true" title={words.share} className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-full border-2 border-[#d8d1e2] bg-white px-4 py-2 text-xs font-semibold text-[#8a8298] opacity-65"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" /></svg><span>{words.share}</span></button>
               {selectedTest.active && <Link href="/assessment" onClick={closeTestDialog} style={{ background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center text-[#39296a]">{renderIcon(items.find((item) => item[0] === selectedTest.name)?.[2] ?? "info", "h-4 w-4")}</span></Link>}
             </div>
           </section>
