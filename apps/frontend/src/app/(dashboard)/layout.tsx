@@ -866,7 +866,71 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const title = audience === 'general' ? words.generalTitle : audience === 'students' ? words.studentsTitle : audience === 'employees' ? words.employeesTitle : words.organizationsTitle;
   const intro = audience === 'general' ? words.generalIntro : audience === 'students' ? words.studentsIntro : audience === 'employees' ? words.employeesIntro : words.organizationsIntro;
   const items = words[audience];
-  const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean } | null>(null);
+  const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean; purpose: string; insight: string; goalImpact: string } | null>(null);
+  const detailLabels = {
+    fa: ['هدف آزمون چیست؟', 'این آزمون چه چیزی درباره شما روشن می‌کند؟', 'چه کمکی به رسیدن به اهداف می‌کند؟'],
+    en: ['What is the purpose?', 'What can this help us understand about you?', 'How can it support your goals?'],
+    ar: ['ما هدف هذا الاختبار؟', 'ماذا يساعدنا على فهمه عنك؟', 'كيف يدعم تحقيق أهدافك؟'],
+    zh: ['测评目的是什么？', '它能帮助我们了解你的哪些方面？', '它如何帮助你实现目标？'],
+  } as const;
+  const detailCopy = {
+    fa: [
+      ['شناخت احساسات، تشخیص آن‌ها و شیوه مدیریت واکنش‌های هیجانی.', 'میزان آگاهی هیجانی، همدلی و الگوی واکنش شما در موقعیت‌های مختلف.', 'برای بهبود ارتباط‌ها، مدیریت فشار و انتخاب رفتارهای سنجیده‌تر در مسیر اهداف.'],
+      ['پیدا کردن حوزه‌های کاری و فعالیت‌هایی که با علاقه‌های شما هماهنگ‌ترند.', 'موضوعات و محیط‌هایی که به آن‌ها گرایش دارید و نوع فعالیت‌هایی که برایتان جذاب‌تر است.', 'برای محدود کردن گزینه‌های شغلی، انتخاب مسیر مناسب‌تر و برنامه‌ریزی مهارت‌آموزی.'],
+      ['شناخت ترجیحات و الگوهای نسبتاً پایدار رفتاری و شیوه برخورد شما با موقعیت‌ها.', 'ویژگی‌ها، ترجیحات و زمینه‌هایی که ممکن است در تصمیم‌ها و تعامل‌های شما اثر بگذارند.', 'برای تعیین هدف‌های واقع‌بینانه، انتخاب روش مناسب پیشرفت و شناخت نقاط قوت و زمینه‌های قابل رشد.'],
+      ['بررسی برخی توانایی‌های شناختی مانند استدلال، حل مسئله و تشخیص الگو.', 'نمایی از عملکرد شما در تکلیف‌های شناختی؛ نتیجه به‌تنهایی تعریف‌کننده هوش یا ارزش فرد نیست.', 'برای شناخت شیوه مواجهه با مسئله و انتخاب راهبردهای یادگیری و حل مسئله متناسب‌تر.'],
+      ['شناخت شیوه برقراری ارتباط، تعامل با دیگران و مهارت‌های اجتماعی.', 'الگوهای ارتباطی، همدلی، بیان خواسته‌ها و واکنش شما در تعامل‌های اجتماعی.', 'برای بهبود رابطه‌ها، همکاری مؤثرتر و پیگیری هدف‌هایی که به ارتباط با دیگران وابسته‌اند.'],
+      ['بررسی توانایی حفظ توجه، تمرکز و مدیریت حواس‌پرتی در فعالیت‌ها.', 'شرایطی که تمرکز شما بهتر عمل می‌کند و موقعیت‌هایی که ممکن است توجه را دشوار کنند.', 'برای انتخاب روش مطالعه و کار، کاهش عوامل مزاحم و طراحی برنامه‌های عملی‌تر.'],
+      ['بررسی حال عمومی، تعادل روانی و شیوه مواجهه با فشارهای روزمره.', 'منابع فشار، عوامل کمک‌کننده به حال بهتر و راه‌های معمول کنار آمدن با دشواری‌ها.', 'برای انتخاب عادت‌های مراقبت از خود و هدف‌های کوچک و پایدار برای بهبود کیفیت زندگی.'],
+      ['شناخت توانمندی‌ها و علاقه‌های درسی برای بررسی گزینه‌های تحصیلی.', 'درس‌ها و زمینه‌هایی که با علاقه‌ها و توانمندی‌های گزارش‌شده شما هماهنگی بیشتری دارند.', 'برای مقایسه آگاهانه‌تر مسیرهای تحصیلی و برنامه‌ریزی برای تقویت مهارت‌های لازم.'],
+      ['شناخت روش‌های ترجیحی یادگیری و عادت‌هایی که به مطالعه کمک می‌کنند.', 'روش‌هایی که احتمالاً یادگیری را برای شما آسان‌تر می‌کنند و عادت‌هایی که نیاز به تقویت دارند.', 'برای تنظیم برنامه مطالعه، انتخاب روش تمرین مناسب و پیشرفت هدفمندتر در درس‌ها.'],
+      ['بررسی جنبه‌هایی از حافظه و توجه که در یادگیری و مطالعه نقش دارند.', 'نقاط قوت و دشواری‌های احتمالی در به‌خاطر سپردن، بازیابی اطلاعات و حفظ تمرکز.', 'برای انتخاب تمرین‌ها و راهبردهای مطالعه متناسب با نیازهای یادگیری شما.'],
+      ['شناخت واکنش‌ها و نگرانی‌های مرتبط با امتحان و موقعیت‌های ارزیابی.', 'موقعیت‌های تنش‌زا و الگوهایی که ممکن است بر آمادگی یا عملکرد امتحانی اثر بگذارند.', 'برای برنامه‌ریزی آمادگی، تمرین راهکارهای آرام‌سازی و مدیریت بهتر جلسه امتحان.'],
+      ['بررسی مهارت‌های استدلال، تحلیل اطلاعات و حل مسئله.', 'شیوه برخورد شما با مسئله‌ها و نوع توانایی‌هایی که در تکلیف‌های شناختی بهتر بروز می‌کنند.', 'برای انتخاب تمرین‌های فکری و راهبردهای یادگیری متناسب با نیازهای شما.'],
+      ['شناخت علاقه‌های شغلی و زمینه‌هایی که برای آینده کاری جذاب‌ترند.', 'حوزه‌های کاری مورد علاقه و موضوعاتی که می‌توانند جهت انتخاب مسیر را روشن‌تر کنند.', 'برای ساختن گزینه‌های شغلی، تعیین مهارت‌های موردنیاز و ترسیم گام‌های بعدی.'],
+      ['شناخت ترجیحات رفتاری و شیوه‌ای که معمولاً در محیط کار فعالیت می‌کنید.', 'سبک تعامل، سازمان‌دهی کار و شرایطی که به عملکرد حرفه‌ای بهتر شما کمک می‌کنند.', 'برای انتخاب نقش مناسب‌تر، بهبود همکاری و تنظیم هدف‌های رشد حرفه‌ای.'],
+      ['بررسی نحوه برنامه‌ریزی، اولویت‌بندی و استفاده از زمان در کارهای روزانه.', 'الگوی استفاده از زمان، عوامل ایجاد تأخیر و فرصت‌های بهبود بهره‌وری.', 'برای تنظیم برنامه واقع‌بینانه، اولویت‌بندی کارها و پیگیری منظم هدف‌ها.'],
+      ['شناخت نحوه تشخیص و مدیریت هیجان‌ها در موقعیت‌های کاری.', 'واکنش شما به فشار کاری، بازخورد و تعامل با همکاران یا مدیران.', 'برای تقویت ارتباط حرفه‌ای، مدیریت تعارض و همکاری مؤثرتر در مسیر اهداف شغلی.'],
+      ['شناخت رویکرد شما در هدایت دیگران، تصمیم‌گیری و پذیرش مسئولیت.', 'ترجیحات رهبری، شیوه ارزیابی گزینه‌ها و زمینه‌های قابل تقویت در تصمیم‌ها.', 'برای تعیین هدف‌های توسعه مدیریتی و انتخاب تمرین‌هایی برای تصمیم‌گیری و هدایت بهتر.'],
+      ['بررسی شیوه همکاری، مشارکت و مواجهه با اختلاف‌نظر در گروه.', 'نقش و رفتار شما در کار گروهی و روش‌هایی که برای حل اختلاف به کار می‌برید.', 'برای بهبود همکاری، حل سازنده تعارض و پیشبرد هدف‌های مشترک.'],
+      ['شناخت نشانه‌های فشار و خستگی شغلی و راه‌های بازیابی انرژی.', 'عوامل فرساینده، منابع انرژی و الگوهای استراحت و بازیابی شما.', 'برای بازتنظیم بار کاری، توجه به نیازهای بازیابی و ایجاد تعادل پایدارتر در کار.'],
+      ['ترسیم تصویری از توانمندی‌ها و ظرفیت‌های موجود در یک تیم.', 'ترکیب مهارت‌ها، نقاط قوت جمعی و حوزه‌هایی که ممکن است به پشتیبانی بیشتری نیاز داشته باشند.', 'برای تقسیم مسئولیت مناسب‌تر، برنامه توسعه تیم و هم‌راستایی توانمندی‌ها با اهداف سازمان.'],
+      ['شناخت ترجیحات اعضای تیم در همکاری، ارتباط و هماهنگی.', 'الگوهای تعامل تیمی، نیازهای ارتباطی و زمینه‌های احتمالی اصطکاک در همکاری.', 'برای بهبود هماهنگی، تعریف شیوه‌های همکاری و پیشبرد هدف‌های مشترک تیم.'],
+      ['بررسی رفتارها و مهارت‌های مرتبط با هدایت مؤثر تیم و سازمان.', 'نقاط قوت مدیریتی و زمینه‌هایی که می‌توانند با آموزش یا بازخورد تقویت شوند.', 'برای طراحی برنامه توسعه مدیران و هم‌راستاسازی شیوه رهبری با اهداف سازمان.'],
+      ['شناخت تجربه کارکنان از فضای همکاری، ارزش‌ها و شیوه‌های جاری سازمان.', 'برداشت‌های مشترک و تفاوت‌های تجربه افراد از فرهنگ و محیط سازمان.', 'برای شناسایی اولویت‌های بهبود محیط کار و تقویت فرهنگی که از اهداف سازمان پشتیبانی کند.'],
+      ['شناسایی نیازهای یادگیری و آموزش در افراد یا واحدهای سازمان.', 'مهارت‌هایی که نیازمند تقویت‌اند و موضوعاتی که آموزش در آن‌ها بیشترین فایده را دارد.', 'برای اولویت‌بندی آموزش‌ها، تخصیص بهتر منابع و پیوند دادن یادگیری به اهداف سازمان.'],
+      ['مقایسه مهارت‌های موجود با مهارت‌های موردنیاز برای نقش‌ها و برنامه‌های سازمان.', 'فاصله‌های مهارتی، حوزه‌های قوت و نیازهای توسعه در تیم یا سازمان.', 'برای تعیین اولویت جذب و آموزش و ساخت برنامه‌ای برای نزدیک شدن به اهداف آینده.'],
+    ],
+    en: [
+      ['Explore emotional awareness and ways of managing emotional responses.', 'Your reported patterns of awareness, empathy and reactions in different situations.', 'Support healthier communication, stress management and more considered choices.'],
+      ['Identify work areas and activities that better match your interests.', 'The themes and environments you are more drawn to.', 'Narrow career options and plan relevant skill development.'],
+      ['Explore relatively consistent preferences and behavioral patterns.', 'Personal preferences that may influence decisions and interactions.', 'Set realistic goals and choose growth approaches that fit your preferences.'],
+      ['Explore reasoning, problem-solving and pattern recognition.', 'A snapshot of performance on cognitive tasks, not a definition of your worth or intelligence.', 'Choose learning and problem-solving strategies that suit your needs.'],
+      ['Explore communication, interaction and social skills.', 'Patterns in empathy, expressing needs and interacting with others.', 'Strengthen relationships and collaboration toward shared goals.'],
+      ['Explore attention, focus and managing distractions.', 'Conditions that support your focus and situations that may disrupt it.', 'Build more practical study and work routines.'],
+      ['Explore wellbeing and ways of responding to everyday pressure.', 'Sources of stress and habits that may support your wellbeing.', 'Choose sustainable self-care habits and manageable improvement goals.'],
+      ['Explore academic strengths and interests when considering study options.', 'Subjects and fields that may align with your reported interests and strengths.', 'Compare study pathways and plan relevant skill development.'],
+      ['Explore learning preferences and study habits.', 'Approaches that may make learning easier and habits worth strengthening.', 'Shape a study plan and choose more suitable practice methods.'],
+      ['Explore memory and attention skills involved in learning.', 'Possible strengths and challenges in remembering, recalling and focusing.', 'Choose study strategies that better match your learning needs.'],
+      ['Explore concerns and responses related to exams and evaluation.', 'Situations that create pressure and patterns that may affect preparation.', 'Plan preparation and practice strategies for managing exam stress.'],
+      ['Explore reasoning, information analysis and problem-solving.', 'How you approach problems and which cognitive skills stand out in tasks.', 'Choose thinking exercises and learning strategies suited to your needs.'],
+      ['Explore career interests and appealing future work areas.', 'Work themes that may help clarify possible career directions.', 'Identify career options, required skills and next steps.'],
+      ['Explore work preferences and your usual approach to professional tasks.', 'Interaction and work-organization patterns that may support your performance.', 'Choose suitable roles and set professional development goals.'],
+      ['Explore planning, prioritizing and using time in daily work.', 'Time-use patterns, causes of delay and opportunities to improve productivity.', 'Create realistic schedules and follow priorities consistently.'],
+      ['Explore recognizing and managing emotions at work.', 'Responses to work pressure, feedback and workplace interactions.', 'Strengthen professional communication and constructive collaboration.'],
+      ['Explore approaches to leadership, decisions and responsibility.', 'Leadership preferences and areas for further decision-making development.', 'Set management development goals and practice effective leadership.'],
+      ['Explore collaboration, participation and handling disagreement in teams.', 'Your teamwork patterns and approaches to resolving differences.', 'Improve cooperation and progress toward shared goals.'],
+      ['Explore signs of work strain and ways of restoring energy.', 'Sources of fatigue and patterns of rest and recovery.', 'Rebalance workload and build sustainable work habits.'],
+      ['Build an overview of capabilities and capacity across a team.', 'Collective strengths and areas that may need additional support.', 'Align responsibilities and team development with organizational goals.'],
+      ['Explore how team members prefer to collaborate and coordinate.', 'Interaction patterns and possible friction points in teamwork.', 'Improve coordination and progress toward shared team goals.'],
+      ['Explore skills and behaviors involved in effective leadership.', 'Leadership strengths and areas that may benefit from feedback or learning.', 'Plan leadership development aligned with organizational goals.'],
+      ['Explore employee experience of collaboration, values and workplace practices.', 'Shared themes and differences in how people experience the organization.', 'Identify workplace improvements that support organizational goals.'],
+      ['Identify learning and training needs across people or teams.', 'Skills and topics where learning may provide the greatest benefit.', 'Prioritize training and connect learning investments to organizational goals.'],
+      ['Compare current skills with those required for roles and future plans.', 'Skill gaps, strengths and development needs across a team.', 'Prioritize hiring and training to support future organizational goals.'],
+    ],
+  } as const;
+  const labels = detailLabels[locale as keyof typeof detailLabels] ?? detailLabels.en;
+  const details = detailCopy[locale === 'fa' ? 'fa' : 'en'];
   const [isTestDialogClosing, setIsTestDialogClosing] = useState(false);
   const closeTestDialog = () => {
     if (isTestDialogClosing) return;
@@ -929,7 +993,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   return (
     <section dir={direction} className="mb-6">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {items.map(([name, description, icon, active]) => (
+        {items.map(([name, description, icon, active], testIndex) => (
           <article key={name} className="group relative flex min-h-48 flex-col items-center overflow-hidden rounded-2xl border border-[#e1dbea] bg-[#faf9fc] p-4 text-center transition-colors hover:border-[#b9a6d5] hover:bg-[#f3eff8]">
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 z-0 text-[#39296a]/[0.08]" style={{ left: "-2rem" }}>
               {renderIcon(icon, 'h-40 w-40')}
@@ -940,7 +1004,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
             </div>
             <h2 className="relative z-10 mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
             <div className="relative z-10 mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
-              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]"><span className="tk-assessment-about-icon">{renderIcon('info', 'h-4 w-4')}</span><span>{words.about}</span></button>
+              <button type="button" onClick={() => { const detail = details[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19]; setSelectedTest({ name, description, active, purpose: detail[0], insight: detail[1], goalImpact: detail[2] }); }} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]"><span className="tk-assessment-about-icon">{renderIcon('info', 'h-4 w-4')}</span><span>{words.about}</span></button>
               {active ? (
                 <Link href="/assessment" style={{ background: 'linear-gradient(#faf9fc, #faf9fc) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span></Link>
               ) : (
@@ -970,8 +1034,20 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
               </div>
               <button type="button" aria-label={words.close} onClick={closeTestDialog} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f3eff8] text-[#51416f] transition hover:bg-[#e9e3f2]">×</button>
             </div>
-            <p className="mt-4 text-sm leading-7 text-[#655d76]">{selectedTest.description}</p>
-            <div className="mt-5 rounded-xl border border-[#e1dbea] bg-[#f7f5fa] p-3 text-xs leading-6 text-[#655d76]">
+            <div className="mt-5 grid gap-3">
+              {[
+                { title: labels[0], body: selectedTest.purpose },
+                { title: labels[1], body: selectedTest.insight },
+                { title: labels[2], body: selectedTest.goalImpact },
+              ].map((section, index) => (
+                <article key={section.title} className="rounded-xl border border-[#e1dbea] bg-[#f7f5fa] p-4 text-start">
+                  <h3 className="text-sm font-bold text-[#39296a]">{section.title}</h3>
+                  <p className="mt-2 text-sm leading-7 text-[#655d76]">{section.body}</p>
+                </article>
+              ))}
+            </div>
+            <p className="mt-4 text-xs leading-6 text-[#777083]">{selectedTest.description}</p>
+            <div className="mt-3 rounded-xl border border-[#e1dbea] bg-white p-3 text-xs leading-6 text-[#655d76]">
               {selectedTest.active ? words.active : words.disabled}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
