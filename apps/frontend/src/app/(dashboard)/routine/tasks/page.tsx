@@ -153,8 +153,7 @@ export default function RoutineTasksPage() {
                 <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.priority}</th>
               </tr>
             </thead>
-            <tbody>
-              {groups.map((group) => {
+            {groups.map((group) => {
                 const groupTasks = visibleTasks.filter((task) => task.groupId === group.id);
                 const total = tasks.filter((task) => task.groupId === group.id).length;
                 const isExpanded = Boolean(expanded[group.id]);
@@ -206,8 +205,7 @@ export default function RoutineTasksPage() {
                     )}
                   </tbody>
                 );
-              })}
-            </tbody>
+            })}
           </table>
         </div>
       </section>
