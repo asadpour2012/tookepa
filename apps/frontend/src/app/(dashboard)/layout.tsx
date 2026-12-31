@@ -949,10 +949,11 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
                   disabled
                   aria-disabled="true"
                   title={words.disabled}
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white opacity-90"
+                  style={{ background: 'linear-gradient(transparent, transparent) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }}
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-transparent px-4 py-2 text-xs font-semibold opacity-55"
                 >
-                  {words.start}
-                  <span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span>
+                  <span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span>
+                  <span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span>
                 </button>
               )}
             </div>
