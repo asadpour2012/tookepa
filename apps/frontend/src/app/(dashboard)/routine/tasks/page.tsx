@@ -79,7 +79,8 @@ export default function RoutineTasksPage() {
   const [groupName, setGroupName] = useState('');
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const [taskName, setTaskName] = useState('');
-  const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);\n  const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
+  const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
+  const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
 
   const visibleTasks = useMemo(() => tasks.filter((task) =>
     (filter === 'all' || (filter === 'done' ? task.completed : !task.completed)) &&
