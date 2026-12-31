@@ -94,22 +94,7 @@ export default function RoutineWorkPage() {
 
   return (
     <section dir={direction} className="mx-auto w-full max-w-[1760px] space-y-5">
-      <header className="rounded-2xl border border-[#d9d3e5] bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#f1edf7] px-3 py-1 text-[11px] font-semibold text-[#5b477d]">
-              <span className="h-2 w-2 rounded-full bg-[#83205e]" />
-              {copy.days}
-            </div>
-            <h1 className="text-xl font-bold text-[#39296a] sm:text-2xl">{copy.title}</h1>
-            <p className="mt-1 text-sm text-[#6d6878]">{copy.subtitle}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#5d6573]">
-            <span className="inline-flex items-center gap-1.5"><span className="h-4 w-4 rounded border border-[#b9c0ca] bg-white" />{copy.pending}</span>
-            <span className="inline-flex items-center gap-1.5"><span className="flex h-4 w-4 items-center justify-center rounded border border-[#269b64] bg-[#d9f5e6] text-[#147746]">✓</span>{copy.completed}</span>
-          </div>
-        </div>
-      </header>
+
 
       <div className="overflow-hidden rounded-2xl border border-[#d7dbe3] bg-white shadow-sm">
         <div className="overflow-x-auto">
