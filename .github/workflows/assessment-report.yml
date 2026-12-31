@@ -1,0 +1,78 @@
+name: Assessment report validation
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches: [feature/assessment-report-engine]
+    paths:
+      - "apps/backend/src/modules/assessment/**"
+      - "apps/backend/src/modules/report/**"
+      - "apps/backend/src/modules/scoring/**"
+      - "apps/backend/.env.example"
+      - "apps/frontend/src/app/(dashboard)/assessment/**"
+      - "apps/frontend/src/app/(dashboard)/report/**"
+      - "apps/frontend/src/i18n/messages.ts"
+      - "docs/product/ASSESSMENT-REPORT-ENGINE.md"
+      - ".github/workflows/assessment-report.yml"
+  pull_request:
+    branches: ["feature/**"]
+    paths:
+      - "apps/backend/src/modules/assessment/**"
+      - "apps/backend/src/modules/report/**"
+      - "apps/backend/src/modules/scoring/**"
+      - "apps/backend/.env.example"
+      - "apps/frontend/src/app/(dashboard)/assessment/**"
+      - "apps/frontend/src/app/(dashboard)/report/**"
+      - "apps/frontend/src/i18n/messages.ts"
+      - "docs/product/ASSESSMENT-REPORT-ENGINE.md"
+      - ".github/workflows/assessment-report.yml"
+
+jobs:
+  backend-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run assessment and report tests only
+        run: >-
+          npm run test --workspace=apps/backend --
+          src/modules/assessment/assessment.service.spec.ts
+          src/modules/assessment/assessment.lifecycle.spec.ts
+          src/modules/assessment/assessment.controller.spec.ts
+          src/modules/assessment/assessment.ownership.spec.ts
+          src/modules/scoring/scoring.service.spec.ts
+          src/modules/report/report.service.spec.ts
+          src/modules/report/report.controller.spec.ts
+          src/modules/report/llm/deterministic-report.provider.spec.ts
+          src/modules/report/llm/ollama-report.provider.spec.ts
+          src/modules/report/llm/report-output.validator.spec.ts
+          src/modules/report/llm/resilient-report.provider.spec.ts
+          src/modules/report/llm/report-locale.spec.ts
+          src/modules/report/llm/avalai-llm.provider.spec.ts
+          src/modules/report/llm/gapgpt-llm.provider.spec.ts
+          src/modules/report/llm/failover-llm.provider.spec.ts
+          src/modules/report/llm/llm-provider.error.spec.ts
+      - run: npm run build --workspace=apps/backend
+
+  frontend-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci
+      - run: npm run check:i18n --workspace @tookepa/frontend
+      - run: npm run type-check --workspace=apps/frontend
+      - run: npm run build --workspace=apps/frontend
