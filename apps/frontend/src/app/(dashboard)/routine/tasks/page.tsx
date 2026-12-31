@@ -100,6 +100,18 @@ function parseLocalDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
   return new Date(year, month - 1, day);
 }
+function formatDueDate(value: string, locale: Locale) {
+  const date = parseLocalDate(value);
+  if (!date) return value;
+  const displayLocale = locale === 'fa'
+    ? 'fa-IR-u-ca-persian'
+    : locale === 'ar'
+      ? 'ar-u-ca-islamic'
+      : locale === 'zh'
+        ? 'zh-CN-u-ca-gregory'
+        : 'en-US-u-ca-gregory';
+  return new Intl.DateTimeFormat(displayLocale, { year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+}
 
 const PRIORITY_STYLE: Record<Task['priority'], string> = {
   veryHigh: 'text-rose-600',
@@ -274,7 +286,7 @@ export default function RoutineTasksPage() {
                                 <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
                               </svg>
                             </button>
-                            {task.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{task.due}{task.dueTime ? ` · ${task.dueTime}` : ''}</span>}
+                            {task.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(task.due, locale)}{task.dueTime ? ` · ${task.dueTime}` : ''}</span>}
                             {dueEditorFor === task.id && (
                               <div className="absolute end-0 top-full z-40 mt-1 grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
                                 <div className="grid gap-2">
