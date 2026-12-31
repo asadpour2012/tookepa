@@ -991,7 +991,6 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
       'Compares current capabilities with role and future needs to identify team or organizational development areas, not to label individuals.'
     ]
   } as const;
-  const styleIndex = (index: number) => testStyles.fa[index] ?? '';
   const localizedStyles = locale === 'fa' ? testStyles.fa : locale === 'en' ? testStyles.en : items.map((item, index) => locale === 'ar'
     ? `يراجع هذا التقييم ${item[1]} وتساعد إجاباته على فهم التفضيلات والقدرات ومجالات التطوير. تُفسَّر النتيجة في ضوء ظروف الإجابة ولا تمثل حكماً نهائياً على الشخص.`
     : `本测评通过相关问题了解个人特点与偏好，帮助识别优势和发展方向。结果应结合答题情况理解，不构成对个人的绝对判断。`);
