@@ -2170,7 +2170,7 @@ export default function DashboardLayout({
 
                   const content = (
                     <>
-                      <span className="mb-1 flex h-10 items-center justify-center">
+                      <span className="mb-1 flex h-10 w-10 shrink-0 items-center justify-center">
                         <RibbonCommandIcon icon={getRibbonCommandIcon(activeTab, command.label)} size="large" />
                       </span>
                       <span className="text-[11px] font-semibold leading-4 sm:text-[12px]">{label(command.label)}</span>
