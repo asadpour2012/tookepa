@@ -159,6 +159,12 @@ export function FloatingAssistant() {
   const { locale, direction } = useLocale();
   const copy = COPY[locale];
   const [isOpen, setIsOpen] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeAssistant = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(() => { setIsOpen(false); setIsClosing(false); }, 280);
+  };
   const [view, setView] = useState<AssistantView>('home');
   const [messages, setMessages] = useState<AssistantMessage[]>([]);
   const [draft, setDraft] = useState('');
@@ -171,11 +177,11 @@ export function FloatingAssistant() {
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
+      if (event.key === 'Escape') closeAssistant();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, isClosing]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -244,14 +250,14 @@ export function FloatingAssistant() {
   return (
     <div className="tk-ai-assistant" dir={direction}>
       {isOpen && (
-        <section className="tk-ai-assistant__panel" role="dialog" aria-modal="false" aria-labelledby="tk-ai-assistant-title">
+        <section className={"tk-ai-assistant__panel " + (isClosing ? "tk-modal-is-closing" : "")} role="dialog" aria-modal="false" aria-labelledby="tk-ai-assistant-title">
           <header className="tk-ai-assistant__header">
             <AssistantAvatar />
             <div className="tk-ai-assistant__identity">
               <strong id="tk-ai-assistant-title">{copy.title}</strong>
               <span>{activeExpert || copy.subtitle}</span>
             </div>
-            <button type="button" className="tk-ai-assistant__icon-button" onClick={() => setIsOpen(false)} aria-label={copy.close}>
+            <button type="button" className="tk-ai-assistant__icon-button" onClick={closeAssistant} aria-label={copy.close}>
               <AssistantIcon type="close" />
             </button>
           </header>
@@ -353,7 +359,7 @@ export function FloatingAssistant() {
             window.dispatchEvent(new Event('tookepa-auth-required'));
             return;
           }
-          setIsOpen((current) => !current);
+          if (isOpen) closeAssistant(); else { setIsClosing(false); setIsOpen(true); }
           setView('chat');
         }}
         aria-label={copy.open}
