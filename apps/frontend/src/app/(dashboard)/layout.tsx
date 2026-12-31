@@ -179,6 +179,17 @@ const RIBBON_ICON_PATHS: Record<string, string[]> = {
 };
 function RibbonCommandIcon({ icon, size = 'compact' }: { icon: string; size?: 'compact' | 'large' }) {
   const paths = RIBBON_ICON_PATHS[icon] ?? RIBBON_ICON_PATHS.info;
+  // Optical sizing compensates for the different visual density of the large ribbon glyphs.
+  const opticalScale =
+    size !== 'large'
+      ? 1
+      : icon === 'chartTrend'
+        ? 1.18
+        : icon === 'timeCalendar'
+          ? 1.14
+          : icon === 'calendarDay'
+            ? 1.08
+            : 1;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -193,7 +204,9 @@ function RibbonCommandIcon({ icon, size = 'compact' }: { icon: string; size?: 'c
       focusable="false"
       className="inline-flex shrink-0"
     >
-      {paths.map((d, index) => <path key={index} d={d} />)}
+      <g transform={`translate(12 12) scale(${opticalScale}) translate(-12 -12)`}>
+        {paths.map((d, index) => <path key={index} d={d} />)}
+      </g>
     </svg>
   );
 }
