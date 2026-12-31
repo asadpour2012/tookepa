@@ -4680,25 +4680,25 @@ html[dir="ltr"] .tk-persistent-chat-content {
 @keyframes tk-modal-genie-in {
   0% {
     opacity: 0;
-    clip-path: inset(46% 0 46% 58% round 999px 0 0 999px);
+    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
     transform: perspective(1400px) translate3d(28vw, 32vh, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
   24% {
     opacity: .72;
-    clip-path: inset(35% 0 28% 38% round 999px 0 0 999px);
+    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
     transform: perspective(1400px) translate3d(17vw, 20vh, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   52% {
     opacity: .94;
-    clip-path: inset(14% 0 12% 12% round 58% 1.2rem 1.2rem 58%);
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
     transform: perspective(1400px) translate3d(5vw, 6vh, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
   78% {
     opacity: 1;
-    clip-path: inset(2% 0 2% 2% round 1.4rem 1.4rem 1.4rem 1.4rem);
+    clip-path: polygon(2% 0, 100% 0, 100% 100%, 2% 100%);
     transform: perspective(1400px) translate3d(-.5vw, -.5vh, 0) scale3d(1.015, .985, 1) skewX(2deg) skewY(-.5deg);
     filter: blur(0);
   }
@@ -4724,19 +4724,19 @@ html[dir="ltr"] .tk-persistent-chat-content {
   }
   52% {
     opacity: .94;
-    clip-path: inset(14% 0 12% 12% round 58% 1.2rem 1.2rem 58%);
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
     transform: perspective(1400px) translate3d(5vw, 6vh, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
   78% {
     opacity: .72;
-    clip-path: inset(35% 0 28% 38% round 999px 0 0 999px);
+    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
     transform: perspective(1400px) translate3d(17vw, 20vh, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   100% {
     opacity: 0;
-    clip-path: inset(46% 0 46% 58% round 999px 0 0 999px);
+    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
     transform: perspective(1400px) translate3d(28vw, 32vh, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
@@ -4756,19 +4756,19 @@ html[dir="ltr"] .tk-persistent-chat-content {
   }
   52% {
     opacity: .94;
-    clip-path: inset(14% 0 12% 12% round 58% 1.2rem 1.2rem 58%);
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
     transform: perspective(1400px) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
   78% {
     opacity: .72;
-    clip-path: inset(35% 0 28% 38% round 999px 0 0 999px);
+    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
     transform: perspective(1400px) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   100% {
     opacity: 0;
-    clip-path: inset(46% 0 46% 58% round 999px 0 0 999px);
+    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
     transform: perspective(1400px) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
@@ -4776,19 +4776,19 @@ html[dir="ltr"] .tk-persistent-chat-content {
 @keyframes tk-modal-panel-genie-in {
   0% {
     opacity: 0;
-    clip-path: inset(46% 0 46% 58% round 999px 0 0 999px);
+    clip-path: polygon(94% 0, 100% 0, 100% 100%, 90% 100%);
     transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.025, .035, 1) skewX(-24deg) skewY(8deg);
     filter: blur(1.8px);
   }
   24% {
     opacity: .72;
-    clip-path: inset(35% 0 28% 38% round 999px 0 0 999px);
+    clip-path: polygon(40% 0, 100% 0, 100% 100%, 25% 100%);
     transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.22, .16, 1) skewX(-18deg) skewY(5deg);
     filter: blur(1px);
   }
   52% {
     opacity: .94;
-    clip-path: inset(14% 0 12% 12% round 58% 1.2rem 1.2rem 58%);
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
     transform: perspective(1400px) translate3d(0, 0, 0) scale3d(.72, .66, 1) skewX(-7deg) skewY(2deg);
     filter: blur(.35px);
   }
