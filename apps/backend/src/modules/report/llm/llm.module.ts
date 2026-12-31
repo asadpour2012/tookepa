@@ -1,86 +1,40 @@
 import { Logger, Module } from '@nestjs/common';
-import { AiGatewayModule } from '../../ai-gateway/ai-gateway.module.js';
-import { AiGatewayService } from '../../ai-gateway/ai-gateway.service.js';
-import { MockLlmProvider } from './mock-llm.provider.js';
-import { AvalAiLlmProvider } from './avalai-llm.provider.js';
-import { GapGptLlmProvider } from './gapgpt-llm.provider.js';
-import { FailoverLlmProvider } from './failover-llm.provider.js';
-import { ReportAiGatewayAdapter } from './report-ai-gateway.adapter.js';
-import { LLM_PROVIDER } from './llm.provider.js';
+import { DeterministicReportProvider } from './deterministic-report.provider.js';
+import { OllamaReportProvider } from './ollama-report.provider.js';
+import { ResilientReportProvider } from './resilient-report.provider.js';
+import { REPORT_CONTENT_PROVIDER } from './llm.provider.js';
 import type { LlmProvider } from './llm.provider.js';
 
-function resolveProvider(name: string, providers: Record<string, LlmProvider>): LlmProvider {
-  const provider = providers[name];
-  if (!provider) {
-    throw new Error(`Unsupported AI provider "${name}"`);
-  }
-  return provider;
+function selectReportProvider(
+  configuredName: string | undefined,
+  deterministic: DeterministicReportProvider,
+  ollama: OllamaReportProvider,
+): LlmProvider {
+  const name = configuredName?.trim().toLowerCase() || 'deterministic';
+  if (name === 'deterministic') return deterministic;
+  if (name === 'ollama') return new ResilientReportProvider(ollama, deterministic, 'ollama');
+  throw new Error('REPORT_PROVIDER must be either "deterministic" or "ollama"');
 }
 
 @Module({
-  imports: [AiGatewayModule],
   providers: [
-    MockLlmProvider,
-    AvalAiLlmProvider,
-    GapGptLlmProvider,
+    DeterministicReportProvider,
+    OllamaReportProvider,
     {
-      provide: LLM_PROVIDER,
+      provide: REPORT_CONTENT_PROVIDER,
       useFactory: (
-        mock: MockLlmProvider,
-        avalai: AvalAiLlmProvider,
-        gapgpt: GapGptLlmProvider,
-        gateway: AiGatewayService,
+        deterministic: DeterministicReportProvider,
+        ollama: OllamaReportProvider,
       ): LlmProvider => {
-        const logger = new Logger('LlmModule');
-
-        // The shared gateway is opt-in until both provider credentials and the
-        // text capability have passed the explicit live/quality acceptance gate.
-        if ((process.env.AI_GATEWAY_ENABLED ?? 'false').trim().toLowerCase() === 'true') {
-          logger.log('Using shared AI Gateway for Report generation');
-          return new ReportAiGatewayAdapter(gateway);
-        }
-
-        // Preserve the existing Report-specific provider selection until the
-        // shared gateway is deliberately enabled in the deployment environment.
-        const configuredPrimary = process.env.AI_PROVIDER_PRIMARY?.trim().toLowerCase();
-        const legacyChoice = process.env.LLM_PROVIDER?.trim().toLowerCase();
-        const primaryName = configuredPrimary || legacyChoice || 'mock';
-        const providers: Record<string, LlmProvider> = { avalai, gapgpt, mock };
-
-        if (primaryName === 'mock') {
-          logger.log('Using MockLlmProvider (shared AI Gateway is disabled)');
-          return mock;
-        }
-
-        const primary = resolveProvider(primaryName, providers);
-        const configuredSecondary = process.env.AI_PROVIDER_SECONDARY?.trim().toLowerCase();
-        const secondaryName =
-          configuredSecondary ||
-          (configuredPrimary ? (primaryName === 'avalai' ? 'gapgpt' : 'avalai') : '');
-        const failoverEnabled =
-          (process.env.AI_PROVIDER_FAILOVER_ENABLED ?? 'true').trim().toLowerCase() === 'true';
-        const configuredAttempts = Number(process.env.AI_PROVIDER_MAX_ATTEMPTS ?? 2);
-        if (!Number.isInteger(configuredAttempts) || configuredAttempts < 1 || configuredAttempts > 2) {
-          throw new Error('AI_PROVIDER_MAX_ATTEMPTS must be either 1 or 2');
-        }
-        if (!failoverEnabled || configuredAttempts < 2 || !secondaryName) {
-          logger.log(`Using ${primaryName} without secondary failover`);
-          return primary;
-        }
-        if (secondaryName === primaryName) {
-          throw new Error('AI_PROVIDER_SECONDARY must differ from AI_PROVIDER_PRIMARY');
-        }
-        if (secondaryName === 'mock') {
-          throw new Error('MockLlmProvider cannot be configured as a production failover provider');
-        }
-
-        const secondary = resolveProvider(secondaryName, providers);
-        logger.log(`Using ${primaryName} with ${secondaryName} as failover provider`);
-        return new FailoverLlmProvider(primaryName, primary, secondaryName, secondary, true);
+        const logger = new Logger('ReportContentModule');
+        const configured = process.env.REPORT_PROVIDER;
+        const provider = selectReportProvider(configured, deterministic, ollama);
+        logger.log('Report content provider selected: ' + (configured?.trim().toLowerCase() || 'deterministic'));
+        return provider;
       },
-      inject: [MockLlmProvider, AvalAiLlmProvider, GapGptLlmProvider, AiGatewayService],
+      inject: [DeterministicReportProvider, OllamaReportProvider],
     },
   ],
-  exports: [LLM_PROVIDER],
+  exports: [REPORT_CONTENT_PROVIDER],
 })
 export class LlmModule {}
