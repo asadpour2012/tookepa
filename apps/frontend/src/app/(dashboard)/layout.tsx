@@ -885,8 +885,8 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
     chart: ['M3 3v18h18', 'M8 16v-5', 'M13 16V7', 'M18 16v-8'],
   };
 
-  const renderIcon = (name: string) => (
-    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  const renderIcon = (name: string, className = 'h-6 w-6') => (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {(iconPaths[name] ?? iconPaths.brain).map((d, index) => <path key={index} d={d} />)}
     </svg>
   );
@@ -895,13 +895,16 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
     <section dir={direction} className="mb-6">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {items.map(([name, description, icon, active]) => (
-          <article key={name} className={'group flex min-h-48 flex-col items-center rounded-2xl border p-4 text-center transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
-            <div className="flex w-full flex-col items-center justify-center gap-3">
+          <article key={name} className={'group relative flex min-h-48 flex-col items-center overflow-hidden rounded-2xl border p-4 text-center transition ' + (active ? 'border-[#b9a6d5] bg-[#f3eff8] hover:-translate-y-0.5 hover:border-[#8d75b5]' : 'border-[#e1dbea] bg-[#faf9fc]')}>
+            <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 z-0 text-[#39296a]/[0.09]">
+              {renderIcon(icon, 'h-28 w-28')}
+            </span>
+            <div className="relative z-10 flex w-full flex-col items-center justify-center gap-3">
               <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#39296a] to-[#83205e] text-white shadow-sm">{renderIcon(icon)}</span>
               <span className={'rounded-full px-2.5 py-1 text-[10px] font-semibold ' + (active ? 'bg-emerald-50 text-emerald-700' : 'bg-[#efedf2] text-[#858091]')}>{active ? words.available : words.planned}</span>
             </div>
-            <h2 className="mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
-            <div className="mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
+            <h2 className="relative z-10 mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
+            <div className="relative z-10 mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
               <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{words.about}</button>
               {active ? (
                 <Link href="/assessment" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
