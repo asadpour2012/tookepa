@@ -867,6 +867,12 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const intro = audience === 'general' ? words.generalIntro : audience === 'students' ? words.studentsIntro : audience === 'employees' ? words.employeesIntro : words.organizationsIntro;
   const items = words[audience];
   const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean } | null>(null);
+  const [isTestDialogClosing, setIsTestDialogClosing] = useState(false);
+  const closeTestDialog = () => {
+    if (isTestDialogClosing) return;
+    setIsTestDialogClosing(true);
+    window.setTimeout(() => { setSelectedTest(null); setIsTestDialogClosing(false); }, 280);
+  };
   const iconPaths: Record<string, string[]> = {
     heart: ['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z'],
     info: ['M12 16v-4', 'M12 8h.01', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z'],
@@ -954,22 +960,22 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ))}
       </div>
       {selectedTest && (
-        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-[#100b20]/75 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedTest(null); }}>
+        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-[#100b20]/75 p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) closeTestDialog(); }} className={isTestDialogClosing ? 'tk-modal-is-closing' : ''}>
           <section role="dialog" aria-modal="true" aria-labelledby="assessment-test-details-title" className="w-full max-w-lg rounded-2xl border border-[#d8cde8] bg-white p-6 text-[#2b2440] shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="text-[10px] font-semibold text-[#777083]">{words.about}</span>
                 <h2 id="assessment-test-details-title" className="mt-2 text-lg font-bold">{selectedTest.name}</h2>
               </div>
-              <button type="button" aria-label={words.close} onClick={() => setSelectedTest(null)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f3eff8] text-[#51416f] transition hover:bg-[#e9e3f2]">×</button>
+              <button type="button" aria-label={words.close} onClick={closeTestDialog} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f3eff8] text-[#51416f] transition hover:bg-[#e9e3f2]">×</button>
             </div>
             <p className="mt-4 text-sm leading-7 text-[#655d76]">{selectedTest.description}</p>
             <div className="mt-5 rounded-xl border border-[#e1dbea] bg-[#f7f5fa] p-3 text-xs leading-6 text-[#655d76]">
               {selectedTest.active ? words.active : words.disabled}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={() => setSelectedTest(null)} className="rounded-full border border-[#d8cde8] px-4 py-2 text-xs font-semibold text-[#51416f] transition hover:bg-[#f3eff8]">{words.close}</button>
-              {selectedTest.active && <Link href="/assessment" onClick={() => setSelectedTest(null)} className="rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white">{words.start}</Link>}
+              <button type="button" onClick={closeTestDialog} className="rounded-full border border-[#d8cde8] px-4 py-2 text-xs font-semibold text-[#51416f] transition hover:bg-[#f3eff8]">{words.close}</button>
+              {selectedTest.active && <Link href="/assessment" onClick={closeTestDialog} className="rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white">{words.start}</Link>}
             </div>
           </section>
         </div>
@@ -993,6 +999,12 @@ export default function DashboardLayout({
   const [openRibbonMenu, setOpenRibbonMenu] = useState<string | null>(null);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isLogoutConfirmOpen, setIsLogoutConfirmOpen] = useState(false);
+  const [isLogoutDialogClosing, setIsLogoutDialogClosing] = useState(false);
+  const closeLogoutDialog = () => {
+    if (isLogoutDialogClosing) return;
+    setIsLogoutDialogClosing(true);
+    window.setTimeout(() => { setIsLogoutConfirmOpen(false); setIsLogoutDialogClosing(false); }, 280);
+  };
   const [authStatus, setAuthStatus] = useState<'checking' | 'authorized' | 'error'>('checking');
   const shellRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -1710,7 +1722,7 @@ export default function DashboardLayout({
 
             {isLogoutConfirmOpen && (
               <div
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+                className={"fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm " + (isLogoutDialogClosing ? "tk-modal-is-closing" : "")}
                 dir={direction}
               >
                 <section
@@ -1747,7 +1759,7 @@ export default function DashboardLayout({
                     <button
                       type="button"
                       onClick={() => {
-                        setIsLogoutConfirmOpen(false);
+                        closeLogoutDialog();
                         logout();
                         router.replace('/login');
                       }}
@@ -1758,7 +1770,7 @@ export default function DashboardLayout({
 
                     <button
                       type="button"
-                      onClick={() => setIsLogoutConfirmOpen(false)}
+                      onClick={closeLogoutDialog}
                       className="min-w-24 rounded-lg border border-[#d4d8e0] bg-white px-4 py-2.5 text-xs font-semibold text-[#303846] transition hover:bg-[#f3f5f8]"
                     >
                       {t('dashboard', 'logoutNo')}
