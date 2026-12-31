@@ -516,7 +516,7 @@ export function AccountOnboardingWizard() {
   return (
     <div
       dir={direction}
-      className={"fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#171323]/55 p-3 backdrop-blur-md sm:p-5 " + (isClosing ? "tk-modal-is-closing" : "")}
+      className={"fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#171323]/55 p-3 backdrop-blur-md sm:p-5 " + (isClosing ? "tk-modal-is-closing" : "tk-modal-is-opening")}
     >
       <section
         role="dialog"
