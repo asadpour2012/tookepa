@@ -1078,9 +1078,12 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
             <div className="relative z-10 mt-4 flex w-full flex-wrap items-center justify-center gap-2 border-t border-[#e1dbea] pt-3">
               <button type="button" onClick={() => { const detail = details[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19]; setSelectedTest({ name, description, active, purpose: detail[0], insight: detail[1], goalImpact: detail[2], style: localizedStyles[audience === 'general' ? testIndex : audience === 'students' ? testIndex + 7 : audience === 'employees' ? testIndex + 13 : testIndex + 19] }); }} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]"><span className="tk-assessment-about-icon">{renderIcon('info', 'h-4 w-4')}</span><span>{words.about}</span></button>
               {active ? (
+                <>
                 <Link href="/assessment" style={{ background: 'linear-gradient(#faf9fc, #faf9fc) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span></Link>
                 <button type="button" disabled aria-disabled="true" title={words.share} className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-full border-2 border-[#d8d1e2] bg-white px-4 py-2 text-xs font-semibold text-[#8a8298] opacity-65"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" /></svg><span>{words.share}</span></button>
+                </>
               ) : (
+                <>
                 <button
                   type="button"
                   disabled
@@ -1093,6 +1096,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
                   <span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span>
                 </button>
                 <button type="button" disabled aria-disabled="true" title={words.share} className="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-full border-2 border-[#d8d1e2] bg-white px-4 py-2 text-xs font-semibold text-[#8a8298] opacity-65"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" /></svg><span>{words.share}</span></button>
+                </>
               )}
             </div>
           </article>
