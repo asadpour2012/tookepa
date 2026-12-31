@@ -869,6 +869,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
   const [selectedTest, setSelectedTest] = useState<{ name: string; description: string; active: boolean } | null>(null);
   const iconPaths: Record<string, string[]> = {
     heart: ['M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z'],
+    info: ['M12 16v-4', 'M12 8h.01', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z'],
     compass: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'm16.2 7.8-2.8 5.4-5.6 3 2.8-5.6 5.6-2.8Z'],
     user: ['M20 21a8 8 0 0 0-16 0', 'M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'],
     brain: ['M12 18V5', 'M9 5a3 3 0 0 0-6 1 4 4 0 0 0 0 7 3 3 0 0 0 3 5h3', 'M15 5a3 3 0 0 1 6 1 4 4 0 0 1 0 7 3 3 0 0 1-3 5h-3'],
@@ -933,7 +934,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
             </div>
             <h2 className="relative z-10 mt-3 text-sm font-semibold text-[#2b2440]">{name}</h2>
             <div className="relative z-10 mt-4 flex w-full flex-col items-center justify-center gap-3 border-t border-[#e1dbea] pt-3">
-              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{words.about}</button>
+              <button type="button" onClick={() => setSelectedTest({ name, description, active })} className="inline-flex items-center justify-center gap-1 text-center text-xs font-semibold text-[#51416f] transition hover:text-[#0862d9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0862d9]">{renderIcon('info', 'h-4 w-4')}<span>{words.about}</span></button>
               {active ? (
                 <Link href="/assessment" className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90">{words.start}<span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span></Link>
               ) : (
