@@ -117,7 +117,7 @@ export default function RoutineTasksPage() {
             <div className="flex items-center gap-1 rounded-lg border border-slate-200 p-0.5" role="group" aria-label={copy.status}>
               {(['all', 'open', 'done'] as const).map((value) => (
                 <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}
-                  className={\`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition \${filter === value ? 'bg-[#39296a] text-white' : 'text-slate-600 hover:bg-slate-100'}\`}>
+                  className={['rounded-md px-2.5 py-1.5 text-[11px] font-medium transition', filter === value ? 'bg-[#39296a] text-white' : 'text-slate-600 hover:bg-slate-100'].join(' ')}>
                   {value === 'all' ? copy.filterAll : value === 'open' ? copy.filterOpen : copy.filterDone}
                 </button>
               ))}
@@ -165,7 +165,7 @@ export default function RoutineTasksPage() {
                           <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
                             onClick={() => setExpanded((current) => ({ ...current, [group.id]: !current[group.id] }))}
                             className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
-                            <svg viewBox="0 0 12 12" className={\`h-3 w-3 transition-transform \${isExpanded ? 'rotate-90' : ''}\`} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', isExpanded ? 'rotate-90' : ''].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
                           </button>
                           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px] text-slate-500">◌</span>
                           <span className="font-semibold text-[#35313d]">{group.title}</span>
@@ -178,14 +178,14 @@ export default function RoutineTasksPage() {
                         <td className="px-4 text-start">
                           <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
                             aria-label={task.completed ? copy.completed : copy.pending}
-                            className={\`me-3 inline-flex h-4 w-4 items-center justify-center rounded-full border align-middle transition \${task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'}\`}>
+                            className={['me-3 inline-flex h-4 w-4 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
                             {task.completed ? '✓' : ''}
                           </button>
                           <span className={task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'}>{task.title}</span>
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">▣</span></td>
-                        <td className={\`px-3 text-start \${PRIORITY_STYLE[task.priority]}\`}><span aria-hidden="true">⚑</span><span className="sr-only">{copy[task.priority]}</span></td>
+                        <td className={['px-3 text-start', PRIORITY_STYLE[task.priority]].join(' ')}><span aria-hidden="true">⚑</span><span className="sr-only">{copy[task.priority]}</span></td>
                       </tr>
                     ))}
                     {isExpanded && addingTo === group.id && (
