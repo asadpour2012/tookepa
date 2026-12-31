@@ -960,7 +960,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
         ))}
       </div>
       {selectedTest && (
-        <div className={"fixed inset-0 z-[160] flex items-center justify-center bg-[#100b20]/75 p-4 backdrop-blur-sm " + (isTestDialogClosing ? "tk-modal-is-closing" : "")} onMouseDown={(event) => { if (event.target === event.currentTarget) closeTestDialog(); }}>
+        <div className={"fixed inset-0 z-[160] flex items-center justify-center bg-[#100b20]/75 p-4 backdrop-blur-sm " + (isTestDialogClosing ? "tk-modal-is-closing" : "tk-modal-is-opening")} onMouseDown={(event) => { if (event.target === event.currentTarget) closeTestDialog(); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="assessment-test-details-title" className="w-full max-w-lg rounded-2xl border border-[#d8cde8] bg-white p-6 text-[#2b2440] shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <div>
@@ -1722,7 +1722,7 @@ export default function DashboardLayout({
 
             {isLogoutConfirmOpen && (
               <div
-                className={"fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm " + (isLogoutDialogClosing ? "tk-modal-is-closing" : "")}
+                className={"fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm " + (isLogoutDialogClosing ? "tk-modal-is-closing" : "tk-modal-is-opening")}
                 dir={direction}
               >
                 <section
