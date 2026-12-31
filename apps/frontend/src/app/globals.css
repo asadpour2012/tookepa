@@ -4849,10 +4849,8 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 
-/* Soft galaxy-like orbital glow behind assessment-card info icons. */
+/* Soft breathing glow applied to the assessment-card info icon itself. */
 .tk-assessment-about-icon {
-  position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4860,50 +4858,30 @@ html[dir="ltr"] .tk-persistent-chat-content {
   height: 1.25rem;
 }
 
-.tk-assessment-about-icon::before,
-.tk-assessment-about-icon::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0.08rem -0.12rem;
-  border: 1px solid rgba(181, 140, 255, 0.72);
-  border-radius: 50%;
-  filter: drop-shadow(0 0 2px rgba(181, 140, 255, 0.72));
-  transform: rotate(-28deg) scale(0.78, 0.48);
-  animation: tk-assessment-about-galaxy 3s ease-in-out infinite;
-}
-
-.tk-assessment-about-icon::after {
-  inset: 0.02rem -0.16rem;
-  border-color: rgba(131, 32, 94, 0.55);
-  filter: drop-shadow(0 0 3px rgba(131, 32, 94, 0.68));
-  transform: rotate(38deg) scale(0.7, 0.42);
-  animation-delay: -1.5s;
-}
-
 .tk-assessment-about-icon svg {
-  position: relative;
-  z-index: 1;
+  animation: tk-assessment-about-icon-glow 2.8s ease-in-out infinite;
+  will-change: filter;
 }
 
-@keyframes tk-assessment-about-galaxy {
+@keyframes tk-assessment-about-icon-glow {
   0%, 100% {
-    opacity: 0.24;
-    filter: drop-shadow(0 0 1px rgba(181, 140, 255, 0.35));
-    transform: rotate(-28deg) scale(0.72, 0.42);
+    filter:
+      drop-shadow(0 0 1px rgba(181, 140, 255, 0.22))
+      drop-shadow(0 0 2px rgba(131, 32, 94, 0.12));
   }
   50% {
-    opacity: 0.95;
-    filter: drop-shadow(0 0 5px rgba(181, 140, 255, 0.9));
-    transform: rotate(12deg) scale(1.08, 0.68);
+    filter:
+      drop-shadow(0 0 4px rgba(181, 140, 255, 0.82))
+      drop-shadow(0 0 9px rgba(131, 32, 94, 0.48));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tk-assessment-about-icon::before,
-  .tk-assessment-about-icon::after {
+  .tk-assessment-about-icon svg {
     animation: none;
-    opacity: 0.48;
-    filter: drop-shadow(0 0 2px rgba(181, 140, 255, 0.45));
+    filter:
+      drop-shadow(0 0 2px rgba(181, 140, 255, 0.42))
+      drop-shadow(0 0 4px rgba(131, 32, 94, 0.2));
+    will-change: auto;
   }
 }
