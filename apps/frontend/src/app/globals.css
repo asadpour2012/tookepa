@@ -4849,28 +4849,36 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 
-/* A small star glows behind the assessment-card info icon. */
+/* Soft galaxy-like orbital glow behind assessment-card info icons. */
 .tk-assessment-about-icon {
   position: relative;
   isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.15rem;
-  height: 1.15rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
-.tk-assessment-about-icon::before {
+.tk-assessment-about-icon::before,
+.tk-assessment-about-icon::after {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0.08rem;
-  background: #b58cff;
-  clip-path: polygon(50% 0%, 61% 35%, 100% 50%, 61% 65%, 50% 100%, 39% 65%, 0% 50%, 39% 35%);
-  filter: blur(2px);
-  opacity: 0.3;
-  transform: scale(0.72) rotate(0deg);
-  animation: tk-assessment-about-star-glow 2.4s ease-in-out infinite;
+  inset: 0.08rem -0.12rem;
+  border: 1px solid rgba(181, 140, 255, 0.72);
+  border-radius: 50%;
+  filter: drop-shadow(0 0 2px rgba(181, 140, 255, 0.72));
+  transform: rotate(-28deg) scale(0.78, 0.48);
+  animation: tk-assessment-about-galaxy 3s ease-in-out infinite;
+}
+
+.tk-assessment-about-icon::after {
+  inset: 0.02rem -0.16rem;
+  border-color: rgba(131, 32, 94, 0.55);
+  filter: drop-shadow(0 0 3px rgba(131, 32, 94, 0.68));
+  transform: rotate(38deg) scale(0.7, 0.42);
+  animation-delay: -1.5s;
 }
 
 .tk-assessment-about-icon svg {
@@ -4878,24 +4886,24 @@ html[dir="ltr"] .tk-persistent-chat-content {
   z-index: 1;
 }
 
-@keyframes tk-assessment-about-star-glow {
+@keyframes tk-assessment-about-galaxy {
   0%, 100% {
-    opacity: 0.22;
-    filter: blur(2px);
-    transform: scale(0.68) rotate(0deg);
+    opacity: 0.24;
+    filter: drop-shadow(0 0 1px rgba(181, 140, 255, 0.35));
+    transform: rotate(-28deg) scale(0.72, 0.42);
   }
   50% {
-    opacity: 0.9;
-    filter: blur(3px);
-    transform: scale(1.18) rotate(22deg);
+    opacity: 0.95;
+    filter: drop-shadow(0 0 5px rgba(181, 140, 255, 0.9));
+    transform: rotate(12deg) scale(1.08, 0.68);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tk-assessment-about-icon::before {
+  .tk-assessment-about-icon::before,
+  .tk-assessment-about-icon::after {
     animation: none;
-    opacity: 0.45;
-    filter: blur(2px);
-    transform: scale(0.9);
+    opacity: 0.48;
+    filter: drop-shadow(0 0 2px rgba(181, 140, 255, 0.45));
   }
 }
