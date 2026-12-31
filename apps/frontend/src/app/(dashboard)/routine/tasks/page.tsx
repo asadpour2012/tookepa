@@ -290,7 +290,7 @@ export default function RoutineTasksPage() {
             <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
             <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
           </form>}
-          <div style={{ marginInlineStart: `${Math.min(depth + 1, 6) * 18}px` }}>{renderSubtasks(subtask.subtasks, taskId, depth + 1)}</div>
+          <div style={{ marginInlineStart: `${Math.min(depth + 1, 6) * 24}px` }}>{renderSubtasks(subtask.subtasks, taskId, depth + 1)}</div>
         </li>;
       })}
     </ul>;
@@ -364,7 +364,7 @@ export default function RoutineTasksPage() {
                           <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
                             onClick={() => setExpanded((current) => ({ ...current, [group.id]: !current[group.id] }))}
                             className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
-                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', direction === 'rtl' ? (isExpanded ? '-rotate-90' : 'rotate-180') : (isExpanded ? 'rotate-90' : '')].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', isExpanded ? 'rotate-90' : direction === 'rtl' ? '' : 'rotate-180'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
                           </button>
                           <button
                             type="button"
@@ -446,7 +446,7 @@ export default function RoutineTasksPage() {
                             <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
                             <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
                           </form>}
-                          <div className="ms-10">{renderSubtasks(task.subtasks, task.id)}</div>
+                          <div className="ms-12">{renderSubtasks(task.subtasks, task.id)}</div>
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start">
