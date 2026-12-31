@@ -410,77 +410,77 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     },
     {
       title: 'نمای امروز',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'خلاصه امروز', description: 'مرور کارها، عادت‌ها و رویدادهای امروز', disabled: true },
         { label: 'کارهای زمان‌دار', description: 'مشاهده اقدام‌های دارای زمان مشخص', disabled: true },
         { label: 'کارهای بدون زمان', description: 'مرور کارهایی که زمان مشخص ندارند', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'تقویم',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'نمای روزانه', description: 'برنامه و رویدادهای روز', disabled: true },
         { label: 'نمای هفتگی', description: 'مرور برنامه هفتگی', disabled: true },
         { label: 'نمای ماهانه', description: 'مرور تقویم ماهانه', disabled: true },
         { label: 'رویدادها و مناسبت‌ها', description: 'مدیریت رویدادهای شخصی و مناسبت‌ها', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'کارها',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'فهرست کارها', description: 'مدیریت کارهای شخصی', disabled: true },
         { label: 'ایجاد کار جدید', description: 'ثبت یک اقدام تازه', disabled: true },
         { label: 'دسته‌بندی و اولویت', description: 'سامان‌دهی کارها بر اساس دسته و اولویت', disabled: true },
         { label: 'کارهای عقب‌افتاده', description: 'مرور کارهای عبورکرده از موعد', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'عادت‌ها',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'عادت‌های من', description: 'ساخت و مدیریت عادت‌های شخصی', disabled: true },
         { label: 'ثبت عملکرد روزانه', description: 'ثبت انجام، انجام ناقص یا استراحت', disabled: true },
         { label: 'برنامه تکرار عادت', description: 'تنظیم روزها و دفعات تکرار', disabled: true },
         { label: 'روند پایبندی', description: 'مشاهده روند اجرای عادت‌ها', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'اهداف و برنامه‌ها',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'اهداف من', description: 'تعریف و پیگیری هدف‌های شخصی', disabled: true },
         { label: 'برنامه هفتگی و ماهانه', description: 'تبدیل هدف‌ها به برنامه‌های بازه‌ای', disabled: true },
         { label: 'نقشه راه ۹۰ روزه', description: 'مسیر پیشنهادی رشد فردی', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'آمار و گزارش',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'گزارش روزانه', description: 'مرور اقدام‌ها و پیشرفت امروز', disabled: true },
         { label: 'گزارش هفتگی', description: 'بررسی روند هفته', disabled: true },
         { label: 'زمان و بار کاری', description: 'تحلیل زمان برنامه‌ریزی‌شده و ظرفیت', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'برنامه‌ریزی هوشمند',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'پیشنهاد زمان‌بندی', description: 'پیشنهاد زمان مناسب برای کارها', disabled: true },
         { label: 'اولویت‌بندی هوشمند', description: 'پیشنهاد اولویت بر اساس هدف و موعد', disabled: true },
         { label: 'بازبرنامه‌ریزی پس از تأخیر', description: 'پیشنهاد اصلاح برنامه پس از تغییر شرایط', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'خانواده و تیم',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'فضای خانواده', description: 'برنامه‌ریزی مشترک با اعضای خانواده', disabled: true },
         { label: 'فضای سازمان و تیم', description: 'مدیریت کارهای مشترک تیمی', disabled: true },
-      ] }],
+      ]),
     },
     {
       title: 'اتصال‌ها و تنظیمات',
-      columns: [{ kind: 'compact', commands: [
+      columns: createCompactColumns([
         { label: 'تقویم‌های بیرونی', description: 'اتصال کنترل‌شده به تقویم‌های دیگر', disabled: true },
         { label: 'یادآورها و اعلان‌ها', description: 'تنظیم زمان و شیوه یادآوری', disabled: true },
         { label: 'منطقه زمانی و تنظیمات', description: 'مدیریت تقویم، منطقه زمانی و ترجیحات', disabled: true },
-      ] }],
+      ]),
     },
   ],
   wallet: [
