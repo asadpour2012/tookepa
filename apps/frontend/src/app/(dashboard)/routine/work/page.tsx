@@ -98,8 +98,20 @@ export default function RoutineWorkPage() {
           <table className="w-max min-w-full border-separate border-spacing-0 text-center text-xs" dir={direction}>
             <thead>
               <tr className="bg-[#f3f1f7]">
-                <th scope="col" className="sticky start-0 z-20 min-w-[220px] border-b border-[#d8d2e2] bg-[#f3f1f7] px-4 py-3 text-start font-bold text-[#39296a]">
-                  {copy.taskColumn}
+                <th scope="col" className="sticky start-0 z-20 min-w-[220px] border-b border-[#d8d2e2] bg-[#f3f1f7] px-3 py-2 text-start">
+                  {isAdding ? (
+                    <form onSubmit={submitTask} className="flex min-w-[190px] flex-col gap-2">
+                      <input autoFocus value={newTask} onChange={(event) => setNewTask(event.target.value)} placeholder={copy.addPlaceholder} maxLength={100} className="w-full rounded-lg border border-[#cfc8db] bg-white px-3 py-2 text-xs font-normal text-[#303846] outline-none focus:border-[#39296a] focus:ring-2 focus:ring-[#39296a]/15" />
+                      <div className="flex items-center gap-2">
+                        <button type="submit" disabled={!newTask.trim()} className="rounded-lg bg-[#39296a] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40">{copy.add}</button>
+                        <button type="button" onClick={() => { setIsAdding(false); setNewTask(''); }} className="rounded-lg border border-[#d5d1dd] bg-white px-3 py-1.5 text-xs font-medium text-[#5e5969]">{copy.cancel}</button>
+                      </div>
+                    </form>
+                  ) : (
+                    <button type="button" onClick={() => setIsAdding(true)} className="inline-flex items-center gap-2 rounded-lg border border-dashed border-[#9a8bb1] bg-white px-3 py-2 text-xs font-semibold text-[#594477] transition hover:border-[#39296a] hover:bg-[#f1edf7]">
+                      <span className="text-base leading-none">+</span>{copy.addTask}
+                    </button>
+                  )}
                 </th>
                 {days.map((date, index) => {
                   const weekday = date.getDay();
@@ -137,24 +149,6 @@ export default function RoutineWorkPage() {
                   })}
                 </tr>
               ))}
-              <tr className="bg-[#f8f6fa]">
-                <td className="sticky start-0 z-10 min-w-[220px] border-t border-[#ddd7e7] bg-[#f8f6fa] p-3 text-start">
-                  {isAdding ? (
-                    <form onSubmit={submitTask} className="flex min-w-[190px] flex-col gap-2">
-                      <input autoFocus value={newTask} onChange={(event) => setNewTask(event.target.value)} placeholder={copy.addPlaceholder} maxLength={100} className="w-full rounded-lg border border-[#cfc8db] bg-white px-3 py-2 text-xs text-[#303846] outline-none focus:border-[#39296a] focus:ring-2 focus:ring-[#39296a]/15" />
-                      <div className="flex items-center gap-2">
-                        <button type="submit" disabled={!newTask.trim()} className="rounded-lg bg-[#39296a] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-40">{copy.add}</button>
-                        <button type="button" onClick={() => { setIsAdding(false); setNewTask(''); }} className="rounded-lg border border-[#d5d1dd] px-3 py-1.5 text-xs text-[#5e5969]">{copy.cancel}</button>
-                      </div>
-                    </form>
-                  ) : (
-                    <button type="button" onClick={() => setIsAdding(true)} className="inline-flex items-center gap-2 rounded-lg border border-dashed border-[#9a8bb1] bg-white px-3 py-2 text-xs font-semibold text-[#594477] transition hover:border-[#39296a] hover:bg-[#f1edf7]">
-                      <span className="text-base leading-none">+</span>{copy.addTask}
-                    </button>
-                  )}
-                </td>
-                <td colSpan={30} className="border-t border-[#ddd7e7]" />
-              </tr>
             </tbody>
           </table>
         </div>
