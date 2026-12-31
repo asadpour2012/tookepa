@@ -320,7 +320,7 @@ const RIBBON_TABS: { id: RibbonTab; label: string; icon: string }[] = [
   { id: 'profile', label: 'پروفایل', icon: '◉' },
   { id: 'tests', label: 'آزمون‌ها', icon: '✳' },
   { id: 'reports', label: 'گزارش‌ها', icon: '▤' },
-  { id: 'growth', label: 'برنامه رشد', icon: '↗' },
+  { id: 'growth', label: 'روتین', icon: '↗' },
   { id: 'wallet', label: 'کیف پول', icon: '◈' },
   { id: 'connections', label: 'ارتباطات', icon: '◎' },
   { id: 'developer', label: 'توسعه‌دهنده', icon: '</>' },
@@ -571,7 +571,7 @@ const EN_TEXT: Record<string, string> = {
   'پروفایل': 'Profile',
   'آزمون‌ها': 'Assessments',
   'گزارش‌ها': 'Reports',
-  'برنامه رشد': 'Growth Plan',
+  'روتین': 'Routine',
   'کیف پول': 'Wallet',
   'ارتباطات': 'Connections',
   'توسعه‌دهنده': 'Developer',
@@ -1702,6 +1702,9 @@ export default function DashboardLayout({
   };
 
   const label = (value: string) => {
+    if (value === 'روتین') {
+      return locale === 'en' ? 'Routine' : locale === 'ar' ? 'الروتين' : locale === 'zh' ? '日常规划' : 'روتین';
+    }
     const audienceLabels: Record<string, Record<string, string>> = {
       fa: { 'تست عمومی': 'تست عمومی', 'دانش‌آموزان و دانشجویان': 'دانش‌آموزان و دانشجویان', 'کارمندان و مدیران': 'کارمندان و مدیران', 'کسب‌وکارها و سازمان‌ها': 'کسب‌وکارها و سازمان‌ها', 'تست تخصصی': 'تست تخصصی' },
       en: { 'تست عمومی': 'General', 'دانش‌آموزان و دانشجویان': 'Students', 'کارمندان و مدیران': 'Employees & managers', 'کسب‌وکارها و سازمان‌ها': 'Businesses & organizations', 'تست تخصصی': 'Specialized tests' },
