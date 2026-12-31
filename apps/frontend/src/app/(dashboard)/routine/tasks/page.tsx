@@ -4,8 +4,17 @@ import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
-type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: string[] };
+type Subtask = { id: number; title: string; completed: boolean; subtasks: Subtask[] };
+type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
 type TaskGroup = { id: number; title: string };
+
+function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
+  return items.map((item) => item.id === id ? update(item) : { ...item, subtasks: updateSubtaskTree(item.subtasks, id, update) });
+}
+
+function maxSubtaskId(items: Subtask[]): number {
+  return items.reduce((max, item) => Math.max(max, item.id, maxSubtaskId(item.subtasks)), 0);
+}
 
 const COPY: Record<Locale, {
   title: string; status: string; todo: string; add: string; addGroup: string; name: string;
@@ -189,8 +198,10 @@ export default function RoutineTasksPage() {
   const [editingTaskTitle, setEditingTaskTitle] = useState('');
   const [editingGroupId, setEditingGroupId] = useState<number | null>(null);
   const [editingGroupTitle, setEditingGroupTitle] = useState('');
-  const [addingSubtaskFor, setAddingSubtaskFor] = useState<number | null>(null);
+  const [addingSubtaskFor, setAddingSubtaskFor] = useState<string | null>(null);
   const [subtaskTitle, setSubtaskTitle] = useState('');
+  const [editingSubtaskId, setEditingSubtaskId] = useState<number | null>(null);
+  const [editingSubtaskTitle, setEditingSubtaskTitle] = useState('');
   const [categoryMenuFor, setCategoryMenuFor] = useState<number | null>(null);
   const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
@@ -221,6 +232,68 @@ export default function RoutineTasksPage() {
     setTaskName('');
     setAddingTo(null);
     setExpanded((current) => ({ ...current, [addingTo]: true }));
+  }
+
+  function addSubtask(taskId: number, parentId: number | null, title: string) {
+    const id = Math.max(0, ...tasks.map((task) => maxSubtaskId(task.subtasks))) + 1;
+    const newSubtask: Subtask = { id, title, completed: false, subtasks: [] };
+    setTasks((current) => current.map((task) => {
+      if (task.id !== taskId) return task;
+      return { ...task, subtasks: parentId === null
+        ? [...task.subtasks, newSubtask]
+        : updateSubtaskTree(task.subtasks, parentId, (parent) => ({ ...parent, subtasks: [...parent.subtasks, newSubtask] })) };
+    }));
+  }
+
+  function toggleSubtask(taskId: number, subtaskId: number) {
+    setTasks((current) => current.map((task) => task.id !== taskId ? task : {
+      ...task, subtasks: updateSubtaskTree(task.subtasks, subtaskId, (item) => ({ ...item, completed: !item.completed })),
+    }));
+  }
+
+  function renameSubtask(taskId: number, subtaskId: number, title: string) {
+    setTasks((current) => current.map((task) => task.id !== taskId ? task : {
+      ...task, subtasks: updateSubtaskTree(task.subtasks, subtaskId, (item) => ({ ...item, title })),
+    }));
+  }
+
+  function renderSubtasks(items: Subtask[], taskId: number, depth = 0): ReactNode {
+    if (!items.length) return null;
+    return <ul className="mt-1 space-y-1">
+      {items.map((subtask) => {
+        const addKey = `subtask-${subtask.id}`;
+        return <li key={subtask.id} className="group/subtask min-w-0">
+          <div className="flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
+            <button type="button" onClick={() => toggleSubtask(taskId, subtask.id)} aria-pressed={subtask.completed}
+              aria-label={subtask.completed ? copy.completed : copy.pending}
+              className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition', subtask.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
+              {subtask.completed ? '✓' : ''}
+            </button>
+            {editingSubtaskId === subtask.id ? (
+              <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={(event) => { event.preventDefault(); const title = editingSubtaskTitle.trim(); if (title) renameSubtask(taskId, subtask.id, title); setEditingSubtaskId(null); }}>
+                <input autoFocus value={editingSubtaskTitle} onChange={(event) => setEditingSubtaskTitle(event.target.value)} className="min-w-0 flex-1 rounded border border-[#cfc5df] bg-white px-2 py-1 text-xs outline-none focus:border-[#7655a6]" />
+                <button type="submit" title={copy.save} aria-label={copy.save} className="rounded px-2 py-1 text-xs text-[#39296a]">✓</button>
+                <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingSubtaskId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
+              </form>
+            ) : <span className={['min-w-0 flex-1 truncate text-xs', subtask.completed ? 'text-slate-400 line-through' : 'text-slate-600'].join(' ')}>{subtask.title}</span>}
+            <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover/subtask:opacity-100 group-focus-within/subtask:opacity-100">
+              <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor(addKey); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
+              </button>
+              <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingSubtaskId(subtask.id); setEditingSubtaskTitle(subtask.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg>
+              </button>
+            </div>
+          </div>
+          {addingSubtaskFor === addKey && <form className="ms-7 mt-1 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(taskId, subtask.id, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
+            <input autoFocus value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+            <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
+            <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
+          </form>}
+          <div style={{ marginInlineStart: `${Math.min(depth + 1, 6) * 18}px` }}>{renderSubtasks(subtask.subtasks, taskId, depth + 1)}</div>
+        </li>;
+      })}
+    </ul>;
   }
 
   function submitGroup(event: FormEvent<HTMLFormElement>) {
@@ -352,7 +425,7 @@ export default function RoutineTasksPage() {
                               </form>
                             ) : <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>}
                             <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                              <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor((current) => current === task.id ? null : task.id); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                              <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor((current) => current === `task-${task.id}` ? null : `task-${task.id}`); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
                                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
                               </button>
                               <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingTaskId(task.id); setEditingTaskTitle(task.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
@@ -368,12 +441,12 @@ export default function RoutineTasksPage() {
                               </div>
                             </div>
                           </div>
-                          {addingSubtaskFor === task.id && <form className="ms-6 mt-2 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; setTasks((current) => current.map((item) => item.id === task.id ? { ...item, subtasks: [...item.subtasks, title] } : item)); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
+                          {addingSubtaskFor === `task-${task.id}` && <form className="ms-10 mt-2 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(task.id, null, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
                             <input autoFocus value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
                             <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
                             <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
                           </form>}
-                          {task.subtasks.length > 0 && <ul className="ms-6 mt-1 space-y-1">{task.subtasks.map((subtask, index) => <li key={index} className="text-xs text-slate-500">↳ {subtask}</li>)}</ul>}
+                          <div className="ms-10">{renderSubtasks(task.subtasks, task.id)}</div>
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start">
