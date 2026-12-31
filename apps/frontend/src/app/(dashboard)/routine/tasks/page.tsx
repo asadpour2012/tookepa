@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
@@ -337,7 +337,7 @@ export default function RoutineTasksPage() {
                     </tr>
                     {isExpanded && groupTasks.map((task) => (
                       <tr key={task.id} className="group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
-                        <td className="py-1 pe-4 ps-10 text-start">
+                        <td className="py-1 pe-4 ps-14 text-start">
                           <div className="flex min-w-0 items-center gap-2">
                             <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
                               aria-label={task.completed ? copy.completed : copy.pending}
