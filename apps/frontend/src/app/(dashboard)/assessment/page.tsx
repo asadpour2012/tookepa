@@ -106,11 +106,9 @@ export default function AssessmentStartPage() {
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
           <p className="max-w-lg text-xs leading-6 text-white/45">{t('dashboard', 'assessmentPrivacyNote')}</p>
-          <button type="submit" disabled={!band || starting} style={{ background: 'linear-gradient(transparent, transparent) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex min-w-40 items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3 text-sm font-semibold transition hover:brightness-125 disabled:cursor-not-allowed disabled:opacity-40">
-            <span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">
-              {starting ? t('dashboard', 'assessmentStarting') : t('dashboard', 'assessmentStart')}
-            </span>
-            {starting ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#83205e]/30 border-t-[#39296a]" /> : <span aria-hidden="true" className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{direction === 'rtl' ? '←' : '→'}</span>}
+          <button type="submit" disabled={!band || starting} className="inline-flex min-w-40 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#39296a] to-[#83205e] px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">
+            {starting ? t('dashboard', 'assessmentStarting') : t('dashboard', 'assessmentStart')}
+            {starting ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <span aria-hidden="true">{direction === 'rtl' ? '←' : '→'}</span>}
           </button>
         </div>
       </form>
