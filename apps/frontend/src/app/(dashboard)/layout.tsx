@@ -1124,7 +1124,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
               {selectedTest.active ? words.active : words.disabled}
             </div>
             <div className="mt-6 flex flex-wrap justify-end gap-2">
-              {selectedTest.active && <Link href="/assessment" onClick={closeTestDialog} style={{ background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{renderIcon(items.find((item) => item[0] === selectedTest.name)?.[2] ?? "info", "h-4 w-4")}</span></Link>}
+              {selectedTest.active && <Link href="/assessment" onClick={closeTestDialog} style={{ background: 'linear-gradient(#ffffff, #ffffff) padding-box, linear-gradient(to right, #39296a, #83205e) border-box' }} className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-transparent px-4 py-2 text-xs font-semibold transition hover:brightness-125"><span className="bg-gradient-to-r from-[#39296a] to-[#83205e] bg-clip-text text-transparent">{words.start}</span><span aria-hidden="true" className="inline-flex shrink-0 items-center justify-center text-[#39296a]">{renderIcon(items.find((item) => item[0] === selectedTest.name)?.[2] ?? "info", "h-4 w-4")}</span></Link>}
             </div>
           </section>
         </div>
