@@ -5,6 +5,10 @@ model User {
   phone         String         @unique
   firstName     String?
   lastName      String?
+  birthDate     DateTime? @db.Date
+  province      String?
+  city          String?
+
   role          Role           @default(STUDENT)
   createdAt     DateTime       @default(now())
   updatedAt     temporal.UpdatedAt
@@ -12,7 +16,19 @@ model User {
   assessments   Assessment[]
   reports       Report[]
   subscriptions Subscription[]
+  goals         UserGoal[]
   wallet        Wallet?
+  conversations Conversation[]
+  aiConsentEvents AiConsentEvent[]
+  memoryItems   UserMemoryItem[]
+  knowledgeDocumentsCreated ExpertKnowledgeDocument[] @relation("KnowledgeDocumentCreator")
+  knowledgeDocumentsApproved ExpertKnowledgeDocument[] @relation("KnowledgeDocumentApprover")
+  knowledgeDocumentsRevoked ExpertKnowledgeDocument[] @relation("KnowledgeDocumentRevoker")
+  discoveryRespondentSessions DiscoverySession[] @relation("DiscoveryRespondent")
+  discoverySubjectSessions DiscoverySession[] @relation("DiscoverySubject")
+  discoveryActorAnswers DiscoveryAnswer[] @relation("DiscoveryAnswerActor")
+  discoveryRespondentAnswers DiscoveryAnswer[] @relation("DiscoveryAnswerRespondent")
+  discoverySubjectAnswers DiscoveryAnswer[] @relation("DiscoveryAnswerSubject")
 }
 
 enum Role {
@@ -207,4 +223,369 @@ model WalletTransaction {
 enum WalletTransactionType {
   CREDIT
   DEBIT
+}
+
+// Durable conversation transcript. Message bodies and receipt snapshots are
+// application-encrypted; encryption keys are held outside the database.
+model Conversation {
+  id                         String                    @id @onCreate(cuid(2))
+  ownerId                    String
+  owner                      User                      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  locale                     String
+  status                     ConversationStatus        @default(ACTIVE)
+  version                    Int                       @default(0)
+  specialistId               String?
+  activeDiscoverySpecialistId String?
+  createdAt                  DateTime                  @default(now())
+  updatedAt                  temporal.UpdatedAt
+  archivedAt                 DateTime?
+  messages                   ConversationMessage[]
+  receipts                   ConversationTurnReceipt[]
+  discoverySession           DiscoverySession?
+  outboxEvents               ConversationOutbox[]
+
+  @@index([ownerId, updatedAt])
+  @@index([ownerId, status, updatedAt])
+}
+
+enum ConversationStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+}
+
+model ConversationMessage {
+  id                    String                 @id @onCreate(cuid(2))
+  conversationId        String
+  conversation          Conversation           @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sequence              Int
+  role                  ConversationMessageRole
+  contentCiphertext     String
+  encryptionKeyVersion  String
+  locale                String
+  attachmentsCiphertext String
+  createdAt             DateTime               @default(now())
+  deletedAt             DateTime?
+  memoryEvidence        MemoryEvidence[]
+
+  @@unique([conversationId, sequence])
+  @@index([conversationId, createdAt])
+}
+
+enum ConversationMessageRole {
+  USER
+  ASSISTANT
+}
+
+model ConversationTurnReceipt {
+  id                    String       @id @onCreate(cuid(2))
+  conversationId        String
+  conversation          Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  commandId             String
+  requestFingerprint    String
+  responseCiphertext    String
+  encryptionKeyVersion  String
+  createdAt             DateTime     @default(now())
+
+  @@unique([conversationId, commandId])
+  @@index([conversationId, createdAt])
+}
+
+model DiscoverySession {
+  id              String             @id @onCreate(cuid(2))
+  conversationId  String             @unique
+  conversation    Conversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  respondentId    String
+  respondent      User               @relation("DiscoveryRespondent", fields: [respondentId], references: [id])
+  subjectId       String
+  subject         User               @relation("DiscoverySubject", fields: [subjectId], references: [id])
+  stage           DiscoveryStage     @default(S0)
+  status          DiscoveryStatus    @default(ACTIVE)
+  summaryReview   DiscoverySummaryReview @default(PENDING)
+  version         Int                @default(0)
+  clarificationCount Int             @default(0)
+  locale          String             @default("fa")
+  aggregateCiphertext String
+  encryptionKeyVersion String
+  createdAt       DateTime           @default(now())
+  updatedAt       temporal.UpdatedAt
+  completedAt     DateTime?
+  answers         DiscoveryAnswer[]
+  receipts        DiscoveryCommandReceipt[]
+
+  @@index([respondentId, updatedAt])
+  @@index([subjectId, updatedAt])
+  @@index([status, updatedAt])
+}
+
+enum DiscoveryStage {
+  S0
+  S1
+  S2
+  S3
+  S4
+  S5
+  S6
+  S7
+  S8
+}
+
+enum DiscoveryStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  COMPLETED
+}
+
+model DiscoveryCommandReceipt {
+  id                   String           @id @onCreate(cuid(2))
+  sessionId            String
+  session              DiscoverySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  commandId            String
+  requestFingerprint   String
+  responseCiphertext   String
+  encryptionKeyVersion String
+  createdAt            DateTime         @default(now())
+
+  @@unique([sessionId, commandId])
+  @@index([sessionId, createdAt])
+}
+
+enum DiscoverySummaryReview {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+model DiscoveryAnswer {
+  id             String                @id @onCreate(cuid(2))
+  sessionId      String
+  session        DiscoverySession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  questionId     String
+  subjectId      String
+  subject        User                  @relation("DiscoveryAnswerSubject", fields: [subjectId], references: [id])
+  respondentId   String
+  respondent     User                  @relation("DiscoveryAnswerRespondent", fields: [respondentId], references: [id])
+  actorId        String
+  actor          User                  @relation("DiscoveryAnswerActor", fields: [actorId], references: [id])
+  status         DiscoveryAnswerStatus
+  valueCiphertext String?
+  encryptionKeyVersion String?
+  sourceType     DiscoveryDataSource   @default(UNKNOWN)
+  revision       Int                   @default(1)
+  supersedesId   String?
+  supersedes     DiscoveryAnswer?      @relation("DiscoveryAnswerRevision", fields: [supersedesId], references: [id])
+  supersededBy   DiscoveryAnswer[]     @relation("DiscoveryAnswerRevision")
+  validity       DiscoveryAnswerValidity @default(CURRENT)
+  recordedAt     DateTime              @default(now())
+
+  @@index([sessionId, questionId, validity])
+  @@index([subjectId, recordedAt])
+  @@index([respondentId, recordedAt])
+}
+
+enum DiscoveryAnswerStatus {
+  ANSWERED
+  SKIPPED
+  UNKNOWN
+  OMITTED
+  NEEDS_CLARIFICATION
+}
+
+enum DiscoveryDataSource {
+  SELF_REPORTED
+  PROXY_REPORTED
+  OBSERVED
+  ASSESSED
+  AI_HYPOTHESIS
+  UNKNOWN
+}
+
+enum DiscoveryAnswerValidity {
+  CURRENT
+  SUPERSEDED
+  REVIEW_REQUIRED
+}
+
+model AiConsentEvent {
+  id             String          @id @onCreate(cuid(2))
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scope          String
+  task           String
+  providerId     String?
+  locale         String
+  dataClass      String
+  policyVersion  String
+  decision       AiConsentDecision
+  source         String
+  createdAt      DateTime        @default(now())
+
+  @@index([userId, scope, task, createdAt])
+  @@index([userId, createdAt])
+}
+
+enum AiConsentDecision {
+  GRANTED
+  REVOKED
+  DENIED
+}
+
+model UserMemoryItem {
+  id                    String             @id @onCreate(cuid(2))
+  userId                String
+  user                  User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category              String
+  encryptedContent      String
+  encryptionKeyVersion  String
+  sensitivity           MemorySensitivity  @default(MEDIUM)
+  status                MemoryItemStatus   @default(CANDIDATE)
+  confidence            Float?
+  createdAt             DateTime           @default(now())
+  updatedAt             temporal.UpdatedAt
+  expiresAt             DateTime?
+  confirmedAt           DateTime?
+  deletedAt             DateTime?
+  evidence              MemoryEvidence[]
+
+  @@index([userId, status, updatedAt])
+  @@index([userId, category, updatedAt])
+  @@index([expiresAt])
+}
+
+enum MemorySensitivity {
+  LOW
+  MEDIUM
+  HIGH
+  RESTRICTED
+}
+
+enum MemoryItemStatus {
+  CANDIDATE
+  CONFIRMED
+  REJECTED
+  DELETED
+  EXPIRED
+}
+
+model MemoryEvidence {
+  id                   String                @id @onCreate(cuid(2))
+  memoryItemId         String
+  memoryItem           UserMemoryItem         @relation(fields: [memoryItemId], references: [id], onDelete: Cascade)
+  conversationMessageId String?
+  conversationMessage  ConversationMessage?   @relation(fields: [conversationMessageId], references: [id], onDelete: SetNull)
+  provenance           String
+  sourceTimestamp      DateTime?
+  createdAt            DateTime              @default(now())
+
+  @@index([memoryItemId, createdAt])
+  @@index([conversationMessageId])
+}
+
+model ConversationOutbox {
+  id             String             @id @onCreate(cuid(2))
+  conversationId String
+  conversation   Conversation       @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  commandId      String
+  eventType      String
+  payload        Json               @default(json`{}`)
+  status         ConversationOutboxStatus @default(PENDING)
+  attempts       Int                @default(0)
+  availableAt    DateTime           @default(now())
+  createdAt      DateTime           @default(now())
+  updatedAt      temporal.UpdatedAt
+  processedAt    DateTime?
+
+  @@unique([conversationId, commandId, eventType])
+  @@index([status, availableAt])
+  @@index([conversationId, createdAt])
+}
+
+enum ConversationOutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+
+model ExpertKnowledgeDocument {
+  id                String                       @id @onCreate(cuid(2))
+  sourceKey         String
+  title             String
+  summary           String?
+  sourceType        ExpertKnowledgeSourceType
+  sourceTitle       String
+  sourceUri         String?
+  sourceVersion     String?
+  license           String?
+  language          String
+  specialistId      String
+  minimumRole       Role                         @default(STUDENT)
+  status            ExpertKnowledgeDocumentStatus @default(DRAFT)
+  version           Int                          @default(1)
+  contentHash       String
+  sourceAccessedAt  DateTime?
+  validFrom         DateTime?
+  validUntil        DateTime?
+  createdById       String
+  creator           User                         @relation("KnowledgeDocumentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedById      String?
+  approver          User?                        @relation("KnowledgeDocumentApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt        DateTime?
+  revokedById       String?
+  revoker           User?                        @relation("KnowledgeDocumentRevoker", fields: [revokedById], references: [id], onDelete: SetNull)
+  revokedAt         DateTime?
+  createdAt         DateTime                     @default(now())
+  updatedAt         temporal.UpdatedAt
+  chunks            ExpertKnowledgeChunk[]
+
+  @@unique([sourceKey, version])
+  @@index([status, specialistId])
+  @@index([validFrom, validUntil])
+  @@index([createdById, status])
+}
+
+enum ExpertKnowledgeSourceType {
+  INTERNAL_CONTENT
+  LICENSED_DOCUMENT
+  OFFICIAL_WEB_SOURCE
+  CURATED_REFERENCE
+}
+
+enum ExpertKnowledgeDocumentStatus {
+  DRAFT
+  ACTIVE
+  REVOKED
+  ARCHIVED
+}
+
+model ExpertKnowledgeChunk {
+  id                   String                  @id @onCreate(cuid(2))
+  documentId           String
+  document             ExpertKnowledgeDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  ordinal              Int
+  encryptedContent     String
+  encryptionKeyVersion String
+  contentHash          String
+  sourceLocator        String?
+  tokenCount           Int
+  metadata             Json                    @default(json`{}`)
+  createdAt            DateTime                @default(now())
+
+  @@unique([documentId, ordinal])
+  @@index([documentId, contentHash])
+}
+
+model UserGoal {
+  id           String   @id @onCreate(cuid(2))
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  targetMonths Int
+  description  String?
+  position     Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, position])
 }
