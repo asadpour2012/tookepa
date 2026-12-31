@@ -45,8 +45,8 @@ const INITIAL_TASKS: Task[] = [
   { id: 1, title: 'مطالعه کتاب', time: '۰۸:۳۰', day: 0, tone: 'violet' },
   { id: 2, title: 'پیاده‌روی', time: '۱۷:۰۰', day: 1, tone: 'rose' },
   { id: 3, title: 'تمرین زبان', time: '۲۰:۰۰', day: 2, tone: 'blue' },
-  { id: 4, title: 'مرور اهداف هفته', day: 4, tone: 'amber' },
-  { id: 5, title: 'تمرین ورزشی', time: '۱۸:۰۰', day: 5, tone: 'green' },
+  { id: 4, title: 'مرور اهداف هفته', tone: 'amber' },
+  { id: 5, title: 'تمرین ورزشی', time: '۱۸:۰۰', tone: 'green' },
 ];
 
 const TONES: Record<string, string> = {
