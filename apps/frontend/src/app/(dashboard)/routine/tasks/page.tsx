@@ -100,6 +100,11 @@ function parseLocalDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
   return new Date(year, month - 1, day);
 }
+function formatLocalizedDigits(value: string | number, locale: Locale) {
+  const digits = new Intl.NumberFormat(locale, { useGrouping: false });
+  return String(value).replace(/\\d/g, (digit) => digits.format(Number(digit)));
+}
+
 function formatDueDate(value: string, locale: Locale) {
   const date = parseLocalDate(value);
   if (!date) return value;
@@ -258,7 +263,7 @@ export default function RoutineTasksPage() {
                                 <circle cx="18" cy="19.5" r="2.5" />
                                 <path d="M6 7c0 6 2.5 9 8 10.5H15.5" />
                               </svg>
-                              <span className="tabular-nums">{total}</span>
+                              <span className="tabular-nums">{formatLocalizedDigits(total, locale)}</span>
                             </span>
                           )}
                         </div>
@@ -286,7 +291,7 @@ export default function RoutineTasksPage() {
                                 <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
                               </svg>
                             </button>
-                            {task.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(task.due, locale)}{task.dueTime ? ` · ${task.dueTime}` : ''}</span>}
+                            {task.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(task.due, locale)}{task.dueTime ? ` · ${formatLocalizedDigits(task.dueTime, locale)}` : ''}</span>}
                             {dueEditorFor === task.id && (
                               <div className="absolute end-0 top-full z-40 mt-1 grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
                                 <div className="grid gap-2">
@@ -333,7 +338,7 @@ export default function RoutineTasksPage() {
                                         }))}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
                                         <option value="">HH</option>
-                                        {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{String(hour).padStart(2, '0')}</option>)}
+                                        {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{formatLocalizedDigits(String(hour).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                       <span>:</span>
                                       <select aria-label={locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'الدقيقة' : locale === 'zh' ? '分钟' : 'Minute'}
@@ -345,7 +350,7 @@ export default function RoutineTasksPage() {
                                         }))}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
                                         <option value="">MM</option>
-                                        {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{String(minute).padStart(2, '0')}</option>)}
+                                        {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{formatLocalizedDigits(String(minute).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                     </div>
                                   </div>
