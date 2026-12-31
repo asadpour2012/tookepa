@@ -250,7 +250,7 @@ export function FloatingAssistant() {
   return (
     <div className="tk-ai-assistant" dir={direction}>
       {isOpen && (
-        <section className={"tk-ai-assistant__panel " + (isClosing ? "tk-modal-is-closing" : "")} role="dialog" aria-modal="false" aria-labelledby="tk-ai-assistant-title">
+        <section className={"tk-ai-assistant__panel " + (isClosing ? "tk-modal-panel-is-closing" : "")} role="dialog" aria-modal="false" aria-labelledby="tk-ai-assistant-title">
           <header className="tk-ai-assistant__header">
             <AssistantAvatar />
             <div className="tk-ai-assistant__identity">
