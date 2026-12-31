@@ -259,6 +259,7 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "reports:گزارش جامع": "chart",
   "reports:مقایسه نتایج": "compare",
   "reports:دریافت PDF": "download",
+  "growth:برنامه کاری": "calendarClock",
   "growth:عملکرد": "chartTrend",
   "growth:خلاصه امروز": "sun",
   "growth:کارهای زمان‌دار": "timer",
@@ -395,6 +396,19 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     },
   ],
   growth: [
+    {
+      title: 'برنامه کاری',
+      columns: [
+        {
+          kind: 'large',
+          command: {
+            label: 'برنامه کاری',
+            description: 'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها',
+            disabled: true,
+          },
+        },
+      ],
+    },
     {
       title: 'عملکرد',
       columns: [
@@ -1504,6 +1518,8 @@ export default function DashboardLayout({
 
   const ROUTINE_TEXT: Record<string, Record<string, string>> = {
     en: {
+      'برنامه کاری': 'Work Schedule',
+      'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها': 'A unified space to organize your work plan and schedule activities',
       'عملکرد': 'Performance',
       'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': 'An overview of your progress, tasks, and habits',
       'روتین': 'Routine',
@@ -1576,6 +1592,8 @@ export default function DashboardLayout({
       'مدیریت تقویم، منطقه زمانی و ترجیحات': 'Manage calendar, time zone, and preferences',
     },
     ar: {
+      'برنامه کاری': 'جدول العمل',
+      'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها': 'مساحة موحدة لتنظيم خطة العمل وجدولة الأنشطة',
       'عملکرد': 'الأداء',
       'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': 'نظرة شاملة على تقدمك ومهامك وعاداتك',
       'روتین': 'الروتين',
@@ -1648,6 +1666,8 @@ export default function DashboardLayout({
       'مدیریت تقویم، منطقه زمانی و ترجیحات': 'إدارة التقويم والمنطقة الزمنية والتفضيلات',
     },
     zh: {
+      'برنامه کاری': '工作安排',
+      'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها': '用于组织工作计划和安排活动时间的统一空间',
       'عملکرد': '表现',
       'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': '全面查看你的进展、任务和习惯',
       'روتین': '日常规划',
@@ -2195,7 +2215,7 @@ export default function DashboardLayout({
                   );
                 })}
               </div>
-              {!(activeTab === 'growth' && group.title === 'عملکرد') && (
+              {!(activeTab === 'growth' && ['عملکرد', 'برنامه کاری'].includes(group.title)) && (
                 <div className="pt-1 text-center text-[10px] font-medium leading-4 text-[#777f8d]">
                   {label(group.title)}
                 </div>
