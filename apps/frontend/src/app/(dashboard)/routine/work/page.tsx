@@ -46,8 +46,6 @@ const COPY: Record<Locale, {
   },
 };
 
-const pad = (value: number) => String(value).padStart(2, '0');
-
 export default function RoutineWorkPage() {
   const { locale: rawLocale, direction } = useLocale();
   const locale: Locale = rawLocale === 'en' || rawLocale === 'ar' || rawLocale === 'zh' ? rawLocale : 'fa';
@@ -65,10 +63,11 @@ export default function RoutineWorkPage() {
   const [isAdding, setIsAdding] = useState(false);
   const [newTask, setNewTask] = useState('');
   const today = useMemo(() => new Date(), []);
+  // Newest first: the first date column beside the task list is always today.
   const days = useMemo(() => Array.from({ length: 30 }, (_, index) => {
     const date = new Date(today);
     date.setHours(12, 0, 0, 0);
-    date.setDate(today.getDate() - (29 - index));
+    date.setDate(today.getDate() - index);
     return date;
   }), [today]);
 
@@ -94,8 +93,6 @@ export default function RoutineWorkPage() {
 
   return (
     <section dir={direction} className="mx-auto w-full max-w-[1760px] space-y-5">
-
-
       <div className="overflow-hidden rounded-2xl border border-[#d7dbe3] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-max min-w-full border-separate border-spacing-0 text-center text-xs" dir={direction}>
@@ -108,7 +105,7 @@ export default function RoutineWorkPage() {
                   const weekday = date.getDay();
                   const isSaturday = weekday === 6;
                   const isFriday = weekday === 5;
-                  const isToday = index === 29;
+                  const isToday = index === 0;
                   return (
                     <th key={date.toISOString()} scope="col" aria-label={date.toLocaleDateString(dateLocale)} className={`min-w-[48px] border-b border-[#d8d2e2] px-1.5 py-2 ${isSaturday ? 'border-s-[3px] border-s-[#7c6b98]' : ''} ${isFriday ? 'border-e-[3px] border-e-[#7c6b98]' : ''} ${isToday ? 'bg-[#eae4f3]' : ''}`}>
                       <span className="block whitespace-nowrap text-[10px] font-semibold text-[#777084]">{weekdayFormatter.format(date)}</span>
