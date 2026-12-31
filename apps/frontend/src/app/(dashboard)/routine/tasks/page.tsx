@@ -155,7 +155,9 @@ export default function RoutineTasksPage() {
             </thead>
             {groups.map((group) => {
                 const groupTasks = visibleTasks.filter((task) => task.groupId === group.id);
-                const total = tasks.filter((task) => task.groupId === group.id).length;
+                const groupItems = tasks.filter((task) => task.groupId === group.id);
+                const total = groupItems.length;
+                const isGroupCompleted = total > 0 && groupItems.every((task) => task.completed);
                 const isExpanded = Boolean(expanded[group.id]);
                 return (
                   <tbody key={group.id}>
@@ -167,8 +169,17 @@ export default function RoutineTasksPage() {
                             className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
                             <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', isExpanded ? 'rotate-90' : ''].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
                           </button>
-                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[10px] text-slate-500">◌</span>
-                          <span className="font-semibold text-[#35313d]">{group.title}</span>
+                          <button
+                            type="button"
+                            onClick={() => setTasks((current) => current.map((task) => task.groupId === group.id ? { ...task, completed: !isGroupCompleted } : task))}
+                            disabled={total === 0}
+                            aria-pressed={isGroupCompleted}
+                            aria-label={isGroupCompleted ? copy.completed : copy.pending}
+                            className={['inline-flex h-5 w-5 items-center justify-center rounded-full border align-middle transition disabled:cursor-not-allowed disabled:opacity-40', isGroupCompleted ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}
+                          >
+                            {isGroupCompleted ? '✓' : ''}
+                          </button>
+                          <span className={isGroupCompleted ? 'font-semibold text-slate-400 line-through' : 'font-semibold text-[#35313d]'}>{group.title}</span>
                           {total > 0 && (
                             <span
                               className="ms-0 inline-flex items-center gap-0.5 text-[13px] font-semibold leading-none text-[#a1a1aa]"
