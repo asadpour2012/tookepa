@@ -259,7 +259,7 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "reports:گزارش جامع": "chart",
   "reports:مقایسه نتایج": "compare",
   "reports:دریافت PDF": "download",
-  "growth:برنامه کاری": "calendarClock",
+  "growth:برنامه کاری": "timeCalendar",
   "growth:عملکرد": "chartTrend",
   "growth:خلاصه امروز": "sun",
   "growth:کارهای زمان‌دار": "timer",
@@ -397,21 +397,15 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   growth: [
     {
-      title: 'برنامه کاری',
+      title: 'عملکرد',
       columns: [
         {
           kind: 'large',
           command: {
             label: 'برنامه کاری',
             description: 'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها',
-            disabled: true,
           },
         },
-      ],
-    },
-    {
-      title: 'عملکرد',
-      columns: [
         {
           kind: 'large',
           command: {
@@ -2215,7 +2209,7 @@ export default function DashboardLayout({
                   );
                 })}
               </div>
-              {!(activeTab === 'growth' && ['عملکرد', 'برنامه کاری'].includes(group.title)) && (
+              {!(activeTab === 'growth' && group.title === 'عملکرد') && (
                 <div className="pt-1 text-center text-[10px] font-medium leading-4 text-[#777f8d]">
                   {label(group.title)}
                 </div>
