@@ -183,16 +183,16 @@ export default function RoutineTasksPage() {
                           </button>
                           <span className={task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'}>{task.title}</span>
                           <span
-                            className="ms-3 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-slate-500"
+                            className="ms-2 inline-flex items-center gap-1.5 rounded-md border border-[#e5e0ee] bg-[#f7f5fa] px-2 py-1 text-[10px] font-semibold leading-none text-[#594477]"
                             title={`${task.subtasks.length} ${copy.subtasks}`}
                             aria-label={`${copy.subtasks}: ${task.subtasks.length}`}
                           >
-                            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-                              <path d="M5.25 3.25h7.5v7.5h-7.5z" />
-                              <path d="M3.25 5.25v7.5h7.5" />
-                              <path d="M7.5 6.75h3M7.5 8.75h3" />
+                            <svg viewBox="0 0 16 16" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M2.5 3.25h5M2.5 6.25h5M2.5 9.25h2" />
+                              <path d="M9.5 2.75v7.5M9.5 5.25h2.25a1.75 1.75 0 0 1 1.75 1.75v.25M9.5 8.25h2.25a1.75 1.75 0 0 1 1.75 1.75v.25" />
+                              <circle cx="13.5" cy="12.25" r="1" fill="currentColor" stroke="none" />
                             </svg>
-                            <span>{task.subtasks.length}</span>
+                            <span className="tabular-nums">{task.subtasks.length}</span>
                           </span>
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
