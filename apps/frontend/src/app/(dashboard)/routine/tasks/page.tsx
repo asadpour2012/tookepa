@@ -59,6 +59,18 @@ type RoutineView = 'list' | 'board' | 'calendar' | 'timeline' | 'activity' | 'wo
 type ActivityEntry = { id: number; message: string; at: Date };
 const VIEW_ORDER: RoutineView[] = ['list', 'board', 'calendar', 'timeline', 'activity', 'workload', 'mindmap', 'table', 'map', 'gantt'];
 
+const VIEW_ICON_COLORS: Record<RoutineView, string> = {
+  list: 'text-violet-600',
+  board: 'text-blue-600',
+  calendar: 'text-rose-600',
+  timeline: 'text-indigo-600',
+  activity: 'text-emerald-600',
+  workload: 'text-amber-600',
+  mindmap: 'text-fuchsia-600',
+  table: 'text-cyan-700',
+  map: 'text-teal-600',
+  gantt: 'text-orange-600',
+};
 const VIEW_ICON_PATHS: Record<RoutineView, string> = {
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
   board: 'M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v16h-4z',
@@ -72,7 +84,7 @@ const VIEW_ICON_PATHS: Record<RoutineView, string> = {
   gantt: 'M3 5h18M3 10h18M3 15h18M3 20h18M6 3v4M10 8v4M14 13v4M18 18v4',
 };
 function ViewIcon({ view }: { view: RoutineView }) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={VIEW_ICON_PATHS[view]} /></svg>;
+  return <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 ${VIEW_ICON_COLORS[view]}`} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={VIEW_ICON_PATHS[view]} /></svg>;
 }
 
 const VIEW_COPY: Record<Locale, Record<RoutineView, string>> = {
