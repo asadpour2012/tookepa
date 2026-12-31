@@ -2139,7 +2139,9 @@ export default function DashboardLayout({
                                       }
                                     : hasOptions
                                       ? () => setOpenRibbonMenu(isMenuOpen ? null : menuKey)
-                                      : undefined
+                                      : command.href
+                                        ? () => router.push(command.href as string)
+                                        : undefined
                                 }
                                 title={label(command.description)}
                                 className={`flex w-full min-w-0 items-center gap-1 rounded-md px-2 py-0.5 text-start text-[11px] font-semibold leading-4 transition sm:text-[12px] ${
