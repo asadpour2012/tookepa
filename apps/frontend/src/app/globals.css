@@ -4788,6 +4788,11 @@ html[dir="ltr"] .tk-persistent-chat-content {
   animation: tk-modal-genie-out 480ms cubic-bezier(.45, 0, .9, .35) both;
 }
 @media (prefers-reduced-motion: reduce) {
+  .tk-modal-is-opening,
+  .tk-modal-is-opening [role="dialog"],
+  .tk-modal-is-opening [role="alertdialog"],
+  .tk-modal-is-opening .tk-memory-panel,
+  .tk-modal-panel-is-opening,
   .tk-modal-is-closing,
   .tk-modal-is-closing [role="dialog"],
   .tk-modal-is-closing [role="alertdialog"],
