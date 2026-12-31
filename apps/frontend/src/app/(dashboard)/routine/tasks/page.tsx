@@ -171,7 +171,7 @@ export default function RoutineTasksPage() {
                           <span className="font-semibold text-[#35313d]">{group.title}</span>
                           {total > 0 && (
                             <span
-                              className="ms-0 inline-flex items-center gap-0.5 text-[13px] font-semibold leading-none text-[#737373]"
+                              className="ms-0 inline-flex items-center gap-0.5 text-[13px] font-semibold leading-none text-[#a1a1aa]"
                               title={`${total} ${copy.subtasks}`}
                               aria-label={`${copy.subtasks}: ${total}`}
                             >
