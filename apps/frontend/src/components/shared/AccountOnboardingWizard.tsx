@@ -359,6 +359,12 @@ export function AccountOnboardingWizard() {
   const [error, setError] = useState(false);
   const [profileValidationError, setProfileValidationError] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [isClosing, setIsClosing] = useState(false);
+  const closeOnboarding = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(() => setComplete(true), 280);
+  };
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [maxStepReached, setMaxStepReached] = useState<1 | 2 | 3>(1);
   const [firstName, setFirstName] = useState('');
@@ -510,7 +516,7 @@ export function AccountOnboardingWizard() {
   return (
     <div
       dir={direction}
-      className="fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#171323]/55 p-3 backdrop-blur-md sm:p-5"
+      className={"fixed inset-0 z-[120] flex items-center justify-center overflow-hidden bg-[#171323]/55 p-3 backdrop-blur-md sm:p-5 " + (isClosing ? "tk-modal-is-closing" : "")}
     >
       <section
         role="dialog"
@@ -690,7 +696,7 @@ export function AccountOnboardingWizard() {
                 <svg viewBox="0 0 20 20" className={`h-4 w-4 ${direction === 'rtl' ? 'rotate-180' : ''}`} fill="none" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 {copy.backToGoals}
               </button>
-              <button type="button" disabled={saving} onClick={() => setComplete(true)} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
+              <button type="button" disabled={saving} onClick={closeOnboarding} className="flex h-10 flex-1 items-center justify-center gap-2 rounded-lg bg-gradient-to-l from-[#83205e] to-[#39296a] px-4 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-60">
               <span>{copy.enterDashboard}</span>
               <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" aria-hidden="true"><path d="m4 10 4 4 8-8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
