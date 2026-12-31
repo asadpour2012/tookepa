@@ -26,8 +26,8 @@ const COPY: Record<Locale, {
   },
   en: {
     title: 'Task list', status: 'Status', todo: 'To do', add: 'Add a new task', addGroup: 'Add group',
-    name: 'Name', assignee: 'Assignee', due: 'Due date', priority: 'Priority', high: 'High',
-    normal: 'Normal', low: 'Low', empty: 'There are no tasks in this group.', placeholder: 'Enter a task title...',
+    name: 'Name', assignee: 'Assignee', due: 'Due date', priority: 'Priority', veryHigh: 'Very high', high: 'High',
+    normal: 'Normal', low: 'Low', none: 'Not important', empty: 'There are no tasks in this group.', placeholder: 'Enter a task title...',
     groupPlaceholder: 'New group name...', cancel: 'Cancel', save: 'Save',
     groups: ['Organizations', 'Users', 'Contact us', 'Social network', 'Pricing page'],
     tasks: ['Allow users to register tasks', 'List the top organizations', 'Give each organization a profile page', 'Revenue page', 'Complete account details', 'Review access permissions', 'Design the contact page', 'Contact and follow-up form', 'Publish social content', 'Review pricing'],
@@ -35,8 +35,8 @@ const COPY: Record<Locale, {
   },
   ar: {
     title: 'قائمة المهام', status: 'الحالة', todo: 'قيد التنفيذ', add: 'إضافة مهمة جديدة', addGroup: 'إضافة مجموعة',
-    name: 'اسم المهمة', assignee: 'المسؤول', due: 'تاريخ الاستحقاق', priority: 'الأولوية', high: 'مرتفع',
-    normal: 'عادي', low: 'منخفض', empty: 'لا توجد مهام في هذه المجموعة.', placeholder: 'أدخل عنوان المهمة...',
+    name: 'اسم المهمة', assignee: 'المسؤول', due: 'تاريخ الاستحقاق', priority: 'الأولوية', veryHigh: 'مرتفع جدًا', high: 'مرتفع',
+    normal: 'عادي', low: 'منخفض', none: 'غير مهم', empty: 'لا توجد مهام في هذه المجموعة.', placeholder: 'أدخل عنوان المهمة...',
     groupPlaceholder: 'اسم المجموعة الجديدة...', cancel: 'إلغاء', save: 'حفظ',
     groups: ['المؤسسات', 'المستخدم', 'اتصل بنا', 'الشبكة الاجتماعية', 'صفحة الأسعار'],
     tasks: ['يجب السماح بتسجيل المستخدم', 'عرض أفضل المؤسسات', 'صفحة خاصة لكل مؤسسة', 'صفحة الإيرادات', 'استكمال بيانات الحساب', 'مراجعة الصلاحيات', 'تصميم صفحة التواصل', 'نموذج الاتصال والمتابعة', 'نشر محتوى اجتماعي', 'مراجعة الأسعار'],
@@ -44,8 +44,8 @@ const COPY: Record<Locale, {
   },
   zh: {
     title: '任务列表', status: '状态', todo: '待办', add: '添加新任务', addGroup: '添加分组',
-    name: '任务名称', assignee: '负责人', due: '截止日期', priority: '优先级', high: '高',
-    normal: '普通', low: '低', empty: '此分组暂无任务。', placeholder: '输入任务名称...',
+    name: '任务名称', assignee: '负责人', due: '截止日期', priority: '优先级', veryHigh: '非常高', high: '高',
+    normal: '普通', low: '低', none: '不重要', empty: '此分组暂无任务。', placeholder: '输入任务名称...',
     groupPlaceholder: '新分组名称...', cancel: '取消', save: '保存',
     groups: ['组织', '用户', '联系我们', '社交网络', '价格页面'],
     tasks: ['允许用户注册任务', '列出优秀组织', '为每个组织建立个人页面', '收入页面', '完善账户信息', '检查访问权限', '设计联系页面', '联系与跟进表单', '发布社交内容', '检查价格'],
@@ -78,7 +78,8 @@ export default function RoutineTasksPage() {
   const [addingGroup, setAddingGroup] = useState(false);
   const [groupName, setGroupName] = useState('');
   const [addingTo, setAddingTo] = useState<number | null>(null);
-  const [taskName, setTaskName] = useState('');\n  const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
+  const [taskName, setTaskName] = useState('');
+  const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
 
   const visibleTasks = useMemo(() => tasks.filter((task) =>
     (filter === 'all' || (filter === 'done' ? task.completed : !task.completed)) &&
