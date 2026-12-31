@@ -13,6 +13,7 @@ const COPY: Record<Locale, {
   empty: string; placeholder: string; groupPlaceholder: string; cancel: string; save: string;
   groups: string[]; tasks: string[]; filterAll: string; filterOpen: string; filterDone: string;
   search: string; completed: string; pending: string; subtasks: string; date: string; time: string;
+  addSubtask: string; rename: string; changeGroup: string; subtaskPlaceholder: string;
 }> = {
   fa: {
     title: 'فهرست کارها', status: 'وضعیت', todo: 'در انتظار انجام', add: 'افزودن کار جدید',
@@ -22,7 +23,7 @@ const COPY: Record<Locale, {
     save: 'ثبت', groups: ['سازمان‌ها', 'کاربر', 'تماس با ما', 'شبکه اجتماعی', 'صفحه تعرفه'],
     tasks: ['باید اختیار ثبت کاربر را داشته باشد', 'برترین سازمان‌ها باید لیست شود', 'هر سازمان باید صفحه شخصی داشته باشد', 'صفحه درآمد', 'تکمیل اطلاعات حساب', 'بازبینی دسترسی‌ها', 'طراحی صفحه ارتباط با ما', 'فرم تماس و پیگیری', 'انتشار محتوای شبکه اجتماعی', 'بازبینی تعرفه‌ها'],
     filterAll: 'همه', filterOpen: 'باز', filterDone: 'انجام‌شده', search: 'جست‌وجوی کارها',
-    completed: 'انجام‌شده', pending: 'انجام‌نشده', subtasks: 'زیرمجموعه‌ها', date: 'انتخاب تاریخ', time: 'انتخاب ساعت و دقیقه',
+    completed: 'انجام‌شده', pending: 'انجام‌نشده', subtasks: 'زیرمجموعه‌ها', date: 'انتخاب تاریخ', time: 'انتخاب ساعت و دقیقه', addSubtask: 'افزودن زیرکار', rename: 'تغییر عنوان', changeGroup: 'تغییر دسته‌بندی', subtaskPlaceholder: 'عنوان زیرکار...',
   },
   en: {
     title: 'Task list', status: 'Status', todo: 'To do', add: 'Add a new task', addGroup: 'Add group',
@@ -31,7 +32,7 @@ const COPY: Record<Locale, {
     groupPlaceholder: 'New group name...', cancel: 'Cancel', save: 'Save',
     groups: ['Organizations', 'Users', 'Contact us', 'Social network', 'Pricing page'],
     tasks: ['Allow users to register tasks', 'List the top organizations', 'Give each organization a profile page', 'Revenue page', 'Complete account details', 'Review access permissions', 'Design the contact page', 'Contact and follow-up form', 'Publish social content', 'Review pricing'],
-    filterAll: 'All', filterOpen: 'Open', filterDone: 'Done', search: 'Search tasks', completed: 'Completed', pending: 'Not completed', subtasks: 'Subtasks', date: 'Choose date', time: 'Choose time',
+    filterAll: 'All', filterOpen: 'Open', filterDone: 'Done', search: 'Search tasks', completed: 'Completed', pending: 'Not completed', subtasks: 'Subtasks', date: 'Choose date', time: 'Choose time', addSubtask: 'Add subtask', rename: 'Rename', changeGroup: 'Change category', subtaskPlaceholder: 'Subtask title...',
   },
   ar: {
     title: 'قائمة المهام', status: 'الحالة', todo: 'قيد التنفيذ', add: 'إضافة مهمة جديدة', addGroup: 'إضافة مجموعة',
@@ -40,7 +41,7 @@ const COPY: Record<Locale, {
     groupPlaceholder: 'اسم المجموعة الجديدة...', cancel: 'إلغاء', save: 'حفظ',
     groups: ['المؤسسات', 'المستخدم', 'اتصل بنا', 'الشبكة الاجتماعية', 'صفحة الأسعار'],
     tasks: ['يجب السماح بتسجيل المستخدم', 'عرض أفضل المؤسسات', 'صفحة خاصة لكل مؤسسة', 'صفحة الإيرادات', 'استكمال بيانات الحساب', 'مراجعة الصلاحيات', 'تصميم صفحة التواصل', 'نموذج الاتصال والمتابعة', 'نشر محتوى اجتماعي', 'مراجعة الأسعار'],
-    filterAll: 'الكل', filterOpen: 'مفتوحة', filterDone: 'مكتملة', search: 'البحث عن المهام', completed: 'مكتملة', pending: 'غير مكتملة', subtasks: 'المهام الفرعية', date: 'اختر التاريخ', time: 'اختر الساعة والدقيقة',
+    filterAll: 'الكل', filterOpen: 'مفتوحة', filterDone: 'مكتملة', search: 'البحث عن المهام', completed: 'مكتملة', pending: 'غير مكتملة', subtasks: 'المهام الفرعية', date: 'اختر التاريخ', time: 'اختر الساعة والدقيقة', addSubtask: 'إضافة مهمة فرعية', rename: 'تغيير العنوان', changeGroup: 'تغيير التصنيف', subtaskPlaceholder: 'عنوان المهمة الفرعية...',
   },
   zh: {
     title: '任务列表', status: '状态', todo: '待办', add: '添加新任务', addGroup: '添加分组',
@@ -49,7 +50,7 @@ const COPY: Record<Locale, {
     groupPlaceholder: '新分组名称...', cancel: '取消', save: '保存',
     groups: ['组织', '用户', '联系我们', '社交网络', '价格页面'],
     tasks: ['允许用户注册任务', '列出优秀组织', '为每个组织建立个人页面', '收入页面', '完善账户信息', '检查访问权限', '设计联系页面', '联系与跟进表单', '发布社交内容', '检查价格'],
-    filterAll: '全部', filterOpen: '未完成', filterDone: '已完成', search: '搜索任务', completed: '已完成', pending: '未完成', subtasks: '子任务', date: '选择日期', time: '选择小时和分钟',
+    filterAll: '全部', filterOpen: '未完成', filterDone: '已完成', search: '搜索任务', completed: '已完成', pending: '未完成', subtasks: '子任务', date: '选择日期', time: '选择小时和分钟', addSubtask: '添加子任务', rename: '修改标题', changeGroup: '更改分类', subtaskPlaceholder: '子任务标题...',
   },
 };
 
@@ -184,6 +185,11 @@ export default function RoutineTasksPage() {
   const [groupName, setGroupName] = useState('');
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const [taskName, setTaskName] = useState('');
+  const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
+  const [editingTaskTitle, setEditingTaskTitle] = useState('');
+  const [addingSubtaskFor, setAddingSubtaskFor] = useState<number | null>(null);
+  const [subtaskTitle, setSubtaskTitle] = useState('');
+  const [categoryMenuFor, setCategoryMenuFor] = useState<number | null>(null);
   const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
   const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
@@ -314,15 +320,44 @@ export default function RoutineTasksPage() {
                       </td>
                     </tr>
                     {isExpanded && groupTasks.map((task) => (
-                      <tr key={task.id} className="h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
-                        <td className="px-4 text-start">
-                          <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
-                            aria-label={task.completed ? copy.completed : copy.pending}
-                            className={['me-3 inline-flex h-4 w-4 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
-                            {task.completed ? '✓' : ''}
-                          </button>
-                          <span className={task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'}>{task.title}</span>
-
+                      <tr key={task.id} className="group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
+                        <td className="px-4 py-1 text-start">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
+                              aria-label={task.completed ? copy.completed : copy.pending}
+                              className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
+                              {task.completed ? '✓' : ''}
+                            </button>
+                            {editingTaskId === task.id ? (
+                              <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={(event) => { event.preventDefault(); const title = editingTaskTitle.trim(); if (title) setTasks((current) => current.map((item) => item.id === task.id ? { ...item, title } : item)); setEditingTaskId(null); }}>
+                                <input autoFocus value={editingTaskTitle} onChange={(event) => setEditingTaskTitle(event.target.value)} className="min-w-0 flex-1 rounded border border-[#cfc5df] bg-white px-2 py-1 text-xs outline-none focus:border-[#7655a6]" />
+                                <button type="submit" title={copy.save} aria-label={copy.save} className="rounded px-2 py-1 text-xs text-[#39296a]">✓</button>
+                                <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingTaskId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
+                              </form>
+                            ) : <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>}
+                            <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                              <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor((current) => current === task.id ? null : task.id); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 hover:bg-[#eee9f5] hover:text-[#39296a]">
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
+                              </button>
+                              <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingTaskId(task.id); setEditingTaskTitle(task.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 hover:bg-[#eee9f5] hover:text-[#39296a]">
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="m13.5 4.5 2 2M4 16l3.8-.8L16 7a1.4 1.4 0 0 0-2-2l-8.2 8.2L5 17z" /></svg>
+                              </button>
+                              <div className="relative">
+                                <button type="button" title={copy.changeGroup} aria-label={copy.changeGroup} aria-expanded={categoryMenuFor === task.id} onClick={() => setCategoryMenuFor((current) => current === task.id ? null : task.id)} className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-500 hover:bg-[#eee9f5] hover:text-[#39296a]">
+                                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /><path d="M2.5 5.5V4.7a1.2 1.2 0 0 1 1.2-1.2h4l1.5 2" /></svg>
+                                </button>
+                                {categoryMenuFor === task.id && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                                  {groups.map((option) => <button key={option.id} type="button" onClick={() => { setTasks((current) => current.map((item) => item.id === task.id ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }} className={['block w-full rounded px-3 py-2 text-start text-xs hover:bg-[#f4f0fa]', option.id === task.groupId ? 'font-semibold text-[#39296a]' : 'text-slate-600'].join(' ')}>{option.title}</button>)}
+                                </div>}
+                              </div>
+                            </div>
+                          </div>
+                          {addingSubtaskFor === task.id && <form className="ms-6 mt-2 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; setTasks((current) => current.map((item) => item.id === task.id ? { ...item, subtasks: [...item.subtasks, title] } : item)); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
+                            <input autoFocus value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+                            <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
+                            <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
+                          </form>}
+                          {task.subtasks.length > 0 && <ul className="ms-6 mt-1 space-y-1">{task.subtasks.map((subtask, index) => <li key={index} className="text-xs text-slate-500">↳ {subtask}</li>)}</ul>}
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start">
