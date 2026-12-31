@@ -179,6 +179,17 @@ const RIBBON_ICON_PATHS: Record<string, string[]> = {
 };
 function RibbonCommandIcon({ icon, size = 'compact' }: { icon: string; size?: 'compact' | 'large' }) {
   const paths = RIBBON_ICON_PATHS[icon] ?? RIBBON_ICON_PATHS.info;
+  // Optical sizing compensates for the different visual density of the large ribbon glyphs.
+  const opticalScale =
+    size !== 'large'
+      ? 1
+      : icon === 'chartTrend'
+        ? 1.18
+        : icon === 'timeCalendar'
+          ? 1.14
+          : icon === 'calendarDay'
+            ? 1.08
+            : 1;
   return (
     <svg
       viewBox="0 0 24 24"
@@ -193,7 +204,9 @@ function RibbonCommandIcon({ icon, size = 'compact' }: { icon: string; size?: 'c
       focusable="false"
       className="inline-flex shrink-0"
     >
-      {paths.map((d, index) => <path key={index} d={d} />)}
+      <g transform={`translate(12 12) scale(${opticalScale}) translate(-12 -12)`}>
+        {paths.map((d, index) => <path key={index} d={d} />)}
+      </g>
     </svg>
   );
 }
@@ -259,6 +272,8 @@ const RIBBON_COMMAND_ICONS: Record<string, string> = {
   "reports:گزارش جامع": "chart",
   "reports:مقایسه نتایج": "compare",
   "reports:دریافت PDF": "download",
+  "growth:برنامه کاری": "timeCalendar",
+  "growth:عملکرد": "chartTrend",
   "growth:خلاصه امروز": "sun",
   "growth:کارهای زمان‌دار": "timer",
   "growth:کارهای بدون زمان": "note",
@@ -320,7 +335,7 @@ const RIBBON_TABS: { id: RibbonTab; label: string; icon: string }[] = [
   { id: 'profile', label: 'پروفایل', icon: '◉' },
   { id: 'tests', label: 'آزمون‌ها', icon: '✳' },
   { id: 'reports', label: 'گزارش‌ها', icon: '▤' },
-  { id: 'growth', label: 'برنامه رشد', icon: '↗' },
+  { id: 'growth', label: 'روتین', icon: '↗' },
   { id: 'wallet', label: 'کیف پول', icon: '◈' },
   { id: 'connections', label: 'ارتباطات', icon: '◎' },
   { id: 'developer', label: 'توسعه‌دهنده', icon: '</>' },
@@ -395,78 +410,98 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
   ],
   growth: [
     {
-      title: 'نمای امروز',
-      commands: [
-        { label: 'خلاصه امروز', description: 'مرور کارها، عادت‌ها و رویدادهای امروز', disabled: true },
-        { label: 'کارهای زمان‌دار', description: 'مشاهده اقدام‌های دارای زمان مشخص', disabled: true },
-        { label: 'کارهای بدون زمان', description: 'مرور کارهایی که زمان مشخص ندارند', disabled: true },
+      title: 'عملکرد',
+      columns: [
+        {
+          kind: 'large',
+          command: {
+            label: 'برنامه کاری',
+            description: 'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها',
+          },
+        },
+        {
+          kind: 'large',
+          command: {
+            label: 'عملکرد',
+            description: 'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما',
+            href: '/dashboard',
+          },
+        },
       ],
     },
     {
+      title: 'نمای امروز',
+      columns: createCompactColumns([
+        { label: 'خلاصه امروز', description: 'مرور کارها، عادت‌ها و رویدادهای امروز', disabled: true },
+        { label: 'کارهای زمان‌دار', description: 'مشاهده اقدام‌های دارای زمان مشخص', disabled: true },
+        { label: 'کارهای بدون زمان', description: 'مرور کارهایی که زمان مشخص ندارند', disabled: true },
+      ]),
+    },
+    {
       title: 'تقویم',
-      commands: [
+      columns: createCompactColumns([
         { label: 'نمای روزانه', description: 'برنامه و رویدادهای روز', disabled: true },
         { label: 'نمای هفتگی', description: 'مرور برنامه هفتگی', disabled: true },
         { label: 'نمای ماهانه', description: 'مرور تقویم ماهانه', disabled: true },
         { label: 'رویدادها و مناسبت‌ها', description: 'مدیریت رویدادهای شخصی و مناسبت‌ها', disabled: true },
-      ],
+      ]),
     },
     {
       title: 'کارها',
-      commands: [
+      columns: createCompactColumns([
         { label: 'فهرست کارها', description: 'مدیریت کارهای شخصی', disabled: true },
         { label: 'ایجاد کار جدید', description: 'ثبت یک اقدام تازه', disabled: true },
         { label: 'دسته‌بندی و اولویت', description: 'سامان‌دهی کارها بر اساس دسته و اولویت', disabled: true },
         { label: 'کارهای عقب‌افتاده', description: 'مرور کارهای عبورکرده از موعد', disabled: true },
-      ],
+      ]),
     },
     {
       title: 'عادت‌ها',
-      commands: [
+      columns: createCompactColumns([
         { label: 'عادت‌های من', description: 'ساخت و مدیریت عادت‌های شخصی', disabled: true },
         { label: 'ثبت عملکرد روزانه', description: 'ثبت انجام، انجام ناقص یا استراحت', disabled: true },
         { label: 'برنامه تکرار عادت', description: 'تنظیم روزها و دفعات تکرار', disabled: true },
         { label: 'روند پایبندی', description: 'مشاهده روند اجرای عادت‌ها', disabled: true },
-      ],
+      ]),
     },
     {
       title: 'اهداف و برنامه‌ها',
-      commands: [
+      columns: createCompactColumns([
         { label: 'اهداف من', description: 'تعریف و پیگیری هدف‌های شخصی', disabled: true },
         { label: 'برنامه هفتگی و ماهانه', description: 'تبدیل هدف‌ها به برنامه‌های بازه‌ای', disabled: true },
         { label: 'نقشه راه ۹۰ روزه', description: 'مسیر پیشنهادی رشد فردی', disabled: true },
-      ],
+      ]),
     },
     {
       title: 'آمار و گزارش',
-      commands: [
+      columns: createCompactColumns([
         { label: 'گزارش روزانه', description: 'مرور اقدام‌ها و پیشرفت امروز', disabled: true },
         { label: 'گزارش هفتگی', description: 'بررسی روند هفته', disabled: true },
         { label: 'زمان و بار کاری', description: 'تحلیل زمان برنامه‌ریزی‌شده و ظرفیت', disabled: true },
-      ],
+      ]),
     },
     {
       title: 'برنامه‌ریزی هوشمند',
-      commands: [
+      columns: createCompactColumns([
         { label: 'پیشنهاد زمان‌بندی', description: 'پیشنهاد زمان مناسب برای کارها', disabled: true },
         { label: 'اولویت‌بندی هوشمند', description: 'پیشنهاد اولویت بر اساس هدف و موعد', disabled: true },
         { label: 'بازبرنامه‌ریزی پس از تأخیر', description: 'پیشنهاد اصلاح برنامه پس از تغییر شرایط', disabled: true },
-      ],
+      ]),
     },
     {
       title: 'خانواده و تیم',
-      commands: [
+      columns: createCompactColumns([
         { label: 'فضای خانواده', description: 'برنامه‌ریزی مشترک با اعضای خانواده', disabled: true },
         { label: 'فضای سازمان و تیم', description: 'مدیریت کارهای مشترک تیمی', disabled: true },
-      ],
+      ]),
     },
     {
       title: 'اتصال‌ها و تنظیمات',
-      commands: [
+      columns: createCompactColumns([
         { label: 'تقویم‌های بیرونی', description: 'اتصال کنترل‌شده به تقویم‌های دیگر', disabled: true },
         { label: 'یادآورها و اعلان‌ها', description: 'تنظیم زمان و شیوه یادآوری', disabled: true },
         { label: 'منطقه زمانی و تنظیمات', description: 'مدیریت تقویم، منطقه زمانی و ترجیحات', disabled: true },
-      ],
+      ]),
     },
   ],
   wallet: [
@@ -571,7 +606,7 @@ const EN_TEXT: Record<string, string> = {
   'پروفایل': 'Profile',
   'آزمون‌ها': 'Assessments',
   'گزارش‌ها': 'Reports',
-  'برنامه رشد': 'Growth Plan',
+  'روتین': 'Routine',
   'کیف پول': 'Wallet',
   'ارتباطات': 'Connections',
   'توسعه‌دهنده': 'Developer',
@@ -1490,6 +1525,10 @@ export default function DashboardLayout({
 
   const ROUTINE_TEXT: Record<string, Record<string, string>> = {
     en: {
+      'برنامه کاری': 'Work Schedule',
+      'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها': 'A unified space to organize your work plan and schedule activities',
+      'عملکرد': 'Performance',
+      'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': 'An overview of your progress, tasks, and habits',
       'روتین': 'Routine',
       'نمای امروز': 'Today',
       'تقویم': 'Calendar',
@@ -1560,6 +1599,10 @@ export default function DashboardLayout({
       'مدیریت تقویم، منطقه زمانی و ترجیحات': 'Manage calendar, time zone, and preferences',
     },
     ar: {
+      'برنامه کاری': 'جدول العمل',
+      'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها': 'مساحة موحدة لتنظيم خطة العمل وجدولة الأنشطة',
+      'عملکرد': 'الأداء',
+      'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': 'نظرة شاملة على تقدمك ومهامك وعاداتك',
       'روتین': 'الروتين',
       'نمای امروز': 'اليوم',
       'تقویم': 'التقويم',
@@ -1630,6 +1673,10 @@ export default function DashboardLayout({
       'مدیریت تقویم، منطقه زمانی و ترجیحات': 'إدارة التقويم والمنطقة الزمنية والتفضيلات',
     },
     zh: {
+      'برنامه کاری': '工作安排',
+      'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها': '用于组织工作计划和安排活动时间的统一空间',
+      'عملکرد': '表现',
+      'نمای یکپارچه‌ای از پیشرفت، کارها و عادت‌های شما': '全面查看你的进展、任务和习惯',
       'روتین': '日常规划',
       'نمای امروز': '今日',
       'تقویم': '日历',
@@ -1702,6 +1749,9 @@ export default function DashboardLayout({
   };
 
   const label = (value: string) => {
+    if (value === 'روتین') {
+      return locale === 'en' ? 'Routine' : locale === 'ar' ? 'الروتين' : locale === 'zh' ? '日常规划' : 'روتین';
+    }
     const audienceLabels: Record<string, Record<string, string>> = {
       fa: { 'تست عمومی': 'تست عمومی', 'دانش‌آموزان و دانشجویان': 'دانش‌آموزان و دانشجویان', 'کارمندان و مدیران': 'کارمندان و مدیران', 'کسب‌وکارها و سازمان‌ها': 'کسب‌وکارها و سازمان‌ها', 'تست تخصصی': 'تست تخصصی' },
       en: { 'تست عمومی': 'General', 'دانش‌آموزان و دانشجویان': 'Students', 'کارمندان و مدیران': 'Employees & managers', 'کسب‌وکارها و سازمان‌ها': 'Businesses & organizations', 'تست تخصصی': 'Specialized tests' },
@@ -1709,6 +1759,8 @@ export default function DashboardLayout({
       zh: { 'تست عمومی': '通用测评', 'دانش‌آموزان و دانشجویان': '学生测评', 'کارمندان و مدیران': '员工与管理者', 'کسب‌وکارها و سازمان‌ها': '企业与组织', 'تست تخصصی': '专业测评' },
     };
     if (audienceLabels[locale]?.[value]) return audienceLabels[locale][value];
+    const routineTranslation = ROUTINE_TEXT[locale]?.[value];
+    if (routineTranslation) return routineTranslation;
     const developerTranslation =
       DEVELOPER_TEXT[locale]?.[value] ??
       DEVELOPER_DETAIL_TEXT[locale]?.[value] ??
@@ -2131,7 +2183,7 @@ export default function DashboardLayout({
 
                   const content = (
                     <>
-                      <span className="mb-1 flex h-10 items-center justify-center">
+                      <span className="mb-1 flex h-10 w-10 shrink-0 items-center justify-center">
                         <RibbonCommandIcon icon={getRibbonCommandIcon(activeTab, command.label)} size="large" />
                       </span>
                       <span className="text-[11px] font-semibold leading-4 sm:text-[12px]">{label(command.label)}</span>
@@ -2170,9 +2222,11 @@ export default function DashboardLayout({
                   );
                 })}
               </div>
-              <div className="pt-1 text-center text-[10px] font-medium leading-4 text-[#777f8d]">
-                {label(group.title)}
-              </div>
+              {!(activeTab === 'growth' && group.title === 'عملکرد') && (
+                <div className="pt-1 text-center text-[10px] font-medium leading-4 text-[#777f8d]">
+                  {label(group.title)}
+                </div>
+              )}
             </section>
           ))}
           <button
