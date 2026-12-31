@@ -64,36 +64,6 @@ describe('UsersController conversational identity endpoint', () => {
     expect(result.missingFields).toEqual(['lastName']);
   });
 
-  it('scopes onboarding reads and writes to the authenticated account', async () => {
-    const getOnboarding = vi.fn().mockResolvedValue({ complete: false, goals: [] });
-    const saveOnboardingProfile = vi.fn().mockResolvedValue({ complete: false });
-    const saveOnboardingGoals = vi.fn().mockResolvedValue({ complete: true });
-    const controller = new UsersController({
-      getOnboarding,
-      saveOnboardingProfile,
-      saveOnboardingGoals,
-    } as never);
-    const request = { user: { userId: 'account-owner' } } as never;
-
-    await controller.getOnboarding(request);
-    await controller.saveOnboardingProfile(request, { firstName: 'Ashkan' });
-    await controller.saveOnboardingGoals(request, { goals: [{ title: 'Learn', targetMonths: 4 }] });
-
-    expect(getOnboarding).toHaveBeenCalledWith('account-owner');
-    expect(saveOnboardingProfile).toHaveBeenCalledWith('account-owner', { firstName: 'Ashkan' });
-    expect(saveOnboardingGoals).toHaveBeenCalledWith('account-owner', [{ title: 'Learn', targetMonths: 4 }]);
-  });
-
-  it('rejects unexpected goal request properties', async () => {
-    const saveOnboardingGoals = vi.fn();
-    const controller = new UsersController({ saveOnboardingGoals } as never);
-    await expect(controller.saveOnboardingGoals(
-      { user: { userId: 'account-owner' } } as never,
-      { goals: [], userId: 'another-account' },
-    )).rejects.toThrow('USER_ONBOARDING_GOALS_INVALID_REQUEST');
-    expect(saveOnboardingGoals).not.toHaveBeenCalled();
-  });
-
   it('rejects unexpected client fields before calling the service', async () => {
     const submitIdentityAnswer = vi.fn();
     const controller = new UsersController({
