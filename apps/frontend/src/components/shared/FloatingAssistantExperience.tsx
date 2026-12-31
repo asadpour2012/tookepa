@@ -285,7 +285,7 @@ export function FloatingAssistant() {
   const closeAssistant = () => {
     if (isClosing) return;
     setIsClosing(true);
-    window.setTimeout(() => { setIsOpen(false); setIsClosing(false); }, 280);
+    window.setTimeout(() => { setIsOpen(false); setIsClosing(false); }, 480);
   };
   const [view, setView] = useState<View>('experts');
   const [selectedExpertId, setSelectedExpertId] = useState<ExpertId>('general');
