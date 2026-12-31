@@ -4681,6 +4681,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 .tk-modal-is-closing [role="dialog"],
 .tk-modal-is-closing [role="alertdialog"],
+.tk-modal-is-closing.tk-ai-assistant__panel,
 .tk-modal-is-closing .tk-memory-panel,
 .tk-modal-is-closing .tk-ai-assistant__panel {
   transform-origin: center center;
@@ -4690,6 +4691,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
   .tk-modal-is-closing,
   .tk-modal-is-closing [role="dialog"],
   .tk-modal-is-closing [role="alertdialog"],
+  .tk-modal-is-closing.tk-ai-assistant__panel,
   .tk-modal-is-closing .tk-memory-panel,
   .tk-modal-is-closing .tk-ai-assistant__panel {
     animation-duration: 1ms !important;
