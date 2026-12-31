@@ -4665,35 +4665,62 @@ html[dir="ltr"] .tk-persistent-chat-content {
 }
 
 
-/* Shared modal dismissal motion: a soft brand-tinted fade, lift and scale. */
+/* Shared macOS-inspired Genie dismissal motion for project modals. */
 @keyframes tk-modal-backdrop-out {
-  from { opacity: 1; backdrop-filter: blur(5px); }
+  from { opacity: 1; backdrop-filter: blur(6px); }
   to { opacity: 0; backdrop-filter: blur(0); }
 }
-@keyframes tk-modal-panel-out {
-  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateX(0); filter: blur(0); }
-  55% { opacity: 0.72; transform: translate3d(0, 8px, 0) scale(0.965) rotateX(-2deg); filter: blur(1px); }
-  100% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.92) rotateX(-4deg); filter: blur(5px); }
+@keyframes tk-modal-genie-out {
+  0% {
+    opacity: 1;
+    clip-path: inset(0 round 1.5rem);
+    transform: perspective(1200px) translate3d(0, 0, 0) scale3d(1, 1, 1) skewX(0deg);
+    filter: blur(0);
+  }
+  32% {
+    opacity: 1;
+    clip-path: inset(3% 2% 5% 2% round 1.25rem);
+    transform: perspective(1200px) translate3d(0, 1.5vh, 0) scale3d(.88, .78, 1) skewX(-5deg);
+    filter: blur(.25px);
+  }
+  68% {
+    opacity: .82;
+    clip-path: inset(22% 30% 34% 30% round 999px);
+    transform: perspective(1200px) translate3d(0, 18vh, 0) scale3d(.34, .22, 1) skewX(10deg);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(48% 49% 48% 49% round 999px);
+    transform: perspective(1200px) translate3d(var(--tk-modal-travel-x, 0), var(--tk-modal-travel-y, 34vh), 0) scale3d(.055, .018, 1) skewX(17deg);
+    filter: blur(2px);
+  }
 }
 .tk-modal-is-closing {
   pointer-events: none !important;
-  animation: tk-modal-backdrop-out 280ms ease-in both;
+  animation: tk-modal-backdrop-out 460ms ease-in both;
 }
 .tk-modal-is-closing [role="dialog"],
 .tk-modal-is-closing [role="alertdialog"],
-.tk-modal-is-closing.tk-ai-assistant__panel,
-.tk-modal-is-closing .tk-memory-panel,
-.tk-modal-is-closing .tk-ai-assistant__panel {
-  transform-origin: center center;
-  animation: tk-modal-panel-out 280ms cubic-bezier(0.4, 0, 0.8, 0.3) both;
+.tk-modal-is-closing .tk-memory-panel {
+  --tk-modal-travel-x: 0;
+  --tk-modal-travel-y: 34vh;
+  transform-origin: bottom center;
+  animation: tk-modal-genie-out 480ms cubic-bezier(.45, 0, .9, .35) both;
+}
+.tk-modal-panel-is-closing {
+  --tk-modal-travel-x: 8vw;
+  --tk-modal-travel-y: 16vh;
+  pointer-events: none !important;
+  transform-origin: bottom right;
+  animation: tk-modal-genie-out 480ms cubic-bezier(.45, 0, .9, .35) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .tk-modal-is-closing,
   .tk-modal-is-closing [role="dialog"],
   .tk-modal-is-closing [role="alertdialog"],
-  .tk-modal-is-closing.tk-ai-assistant__panel,
   .tk-modal-is-closing .tk-memory-panel,
-  .tk-modal-is-closing .tk-ai-assistant__panel {
+  .tk-modal-panel-is-closing {
     animation-duration: 1ms !important;
   }
 }
