@@ -363,7 +363,7 @@ export function AccountOnboardingWizard() {
   const closeOnboarding = () => {
     if (isClosing) return;
     setIsClosing(true);
-    window.setTimeout(() => setComplete(true), 280);
+    window.setTimeout(() => setComplete(true), 480);
   };
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [maxStepReached, setMaxStepReached] = useState<1 | 2 | 3>(1);
