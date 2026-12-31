@@ -417,6 +417,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
           command: {
             label: 'برنامه کاری',
             description: 'نمای یکپارچه‌ای برای تنظیم و مدیریت برنامه کاری و زمان‌بندی فعالیت‌ها',
+            href: '/routine',
           },
         },
         {
@@ -449,8 +450,9 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
     {
       title: 'کارها',
       columns: createCompactColumns([
-        { label: 'فهرست کارها', description: 'مدیریت کارهای شخصی', disabled: true },
-        { label: 'ایجاد کار جدید', description: 'ثبت یک اقدام تازه', disabled: true },
+        { label: 'فهرست کارها', description: 'مدیریت کارهای شخصی', href: '/routine' },
+        { label: 'ایجاد کار جدید', description: 'ثبت یک اقدام تازه', href: '/routine' },
+        
         { label: 'دسته‌بندی و اولویت', description: 'سامان‌دهی کارها بر اساس دسته و اولویت', disabled: true },
         { label: 'کارهای عقب‌افتاده', description: 'مرور کارهای عبورکرده از موعد', disabled: true },
       ]),
@@ -1292,6 +1294,8 @@ export default function DashboardLayout({
       setActiveTab('profile');
     } else if (pathname.startsWith('/report')) {
       setActiveTab('reports');
+    } else if (pathname.startsWith('/routine')) {
+      setActiveTab('growth');
     }
   }, [pathname]);
 
