@@ -285,11 +285,11 @@ export default function RoutineTasksPage() {
                                     </span>
                                     <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label="Next month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
                                   </div>
-                                  <div className="grid grid-cols-7 gap-1">
+                                  <div className="grid grid-cols-7 gap-x-1 gap-y-0">
                                     {Array.from({ length: 7 }, (_, index) => {
                                       const weekStart = locale === 'en' ? 0 : locale === 'zh' ? 1 : 6;
                                       const date = new Date(2024, 0, 7 + ((weekStart + index) % 7));
-                                      return <span key={index} className="py-1 text-center text-[10px] font-medium text-slate-400">{new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(date)}</span>;
+                                      return <span key={index} className="py-0.5 text-center text-[10px] font-medium text-slate-400">{new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(date).slice(0, 1)}</span>;
                                     })}
                                     {(() => {
                                       const days = calendarMonthDays(calendarAnchor, locale);
@@ -301,7 +301,7 @@ export default function RoutineTasksPage() {
                                           const value = localDateValue(date);
                                           const selected = task.due === value;
                                           return <button key={value} type="button" onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, due: value } : item))}
-                                            className={`h-8 rounded-md text-[11px] transition hover:bg-[#f1edf7] ${selected ? 'bg-[#39296a] font-semibold text-white hover:bg-[#39296a]' : 'text-slate-700'}`}>{new Intl.NumberFormat(locale, { useGrouping: false }).format(day)}</button>;
+                                            className={`h-7 rounded-md text-[11px] transition hover:bg-[#f1edf7] ${selected ? 'bg-[#39296a] font-semibold text-white hover:bg-[#39296a]' : 'text-slate-700'}`}>{new Intl.NumberFormat(locale, { useGrouping: false }).format(day)}</button>;
                                         })}
                                       </>;
                                     })()}
@@ -309,12 +309,34 @@ export default function RoutineTasksPage() {
                                   <button type="button" onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, due: '', dueTime: '' } : item))} className="justify-self-start text-[10px] text-slate-500 underline">{locale === 'fa' ? 'پاک کردن تاریخ' : locale === 'ar' ? 'مسح التاريخ' : locale === 'zh' ? '清除日期' : 'Clear date'}</button>
                                 </div>
                                 {task.due && (
-                                  <label className="grid gap-1 text-[11px] font-medium text-slate-600">
-                                    {copy.time}
-                                    <input type="time" step="60" value={task.dueTime}
-                                      onChange={(event) => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, dueTime: event.target.value } : item))}
-                                      className="w-full rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]" />
-                                  </label>
+                                  <div className="grid gap-1 text-[11px] font-medium text-slate-600">
+                                    <span>{copy.time}</span>
+                                    <div className="flex items-center gap-1.5" dir="ltr">
+                                      <select aria-label={locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'الساعة' : locale === 'zh' ? '小时' : 'Hour'}
+                                        value={task.dueTime.split(':')[0] ?? ''}
+                                        onChange={(event) => setTasks((current) => current.map((item) => {
+                                          if (item.id !== task.id) return item;
+                                          const minute = item.dueTime.split(':')[1] ?? '00';
+                                          return { ...item, dueTime: `${event.target.value}:${minute}` };
+                                        }))}
+                                        className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
+                                        <option value="">HH</option>
+                                        {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{String(hour).padStart(2, '0')}</option>)}
+                                      </select>
+                                      <span>:</span>
+                                      <select aria-label={locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'الدقيقة' : locale === 'zh' ? '分钟' : 'Minute'}
+                                        value={task.dueTime.split(':')[1] ?? ''}
+                                        onChange={(event) => setTasks((current) => current.map((item) => {
+                                          if (item.id !== task.id) return item;
+                                          const hour = item.dueTime.split(':')[0] ?? '00';
+                                          return { ...item, dueTime: `${hour}:${event.target.value}` };
+                                        }))}
+                                        className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
+                                        <option value="">MM</option>
+                                        {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{String(minute).padStart(2, '0')}</option>)}
+                                      </select>
+                                    </div>
+                                  </div>
                                 )}
                                 <button type="button" onClick={() => setDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
                               </div>
