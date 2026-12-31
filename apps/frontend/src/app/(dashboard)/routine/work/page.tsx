@@ -107,7 +107,7 @@ export default function RoutineWorkPage() {
                   const isFriday = weekday === 5;
                   const isToday = index === 0;
                   return (
-                    <th key={date.toISOString()} scope="col" aria-label={date.toLocaleDateString(dateLocale)} className={`min-w-[48px] border-b border-[#d8d2e2] px-1.5 py-2 ${isSaturday ? 'border-s-[3px] border-s-[#7c6b98]' : ''} ${isFriday ? 'border-e-[3px] border-e-[#7c6b98]' : ''} ${isToday ? 'bg-[#eae4f3]' : ''}`}>
+                    <th key={date.toISOString()} scope="col" aria-label={date.toLocaleDateString(dateLocale)} className={`min-w-[48px] border-b border-[#d8d2e2] px-1.5 py-2 ${isFriday ? 'border-s-[3px] border-s-[#7c6b98]' : ''} ${isSaturday ? 'border-e-[3px] border-e-[#7c6b98]' : ''} ${isToday ? 'bg-[#eae4f3]' : ''}`}>
                       <span className="block whitespace-nowrap text-[10px] font-semibold text-[#777084]">{weekdayFormatter.format(date)}</span>
                       <span className={`mt-1 block text-xs font-bold tabular-nums ${isToday ? 'text-[#83205e]' : 'text-[#303846]'}`}>{new Intl.DateTimeFormat(dateLocale, { day: 'numeric' }).format(date)}</span>
                       <span className="mt-0.5 block whitespace-nowrap text-[9px] text-[#898392]">{dateFormatter.format(date)}</span>
@@ -128,7 +128,7 @@ export default function RoutineWorkPage() {
                     const isDone = Boolean(completed[key]);
                     const weekday = date.getDay();
                     return (
-                      <td key={date.toISOString()} className={`border-b border-[#eceaf0] p-0.5 ${weekday === 6 ? 'border-s-[3px] border-s-[#7c6b98]' : ''} ${weekday === 5 ? 'border-e-[3px] border-e-[#7c6b98]' : ''}`}>
+                      <td key={date.toISOString()} className={`border-b border-[#eceaf0] p-0.5 ${weekday === 5 ? 'border-s-[3px] border-s-[#7c6b98]' : ''} ${weekday === 6 ? 'border-e-[3px] border-e-[#7c6b98]' : ''}`}>
                         <button type="button" onClick={() => toggle(task.id, dayIndex)} aria-label={`${task.title}, ${date.toLocaleDateString(dateLocale)}: ${isDone ? copy.completed : copy.pending}`} aria-pressed={isDone} title={`${task.title} · ${dateFormatter.format(date)}`} className={`mx-auto flex h-8 w-8 items-center justify-center rounded-md border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#39296a] ${isDone ? 'border-[#269b64] bg-[#d9f5e6] text-[#147746] hover:bg-[#c6efd9]' : 'border-[#e0e3e9] bg-white text-transparent hover:border-[#a99abf] hover:bg-[#f5f2f9]'}`}>
                           {isDone && <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m4 10 4 4 8-8" /></svg>}
                         </button>
