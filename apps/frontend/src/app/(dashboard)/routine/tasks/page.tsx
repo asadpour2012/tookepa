@@ -5,8 +5,9 @@ import { createPortal } from 'react-dom';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
-type Subtask = { id: number; title: string; completed: boolean; subtasks: Subtask[] };
-type Task = { id: number; title: string; groupId: number; completed: boolean; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
+type WorkStatus = 'notStarted' | 'inProgress' | 'waiting' | 'paused' | 'completed' | 'cancelled';
+type Subtask = { id: number; title: string; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
+type Task = { id: number; title: string; groupId: number; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
 type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority'] };
 
 function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
@@ -243,6 +244,10 @@ export default function RoutineTasksPage() {
     document.addEventListener('pointerdown', closeCalendarsOnOutsideClick);
     return () => document.removeEventListener('pointerdown', closeCalendarsOnOutsideClick);
   }, [groupDueEditorFor, dueEditorFor]);
+  const [progressTarget, setProgressTarget] = useState<{ taskId: number; subtaskId: number | null; title: string } | null>(null);
+  const [progressStatus, setProgressStatus] = useState<WorkStatus>('notStarted');
+  const [progressScore, setProgressScore] = useState('');
+  const [progressReport, setProgressReport] = useState('');
   const [view, setView] = useState<RoutineView>('list');
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [viewMonth, setViewMonth] = useState<Date>(() => new Date());
@@ -254,10 +259,45 @@ export default function RoutineTasksPage() {
     task.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
   ), [tasks, filter, search]);
 
-  function toggleTask(id: number) {
-    const target = tasks.find((task) => task.id === id);
-    if (target) recordActivity(`${target.title}: ${target.completed ? copy.pending : copy.completed}`);
-    setTasks((current) => current.map((task) => task.id === id ? { ...task, completed: !task.completed } : task));
+  function openTaskProgress(taskId: number, subtaskId: number | null = null) {
+    const task = tasks.find((item) => item.id === taskId);
+    if (!task) return;
+    let target: Subtask | undefined;
+    if (subtaskId !== null) {
+      const find = (items: Subtask[]): Subtask | undefined => {
+        for (const item of items) {
+          if (item.id === subtaskId) return item;
+          const nested = find(item.subtasks);
+          if (nested) return nested;
+        }
+        return undefined;
+      };
+      target = find(task.subtasks);
+      if (!target) return;
+    }
+    const currentStatus = target?.status ?? (target?.completed || (!target && task.completed) ? 'completed' : 'notStarted');
+    setProgressTarget({ taskId, subtaskId, title: target?.title ?? task.title });
+    setProgressStatus(currentStatus);
+    setProgressScore(target?.score != null ? String(target.score) : !target && task.score != null ? String(task.score) : '');
+    setProgressReport(target?.report ?? (!target ? task.report ?? '' : ''));
+  }
+
+  function saveTaskProgress() {
+    if (!progressTarget) return;
+    const score = progressStatus === 'completed' && progressScore.trim() !== '' ? Number(progressScore) : null;
+    const completed = progressStatus === 'completed';
+    const { taskId, subtaskId, title } = progressTarget;
+    if (subtaskId === null) {
+      setTasks((current) => current.map((task) => task.id === taskId ? { ...task, completed, status: progressStatus, score, report: progressReport.trim() } : task));
+    } else {
+      setTasks((current) => current.map((task) => task.id !== taskId ? task : {
+        ...task,
+        subtasks: updateSubtaskTree(task.subtasks, subtaskId, (item) => ({ ...item, completed, status: progressStatus, score, report: progressReport.trim() })),
+      }));
+    }
+    const statusLabels: Record<WorkStatus, string> = { notStarted: 'شروع‌نشده', inProgress: 'در حال انجام', waiting: 'در انتظار', paused: 'متوقف‌شده', completed: 'پایان کار', cancelled: 'لغو‌شده' };
+    recordActivity(`${title}: ${statusLabels[progressStatus]}`);
+    setProgressTarget(null);
   }
 
   function submitTask(event: FormEvent<HTMLFormElement>) {
@@ -279,12 +319,6 @@ export default function RoutineTasksPage() {
       return { ...task, subtasks: parentId === null
         ? [...task.subtasks, newSubtask]
         : updateSubtaskTree(task.subtasks, parentId, (parent) => ({ ...parent, subtasks: [...parent.subtasks, newSubtask] })) };
-    }));
-  }
-
-  function toggleSubtask(taskId: number, subtaskId: number) {
-    setTasks((current) => current.map((task) => task.id !== taskId ? task : {
-      ...task, subtasks: updateSubtaskTree(task.subtasks, subtaskId, (item) => ({ ...item, completed: !item.completed })),
     }));
   }
 
@@ -310,7 +344,7 @@ export default function RoutineTasksPage() {
                 <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedSubtasks[subtask.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
               </button>
             )}
-            <button type="button" onClick={() => toggleSubtask(taskId, subtask.id)}  aria-pressed={subtask.completed}
+            <button type="button" onClick={() => openTaskProgress(taskId, subtask.id)} aria-haspopup="dialog"
               aria-label={subtask.completed ? copy.completed : copy.pending}
               className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition', subtask.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
               {subtask.completed ? '✓' : ''}
@@ -385,13 +419,13 @@ export default function RoutineTasksPage() {
 
         {view !== 'list' && (
           <div className="min-h-[420px] bg-[#fcfbfd] p-4">
-            {view === 'board' && <div className="grid min-w-[720px] grid-cols-3 gap-3">{[{label:copy.filterOpen,items:visibleTasks.filter(t=>!t.completed)},{label:copy.filterDone,items:visibleTasks.filter(t=>t.completed)},{label:copy.filterAll,items:visibleTasks}].map((col,i)=><section key={i} className="rounded-xl border border-slate-200 bg-white p-3"><h3 className="mb-3 text-sm font-semibold">{col.label} <span className="text-slate-400">{formatLocalizedDigits(col.items.length,locale)}</span></h3>{col.items.map(task=><article key={task.id} className="mb-2 rounded-lg border border-slate-200 p-3"><button type="button" onClick={()=>toggleTask(task.id)} className="float-end text-slate-400">{task.completed?'✓':'○'}</button><p className="text-xs font-medium">{task.title}</p><p className="mt-2 text-[10px] text-slate-400">{groups.find(g=>g.id===task.groupId)?.title}</p></article>)}</section>)}</div>}
-            {view === 'calendar' && <section className="rounded-xl border border-slate-200 bg-white p-3"><div className="mb-3 flex items-center justify-between"><button type="button" onClick={()=>setViewMonth(d=>moveCalendarMonth(d,-1,locale))}>‹</button><h3 className="text-sm font-semibold">{new Intl.DateTimeFormat(locale==='fa'?'fa-IR-u-ca-persian':locale==='ar'?'ar-u-ca-islamic':locale==='zh'?'zh-CN-u-ca-gregory':'en-US-u-ca-gregory',{month:'long',year:'numeric'}).format(viewMonth)}</h3><button type="button" onClick={()=>setViewMonth(d=>moveCalendarMonth(d,1,locale))}>›</button></div><div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-slate-200">{Array.from({length:7},(_,i)=><div key={i} className="bg-slate-50 p-2 text-center text-[10px]">{new Intl.DateTimeFormat(locale,{weekday:'short'}).format(new Date(2024,0,7+i))}</div>)}{(()=>{const days=calendarMonthDays(viewMonth,locale);const leading=(days[0]?.date.getDay()??0);return <>{Array.from({length:leading},(_,i)=><div key={'b'+i} className="min-h-24 bg-white"/>)}{days.map(({date,day})=><div key={localDateValue(date)} className="min-h-24 bg-white p-1"><div className="text-[11px]">{formatLocalizedDigits(day,locale)}</div>{visibleTasks.filter(t=>t.due===localDateValue(date)).map(t=><button key={t.id} onClick={()=>toggleTask(t.id)} className="mb-1 block w-full truncate rounded bg-[#f1edf7] p-1 text-start text-[10px] text-[#39296a]">{t.title}</button>)}</div>)}</>;})()}</div><p className="mt-3 text-xs text-slate-400">{locale==='fa'?'کارهای بدون موعد در تقویم روزانه نمایش داده نمی‌شوند.':'Tasks without due dates are not shown on calendar days.'}</p></section>}
+            {view === 'board' && <div className="grid min-w-[720px] grid-cols-3 gap-3">{[{label:copy.filterOpen,items:visibleTasks.filter(t=>!t.completed)},{label:copy.filterDone,items:visibleTasks.filter(t=>t.completed)},{label:copy.filterAll,items:visibleTasks}].map((col,i)=><section key={i} className="rounded-xl border border-slate-200 bg-white p-3"><h3 className="mb-3 text-sm font-semibold">{col.label} <span className="text-slate-400">{formatLocalizedDigits(col.items.length,locale)}</span></h3>{col.items.map(task=><article key={task.id} className="mb-2 rounded-lg border border-slate-200 p-3"><button type="button" onClick={()=>openTaskProgress(task.id)} aria-haspopup="dialog" className="float-end text-slate-400">{task.completed?'✓':'○'}</button><p className="text-xs font-medium">{task.title}</p><p className="mt-2 text-[10px] text-slate-400">{groups.find(g=>g.id===task.groupId)?.title}</p></article>)}</section>)}</div>}
+            {view === 'calendar' && <section className="rounded-xl border border-slate-200 bg-white p-3"><div className="mb-3 flex items-center justify-between"><button type="button" onClick={()=>setViewMonth(d=>moveCalendarMonth(d,-1,locale))}>‹</button><h3 className="text-sm font-semibold">{new Intl.DateTimeFormat(locale==='fa'?'fa-IR-u-ca-persian':locale==='ar'?'ar-u-ca-islamic':locale==='zh'?'zh-CN-u-ca-gregory':'en-US-u-ca-gregory',{month:'long',year:'numeric'}).format(viewMonth)}</h3><button type="button" onClick={()=>setViewMonth(d=>moveCalendarMonth(d,1,locale))}>›</button></div><div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border bg-slate-200">{Array.from({length:7},(_,i)=><div key={i} className="bg-slate-50 p-2 text-center text-[10px]">{new Intl.DateTimeFormat(locale,{weekday:'short'}).format(new Date(2024,0,7+i))}</div>)}{(()=>{const days=calendarMonthDays(viewMonth,locale);const leading=(days[0]?.date.getDay()??0);return <>{Array.from({length:leading},(_,i)=><div key={'b'+i} className="min-h-24 bg-white"/>)}{days.map(({date,day})=><div key={localDateValue(date)} className="min-h-24 bg-white p-1"><div className="text-[11px]">{formatLocalizedDigits(day,locale)}</div>{visibleTasks.filter(t=>t.due===localDateValue(date)).map(t=><button key={t.id} onClick={()=>openTaskProgress(t.id)} className="mb-1 block w-full truncate rounded bg-[#f1edf7] p-1 text-start text-[10px] text-[#39296a]">{t.title}</button>)}</div>)}</>;})()}</div><p className="mt-3 text-xs text-slate-400">{locale==='fa'?'کارهای بدون موعد در تقویم روزانه نمایش داده نمی‌شوند.':'Tasks without due dates are not shown on calendar days.'}</p></section>}
             {(view === 'timeline' || view === 'gantt') && <section className="rounded-xl border border-slate-200 bg-white p-4"><h3 className="mb-4 text-sm font-semibold">{viewCopy[view]}</h3>{[...visibleTasks].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).map(task=><div key={task.id} className="mb-3 grid grid-cols-[minmax(130px,1fr)_2fr] items-center gap-3 border-b pb-3"><div><p className="text-xs">{task.title}</p><p className="text-[10px] text-slate-400">{task.due?formatDueDate(task.due,locale):(locale==='fa'?'بدون موعد':'Unscheduled')}</p></div><div className="h-3 rounded-full bg-slate-100"><div className={['h-full rounded-full',task.completed?'w-full bg-emerald-500':task.due?'w-2/3 bg-[#7655a6]':'w-1/4 bg-slate-300'].join(' ')}/></div></div>)}<p className="text-[10px] text-slate-400">{locale==='fa'?'نوارها وضعیت انجام را نشان می‌دهند؛ زمان‌بندی دقیق به تاریخ شروع و پایان نیاز دارد.':'Bars show completion state; precise scheduling needs start and end dates.'}</p></section>}
             {view === 'activity' && <section className="rounded-xl border bg-white p-4"><h3 className="mb-3 text-sm font-semibold">{viewCopy.activity}</h3>{activity.length?activity.map(entry=><div key={entry.id} className="mb-3 border-b pb-3"><p className="text-xs">{entry.message}</p><time className="text-[10px] text-slate-400">{new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(entry.at)}</time></div>):<p className="py-10 text-center text-xs text-slate-400">{locale==='fa'?'هنوز فعالیتی در این نشست ثبت نشده است.':'No activity recorded in this session yet.'}</p>}</section>}
             {view === 'workload' && <section className="rounded-xl border bg-white p-8 text-center"><h3 className="mb-3 text-sm font-semibold">{viewCopy.workload}</h3><p className="text-xs text-slate-500">{locale==='fa'?'برای محاسبه حجم کار، ابتدا باید مسئول هر کار مشخص شود.':'Assign task owners to calculate workload.'}</p></section>}
             {view === 'mindmap' && <section className="rounded-xl border bg-white p-4"><h3 className="mb-4 text-sm font-semibold">{viewCopy.mindmap}</h3><div className="mb-4 text-center"><span className="inline-block rounded-xl bg-[#39296a] px-5 py-3 text-sm font-bold text-white">{copy.title}</span></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{groups.map(group=><div key={group.id} className="rounded-lg border border-[#dcd5e8] bg-[#f8f6fb] p-3"><p className="mb-2 font-semibold text-[#39296a]">{group.title}</p>{tasks.filter(t=>t.groupId===group.id).map(task=><p key={task.id} className="mb-1 rounded bg-white px-2 py-1.5 text-xs">{task.title}</p>)}</div>)}</div></section>}
-            {view === 'table' && <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full min-w-[680px] text-xs"><thead className="bg-slate-50"><tr><th className="p-3 text-start">{copy.name}</th><th className="p-3 text-start">{copy.status}</th><th className="p-3 text-start">{copy.due}</th><th className="p-3 text-start">{copy.priority}</th></tr></thead><tbody>{visibleTasks.map(task=><tr key={task.id} className="border-t"><td className="p-3">{task.title}</td><td className="p-3"><button onClick={()=>toggleTask(task.id)}>{task.completed?copy.completed:copy.pending}</button></td><td className="p-3">{task.due?formatDueDate(task.due,locale):'—'}</td><td className="p-3">{copy[task.priority]}</td></tr>)}</tbody></table></div>}
+            {view === 'table' && <div className="overflow-x-auto rounded-xl border bg-white"><table className="w-full min-w-[680px] text-xs"><thead className="bg-slate-50"><tr><th className="p-3 text-start">{copy.name}</th><th className="p-3 text-start">{copy.status}</th><th className="p-3 text-start">{copy.due}</th><th className="p-3 text-start">{copy.priority}</th></tr></thead><tbody>{visibleTasks.map(task=><tr key={task.id} className="border-t"><td className="p-3">{task.title}</td><td className="p-3"><button onClick={()=>openTaskProgress(task.id)} aria-haspopup="dialog">{task.completed?copy.completed:copy.pending}</button></td><td className="p-3">{task.due?formatDueDate(task.due,locale):'—'}</td><td className="p-3">{copy[task.priority]}</td></tr>)}</tbody></table></div>}
             {view === 'map' && <section className="rounded-xl border bg-white p-8 text-center"><div className="mx-auto mb-3 flex h-56 max-w-2xl items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-3xl text-slate-300">⌖</div><p className="text-xs font-semibold">{locale==='fa'?'اطلاعات مکانی ثبت نشده است':'No location data available'}</p><p className="mt-2 text-xs text-slate-400">{locale==='fa'?'برای نمایش کارها روی نقشه باید مکان یا نشانی به هر کار اضافه شود.':'Add a location or address to tasks before plotting them on a map.'}</p></section>}
           </div>
         )}
@@ -597,7 +631,7 @@ export default function RoutineTasksPage() {
                                 <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedTaskSubtasks[task.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
                               </button>
                             )}
-                            <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
+                            <button type="button" onClick={() => openTaskProgress(task.id)} aria-haspopup="dialog"
                               aria-label={task.completed ? copy.completed : copy.pending}
                               className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
                               {task.completed ? '✓' : ''}
@@ -787,6 +821,51 @@ export default function RoutineTasksPage() {
         </div>
         )}
       </section>
+
+      {progressTarget && (
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-slate-950/45 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setProgressTarget(null); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="task-progress-title" dir={direction} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="task-progress-title" className="text-base font-bold text-[#39296a]">{locale === 'fa' ? 'ثبت پیشرفت کار' : locale === 'ar' ? 'تحديث تقدم المهمة' : locale === 'zh' ? '更新任务进度' : 'Update task progress'}</h2>
+                <p className="mt-1 truncate text-xs text-slate-500">{progressTarget.title}</p>
+              </div>
+              <button type="button" onClick={() => setProgressTarget(null)} aria-label={copy.cancel} className="rounded-lg px-2 py-1 text-lg text-slate-400 hover:bg-slate-100">×</button>
+            </div>
+            <div className="grid gap-4">
+              <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                {locale === 'fa' ? 'وضعیت انجام کار' : locale === 'ar' ? 'حالة المهمة' : locale === 'zh' ? '任务状态' : 'Task status'}
+                <select value={progressStatus} onChange={(event) => setProgressStatus(event.target.value as WorkStatus)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#7655a6]">
+                  <option value="notStarted">{locale === 'fa' ? 'شروع کار' : locale === 'ar' ? 'لم يبدأ' : locale === 'zh' ? '尚未开始' : 'Not started'}</option>
+                  <option value="inProgress">{locale === 'fa' ? 'در حال انجام' : locale === 'ar' ? 'قيد التنفيذ' : locale === 'zh' ? '进行中' : 'In progress'}</option>
+                  <option value="waiting">{locale === 'fa' ? 'در انتظار' : locale === 'ar' ? 'قيد الانتظار' : locale === 'zh' ? '等待中' : 'Waiting'}</option>
+                  <option value="paused">{locale === 'fa' ? 'متوقف‌شده' : locale === 'ar' ? 'متوقف مؤقتًا' : locale === 'zh' ? '已暂停' : 'Paused'}</option>
+                  <option value="completed">{locale === 'fa' ? 'پایان کار' : locale === 'ar' ? 'مكتملة' : locale === 'zh' ? '已完成' : 'Completed'}</option>
+                  <option value="cancelled">{locale === 'fa' ? 'انصراف از انجام کار' : locale === 'ar' ? 'إلغاء المهمة' : locale === 'zh' ? '取消任务' : 'Cancelled'}</option>
+                </select>
+              </label>
+              {progressStatus === 'completed' && (
+                <label className="grid gap-2 text-xs font-semibold text-slate-700">
+                  {locale === 'fa' ? 'از ۲۰ به عملکرد خودت چند می‌دهی؟' : locale === 'ar' ? 'ما تقييمك لأدائك من 20؟' : locale === 'zh' ? '你给自己的表现打几分（满分20）？' : 'How would you rate your performance out of 20?'}
+                  <div className="flex items-center gap-3">
+                    <input type="range" min="0" max="20" step="1" value={progressScore === '' ? 0 : Number(progressScore)} onChange={(event) => setProgressScore(event.target.value)} className="min-w-0 flex-1 accent-[#39296a]" />
+                    <input type="number" min="0" max="20" step="1" value={progressScore} onChange={(event) => setProgressScore(event.target.value)} placeholder="0–20" className="w-20 rounded-lg border border-slate-300 px-2 py-2 text-center text-sm tabular-nums outline-none focus:border-[#7655a6]" />
+                  </div>
+                  <span className="font-normal text-slate-400">{locale === 'fa' ? 'ثبت نمره اختیاری است.' : 'Rating is optional.'}</span>
+                </label>
+              )}
+              <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+                {locale === 'fa' ? 'گزارش یا توضیحات' : locale === 'ar' ? 'التقرير أو التعليقات' : locale === 'zh' ? '报告或备注' : 'Report or comments'}
+                <textarea value={progressReport} onChange={(event) => setProgressReport(event.target.value)} rows={4} placeholder={locale === 'fa' ? 'نتیجه، توضیحات یا موانع انجام کار را بنویسید...' : locale === 'ar' ? 'اكتب النتيجة أو التفاصيل أو العوائق...' : locale === 'zh' ? '填写结果、说明或遇到的障碍...' : 'Add results, notes, or blockers...'} className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal outline-none focus:border-[#7655a6]" />
+              </label>
+            </div>
+            <div className="mt-5 flex items-center justify-end gap-2">
+              <button type="button" onClick={() => setProgressTarget(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
+              <button type="button" onClick={saveTaskProgress} disabled={progressStatus === 'completed' && progressScore.trim() !== '' && (!Number.isInteger(Number(progressScore)) || Number(progressScore) < 0 || Number(progressScore) > 20)} className="rounded-lg bg-[#39296a] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2f215a] disabled:cursor-not-allowed disabled:opacity-40">{copy.save}</button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
