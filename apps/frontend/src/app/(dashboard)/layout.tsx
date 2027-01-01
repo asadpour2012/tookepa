@@ -124,6 +124,7 @@ const RIBBON_ICON_PATHS: Record<string, string[]> = {
   plus: ['M12 5v14m-7-7h14', 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z'],
   tags: ['m20 13-7 7-11-11V2h7l11 11Z', 'M7 7h.01'],
   folder: ['M3 7.2h7.2l2.04 2.4H21v9.36c0 .79-.61 1.44-1.44 1.44H4.44C3.64 20.4 3 19.76 3 18.96Z', 'M3 7.2v-.96c0-.79.65-1.44 1.44-1.44h4.8l1.8 2.4'],
+  flag: ['M5 21V3', 'M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z'],
   hourglass: ['M5 3h14M5 21h14', 'M7 3c0 5 5 5 5 9s-5 4-5 9', 'M17 3c0 5-5 5-5 9s5 4 5 9'],
   sprout: ['M12 22v-8', 'M12 14C6 14 3 11 3 5c6 0 9 3 9 9Z', 'M12 14c0-6 3-9 9-9 0 6-3 9-9 9Z'],
   check: ['M9 11l3 3L22 4', 'M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
@@ -205,7 +206,7 @@ function RibbonCommandIcon({ icon, size = 'compact' }: { icon: string; size?: 'c
       className="inline-flex shrink-0"
     >
       <g transform={`translate(12 12) scale(${opticalScale}) translate(-12 -12)`}>
-        {paths.map((d, index) => <path key={index} d={d} />)}
+        {paths.map((d, index) => <path key={index} d={d} {...(icon === 'flag' && index === 1 ? { fill: 'currentColor', strokeWidth: 1.2, strokeLinejoin: 'round' } : {})} />)}
       </g>
     </svg>
   );
@@ -1040,7 +1041,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
     book: ['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z'],
     puzzle: ['M20 13h-3a2 2 0 1 0-4 0v3h-3a2 2 0 1 1-4 0v-3H3V4h7V3a2 2 0 1 1 4 0v1h6v9Z'],
     clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 6v6l4 2'],
-    flag: ['M5 21V3', 'M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z'],
+    flag: ['M5 21V4', 'M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0'],
     handshake: ['m8 12 3 3a2 2 0 0 0 3-3l-2-2', 'm14 10 2-2 5 5-4 4-3-3', 'M3 13l4 4 4-4-5-5-4 5Z'],
     building: ['M3 21h18', 'M5 21V5l7-3 7 3v16', 'M9 9h1m4 0h1m-6 4h1m4 0h1m-4 8v-4h2v4'],
     chart: ['M3 3v18h18', 'M8 16v-5', 'M13 16V7', 'M18 16v-8'],
@@ -1076,7 +1077,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
 
   const renderIcon = (name: string, className = 'h-6 w-6') => (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {(iconPaths[name] ?? iconPaths.brain).map((d, index) => <path key={index} d={d} {...(name === 'flag' && index === 1 ? { fill: 'currentColor', strokeWidth: 1.2, strokeLinejoin: 'round' } : {})} />)}
+      {(iconPaths[name] ?? iconPaths.brain).map((d, index) => <path key={index} d={d} />)}
     </svg>
   );
 
