@@ -448,6 +448,19 @@ export default function RoutineTasksPage() {
                             <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingGroupId(group.id); setEditingGroupTitle(group.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
                               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg>
                             </button>
+                            <div className="relative">
+                              <button type="button" title={copy.changeGroup} aria-label={copy.changeGroup} aria-expanded={categoryMenuFor === `group-${group.id}`}
+                                onClick={() => setCategoryMenuFor((current) => current === `group-${group.id}` ? null : `group-${group.id}`)}
+                                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /><path d="M2.5 5.5V4.7a1.2 1.2 0 0 1 1.2-1.2h4l1.5 2" /></svg>
+                              </button>
+                              {categoryMenuFor === `group-${group.id}` && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                                {groups.filter((option) => option.id !== group.id).map((option) => <button key={option.id} type="button"
+                                  onClick={() => { setTasks((current) => current.map((item) => item.groupId === group.id ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }}
+                                  className="block w-full rounded px-3 py-2 text-start text-xs text-slate-600 hover:bg-[#f4f0fa]">{option.title}</button>)}
+                                {groups.length <= 1 && <span className="block px-3 py-2 text-xs text-slate-400">{locale === 'fa' ? 'گروه دیگری وجود ندارد' : locale === 'ar' ? 'لا توجد مجموعة أخرى' : locale === 'zh' ? '没有其他分组' : 'No other groups'}</span>}
+                              </div>}
+                            </div>
                           </div>
                         </div>
                       </td>
