@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState, type FormEvent, type ReactNode 
 import { createPortal } from 'react-dom';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { getDefaultRoutineCategories, readRoutineCategories, type RoutineCategoryIcon } from '@/lib/routine-categories';
+import { ROUTINE_TASKS_STORAGE_KEY } from '@/lib/routine-tasks';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type WorkStatus = 'notStarted' | 'inProgress' | 'waiting' | 'paused' | 'completed' | 'cancelled';
@@ -193,10 +194,24 @@ export default function RoutineTasksPage() {
       return { ...existing, id: category.id, title: category.titles[locale], icon: category.icon, assignee: existing?.assignee ?? '', due: existing?.due ?? '', dueTime: existing?.dueTime ?? '', priority: existing?.priority ?? 'normal' };
     }));
   }, [locale]);
-  const [tasks, setTasks] = useState<Task[]>(() => copy.tasks.map((title, index) => ({
-    id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
-    completed: false, assignee: '', priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
-  })));
+  const [tasks, setTasks] = useState<Task[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = window.localStorage.getItem(ROUTINE_TASKS_STORAGE_KEY);
+        if (stored) {
+          const parsed: unknown = JSON.parse(stored);
+          if (Array.isArray(parsed)) return parsed as Task[];
+        }
+      } catch { /* Use the initial task list when stored data is invalid. */ }
+    }
+    return copy.tasks.map((title, index) => ({
+      id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
+      completed: false, assignee: '', priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
+    }));
+  });
+  useEffect(() => {
+    window.localStorage.setItem(ROUTINE_TASKS_STORAGE_KEY, JSON.stringify(tasks));
+  }, [tasks]);
   const [expanded, setExpanded] = useState<Record<number, boolean>>({ 1: true, 2: false, 3: false, 4: false, 5: false });
   const [collapsedSubtasks, setCollapsedSubtasks] = useState<Record<number, boolean>>({});
   const [collapsedTaskSubtasks, setCollapsedTaskSubtasks] = useState<Record<number, boolean>>({});
