@@ -135,7 +135,7 @@ export default function RoutineCategoriesPage() {
 
   return (
     <main dir={direction} className="tk-dashboard-page-content min-h-[70vh] w-full p-5 sm:p-7 lg:p-10">
-      <div className="mx-auto max-w-[1200px] space-y-6 rounded-2xl border border-[#ded8e8] bg-white p-5 shadow-sm sm:p-7">
+      <div className="mx-auto max-w-[1200px] space-y-6 p-5 sm:p-7">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="mb-2 text-xs font-semibold tracking-wide text-[#83205e]">{locale === 'fa' ? 'روتین' : 'Routine'}</p>
