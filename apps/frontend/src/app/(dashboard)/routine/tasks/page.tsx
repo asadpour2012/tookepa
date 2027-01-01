@@ -396,7 +396,7 @@ export default function RoutineTasksPage() {
       next.splice(insertionIndex, 0, moved);
       return next;
     });
-    setExpanded((current) => ({ ...current, [targetGroupId]: true }));
+    if (targetGroupId !== null) setExpanded((current) => ({ ...current, [targetGroupId]: true }));
     setDraggedTaskId(null);
   }
 
