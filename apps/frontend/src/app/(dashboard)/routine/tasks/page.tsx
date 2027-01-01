@@ -685,7 +685,7 @@ export default function RoutineTasksPage() {
   }
 
   return (
-    <main dir={direction} className="mx-auto min-h-[70vh] w-full max-w-[1760px] space-y-4">
+    <main dir={direction} className="tk-dashboard-page-content mx-auto min-h-[70vh] w-full max-w-[1760px] space-y-4">
       <section className="overflow-hidden rounded-xl border border-[#dedbe5] bg-[#edeef3] shadow-sm">
         <div className="flex items-center gap-0.5 overflow-x-auto border-b border-[#e8e6ec] bg-white px-3 py-2" role="tablist" aria-label={copy.title}>
           {VIEW_ORDER.map((item) => <button key={item} type="button" role="tab" aria-selected={view === item} onClick={() => setView(item)}
