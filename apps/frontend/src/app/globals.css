@@ -4956,7 +4956,7 @@ body > .tk-scroll-experience,
 }
 
 
-/* Routine categories: override the shared page surface on the actual nested route element. */
-.tk-dashboard-page-content.tk-routine-categories-page {
+/* Routine categories: paint the route's nested main surface above the generic transparent-wrapper rule. */
+.tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content > main.tk-dashboard-page-content.tk-routine-categories-page {
   background-color: #ffffff !important;
 }
