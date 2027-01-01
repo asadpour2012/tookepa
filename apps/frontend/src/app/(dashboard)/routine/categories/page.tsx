@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import {
   getDefaultRoutineCategories,
@@ -50,7 +50,7 @@ const ICONS: RoutineCategoryIcon[] = ['book', 'heart', 'game', 'graduation', 'us
 
 function CategoryGlyph({ icon, className = 'h-6 w-6' }: { icon: RoutineCategoryIcon; className?: string }) {
   const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  const paths: Record<RoutineCategoryIcon, React.ReactNode> = {
+  const paths: Record<RoutineCategoryIcon, ReactNode> = {
     book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" /><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h7" /></>,
     heart: <><path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.8 2.3Z" /><path d="M3 12h4l2-3 3 6 2-3h7" /></>,
     game: <><path d="M6.5 8h11a4.5 4.5 0 0 1 4.3 5.8l-1 3.1a2 2 0 0 1-3.2.9L14.5 14h-5l-3.1 3.8a2 2 0 0 1-3.2-.9l-1-3.1A4.5 4.5 0 0 1 6.5 8Z" /><path d="M7 10.5v4M5 12.5h4M16.5 11.5h.01M18.5 13.5h.01" /></>,
@@ -71,6 +71,7 @@ export default function RoutineCategoriesPage() {
   const [categories, setCategories] = useState<RoutineCategory[]>(() => getDefaultRoutineCategories(locale));
   const [hydrated, setHydrated] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
   const [title, setTitle] = useState('');
   const [icon, setIcon] = useState<RoutineCategoryIcon>('folder');
   const [error, setError] = useState(false);
@@ -86,6 +87,7 @@ export default function RoutineCategoriesPage() {
 
   function startCreate() {
     setEditingId(null);
+    setIsCreating(true);
     setTitle('');
     setIcon('folder');
     setError(false);
@@ -93,6 +95,7 @@ export default function RoutineCategoriesPage() {
 
   function startEdit(category: RoutineCategory) {
     setEditingId(category.id);
+    setIsCreating(false);
     setTitle(category.titles[locale]);
     setIcon(category.icon);
     setError(false);
@@ -118,6 +121,7 @@ export default function RoutineCategoriesPage() {
       }]);
     }
     setEditingId(null);
+    setIsCreating(false);
     setTitle('');
     setError(false);
   }
@@ -136,7 +140,7 @@ export default function RoutineCategoriesPage() {
           </button>
         </header>
 
-        {editingId !== null || title !== '' ? (
+        {isCreating || editingId !== null ? (
           <form onSubmit={saveCategory} className="rounded-2xl border border-[#dcd5e8] bg-white p-5 shadow-sm">
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
               <div>
@@ -158,7 +162,7 @@ export default function RoutineCategoriesPage() {
               </div>
             </div>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={() => { setEditingId(null); setTitle(''); setError(false); }} className="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
+              <button type="button" onClick={() => { setEditingId(null); setIsCreating(false); setTitle(''); setError(false); }} className="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
               <button type="submit" className="rounded-xl bg-[#39296a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4b367f]">{copy.save}</button>
             </div>
           </form>
