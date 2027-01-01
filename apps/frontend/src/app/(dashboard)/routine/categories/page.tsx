@@ -183,7 +183,7 @@ export default function RoutineCategoriesPage() {
           {categories.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{copy.empty}</p>
           ) : (
-            <div className="grid max-w-xl grid-cols-1 gap-2">
+            <div className="grid max-w-md grid-cols-1 gap-2">
               {categories.map((category) => (
                 <article key={category.id} className="relative flex min-h-[52px] items-center gap-2 rounded-xl border border-[#ded8e8] bg-white px-2.5 py-1.5 shadow-sm transition hover:border-[#c8bddb]">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f1edf7] text-[#5b477b]">
