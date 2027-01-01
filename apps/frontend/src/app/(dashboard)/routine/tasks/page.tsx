@@ -840,8 +840,8 @@ export default function RoutineTasksPage() {
         )}
       </section>
 
-      {progressTarget && (
-        <div className={['fixed inset-0 z-[1100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm', isProgressDialogClosing ? 'tk-modal-is-closing' : 'tk-modal-is-opening'].join(' ')} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeProgressDialog(); }}>
+      {progressTarget && typeof document !== 'undefined' && createPortal(
+        <div className={['fixed inset-0 z-[1100] flex min-h-[100dvh] w-screen items-center justify-center bg-black/45 p-4 backdrop-blur-sm', isProgressDialogClosing ? 'tk-modal-is-closing' : 'tk-modal-is-opening'].join(' ')} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeProgressDialog(); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="task-progress-title" dir={direction} onAnimationEnd={() => { if (isProgressDialogClosing) { setProgressTarget(null); setIsProgressDialogClosing(false); } }} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="min-w-0">
@@ -882,7 +882,8 @@ export default function RoutineTasksPage() {
               <button type="button" onClick={saveTaskProgress} disabled={progressStatus === 'completed' && progressScore.trim() !== '' && (!Number.isInteger(Number(progressScore)) || Number(progressScore) < 0 || Number(progressScore) > 20)} className="rounded-lg bg-[#39296a] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2f215a] disabled:cursor-not-allowed disabled:opacity-40">{copy.save}</button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </main>
   );
