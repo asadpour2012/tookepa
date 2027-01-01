@@ -469,21 +469,91 @@ export default function RoutineTasksPage() {
     return items.map((subtask) => {
       const key = `subtask-${subtask.id}`;
       const update = (patch: Partial<Subtask>) => setTasks((current) => current.map((task) => task.id !== taskId ? task : { ...task, subtasks: updateSubtaskTree(task.subtasks, subtask.id, (entry) => ({ ...entry, ...patch })) }));
+      const isDragging = draggedSubtask?.subtaskId === subtask.id;
+      const rowId = `subtask-${subtask.id}`;
       return <Fragment key={subtask.id}>
-        <tr className="group h-10 border-b border-dotted border-slate-200 bg-white hover:bg-[#faf9fc]">
-          <td className="py-1 pe-4 ps-14 text-start"><div className="flex min-w-0 items-center gap-2">
-            <button type="button" onClick={() => openTaskProgress(taskId, subtask.id)} className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',subtask.completed?'border-emerald-600 bg-emerald-600 text-white':'border-slate-400 text-transparent'].join(' ')}>{subtask.completed?'✓':''}</button>
-            {subtask.subtasks.length>0?<button type="button" onClick={()=>setCollapsedSubtasks((v)=>({...v,[subtask.id]:!v[subtask.id]}))} className="h-5 w-5 text-slate-500">{collapsedSubtasks[subtask.id]?'＋':'−'}</button>:<span className="w-5"/>}
-            {editingSubtaskId===subtask.id?<form className="flex min-w-0 flex-1 gap-1" onSubmit={(e)=>{e.preventDefault();const title=editingSubtaskTitle.trim();if(title)renameSubtask(taskId,subtask.id,title);setEditingSubtaskId(null)}}><input autoFocus value={editingSubtaskTitle} onChange={(e)=>setEditingSubtaskTitle(e.target.value)} className="min-w-0 flex-1 rounded border px-2 py-1 text-xs"/><button type="submit">✓</button></form>:<span className="min-w-0 flex-1 truncate text-xs">{subtask.title}</span>}
-            <button type="button" title={copy.rename} onClick={()=>{setEditingSubtaskId(subtask.id);setEditingSubtaskTitle(subtask.title)}} className="rounded border px-2 py-1 text-xs text-slate-400 opacity-0 group-hover:opacity-100">✎</button>
-            <button type="button" title={copy.addSubtask} onClick={()=>{setAddingSubtaskFor(key);setSubtaskTitle('')}} className="rounded border px-2 py-1 text-xs text-slate-400 opacity-0 group-hover:opacity-100">＋</button>
-          </div>
-          {addingSubtaskFor===key&&<form className="ms-8 mt-1 flex gap-2" onSubmit={(e)=>{e.preventDefault();const title=subtaskTitle.trim();if(!title)return;addSubtask(taskId,subtask.id,title);setSubtaskTitle('');setAddingSubtaskFor(null)}}><input autoFocus value={subtaskTitle} onChange={(e)=>setSubtaskTitle(e.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border px-2 py-1 text-xs"/><button type="submit" className="text-xs text-[#39296a]">{copy.save}</button><button type="button" onClick={()=>setAddingSubtaskFor(null)} className="text-xs">{copy.cancel}</button></form>}</td>
-          <td className="px-3 text-start"><input value={subtask.assignee??''} onChange={(e)=>update({assignee:e.target.value})} placeholder={copy.assignee} aria-label={copy.assignee} className="w-full min-w-20 rounded border border-transparent bg-transparent px-2 py-1.5 text-xs focus:border-[#7655a6] focus:bg-white"/></td>
-          <td className="px-3 text-start"><div className="grid gap-1"><input type="date" value={subtask.due??''} onChange={(e)=>update({due:e.target.value})} aria-label={copy.due} className="w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-1 text-[11px] focus:border-[#7655a6] focus:bg-white"/><input type="time" value={subtask.dueTime??''} onChange={(e)=>update({dueTime:e.target.value})} aria-label={copy.time} className="w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-1 text-[11px] focus:border-[#7655a6] focus:bg-white"/></div></td>
-          <td className="px-3 text-start"><select value={subtask.priority??'normal'} onChange={(e)=>update({priority:e.target.value as Task['priority']})} aria-label={copy.priority} className={`max-w-full rounded border border-transparent bg-transparent px-2 py-1.5 text-xs ${PRIORITY_STYLE[subtask.priority??'normal']}`}>{PRIORITY_OPTIONS.map((v)=><option key={v} value={v}>{copy[v]}</option>)}</select></td>
+        <tr
+          onDragOver={(event) => {
+            if (draggedSubtask && draggedSubtask.subtaskId !== subtask.id) {
+              event.preventDefault();
+              const rect = event.currentTarget.getBoundingClientRect();
+              updateDropTarget(rowId, event.clientY > rect.top + rect.height / 2);
+            }
+          }}
+          onDragLeave={() => setDropTarget((current) => current?.id === rowId ? null : current)}
+          onDrop={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const after = event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2;
+            setDropTarget(null);
+            if (draggedSubtask) moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, taskId, subtask.id, after);
+          }}
+          className={`group h-10 border-b border-dotted border-slate-200 bg-white hover:bg-[#faf9fc] transition-colors ${isDragging ? 'opacity-40' : dropTarget?.id === rowId ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}
+        >
+          <td className="py-1 pe-4 ps-14 text-start">
+            <div className="flex min-w-0 items-center gap-2" style={{ paddingInlineStart: `${Math.min(depth, 5) * 16}px` }}>
+              <button type="button" draggable onDragStart={(event) => {
+                event.stopPropagation();
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('application/x-tookepa-subtask', String(subtask.id));
+                setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement);
+                setDraggedSubtask({ taskId, subtaskId: subtask.id });
+                setDraggedTaskId(null);
+                setDraggedGroupId(null);
+              }} onDragEnd={() => { setDraggedSubtask(null); setDropTarget(null); }}
+                title={locale === 'fa' ? 'جابجایی زیرکار' : 'Drag to move subtask'} aria-label={locale === 'fa' ? 'جابجایی زیرکار' : 'Move subtask'}
+                className="routine-drag-handle inline-flex h-5 w-4 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 group-hover:opacity-100 active:cursor-grabbing">
+                <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
+              </button>
+              {subtask.subtasks.length > 0 ? <button type="button" aria-label={collapsedSubtasks[subtask.id] ? 'Expand subtasks' : 'Collapse subtasks'} aria-expanded={!collapsedSubtasks[subtask.id]}
+                onClick={() => setCollapsedSubtasks((current) => ({ ...current, [subtask.id]: !current[subtask.id] }))}
+                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
+                <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedSubtasks[subtask.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+              </button> : <span className="inline-flex h-5 w-5 shrink-0" />}
+              <button type="button" onClick={() => openTaskProgress(taskId, subtask.id)} aria-haspopup="dialog" aria-label={subtask.completed ? copy.completed : copy.pending}
+                className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition', subtask.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>{subtask.completed ? '✓' : ''}</button>
+              {editingSubtaskId === subtask.id ? (
+                <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={(event) => { event.preventDefault(); const title = editingSubtaskTitle.trim(); if (title) renameSubtask(taskId, subtask.id, title); setEditingSubtaskId(null); }}>
+                  <input autoFocus value={editingSubtaskTitle} onChange={(event) => setEditingSubtaskTitle(event.target.value)} className="min-w-0 flex-1 rounded border border-[#cfc5df] bg-white px-2 py-1 text-xs outline-none focus:border-[#7655a6]" />
+                  <button type="submit" title={copy.save} aria-label={copy.save} className="rounded px-2 py-1 text-xs text-[#39296a]">✓</button>
+                  <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingSubtaskId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
+                </form>
+              ) : <span className={['min-w-0 flex-1 truncate text-[13px]', subtask.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'].join(' ')}>{subtask.title}</span>}
+              <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor((current) => current === key ? null : key); setSubtaskTitle(''); }}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700"><svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg></button>
+                <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingSubtaskId(subtask.id); setEditingSubtaskTitle(subtask.title); }}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg></button>
+              </div>
+            </div>
+            {addingSubtaskFor === key && <form className="ms-10 mt-1 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(taskId, subtask.id, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
+              <input autoFocus value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+              <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
+              <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
+            </form>}
+          </td>
+          <td className="px-3 text-start">
+            {assigneeEditorFor === -subtask.id ? <input autoFocus value={subtask.assignee ?? ''} onChange={(event) => update({ assignee: event.target.value })} onBlur={() => setAssigneeEditorFor(null)}
+              onKeyDown={(event) => { if (event.key === 'Enter' || event.key === 'Escape') setAssigneeEditorFor(null); }} placeholder={copy.assignee} aria-label={copy.assignee}
+              className="w-full min-w-20 rounded-md border border-[#d9d3e3] bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+              : <button type="button" onClick={() => setAssigneeEditorFor(-subtask.id)} aria-label={copy.assignee} title={copy.assignee} className="max-w-full truncate rounded-md px-2 py-1 text-start text-xs text-slate-400 hover:bg-slate-100">
+                {subtask.assignee || <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="7.5" r="3" /><path d="M2.5 19c.6-3.1 2.4-4.8 5.5-4.8s4.9 1.7 5.5 4.8M19 10v8M15 14h8" /></svg>}
+              </button>}
+          </td>
+          <td className="px-3 text-start">
+            <div className="grid max-w-40 gap-1">
+              <input type="date" value={subtask.due ?? ''} onChange={(event) => update({ due: event.target.value })} aria-label={copy.due} className="w-full min-w-0 rounded-md border border-transparent bg-transparent px-1 py-1 text-[11px] hover:border-slate-200 focus:border-[#7655a6] focus:bg-white" />
+              <input type="time" value={subtask.dueTime ?? ''} onChange={(event) => update({ dueTime: event.target.value })} aria-label={copy.time} className="w-full min-w-0 rounded-md border border-transparent bg-transparent px-1 py-1 text-[11px] hover:border-slate-200 focus:border-[#7655a6] focus:bg-white" />
+            </div>
+          </td>
+          <td className="px-3 text-start">
+            <select value={subtask.priority ?? 'normal'} onChange={(event) => update({ priority: event.target.value as Task['priority'] })} aria-label={copy.priority}
+              className={`max-w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-xs hover:border-slate-200 focus:border-[#7655a6] ${PRIORITY_STYLE[subtask.priority ?? 'normal']}`}>
+              {PRIORITY_OPTIONS.map((value) => <option key={value} value={value}>{copy[value]}</option>)}
+            </select>
+          </td>
         </tr>
-        {!collapsedSubtasks[subtask.id]&&renderSubtasks(subtask.subtasks,taskId,depth+1)}
+        {!collapsedSubtasks[subtask.id] && renderSubtasks(subtask.subtasks, taskId, depth + 1)}
       </Fragment>;
     });
   }
