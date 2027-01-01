@@ -246,7 +246,7 @@ export default function RoutineCategoriesPage() {
               <div className="min-w-[340px]">
                 <div className="mt-2 space-y-3">
                   {chartData.map((item) => (
-                    <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-0">
+                    <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-2">
                       <span className="truncate pe-0 text-left text-xs font-medium text-slate-700" title={item.label}>{item.label}</span>
                       <div className="space-y-[0.5px] border-s-2 border-slate-500 ps-0">
                         <div className="flex h-3 items-center gap-1">
