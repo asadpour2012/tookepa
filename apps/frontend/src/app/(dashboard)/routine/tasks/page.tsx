@@ -6,7 +6,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type WorkStatus = 'notStarted' | 'inProgress' | 'waiting' | 'paused' | 'completed' | 'cancelled';
-type Subtask = { id: number; title: string; groupId: number | null; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
+type Subtask = { id: number; title: string; groupId: number | null; completed: boolean; assignee?: string; due?: string; dueTime?: string; priority?: Task['priority']; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
 type Task = { id: number; title: string; groupId: number | null; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
 type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority']; completed?: boolean; status?: WorkStatus; score?: number | null; report?: string };
 
@@ -450,7 +450,7 @@ export default function RoutineTasksPage() {
 
   function addSubtask(taskId: number, parentId: number | null, title: string) {
     const id = Math.max(0, ...tasks.map((task) => maxSubtaskId(task.subtasks))) + 1;
-    const newSubtask: Subtask = { id, title, groupId: tasks.find((task) => task.id === taskId)?.groupId ?? null, completed: false, subtasks: [] };
+    const newSubtask: Subtask = { id, title, groupId: tasks.find((task) => task.id === taskId)?.groupId ?? null, completed: false, assignee: '', due: '', dueTime: '', priority: 'normal', subtasks: [] };
     setTasks((current) => current.map((task) => {
       if (task.id !== taskId) return task;
       return { ...task, subtasks: parentId === null
@@ -518,6 +518,20 @@ export default function RoutineTasksPage() {
                   {groups.map((option) => <button key={option.id} type="button" onClick={() => { setTasks((current) => current.map((item) => item.id !== taskId ? item : { ...item, subtasks: updateSubtaskTree(item.subtasks, subtask.id, (entry) => ({ ...entry, groupId: option.id })) })); setCategoryMenuFor(null); }} className={['block w-full rounded px-3 py-2 text-start text-xs hover:bg-[#f4f0fa]', subtask.groupId === option.id ? 'font-semibold text-[#39296a]' : 'text-slate-600'].join(' ')}>{option.title}</button>)}
                 </div>}
               </div>
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 border-t border-dotted border-slate-200 px-1 py-1.5">
+              <input type="text" value={subtask.assignee ?? ''} onChange={(event) => setTasks((current) => current.map((item) => item.id !== taskId ? item : { ...item, subtasks: updateSubtaskTree(item.subtasks, subtask.id, (entry) => ({ ...entry, assignee: event.target.value })) }))} placeholder={copy.assignee} aria-label={copy.assignee} className="w-24 rounded-md border border-[#d9d3e3] bg-white px-2 py-1 text-[11px] outline-none focus:border-[#7655a6]" />
+              <label className="flex items-center gap-1 text-[10px] text-slate-500">
+                <span>{copy.due}</span>
+                <input type="date" value={subtask.due ?? ''} aria-label={copy.due} onChange={(event) => setTasks((current) => current.map((item) => item.id !== taskId ? item : { ...item, subtasks: updateSubtaskTree(item.subtasks, subtask.id, (entry) => ({ ...entry, due: event.target.value })) }))} className="w-[124px] rounded-md border border-[#d9d3e3] bg-white px-1.5 py-1 text-[10px] outline-none focus:border-[#7655a6]" />
+              </label>
+              <input type="time" value={subtask.dueTime ?? ''} aria-label={copy.time} onChange={(event) => setTasks((current) => current.map((item) => item.id !== taskId ? item : { ...item, subtasks: updateSubtaskTree(item.subtasks, subtask.id, (entry) => ({ ...entry, dueTime: event.target.value })) }))} className="w-[92px] rounded-md border border-[#d9d3e3] bg-white px-1.5 py-1 text-[10px] outline-none focus:border-[#7655a6]" />
+              <label className="flex items-center gap-1 text-[10px] text-slate-500">
+                <span>{copy.priority}</span>
+                <select value={subtask.priority ?? 'normal'} aria-label={copy.priority} onChange={(event) => setTasks((current) => current.map((item) => item.id !== taskId ? item : { ...item, subtasks: updateSubtaskTree(item.subtasks, subtask.id, (entry) => ({ ...entry, priority: event.target.value as Task['priority'] })) }))} className="rounded-md border border-[#d9d3e3] bg-white px-1.5 py-1 text-[10px] outline-none focus:border-[#7655a6]">
+                  {PRIORITY_OPTIONS.map((value) => <option key={value} value={value}>{copy[value]}</option>)}
+                </select>
+              </label>
             </div>
           </div>
           {addingSubtaskFor === addKey && <form className="ms-7 mt-1 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(taskId, subtask.id, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
