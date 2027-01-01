@@ -240,6 +240,7 @@ export default function RoutineCategoriesPage() {
             </form>
           </div>,
           document.body,
+        ) : null}
         <section className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <div className="min-w-0 space-y-3">
           <button type="button" onClick={startCreate} className="mb-3 flex w-full max-w-md items-center justify-center gap-2 rounded-xl border border-[#7655a6] bg-[#f1edf7] px-4 py-3 text-sm font-semibold text-[#39296a] transition hover:bg-[#e9e2f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6]">
