@@ -5,7 +5,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type Subtask = { id: number; title: string; completed: boolean; subtasks: Subtask[] };
-type Task = { id: number; title: string; groupId: number; completed: boolean; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
+type Task = { id: number; title: string; groupId: number; completed: boolean; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
 type TaskGroup = { id: number; title: string };
 
 function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
@@ -26,7 +26,7 @@ const COPY: Record<Locale, {
 }> = {
   fa: {
     title: 'فهرست کارها', status: 'وضعیت', todo: 'در انتظار انجام', add: 'افزودن کار جدید',
-    addGroup: 'افزودن گروه', name: 'نام کار', assignee: 'مسئول', due: 'موعد انجام',
+    addGroup: 'افزودن گروه', name: 'لیست کار:', assignee: 'مسئول', due: 'موعد انجام',
     priority: 'اولویت', veryHigh: 'خیلی زیاد', high: 'زیاد', normal: 'عادی', low: 'کم', none: 'مهم نیست', empty: 'کاری در این گروه وجود ندارد.',
     placeholder: 'عنوان کار را وارد کنید...', groupPlaceholder: 'نام گروه جدید...', cancel: 'انصراف',
     save: 'ثبت', groups: ['سازمان‌ها', 'کاربر', 'تماس با ما', 'شبکه اجتماعی', 'صفحه تعرفه'],
@@ -36,7 +36,7 @@ const COPY: Record<Locale, {
   },
   en: {
     title: 'Task list', status: 'Status', todo: 'To do', add: 'Add a new task', addGroup: 'Add group',
-    name: 'Name', assignee: 'Assignee', due: 'Due date', priority: 'Priority', veryHigh: 'Very high', high: 'High',
+    name: 'Task list:', assignee: 'Assignee', due: 'Due date', priority: 'Priority', veryHigh: 'Very high', high: 'High',
     normal: 'Normal', low: 'Low', none: 'Not important', empty: 'There are no tasks in this group.', placeholder: 'Enter a task title...',
     groupPlaceholder: 'New group name...', cancel: 'Cancel', save: 'Save',
     groups: ['Organizations', 'Users', 'Contact us', 'Social network', 'Pricing page'],
@@ -45,7 +45,7 @@ const COPY: Record<Locale, {
   },
   ar: {
     title: 'قائمة المهام', status: 'الحالة', todo: 'قيد التنفيذ', add: 'إضافة مهمة جديدة', addGroup: 'إضافة مجموعة',
-    name: 'اسم المهمة', assignee: 'المسؤول', due: 'تاريخ الاستحقاق', priority: 'الأولوية', veryHigh: 'مرتفع جدًا', high: 'مرتفع',
+    name: 'قائمة المهام:', assignee: 'المسؤول', due: 'تاريخ الاستحقاق', priority: 'الأولوية', veryHigh: 'مرتفع جدًا', high: 'مرتفع',
     normal: 'عادي', low: 'منخفض', none: 'غير مهم', empty: 'لا توجد مهام في هذه المجموعة.', placeholder: 'أدخل عنوان المهمة...',
     groupPlaceholder: 'اسم المجموعة الجديدة...', cancel: 'إلغاء', save: 'حفظ',
     groups: ['المؤسسات', 'المستخدم', 'اتصل بنا', 'الشبكة الاجتماعية', 'صفحة الأسعار'],
@@ -54,7 +54,7 @@ const COPY: Record<Locale, {
   },
   zh: {
     title: '任务列表', status: '状态', todo: '待办', add: '添加新任务', addGroup: '添加分组',
-    name: '任务名称', assignee: '负责人', due: '截止日期', priority: '优先级', veryHigh: '非常高', high: '高',
+    name: '任务列表：', assignee: '负责人', due: '截止日期', priority: '优先级', veryHigh: '非常高', high: '高',
     normal: '普通', low: '低', none: '不重要', empty: '此分组暂无任务。', placeholder: '输入任务名称...',
     groupPlaceholder: '新分组名称...', cancel: '取消', save: '保存',
     groups: ['组织', '用户', '联系我们', '社交网络', '价格页面'],
@@ -185,7 +185,7 @@ export default function RoutineTasksPage() {
   const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title })));
   const [tasks, setTasks] = useState<Task[]>(() => copy.tasks.map((title, index) => ({
     id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
-    completed: false, priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
+    completed: false, assignee: '', priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
   })));
   const [expanded, setExpanded] = useState<Record<number, boolean>>({ 1: true, 2: false, 3: false, 4: false, 5: false });
   const [collapsedSubtasks, setCollapsedSubtasks] = useState<Record<number, boolean>>({});
@@ -206,6 +206,7 @@ export default function RoutineTasksPage() {
   const [editingSubtaskTitle, setEditingSubtaskTitle] = useState('');
   const [categoryMenuFor, setCategoryMenuFor] = useState<number | null>(null);
   const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
+  const [assigneeEditorFor, setAssigneeEditorFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
   const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
   const [view, setView] = useState<RoutineView>('list');
@@ -229,7 +230,7 @@ export default function RoutineTasksPage() {
     event.preventDefault();
     const title = taskName.trim();
     if (!title || addingTo === null) return;
-    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: addingTo, completed: false, priority: 'normal', due: '', dueTime: '', subtasks: [] }]);
+    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: addingTo, completed: false, assignee: '', priority: 'normal', due: '', dueTime: '', subtasks: [] }]);
     recordActivity(`${copy.add}: ${title}`);
     setTaskName('');
     setAddingTo(null);
@@ -359,7 +360,7 @@ export default function RoutineTasksPage() {
                     <span>{copy.name}</span>
                     <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search}
                       aria-label={copy.search}
-                      className="w-44 rounded-md border border-[#d9d3e3] bg-[#f7f5fa] px-2.5 py-1.5 text-xs font-normal text-[#35313d] outline-none transition placeholder:text-slate-400 focus:border-[#7655a6] focus:bg-white focus:ring-1 focus:ring-[#7655a6]/20" />
+                      className="w-64 min-w-[16rem] rounded-md border border-[#cfc5df] bg-[#f7f5fa] px-3 py-2 text-sm font-normal text-[#35313d] outline-none transition placeholder:text-slate-400 focus:border-[#7655a6] focus:bg-white focus:ring-2 focus:ring-[#7655a6]/20" />
                   </div>
                 </th>
                 <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.assignee}</th>
@@ -474,7 +475,18 @@ export default function RoutineTasksPage() {
                           </form>}
                           <div className="ms-12">{!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}</div>
                         </td>
-                        <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
+                        <td className="px-3 text-start">
+                          {assigneeEditorFor === task.id ? (
+                            <input autoFocus value={task.assignee} onChange={(event) => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, assignee: event.target.value } : item))}
+                              onBlur={() => setAssigneeEditorFor(null)} onKeyDown={(event) => { if (event.key === 'Enter') setAssigneeEditorFor(null); if (event.key === 'Escape') setAssigneeEditorFor(null); }}
+                              placeholder={copy.assignee} aria-label={copy.assignee} className="w-full min-w-20 rounded-md border border-[#d9d3e3] bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+                          ) : (
+                            <button type="button" onClick={() => setAssigneeEditorFor(task.id)} aria-label={copy.assignee} title={copy.assignee}
+                              className="max-w-full truncate rounded-md px-2 py-1 text-start text-xs text-slate-500 hover:bg-[#f4f0fa] hover:text-[#39296a]">
+                              {task.assignee || <span aria-hidden="true">♙</span>}
+                            </button>
+                          )}
+                        </td>
                         <td className="px-3 text-start">
                           <div className="relative inline-flex items-center gap-1.5">
                             <button type="button" onClick={() => { setCalendarAnchor(parseLocalDate(task.due) ?? new Date()); setDueEditorFor((current) => current === task.id ? null : task.id); }}
