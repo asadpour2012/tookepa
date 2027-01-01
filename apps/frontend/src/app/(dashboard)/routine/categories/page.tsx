@@ -244,10 +244,6 @@ export default function RoutineCategoriesPage() {
             </div>
             <div className="overflow-x-auto">
               <div className="min-w-[340px]">
-                <div className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-end gap-3 border-b border-slate-200 pb-2 text-[10px] font-semibold text-slate-500">
-                  <span>{locale === 'fa' ? 'دسته‌بندی' : locale === 'ar' ? 'التصنيف' : locale === 'zh' ? '分类' : 'Category'}</span>
-                  <span className="text-center">{locale === 'fa' ? 'تعداد کارها' : locale === 'ar' ? 'عدد المهام' : locale === 'zh' ? '任务数量' : 'Task count'}</span>
-                </div>
                 <div className="mt-2 space-y-3">
                   {chartData.map((item) => (
                     <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-0">
@@ -268,7 +264,6 @@ export default function RoutineCategoriesPage() {
                 <div className="ms-[33.333%] mt-3 flex justify-between border-t border-slate-200 pt-2 text-[10px] tabular-nums text-slate-400">
                   <span>0</span><span>{Math.ceil(chartMax / 2)}</span><span>{chartMax}</span>
                 </div>
-                <p className="mt-2 text-[10px] text-slate-400">{locale === 'fa' ? 'محور عمودی: دسته‌بندی‌ها · محور افقی: تعداد کارها' : locale === 'ar' ? 'المحور الرأسي: التصنيفات · المحور الأفقي: عدد المهام' : locale === 'zh' ? '纵轴：分类 · 横轴：任务数量' : 'Y-axis: categories · X-axis: task count'}</p>
               </div>
             </div>
           </section>
