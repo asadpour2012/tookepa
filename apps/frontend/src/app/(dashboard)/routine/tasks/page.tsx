@@ -189,6 +189,7 @@ export default function RoutineTasksPage() {
   })));
   const [expanded, setExpanded] = useState<Record<number, boolean>>({ 1: true, 2: false, 3: false, 4: false, 5: false });
   const [collapsedSubtasks, setCollapsedSubtasks] = useState<Record<number, boolean>>({});
+  const [collapsedTaskSubtasks, setCollapsedTaskSubtasks] = useState<Record<number, boolean>>({});
   const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all');
   const [search, setSearch] = useState('');
   const [addingGroup, setAddingGroup] = useState(false);
@@ -270,7 +271,7 @@ export default function RoutineTasksPage() {
                 aria-expanded={!collapsedSubtasks[subtask.id]}
                 onClick={() => setCollapsedSubtasks((current) => ({ ...current, [subtask.id]: !current[subtask.id] }))}
                 className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
-                <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedSubtasks[subtask.id] ? (direction === 'rtl' ? '' : 'rotate-180') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedSubtasks[subtask.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
               </button>
             )}
             <button type="button" onClick={() => toggleSubtask(taskId, subtask.id)}  aria-pressed={subtask.completed}
@@ -372,6 +373,7 @@ export default function RoutineTasksPage() {
                 const total = groupItems.length;
                 const isGroupCompleted = total > 0 && groupItems.every((task) => task.completed);
                 const isExpanded = Boolean(expanded[group.id]);
+                if (search.trim() && groupTasks.length === 0) return null;
                 return (
                   <tbody key={group.id}>
                     <tr className="group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
@@ -380,7 +382,7 @@ export default function RoutineTasksPage() {
                           <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
                             onClick={() => setExpanded((current) => ({ ...current, [group.id]: !current[group.id] }))}
                             className="flex h-6 w-6 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
-                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', isExpanded ? 'rotate-90' : direction === 'rtl' ? '' : 'rotate-180'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', isExpanded ? 'rotate-90' : direction === 'rtl' ? 'rotate-180' : ''].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
                           </button>
                           <button
                             type="button"
@@ -428,6 +430,14 @@ export default function RoutineTasksPage() {
                       <tr key={task.id} className="group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
                         <td className="py-1 pe-4 ps-14 text-start">
                           <div className="flex min-w-0 items-center gap-2">
+                            {task.subtasks.length > 0 && (
+                              <button type="button" aria-label={collapsedTaskSubtasks[task.id] ? 'Expand task subtasks' : 'Collapse task subtasks'}
+                                aria-expanded={!collapsedTaskSubtasks[task.id]}
+                                onClick={() => setCollapsedTaskSubtasks((current) => ({ ...current, [task.id]: !current[task.id] }))}
+                                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
+                                <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedTaskSubtasks[task.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                              </button>
+                            )}
                             <button type="button" onClick={() => toggleTask(task.id)} aria-pressed={task.completed}
                               aria-label={task.completed ? copy.completed : copy.pending}
                               className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
@@ -462,7 +472,7 @@ export default function RoutineTasksPage() {
                             <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
                             <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
                           </form>}
-                          <div className="ms-12">{renderSubtasks(task.subtasks, task.id)}</div>
+                          <div className="ms-12">{!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}</div>
                         </td>
                         <td className="px-3 text-start text-slate-300"><span aria-hidden="true">♙</span></td>
                         <td className="px-3 text-start">
