@@ -3,12 +3,13 @@
 import { Fragment, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { getDefaultRoutineCategories, readRoutineCategories, type RoutineCategoryIcon } from '@/lib/routine-categories';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type WorkStatus = 'notStarted' | 'inProgress' | 'waiting' | 'paused' | 'completed' | 'cancelled';
 type Subtask = { id: number; title: string; groupId: number | null; completed: boolean; assignee?: string; due?: string; dueTime?: string; priority?: Task['priority']; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
 type Task = { id: number; title: string; groupId: number | null; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
-type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority']; completed?: boolean; status?: WorkStatus; score?: number | null; report?: string };
+type TaskGroup = { id: number; title: string; icon?: RoutineCategoryIcon; assignee: string; due: string; dueTime: string; priority: Task['priority']; completed?: boolean; status?: WorkStatus; score?: number | null; report?: string };
 
 function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
   return items.map((item) => item.id === id ? update(item) : { ...item, subtasks: updateSubtaskTree(item.subtasks, id, update) });
@@ -184,7 +185,14 @@ export default function RoutineTasksPage() {
   const { locale: rawLocale, direction } = useLocale();
   const locale: Locale = rawLocale === 'en' || rawLocale === 'ar' || rawLocale === 'zh' ? rawLocale : 'fa';
   const copy = COPY[locale];
-  const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title, assignee: '', due: '', dueTime: '', priority: 'normal' })));
+  const [groups, setGroups] = useState<TaskGroup[]>(() => getDefaultRoutineCategories(locale).map((category) => ({ id: category.id, title: category.titles[locale], icon: category.icon, assignee: '', due: '', dueTime: '', priority: 'normal' })));
+  useEffect(() => {
+    const storedCategories = readRoutineCategories(locale);
+    setGroups((current) => storedCategories.map((category) => {
+      const existing = current.find((group) => group.id === category.id);
+      return { ...existing, id: category.id, title: category.titles[locale], icon: category.icon, assignee: existing?.assignee ?? '', due: existing?.due ?? '', dueTime: existing?.dueTime ?? '', priority: existing?.priority ?? 'normal' };
+    }));
+  }, [locale]);
   const [tasks, setTasks] = useState<Task[]>(() => copy.tasks.map((title, index) => ({
     id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
     completed: false, assignee: '', priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
