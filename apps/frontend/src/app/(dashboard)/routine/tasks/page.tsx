@@ -6,7 +6,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type Subtask = { id: number; title: string; completed: boolean; subtasks: Subtask[] };
 type Task = { id: number; title: string; groupId: number; completed: boolean; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
-type TaskGroup = { id: number; title: string; assignee: string; due: string; priority: Task['priority'] };
+type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority'] };
 
 function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
   return items.map((item) => item.id === id ? update(item) : { ...item, subtasks: updateSubtaskTree(item.subtasks, id, update) });
@@ -204,7 +204,7 @@ export default function RoutineTasksPage() {
   const [subtaskTitle, setSubtaskTitle] = useState('');
   const [editingSubtaskId, setEditingSubtaskId] = useState<number | null>(null);
   const [editingSubtaskTitle, setEditingSubtaskTitle] = useState('');
-  const [categoryMenuFor, setCategoryMenuFor] = useState<number | null>(null);
+  const [categoryMenuFor, setCategoryMenuFor] = useState<number | string | null>(null);
   const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
   const [assigneeEditorFor, setAssigneeEditorFor] = useState<number | null>(null);
   const [groupAssigneeEditorFor, setGroupAssigneeEditorFor] = useState<number | null>(null);
@@ -268,6 +268,7 @@ export default function RoutineTasksPage() {
     return <ul className="mt-1 space-y-1 border-s border-dotted border-slate-300 ps-3">
       {items.map((subtask) => {
         const addKey = `subtask-${subtask.id}`;
+        const categoryKey = `subtask-${subtask.id}`;
         return <li key={subtask.id} className="group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0">
           <div className="group/subtask-row flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
             {subtask.subtasks.length > 0 && (
@@ -297,6 +298,16 @@ export default function RoutineTasksPage() {
               <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingSubtaskId(subtask.id); setEditingSubtaskTitle(subtask.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg>
               </button>
+              <div className="relative">
+                <button type="button" title={copy.changeGroup} aria-label={copy.changeGroup} aria-expanded={categoryMenuFor === categoryKey}
+                  onClick={() => setCategoryMenuFor((current) => current === categoryKey ? null : categoryKey)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /><path d="M2.5 5.5V4.7a1.2 1.2 0 0 1 1.2-1.2h4l1.5 2" /></svg>
+                </button>
+                {categoryMenuFor === categoryKey && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                  {groups.map((option) => <button key={option.id} type="button" onClick={() => { setTasks((current) => current.map((item) => item.id === taskId ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }} className={['block w-full rounded px-3 py-2 text-start text-xs hover:bg-[#f4f0fa]', groups.find((item) => item.id === tasks.find((task) => task.id === taskId)?.groupId)?.id === option.id ? 'font-semibold text-[#39296a]' : 'text-slate-600'].join(' ')}>{option.title}</button>)}
+                </div>}
+              </div>
             </div>
           </div>
           {addingSubtaskFor === addKey && <form className="ms-7 mt-1 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(taskId, subtask.id, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
@@ -315,7 +326,7 @@ export default function RoutineTasksPage() {
     const title = groupName.trim();
     if (!title) return;
     const id = Math.max(0, ...groups.map((group) => group.id)) + 1;
-    setGroups((current) => [...current, { id, title, assignee: '', due: '', priority: 'normal' }]);
+    setGroups((current) => [...current, { id, title, assignee: '', due: '', dueTime: '', priority: 'normal' }]);
     recordActivity(`${copy.addGroup}: ${title}`);
     setExpanded((current) => ({ ...current, [id]: true }));
     setGroupName('');
@@ -446,7 +457,7 @@ export default function RoutineTasksPage() {
                               <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
                             </svg>
                           </button>
-                          {group.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(group.due, locale)}</span>}
+                          {group.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(group.due, locale)}{group.dueTime ? ` · ${formatLocalizedDigits(group.dueTime, locale)}` : ''}</span>}
                           {groupDueEditorFor === group.id && (
                             <div className="absolute end-0 top-full z-40 mt-1 grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
                               <div className="grid gap-2">
@@ -478,8 +489,38 @@ export default function RoutineTasksPage() {
                                     </>;
                                   })()}
                                 </div>
-                                <button type="button" onClick={() => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, due: '' } : item))} className="justify-self-start text-[10px] text-slate-500 underline">{locale === 'fa' ? 'پاک کردن تاریخ' : locale === 'ar' ? 'مسح التاريخ' : locale === 'zh' ? '清除日期' : 'Clear date'}</button>
+                                <button type="button" onClick={() => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, due: '', dueTime: '' } : item))} className="justify-self-start text-[10px] text-slate-500 underline">{locale === 'fa' ? 'پاک کردن تاریخ' : locale === 'ar' ? 'مسح التاريخ' : locale === 'zh' ? '清除日期' : 'Clear date'}</button>
                               </div>
+                              {group.due && (
+                                <div className="grid gap-1 text-[11px] font-medium text-slate-600">
+                                  <span>{copy.time}</span>
+                                  <div className="flex items-center gap-1.5" dir="ltr">
+                                    <select aria-label={locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'الساعة' : locale === 'zh' ? '小时' : 'Hour'}
+                                      value={group.dueTime.split(':')[0] ?? ''}
+                                      onChange={(event) => setGroups((current) => current.map((item) => {
+                                        if (item.id !== group.id) return item;
+                                        const minute = item.dueTime.split(':')[1] ?? '00';
+                                        return { ...item, dueTime: `${event.target.value}:${minute}` };
+                                      }))}
+                                      className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
+                                      <option value="">HH</option>
+                                      {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{formatLocalizedDigits(String(hour).padStart(2, '0'), locale)}</option>)}
+                                    </select>
+                                    <span>:</span>
+                                    <select aria-label={locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'الدقيقة' : locale === 'zh' ? '分钟' : 'Minute'}
+                                      value={group.dueTime.split(':')[1] ?? ''}
+                                      onChange={(event) => setGroups((current) => current.map((item) => {
+                                        if (item.id !== group.id) return item;
+                                        const hour = item.dueTime.split(':')[0] ?? '00';
+                                        return { ...item, dueTime: `${hour}:${event.target.value}` };
+                                      }))}
+                                      className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
+                                      <option value="">MM</option>
+                                      {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{formatLocalizedDigits(String(minute).padStart(2, '0'), locale)}</option>)}
+                                    </select>
+                                  </div>
+                                </div>
+                              )}
                               <button type="button" onClick={() => setGroupDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
                             </div>
                           )}
