@@ -778,8 +778,12 @@ export default function RoutineTasksPage() {
                                 <button type="submit" title={copy.save} aria-label={copy.save} className="rounded px-2 py-1 text-xs text-[#39296a]">✓</button>
                                 <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingTaskId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
                               </form>
-                            ) : <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
-                            <span className="shrink-0 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-[#7655a6]">{group.title}</span>}
+                            ) : (
+                              <>
+                                <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
+                                <span className="shrink-0 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-[#7655a6]">{group.title}</span>
+                              </>
+                            )}
                             <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                               <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor((current) => current === `task-${task.id}` ? null : `task-${task.id}`); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
                                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
