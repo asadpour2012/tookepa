@@ -4915,3 +4915,17 @@ html[dir="ltr"] .tk-persistent-chat-content {
   background-color: #edeef3 !important;
 }
 
+/* P759: Paint the actual viewport canvas, not only nested dashboard panels. */
+html,
+body,
+body > .tk-scroll-experience,
+.tk-scroll-experience,
+.tk-dashboard-shell,
+.tk-dashboard-shell > main,
+.tk-dashboard-shell > main > .tk-dashboard-workspace {
+  background-color: #e0e3e8 !important;
+}
+
+.tk-dashboard-shell .tk-dashboard-page-content {
+  background-color: #edeef3 !important;
+}
