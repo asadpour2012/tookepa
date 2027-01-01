@@ -489,7 +489,7 @@ export default function RoutineTasksPage() {
                           <input autoFocus value={group.assignee} onChange={(event) => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, assignee: event.target.value } : item))}
                             onBlur={() => setGroupAssigneeEditorFor(null)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === 'Escape') setGroupAssigneeEditorFor(null); }}
                             placeholder={copy.assignee} aria-label={copy.assignee} className="w-full min-w-20 rounded-md border border-[#d9d3e3] bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
-                        ) : <button type="button" onClick={() => setGroupAssigneeEditorFor(group.id)} aria-label={copy.assignee} title={copy.assignee} className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-[#f4f0fa]">{group.assignee || <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.4 3.2-5 7-5s6.2 1.6 7 5" /></svg>}</button>}
+                        ) : <button type="button" onClick={() => setGroupAssigneeEditorFor(group.id)} aria-label={copy.assignee} title={copy.assignee} className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-[#f4f0fa]">{group.assignee || <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="7.5" r="3" /><path d="M2.5 19c.6-3.1 2.4-4.8 5.5-4.8s4.9 1.7 5.5 4.8M19 10v8M15 14h8" /></svg>}</button>}
                       </td>
                       <td className="px-3 text-start">
                         <div data-due-calendar className="relative inline-flex items-center gap-1.5">
@@ -641,7 +641,7 @@ export default function RoutineTasksPage() {
                           ) : (
                             <button type="button" onClick={() => setAssigneeEditorFor(task.id)} aria-label={copy.assignee} title={copy.assignee}
                               className="max-w-full truncate rounded-md px-2 py-1 text-start text-xs text-slate-500 hover:bg-[#f4f0fa] hover:text-[#39296a]">
-                              {task.assignee || <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c.8-3.4 3.2-5 7-5s6.2 1.6 7 5" /></svg>}
+                              {task.assignee || <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="7.5" r="3" /><path d="M2.5 19c.6-3.1 2.4-4.8 5.5-4.8s4.9 1.7 5.5 4.8M19 10v8M15 14h8" /></svg>}
                             </button>
                           )}
                         </td>
