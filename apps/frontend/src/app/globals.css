@@ -4895,5 +4895,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .group:focus-within .routine-drag-handle,
 .routine-subtask:hover .routine-drag-handle,
 .routine-subtask:focus-within .routine-drag-handle { opacity: 1; }
+.group:hover .routine-row-actions,
+.group:focus-within .routine-row-actions,
 .routine-subtask:hover .routine-row-actions,
 .routine-subtask:focus-within .routine-row-actions { opacity: 1; }
