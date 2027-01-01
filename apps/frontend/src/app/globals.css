@@ -4574,17 +4574,18 @@ html[dir="ltr"] .tk-persistent-chat-content {
   box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) !important;
 }
 
-/* P757: White, high-contrast content canvas for dashboard tab pages only.
-   Public pages and the persistent chat panel retain their existing themes. */
+/* P757: Keep the dashboard workspace and the active page panel visually distinct.
+   The outer workspace is #e0e3e8; the page-content surface is #edeef3. */
 .tk-dashboard-page-content {
   min-width: 0;
-  background-color: #e0e3e8;
+  background-color: #edeef3 !important;
   color: #252b38;
   color-scheme: light;
 }
 
-.tk-dashboard-shell > main {
-  background-color: #e0e3e8;
+.tk-dashboard-shell > main,
+.tk-dashboard-shell > main > .tk-dashboard-workspace {
+  background-color: #e0e3e8 !important;
 }
 
 /* Distinct light cards on the white dashboard page canvas. */
@@ -4900,14 +4901,17 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .routine-subtask:hover .routine-row-actions,
 .routine-subtask:focus-within .routine-row-actions { opacity: 1; }
 
-/* P758: Enforce the dashboard canvas color across the complete workspace.
-   This intentionally overrides page-level Tailwind bg-white utilities; cards
-   remain white because they are not dashboard canvas containers. */
+/* P758: Enforce the two dashboard surface colors independently.
+   Shell/main/workspace stay #e0e3e8; the active page surface stays #edeef3.
+   Keep this rule last so page-level bg-white utilities cannot whiten the canvas. */
 .tk-dashboard-shell,
 .tk-dashboard-shell > main,
-.tk-dashboard-shell > main > .tk-dashboard-workspace,
+.tk-dashboard-shell > main > .tk-dashboard-workspace {
+  background-color: #e0e3e8 !important;
+}
+
 .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content,
 .tk-dashboard-shell .tk-dashboard-page-content {
-  background-color: #e0e3e8 !important;
+  background-color: #edeef3 !important;
 }
 
