@@ -204,7 +204,7 @@ export default function RoutineTasksPage() {
   const [search, setSearch] = useState('');
   const [addingGroup, setAddingGroup] = useState(false);
   const [groupName, setGroupName] = useState('');
-  const [addingTo, setAddingTo] = useState<'unassigned' | null>(null);
+  const [addingTo, setAddingTo] = useState<number | 'unassigned' | null>(null);
   const [taskName, setTaskName] = useState('');
   const [draggedTaskId, setDraggedTaskId] = useState<number | null>(null);
   const [draggedGroupId, setDraggedGroupId] = useState<number | null>(null);
@@ -373,7 +373,7 @@ export default function RoutineTasksPage() {
     window.setTimeout(() => preview.remove(), 0);
   }
 
-  function moveTask(draggedId: number, targetGroupId: number, targetTaskId?: number, insertAfter = false) {
+  function moveTask(draggedId: number, targetGroupId: number | null, targetTaskId?: number, insertAfter = false) {
     setTasks((current) => {
       const dragged = current.find((task) => task.id === draggedId);
       if (!dragged || draggedId === targetTaskId) return current;
