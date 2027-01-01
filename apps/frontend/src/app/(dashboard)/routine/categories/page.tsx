@@ -14,25 +14,25 @@ import { ROUTINE_TASKS_STORAGE_KEY } from '@/lib/routine-tasks';
 
 const COPY = {
   fa: {
-    edit: 'ویرایش', remove: 'حذف', name: 'عنوان دسته‌بندی', icon: 'آیکون',
+    edit: 'ویرایش', remove: 'حذف', create: 'ایجاد دسته‌بندی جدید', name: 'عنوان دسته‌بندی', icon: 'آیکون',
     save: 'ثبت دسته‌بندی', cancel: 'انصراف', placeholder: 'نام دسته‌بندی را وارد کن...',
     invalid: 'عنوان دسته‌بندی را وارد کن.', empty: 'هنوز دسته‌بندی‌ای ثبت نشده است.',
     icons: { book: 'آموزش', heart: 'سلامتی', game: 'سرگرمی', graduation: 'درس', user: 'شخصی', family: 'خانواده', worship: 'عبادت', community: 'اجتماعی', folder: 'عمومی' },
   },
   en: {
-    edit: 'Edit', remove: 'Delete', name: 'Category name', icon: 'Icon',
+    edit: 'Edit', remove: 'Delete', create: 'Create new category', name: 'Category name', icon: 'Icon',
     save: 'Save category', cancel: 'Cancel', placeholder: 'Enter a category name...',
     invalid: 'Enter a category name.', empty: 'No categories have been added yet.',
     icons: { book: 'Learning', heart: 'Health', game: 'Entertainment', graduation: 'Studies', user: 'Personal', family: 'Family', worship: 'Worship', community: 'Social', folder: 'General' },
   },
   ar: {
-    edit: 'تعديل', remove: 'حذف', name: 'اسم التصنيف', icon: 'الأيقونة',
+    edit: 'تعديل', remove: 'حذف', create: 'إنشاء تصنيف جديد', name: 'اسم التصنيف', icon: 'الأيقونة',
     save: 'حفظ التصنيف', cancel: 'إلغاء', placeholder: 'أدخل اسم التصنيف...',
     invalid: 'يرجى إدخال اسم التصنيف.', empty: 'لم تتم إضافة أي تصنيفات بعد.',
     icons: { book: 'التعلّم', heart: 'الصحة', game: 'الترفيه', graduation: 'الدراسة', user: 'شخصي', family: 'العائلة', worship: 'العبادة', community: 'اجتماعي', folder: 'عام' },
   },
   zh: {
-    edit: '编辑', remove: '删除', name: '分类名称', icon: '图标',
+    edit: '编辑', remove: '删除', create: '创建新分类', name: '分类名称', icon: '图标',
     save: '保存分类', cancel: '取消', placeholder: '输入分类名称...',
     invalid: '请输入分类名称。', empty: '尚未添加分类。',
     icons: { book: '学习', heart: '健康', game: '娱乐', graduation: '课程', user: '个人', family: '家庭', worship: '礼拜', community: '社交', folder: '通用' },
@@ -208,6 +208,10 @@ export default function RoutineCategoriesPage() {
 
         <section className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <div className="min-w-0 space-y-3">
+          <button type="button" onClick={startCreate} className="mb-3 flex w-full max-w-md items-center justify-center gap-2 rounded-xl border border-[#7655a6] bg-[#f1edf7] px-4 py-3 text-sm font-semibold text-[#39296a] transition hover:bg-[#e9e2f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6]">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            {copy.create}
+          </button>
           {categories.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{copy.empty}</p>
           ) : (
