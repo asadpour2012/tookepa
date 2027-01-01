@@ -131,7 +131,7 @@ export default function ProfilePage() {
   return (
     <section
       dir={direction}
-      className="mx-auto min-h-[300px] w-full max-w-2xl rounded-xl border border-[#d8dce4] bg-white p-4 shadow-sm sm:p-6"
+      className="tk-dashboard-page-content mx-auto min-h-[70vh] w-full max-w-2xl rounded-xl border border-[#d8dce4] bg-[#edeef3] p-4 shadow-sm sm:p-6"
     >
       <div className="mb-7 flex items-center gap-3 border-b border-[#e5e7eb] pb-5">
         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#edeef3] text-[#39296a]">
