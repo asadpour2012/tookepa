@@ -1040,7 +1040,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
     book: ['M4 19.5A2.5 2.5 0 0 1 6.5 17H20', 'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z'],
     puzzle: ['M20 13h-3a2 2 0 1 0-4 0v3h-3a2 2 0 1 1-4 0v-3H3V4h7V3a2 2 0 1 1 4 0v1h6v9Z'],
     clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 6v6l4 2'],
-    flag: ['M5 21V4', 'M5 4c5-3 9 3 14 0v11c-5 3-9-3-14 0'],
+    flag: ['M5 21V3', 'M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z'],
     handshake: ['m8 12 3 3a2 2 0 0 0 3-3l-2-2', 'm14 10 2-2 5 5-4 4-3-3', 'M3 13l4 4 4-4-5-5-4 5Z'],
     building: ['M3 21h18', 'M5 21V5l7-3 7 3v16', 'M9 9h1m4 0h1m-6 4h1m4 0h1m-4 8v-4h2v4'],
     chart: ['M3 3v18h18', 'M8 16v-5', 'M13 16V7', 'M18 16v-8'],
@@ -1076,7 +1076,7 @@ function AssessmentAudienceCards({ audience, locale, direction }: { audience: As
 
   const renderIcon = (name: string, className = 'h-6 w-6') => (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {(iconPaths[name] ?? iconPaths.brain).map((d, index) => <path key={index} d={d} />)}
+      {(iconPaths[name] ?? iconPaths.brain).map((d, index) => <path key={index} d={d} {...(name === 'flag' && index === 1 ? { fill: 'currentColor', strokeWidth: 1.2, strokeLinejoin: 'round' } : {})} />)}
     </svg>
   );
 
