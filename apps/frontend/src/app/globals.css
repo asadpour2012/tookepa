@@ -4947,3 +4947,10 @@ body > .tk-scroll-experience,
 .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content {
   background: none !important;
 }
+
+/* P762: Keep dashboard layout layers and nested page-content wrappers unpainted. */
+.tk-dashboard-shell > main,
+.tk-dashboard-shell > main > .tk-dashboard-workspace,
+.tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content > .tk-dashboard-page-content {
+  background: none !important;
+}
