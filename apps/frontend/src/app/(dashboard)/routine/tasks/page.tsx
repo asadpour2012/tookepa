@@ -199,6 +199,7 @@ export default function RoutineTasksPage() {
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const [taskName, setTaskName] = useState('');
   const [draggedTaskId, setDraggedTaskId] = useState<number | null>(null);
+  const [draggedSubtask, setDraggedSubtask] = useState<{ taskId: number; subtaskId: number } | null>(null);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
   const [editingTaskTitle, setEditingTaskTitle] = useState('');
   const [editingGroupId, setEditingGroupId] = useState<number | null>(null);
@@ -358,6 +359,44 @@ export default function RoutineTasksPage() {
     setDraggedTaskId(null);
   }
 
+  function removeSubtaskTree(items: Subtask[], subtaskId: number): { items: Subtask[]; removed: Subtask | null } {
+    for (let index = 0; index < items.length; index += 1) {
+      if (items[index].id === subtaskId) return { items: items.filter((_, itemIndex) => itemIndex !== index), removed: items[index] };
+      const nested = removeSubtaskTree(items[index].subtasks, subtaskId);
+      if (nested.removed) return { items: items.map((item, itemIndex) => itemIndex === index ? { ...item, subtasks: nested.items } : item), removed: nested.removed };
+    }
+    return { items, removed: null };
+  }
+  function findSubtask(items: Subtask[], subtaskId: number): Subtask | null {
+    for (const item of items) { if (item.id === subtaskId) return item; const nested = findSubtask(item.subtasks, subtaskId); if (nested) return nested; }
+    return null;
+  }
+  function containsSubtask(item: Subtask, subtaskId: number): boolean {
+    return item.id === subtaskId || item.subtasks.some((child) => containsSubtask(child, subtaskId));
+  }
+  function moveSubtask(draggedTaskId: number, draggedSubtaskId: number, targetTaskId: number, targetSubtaskId?: number) {
+    if (draggedTaskId === targetTaskId && draggedSubtaskId === targetSubtaskId) return;
+    setTasks((current) => {
+      const sourceTask = current.find((task) => task.id === draggedTaskId);
+      const sourceSubtask = sourceTask ? findSubtask(sourceTask.subtasks, draggedSubtaskId) : null;
+      if (!sourceTask || !sourceSubtask || (targetSubtaskId !== undefined && containsSubtask(sourceSubtask, targetSubtaskId))) return current;
+      let moved: Subtask | null = null;
+      let next = current.map((task) => {
+        const result = removeSubtaskTree(task.subtasks, draggedSubtaskId);
+        if (result.removed) moved = result.removed;
+        return result.removed ? { ...task, subtasks: result.items } : task;
+      });
+      if (!moved) return current;
+      next = next.map((task) => {
+        if (task.id !== targetTaskId) return task;
+        if (targetSubtaskId === undefined) return { ...task, subtasks: [...task.subtasks, moved!] };
+        return { ...task, subtasks: updateSubtaskTree(task.subtasks, targetSubtaskId, (target) => ({ ...target, subtasks: [...target.subtasks, moved!] })) };
+      });
+      return next;
+    });
+    setDraggedSubtask(null); setDraggedTaskId(null);
+  }
+
   function addSubtask(taskId: number, parentId: number | null, title: string) {
     const id = Math.max(0, ...tasks.map((task) => maxSubtaskId(task.subtasks))) + 1;
     const newSubtask: Subtask = { id, title, completed: false, subtasks: [] };
@@ -381,8 +420,11 @@ export default function RoutineTasksPage() {
       {items.map((subtask) => {
         const addKey = `subtask-${subtask.id}`;
         const categoryKey = `subtask-${subtask.id}`;
-        return <li key={subtask.id} className="group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0">
+        return <li key={subtask.id} onDragOver={(event) => { if (draggedSubtask && !(draggedSubtask.taskId === taskId && draggedSubtask.subtaskId === subtask.id)) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); if (draggedSubtask) moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, taskId, subtask.id); }} className={`group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0 ${draggedSubtask?.subtaskId === subtask.id ? 'opacity-40' : ''}`}>
           <div className="group/subtask-row flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
+            <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-tookepa-subtask', JSON.stringify({ taskId, subtaskId: subtask.id })); setDraggedSubtask({ taskId, subtaskId: subtask.id }); setDraggedTaskId(null); }} onDragEnd={() => setDraggedSubtask(null)} title={locale === 'fa' ? 'جابجایی زیرکار' : 'Drag to move subtask'} aria-label={locale === 'fa' ? 'جابجایی زیرکار' : 'Move subtask'} className="inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 group-hover/subtask:opacity-100 group-focus-within/subtask:opacity-100 active:cursor-grabbing">
+              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
+            </button>
             {subtask.subtasks.length > 0 && (
               <button type="button" aria-label={collapsedSubtasks[subtask.id] ? 'Expand subtask' : 'Collapse subtask'}
                 aria-expanded={!collapsedSubtasks[subtask.id]}
@@ -503,7 +545,7 @@ export default function RoutineTasksPage() {
                 if (search.trim() && groupTasks.length === 0) return null;
                 return (
                   <tbody key={group.id}>
-                    <tr onDragOver={(event) => { if (draggedTaskId !== null) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id); }} className="group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
+                    <tr onDragOver={(event) => { if (draggedTaskId !== null && !draggedSubtask) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId && !draggedSubtask) moveTask(draggedId, group.id); }} className="group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
                       <td className="px-3 text-start">
                         <div className="flex items-center gap-2">
                           <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
@@ -664,9 +706,12 @@ export default function RoutineTasksPage() {
                       </td>
                     </tr>
                     {isExpanded && groupTasks.map((task) => (
-                      <tr key={task.id} draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDraggedTaskId(task.id); }} onDragEnd={() => setDraggedTaskId(null)} onDragOver={(event) => { if (draggedTaskId !== null && draggedTaskId !== task.id) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] ${draggedTaskId === task.id ? 'opacity-40' : 'cursor-grab active:cursor-grabbing'}`}>
+                      <tr key={task.id} onDragOver={(event) => { if (draggedTaskId !== null || draggedSubtask) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); if (draggedSubtask) { moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, task.id); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] ${draggedTaskId === task.id ? 'opacity-40' : ''}`}>
                         <td className="py-1 pe-4 ps-14 text-start">
                           <div className="flex min-w-0 items-center gap-2">
+                            <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDraggedTaskId(task.id); setDraggedSubtask(null); }} onDragEnd={() => setDraggedTaskId(null)} title={locale === 'fa' ? 'جابجایی کار' : 'Drag to move task'} aria-label={locale === 'fa' ? 'جابجایی کار' : 'Move task'} className="inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 group-hover:opacity-100 group-focus-within:opacity-100 active:cursor-grabbing">
+                              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
+                            </button>
                             {task.subtasks.length > 0 && (
                               <button type="button" aria-label={collapsedTaskSubtasks[task.id] ? 'Expand task subtasks' : 'Collapse task subtasks'}
                                 aria-expanded={!collapsedTaskSubtasks[task.id]}
@@ -849,26 +894,20 @@ export default function RoutineTasksPage() {
                   </tbody>
                 );
             })}
-            <tbody>
-              <tr className="border-b border-slate-200 bg-[#faf9fc]">
-                <td colSpan={4} className="px-4 py-2">
-                  {addingTo !== null ? (
-                    <form onSubmit={submitTask} className="flex items-center gap-2">
-                      <input autoFocus value={taskName} onChange={(event) => setTaskName(event.target.value)} placeholder={copy.placeholder}
-                        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
-                      <button type="submit" disabled={!taskName.trim()} className="rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
-                      <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
-                    </form>
-                  ) : (
-                    <button type="button" onClick={() => { setAddingTo(groups[groups.length - 1]?.id ?? null); setTaskName(''); if (groups.length) setExpanded((current) => ({ ...current, [groups[groups.length - 1].id]: true })); }} className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#7655a6] transition hover:bg-[#f1edf7]">
-                      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
-                      {copy.add}
-                    </button>
-                  )}
-                </td>
-              </tr>
-            </tbody>
           </table>
+          <div className="border-t border-slate-200 bg-[#faf9fc] px-4 py-2">
+            {addingTo !== null ? (
+              <form onSubmit={submitTask} className="flex items-center gap-2">
+                <input autoFocus value={taskName} onChange={(event) => setTaskName(event.target.value)} placeholder={copy.placeholder} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
+                <button type="submit" disabled={!taskName.trim()} className="rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
+                <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
+              </form>
+            ) : (
+              <button type="button" onClick={() => { setAddingTo(groups[groups.length - 1]?.id ?? null); setTaskName(''); if (groups.length) setExpanded((current) => ({ ...current, [groups[groups.length - 1].id]: true })); }} className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#7655a6] transition hover:bg-[#f1edf7]">
+                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>{copy.add}
+              </button>
+            )}
+          </div>
         </div>
         )}
       </section>
