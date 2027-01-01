@@ -276,7 +276,7 @@ export default function RoutineTasksPage() {
 
   function renderSubtasks(items: Subtask[], taskId: number, depth = 0): ReactNode {
     if (!items.length) return null;
-    return <ul className="mt-1 space-y-1 border-s border-dotted border-slate-300 ps-3">
+    return <ul className="mt-1 space-y-1 ps-3">
       {items.map((subtask) => {
         const addKey = `subtask-${subtask.id}`;
         const categoryKey = `subtask-${subtask.id}`;
