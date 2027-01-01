@@ -1,0 +1,194 @@
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import { useLocale } from '@/i18n/LocaleProvider';
+import {
+  getDefaultRoutineCategories,
+  readRoutineCategories,
+  writeRoutineCategories,
+  type RoutineCategory,
+  type RoutineCategoryIcon,
+  type RoutineLocale,
+} from '@/lib/routine-categories';
+
+const COPY = {
+  fa: {
+    title: 'دسته‌بندی‌ها', subtitle: 'دسته‌بندی‌های کارهایت را مدیریت کن تا برنامه‌هایت منظم‌تر باشند.',
+    add: 'دسته‌بندی جدید', edit: 'ویرایش', name: 'عنوان دسته‌بندی', icon: 'آیکون',
+    save: 'ثبت دسته‌بندی', cancel: 'انصراف', placeholder: 'نام دسته‌بندی را وارد کن...',
+    invalid: 'عنوان دسته‌بندی را وارد کن.', empty: 'هنوز دسته‌بندی‌ای ثبت نشده است.',
+    icons: { book: 'آموزش', heart: 'سلامتی', game: 'سرگرمی', graduation: 'درس', user: 'شخصی', family: 'خانواده', worship: 'عبادت', community: 'اجتماعی', folder: 'عمومی' },
+    count: 'دسته‌بندی',
+  },
+  en: {
+    title: 'Categories', subtitle: 'Organize your tasks with categories that fit your activities.',
+    add: 'New category', edit: 'Edit', name: 'Category name', icon: 'Icon',
+    save: 'Save category', cancel: 'Cancel', placeholder: 'Enter a category name...',
+    invalid: 'Enter a category name.', empty: 'No categories have been added yet.',
+    icons: { book: 'Learning', heart: 'Health', game: 'Entertainment', graduation: 'Studies', user: 'Personal', family: 'Family', worship: 'Worship', community: 'Social', folder: 'General' },
+    count: 'categories',
+  },
+  ar: {
+    title: 'التصنيفات', subtitle: 'نظّم مهامك باستخدام تصنيفات تناسب أنشطتك.',
+    add: 'تصنيف جديد', edit: 'تعديل', name: 'اسم التصنيف', icon: 'الأيقونة',
+    save: 'حفظ التصنيف', cancel: 'إلغاء', placeholder: 'أدخل اسم التصنيف...',
+    invalid: 'يرجى إدخال اسم التصنيف.', empty: 'لم تتم إضافة أي تصنيفات بعد.',
+    icons: { book: 'التعلّم', heart: 'الصحة', game: 'الترفيه', graduation: 'الدراسة', user: 'شخصي', family: 'العائلة', worship: 'العبادة', community: 'اجتماعي', folder: 'عام' },
+    count: 'تصنيفات',
+  },
+  zh: {
+    title: '分类管理', subtitle: '使用适合你活动的分类整理任务。',
+    add: '新建分类', edit: '编辑', name: '分类名称', icon: '图标',
+    save: '保存分类', cancel: '取消', placeholder: '输入分类名称...',
+    invalid: '请输入分类名称。', empty: '尚未添加分类。',
+    icons: { book: '学习', heart: '健康', game: '娱乐', graduation: '课程', user: '个人', family: '家庭', worship: '礼拜', community: '社交', folder: '通用' },
+    count: '个分类',
+  },
+} as const;
+
+const ICONS: RoutineCategoryIcon[] = ['book', 'heart', 'game', 'graduation', 'user', 'family', 'worship', 'community', 'folder'];
+
+function CategoryGlyph({ icon, className = 'h-6 w-6' }: { icon: RoutineCategoryIcon; className?: string }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  const paths: Record<RoutineCategoryIcon, React.ReactNode> = {
+    book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" /><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h7" /></>,
+    heart: <><path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.8 2.3Z" /><path d="M3 12h4l2-3 3 6 2-3h7" /></>,
+    game: <><path d="M6.5 8h11a4.5 4.5 0 0 1 4.3 5.8l-1 3.1a2 2 0 0 1-3.2.9L14.5 14h-5l-3.1 3.8a2 2 0 0 1-3.2-.9l-1-3.1A4.5 4.5 0 0 1 6.5 8Z" /><path d="M7 10.5v4M5 12.5h4M16.5 11.5h.01M18.5 13.5h.01" /></>,
+    graduation: <><path d="m2 9 10-5 10 5-10 5z" /><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6" /></>,
+    user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+    family: <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 14a5 5 0 0 1 6.5 4.8" /></>,
+    worship: <><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6" /><path d="M12 2v2M3 7l2 1M21 7l-2 1" /></>,
+    community: <><circle cx="8" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2 20a6 6 0 0 1 12 0M14 15a5 5 0 0 1 8 4" /><path d="M12 3v2M11 4h2" /></>,
+    folder: <><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M3 9h18" /></>,
+  };
+  return <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...common}>{paths[icon]}</svg>;
+}
+
+export default function RoutineCategoriesPage() {
+  const { locale: rawLocale, direction } = useLocale();
+  const locale: RoutineLocale = rawLocale === 'en' || rawLocale === 'ar' || rawLocale === 'zh' ? rawLocale : 'fa';
+  const copy = COPY[locale];
+  const [categories, setCategories] = useState<RoutineCategory[]>(() => getDefaultRoutineCategories(locale));
+  const [hydrated, setHydrated] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [title, setTitle] = useState('');
+  const [icon, setIcon] = useState<RoutineCategoryIcon>('folder');
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    setCategories(readRoutineCategories(locale));
+    setHydrated(true);
+  }, [locale]);
+
+  useEffect(() => {
+    if (hydrated) writeRoutineCategories(categories);
+  }, [categories, hydrated]);
+
+  function startCreate() {
+    setEditingId(null);
+    setTitle('');
+    setIcon('folder');
+    setError(false);
+  }
+
+  function startEdit(category: RoutineCategory) {
+    setEditingId(category.id);
+    setTitle(category.titles[locale]);
+    setIcon(category.icon);
+    setError(false);
+  }
+
+  function saveCategory(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = title.trim();
+    if (!value) {
+      setError(true);
+      return;
+    }
+    if (editingId !== null) {
+      setCategories((current) => current.map((category) => category.id === editingId
+        ? { ...category, titles: { ...category.titles, [locale]: value }, icon }
+        : category));
+    } else {
+      const nextId = Math.max(0, ...categories.map((category) => category.id)) + 1;
+      setCategories((current) => [...current, {
+        id: nextId,
+        icon,
+        titles: { fa: value, en: value, ar: value, zh: value },
+      }]);
+    }
+    setEditingId(null);
+    setTitle('');
+    setError(false);
+  }
+
+  return (
+    <main dir={direction} className="tk-dashboard-page-content min-h-[70vh] w-full p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto max-w-[1200px] space-y-6">
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="mb-2 text-xs font-semibold tracking-wide text-[#83205e]">{locale === 'fa' ? 'روتین' : 'Routine'}</p>
+            <h1 className="text-2xl font-bold text-[#39296a] sm:text-3xl">{copy.title}</h1>
+            <p className="mt-2 text-sm text-slate-600">{copy.subtitle}</p>
+          </div>
+          <button type="button" onClick={startCreate} className="inline-flex items-center gap-2 rounded-xl bg-[#39296a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4b367f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e] focus-visible:ring-offset-2">
+            <span aria-hidden="true" className="text-lg leading-none">+</span>{copy.add}
+          </button>
+        </header>
+
+        {editingId !== null || title !== '' ? (
+          <form onSubmit={saveCategory} className="rounded-2xl border border-[#dcd5e8] bg-white p-5 shadow-sm">
+            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
+              <div>
+                <label htmlFor="routine-category-title" className="mb-2 block text-xs font-semibold text-slate-700">{copy.name}</label>
+                <input id="routine-category-title" autoFocus value={title} onChange={(event) => { setTitle(event.target.value); setError(false); }} placeholder={copy.placeholder} aria-invalid={error}
+                  className={`w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:ring-2 focus:ring-[#7655a6]/15 ${error ? 'border-red-500 focus:border-red-500' : 'border-slate-300 focus:border-[#7655a6]'}`} />
+                {error && <p role="alert" className="mt-1.5 text-xs text-red-600">{copy.invalid}</p>}
+              </div>
+              <div>
+                <p className="mb-2 block text-xs font-semibold text-slate-700">{copy.icon}</p>
+                <div className="flex flex-wrap gap-2">
+                  {ICONS.map((option) => (
+                    <button key={option} type="button" onClick={() => setIcon(option)} aria-label={copy.icons[option]} title={copy.icons[option]} aria-pressed={icon === option}
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg border transition ${icon === option ? 'border-[#7655a6] bg-[#f1edf7] text-[#39296a] ring-2 ring-[#7655a6]/15' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}>
+                      <CategoryGlyph icon={option} className="h-5 w-5" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={() => { setEditingId(null); setTitle(''); setError(false); }} className="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
+              <button type="submit" className="rounded-xl bg-[#39296a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4b367f]">{copy.save}</button>
+            </div>
+          </form>
+        ) : null}
+
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-bold text-[#39296a]">{copy.title}</h2>
+            <span className="rounded-full bg-[#f1edf7] px-3 py-1 text-xs font-semibold text-[#5b477b]">{categories.length} {copy.count}</span>
+          </div>
+          {categories.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{copy.empty}</p>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {categories.map((category) => (
+                <article key={category.id} className="flex min-h-[100px] items-center gap-3 rounded-2xl border border-[#ded8e8] bg-white p-4 shadow-sm transition hover:border-[#c8bddb]">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f1edf7] text-[#5b477b]">
+                    <CategoryGlyph icon={category.icon} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate text-sm font-semibold text-[#35313d]">{category.titles[locale]}</h3>
+                    <p className="mt-1 text-[11px] text-slate-400">{copy.icons[category.icon]}</p>
+                  </div>
+                  <button type="button" onClick={() => startEdit(category)} className="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:border-[#bdb0d2] hover:bg-[#f7f5fa] hover:text-[#39296a]">{copy.edit}</button>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
