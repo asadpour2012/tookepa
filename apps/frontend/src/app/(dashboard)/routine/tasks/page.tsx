@@ -8,7 +8,7 @@ type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type WorkStatus = 'notStarted' | 'inProgress' | 'waiting' | 'paused' | 'completed' | 'cancelled';
 type Subtask = { id: number; title: string; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
 type Task = { id: number; title: string; groupId: number; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
-type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority'] };
+type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority']; completed?: boolean; status?: WorkStatus; score?: number | null; report?: string };
 
 function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
   return items.map((item) => item.id === id ? update(item) : { ...item, subtasks: updateSubtaskTree(item.subtasks, id, update) });
@@ -244,7 +244,7 @@ export default function RoutineTasksPage() {
     document.addEventListener('pointerdown', closeCalendarsOnOutsideClick);
     return () => document.removeEventListener('pointerdown', closeCalendarsOnOutsideClick);
   }, [groupDueEditorFor, dueEditorFor]);
-  const [progressTarget, setProgressTarget] = useState<{ taskId: number; subtaskId: number | null; title: string } | null>(null);
+  const [progressTarget, setProgressTarget] = useState<{ taskId: number | null; groupId: number | null; subtaskId: number | null; title: string } | null>(null);
   const [progressStatus, setProgressStatus] = useState<WorkStatus>('notStarted');
   const [progressScore, setProgressScore] = useState('');
   const [progressReport, setProgressReport] = useState('');
@@ -276,20 +276,31 @@ export default function RoutineTasksPage() {
       if (!target) return;
     }
     const currentStatus = target?.status ?? (target?.completed || (!target && task.completed) ? 'completed' : 'notStarted');
-    setProgressTarget({ taskId, subtaskId, title: target?.title ?? task.title });
+    setProgressTarget({ taskId, groupId: null, subtaskId, title: target?.title ?? task.title });
     setProgressStatus(currentStatus);
     setProgressScore(target?.score != null ? String(target.score) : !target && task.score != null ? String(task.score) : '');
     setProgressReport(target?.report ?? (!target ? task.report ?? '' : ''));
+  }
+
+  function openGroupProgress(groupId: number) {
+    const group = groups.find((item) => item.id === groupId);
+    if (!group) return;
+    setProgressTarget({ taskId: null, groupId, subtaskId: null, title: group.title });
+    setProgressStatus(group.status ?? (group.completed ? 'completed' : 'notStarted'));
+    setProgressScore(group.score != null ? String(group.score) : '');
+    setProgressReport(group.report ?? '');
   }
 
   function saveTaskProgress() {
     if (!progressTarget) return;
     const score = progressStatus === 'completed' && progressScore.trim() !== '' ? Number(progressScore) : null;
     const completed = progressStatus === 'completed';
-    const { taskId, subtaskId, title } = progressTarget;
-    if (subtaskId === null) {
+    const { taskId, groupId, subtaskId, title } = progressTarget;
+    if (groupId !== null) {
+      setGroups((current) => current.map((group) => group.id === groupId ? { ...group, completed, status: progressStatus, score, report: progressReport.trim() } : group));
+    } else if (taskId !== null && subtaskId === null) {
       setTasks((current) => current.map((task) => task.id === taskId ? { ...task, completed, status: progressStatus, score, report: progressReport.trim() } : task));
-    } else {
+    } else if (taskId !== null && subtaskId !== null) {
       setTasks((current) => current.map((task) => task.id !== taskId ? task : {
         ...task,
         subtasks: updateSubtaskTree(task.subtasks, subtaskId, (item) => ({ ...item, completed, status: progressStatus, score, report: progressReport.trim() })),
@@ -451,7 +462,7 @@ export default function RoutineTasksPage() {
                 const groupTasks = visibleTasks.filter((task) => task.groupId === group.id);
                 const groupItems = tasks.filter((task) => task.groupId === group.id);
                 const total = groupItems.length;
-                const isGroupCompleted = total > 0 && groupItems.every((task) => task.completed);
+                const isGroupCompleted = group.status ? group.status === 'completed' : Boolean(group.completed) || (total > 0 && groupItems.every((task) => task.completed));
                 const isExpanded = Boolean(expanded[group.id]);
                 if (search.trim() && groupTasks.length === 0) return null;
                 return (
@@ -466,7 +477,7 @@ export default function RoutineTasksPage() {
                           </button>
                           <button
                             type="button"
-                            onClick={() => setTasks((current) => current.map((task) => task.groupId === group.id ? { ...task, completed: !isGroupCompleted } : task))}
+                            onClick={() => openGroupProgress(group.id)}
                             disabled={total === 0}
                             aria-pressed={isGroupCompleted}
                             aria-label={isGroupCompleted ? copy.completed : copy.pending}
