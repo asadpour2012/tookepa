@@ -357,7 +357,6 @@ export default function RoutineTasksPage() {
     preview.style.border = '0'; preview.style.borderRadius = '6px'; preview.style.transform = 'none';
     preview.style.pointerEvents = 'none';
     document.body.appendChild(preview);
-    const rect = source.getBoundingClientRect();
     event.dataTransfer.setDragImage(preview, Math.max(12, event.clientX - rect.left), Math.max(8, event.clientY - rect.top));
     window.setTimeout(() => preview.remove(), 0);
   }
