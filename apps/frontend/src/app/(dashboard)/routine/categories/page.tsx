@@ -235,10 +235,10 @@ export default function RoutineCategoriesPage() {
           )}
           </div>
           <section className="min-w-0 rounded-2xl border border-[#ded8e8] bg-white p-4 shadow-sm" aria-label={locale === 'fa' ? 'نمودار وضعیت کارها بر اساس دسته‌بندی' : locale === 'ar' ? 'مخطط حالة المهام حسب التصنيف' : locale === 'zh' ? '按分类显示任务状态的图表' : 'Task status by category chart'}>
-            <h2 className="mb-4 text-sm font-bold text-[#39296a]">
+            <h2 className="mb-4 text-center text-sm font-bold text-[#39296a]">
               {locale === 'fa' ? 'وضعیت کارها در هر دسته‌بندی' : locale === 'ar' ? 'حالة المهام في كل تصنيف' : locale === 'zh' ? '各分类的任务状态' : 'Task status by category'}
             </h2>
-            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-600">
+            <div className="mb-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] text-slate-600">
               <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#3985d6]" />{locale === 'fa' ? 'انجام‌شده' : locale === 'ar' ? 'مكتملة' : locale === 'zh' ? '已完成' : 'Completed'}</span>
               <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#d94b55]" />{locale === 'fa' ? 'عقب‌افتاده' : locale === 'ar' ? 'متأخرة' : locale === 'zh' ? '已逾期' : 'Overdue'}</span>
             </div>
@@ -252,7 +252,7 @@ export default function RoutineCategoriesPage() {
                   {chartData.map((item) => (
                     <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-3">
                       <span className="truncate text-xs font-medium text-slate-700" title={item.label}>{item.label}</span>
-                      <div className="space-y-1.5">
+                      <div className="space-y-2">
                         <div className="flex h-3 items-center gap-1">
                           <span className="h-2.5 rounded-e-sm bg-[#3985d6] transition-all" style={{ width: `${(item.completed / chartMax) * 100}%`, minWidth: item.completed ? '3px' : 0 }} />
                           <span className="text-[10px] tabular-nums text-slate-500">{item.completed}</span>
