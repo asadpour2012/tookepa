@@ -159,7 +159,6 @@ const RIBBON_ICON_PATHS: Record<string, string[]> = {
   database: ['M3 5c0 2 4 3 9 3s9-1 9-3-4-3-9-3-9 1-9 3Z', 'M3 5v14c0 2 4 3 9 3s9-1 9-3V5', 'M3 12c0 2 4 3 9 3s9-1 9-3'],
   site: ['M3 21h18', 'M5 21V4h14v17', 'M9 8h2m2 0h2M9 12h2m2 0h2M9 16h6'],
   scanReport: ['M3 3v18h18', 'M7 15l4-4 3 3 6-7', 'M16 7h4v4'],
-  folder: ['M3 5h7l2 2h9v12H3z', 'M3 9h18'],
   privacy: ['M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z', 'M9 12h6'],
   brand: ['M12 3a9 9 0 1 0 9 9h-9V3Z', 'M16 3v5h5a9 9 0 0 0-5-5Z'],
   failover: ['M7 7h13l-3-3m3 3-3 3', 'M17 17H4l3 3m-3-3 3-3'],
