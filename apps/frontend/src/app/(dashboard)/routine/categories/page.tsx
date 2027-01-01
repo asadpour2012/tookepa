@@ -247,7 +247,7 @@ export default function RoutineCategoriesPage() {
                 <div className="mt-2 space-y-3">
                   {chartData.map((item) => (
                     <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-0">
-                      <span className="truncate text-xs font-medium text-slate-700" title={item.label}>{item.label}</span>
+                      <span className="truncate pe-0 text-xs font-medium text-slate-700" title={item.label}>{item.label}</span>
                       <div className="space-y-[0.5px]">
                         <div className="flex h-3 items-center gap-1">
                           <span className="h-2.5 rounded-e-sm bg-[#3985d6] transition-all" style={{ width: `${(item.completed / chartMax) * 100}%`, minWidth: item.completed ? '3px' : 0 }} />
