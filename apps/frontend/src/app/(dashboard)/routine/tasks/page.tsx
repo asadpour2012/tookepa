@@ -961,70 +961,192 @@ export default function RoutineTasksPage() {
             {visibleTasks.some((task) => task.groupId === null) && (
               <tbody>
                 {visibleTasks.filter((task) => task.groupId === null).map((task) => (
-                  <tr key={task.id} draggable={false} onDragOver={(event) => { if (draggedTaskId !== null && draggedTaskId !== task.id) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`task-${task.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId && draggedId !== task.id) moveTask(draggedId, null, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] transition-colors duration-150 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
-                    <td className="py-1 pe-4 ps-14 text-start">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement); setDraggedTaskId(task.id); setDraggedSubtask(null); setDraggedGroupId(null); }} onDragEnd={() => setDraggedTaskId(null)} title={locale === 'fa' ? 'جابجایی کار' : 'Drag to move task'} aria-label={locale === 'fa' ? 'جابجایی کار' : 'Move task'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing">
-                          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
-                        </button>
-                        {task.subtasks.length > 0 && (
-                          <button type="button" aria-label={collapsedTaskSubtasks[task.id] ? 'Expand task subtasks' : 'Collapse task subtasks'}
-                            aria-expanded={!collapsedTaskSubtasks[task.id]}
-                            onClick={() => setCollapsedTaskSubtasks((current) => ({ ...current, [task.id]: !current[task.id] }))}
-                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
-                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedTaskSubtasks[task.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
-                          </button>
-                        )}
-                        <button type="button" onClick={() => openTaskProgress(task.id)} aria-haspopup="dialog"
-                          aria-label={task.completed ? copy.completed : copy.pending}
-                          className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
-                          {task.completed ? '✓' : ''}
-                        </button>
-                        <span className={['min-w-0 truncate text-[13px]', task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
-                        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{locale === 'fa' ? 'بدون دسته' : locale === 'ar' ? 'بلا تصنيف' : locale === 'zh' ? '无分类' : 'Uncategorized'}</span>
-                        <div className="ms-auto flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                          <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask}
-                            onClick={() => { setAddingSubtaskFor((current) => current === `task-${task.id}` ? null : `task-${task.id}`); setSubtaskTitle(''); }}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:bg-[#f7f5fa]">
-                            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
-                          </button>
-                          <button type="button" title={copy.rename} aria-label={copy.rename}
-                            onClick={() => { setEditingTaskId(task.id); setEditingTaskTitle(task.title); }}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:bg-[#f7f5fa]">
-                            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
-                          </button>
-                          <div className="relative">
-                            <button type="button" title={copy.changeGroup} aria-label={copy.changeGroup}
-                              onClick={() => setCategoryMenuFor((current) => current === task.id ? null : task.id)}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:bg-[#f7f5fa]">
-                              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /></svg>
+                  <tr key={task.id} onDragOver={(event) => { if (draggedTaskId !== null || draggedSubtask) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`task-${task.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedSubtask) { moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, task.id); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, null, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] transition-colors duration-150 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
+                        <td className="py-1 pe-4 ps-14 text-start">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement); setDraggedTaskId(task.id); setDraggedSubtask(null); setDraggedGroupId(null); }} onDragEnd={() => { setDraggedTaskId(null); setDropTarget(null); }} title={locale === 'fa' ? 'جابجایی کار' : 'Drag to move task'} aria-label={locale === 'fa' ? 'جابجایی کار' : 'Move task'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing">
+                              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
                             </button>
-                            {categoryMenuFor === task.id && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
-                              {groups.map((option) => <button key={option.id} type="button"
-                                onClick={() => { setTasks((current) => current.map((item) => item.id === task.id ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }}
-                                className="block w-full rounded px-3 py-2 text-start text-xs text-slate-600 hover:bg-[#f4f0fa]">{option.title}</button>)}
-                            </div>}
+                            {task.subtasks.length > 0 && (
+                              <button type="button" aria-label={collapsedTaskSubtasks[task.id] ? 'Expand task subtasks' : 'Collapse task subtasks'}
+                                aria-expanded={!collapsedTaskSubtasks[task.id]}
+                                onClick={() => setCollapsedTaskSubtasks((current) => ({ ...current, [task.id]: !current[task.id] }))}
+                                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
+                                <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedTaskSubtasks[task.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                              </button>
+                            )}
+                            <button type="button" onClick={() => openTaskProgress(task.id)} aria-haspopup="dialog"
+                              aria-label={task.completed ? copy.completed : copy.pending}
+                              className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
+                              {task.completed ? '✓' : ''}
+                            </button>
+                            {editingTaskId === task.id ? (
+                              <form className="flex min-w-0 flex-1 items-center gap-1" onSubmit={(event) => { event.preventDefault(); const title = editingTaskTitle.trim(); if (title) setTasks((current) => current.map((item) => item.id === task.id ? { ...item, title } : item)); setEditingTaskId(null); }}>
+                                <input autoFocus value={editingTaskTitle} onChange={(event) => setEditingTaskTitle(event.target.value)} className="min-w-0 flex-1 rounded border border-[#cfc5df] bg-white px-2 py-1 text-xs outline-none focus:border-[#7655a6]" />
+                                <button type="submit" title={copy.save} aria-label={copy.save} className="rounded px-2 py-1 text-xs text-[#39296a]">✓</button>
+                                <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingTaskId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
+                              </form>
+                            ) : (
+                              <>
+                                <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
+                                <span className="shrink-0 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-[#7655a6]">{locale === 'fa' ? 'بدون دسته' : locale === 'ar' ? 'بلا تصنيف' : locale === 'zh' ? '无分类' : 'Uncategorized'}</span>
+                              </>
+                            )}
+                            <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                              <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor((current) => current === `task-${task.id}` ? null : `task-${task.id}`); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
+                              </button>
+                              <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingTaskId(task.id); setEditingTaskTitle(task.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg>
+                              </button>
+                              <div className="relative">
+                                <button type="button" title={copy.changeGroup} aria-label={copy.changeGroup} aria-expanded={categoryMenuFor === task.id} onClick={() => setCategoryMenuFor((current) => current === task.id ? null : task.id)} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                                  <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /><path d="M2.5 5.5V4.7a1.2 1.2 0 0 1 1.2-1.2h4l1.5 2" /></svg>
+                                </button>
+                                {categoryMenuFor === task.id && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                                  {groups.map((option) => <button key={option.id} type="button" onClick={() => { setTasks((current) => current.map((item) => item.id === task.id ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }} className={['block w-full rounded px-3 py-2 text-start text-xs hover:bg-[#f4f0fa]', option.id === task.groupId ? 'font-semibold text-[#39296a]' : 'text-slate-600'].join(' ')}>{option.title}</button>)}
+                                </div>}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                      {editingTaskId === task.id && <form className="ms-6 mt-1 flex max-w-md items-center gap-1"
-                        onSubmit={(event) => { event.preventDefault(); const title = editingTaskTitle.trim(); if (title) setTasks((current) => current.map((item) => item.id === task.id ? { ...item, title } : item)); setEditingTaskId(null); }}>
-                        <input autoFocus value={editingTaskTitle} onChange={(event) => setEditingTaskTitle(event.target.value)} className="min-w-0 flex-1 rounded border border-[#cfc5df] bg-white px-2 py-1 text-xs outline-none focus:border-[#7655a6]" />
-                        <button type="submit" className="px-2 py-1 text-xs text-[#39296a]">{copy.save}</button>
-                        <button type="button" onClick={() => setEditingTaskId(null)} className="px-2 py-1 text-xs text-slate-500">{copy.cancel}</button>
-                      </form>}
-                      {addingSubtaskFor === `task-${task.id}` && <form className="ms-6 mt-2 flex max-w-md items-center gap-2"
-                        onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(task.id, null, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
-                        <input autoFocus value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs" />
-                        <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
-                        <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
-                      </form>}
-                      <div className="ms-12">{!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}</div>
-                    </td>
-                    <td className="px-3 text-start">{task.assignee || '—'}</td>
-                    <td className="px-3 text-start">{task.due ? formatDueDate(task.due, locale) : '—'}</td>
-                    <td className="px-3 text-start"><span className={PRIORITY_STYLE[task.priority]}>{copy[task.priority]}</span></td>
-                  </tr>
+                          {addingSubtaskFor === `task-${task.id}` && <form className="ms-10 mt-2 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(task.id, null, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
+                            <input autoFocus value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+                            <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
+                            <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
+                          </form>}
+                          <div className="ms-12">{!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}</div>
+                        </td>
+                        <td className="px-3 text-start">
+                          {assigneeEditorFor === task.id ? (
+                            <input autoFocus value={task.assignee} onChange={(event) => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, assignee: event.target.value } : item))}
+                              onBlur={() => setAssigneeEditorFor(null)} onKeyDown={(event) => { if (event.key === 'Enter') setAssigneeEditorFor(null); if (event.key === 'Escape') setAssigneeEditorFor(null); }}
+                              placeholder={copy.assignee} aria-label={copy.assignee} className="w-full min-w-20 rounded-md border border-[#d9d3e3] bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+                          ) : (
+                            <button type="button" onClick={() => setAssigneeEditorFor(task.id)} aria-label={copy.assignee} title={copy.assignee}
+                              className="max-w-full truncate rounded-md px-2 py-1 text-start text-xs text-slate-400 hover:bg-slate-100">
+                              {task.assignee || <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="7.5" r="3" /><path d="M2.5 19c.6-3.1 2.4-4.8 5.5-4.8s4.9 1.7 5.5 4.8M19 10v8M15 14h8" /></svg>}
+                            </button>
+                          )}
+                        </td>
+                        <td className="px-3 text-start">
+                          <div data-due-calendar className="relative inline-flex items-center gap-1.5">
+                            <button type="button" onClick={(event) => { const opening = dueEditorFor !== task.id; setCalendarTrigger(opening ? event.currentTarget : null); setCalendarAnchor(parseLocalDate(task.due) ?? new Date()); setDueEditorFor(opening ? task.id : null); }}
+                              aria-label={copy.due} aria-expanded={dueEditorFor === task.id}
+                              className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${task.due ? 'text-[#7655a6]' : 'text-slate-400'}`}>
+                              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <rect x="3.5" y="5" width="17" height="16" rx="2" />
+                                <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
+                              </svg>
+                            </button>
+                            {task.due && <span dir="ltr" className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(task.due, locale)}{task.dueTime ? ` · ${formatLocalizedDigits(task.dueTime, locale)}` : ''}</span>}
+                            {dueEditorFor === task.id && createPortal(
+                              <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
+                                <div className="grid gap-2">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
+                                    <span className="text-xs font-semibold text-slate-700">
+                                      {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR-u-ca-persian' : locale === 'ar' ? 'ar-u-ca-islamic' : locale === 'zh' ? 'zh-CN-u-ca-gregory' : 'en-US-u-ca-gregory', { year: 'numeric', month: 'long' }).format(calendarAnchor)}
+                                    </span>
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label="Next month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
+                                  </div>
+                                  <div className="grid grid-cols-7 gap-x-1 gap-y-0">
+                                    {Array.from({ length: 7 }, (_, index) => {
+                                      const weekStart = locale === 'en' ? 0 : locale === 'zh' ? 1 : 6;
+                                      const date = new Date(2024, 0, 7 + ((weekStart + index) % 7));
+                                      return <span key={index} className="py-0.5 text-center text-[10px] font-medium text-slate-400">{new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(date).slice(0, 1)}</span>;
+                                    })}
+                                    {(() => {
+                                      const days = calendarMonthDays(calendarAnchor, locale);
+                                      const firstWeekday = (days[0]?.date.getDay() ?? 0);
+                                      const weekStart = locale === 'en' ? 0 : locale === 'zh' ? 1 : 6;
+                                      const leading = (firstWeekday - weekStart + 7) % 7;
+                                      return <>{Array.from({ length: leading }, (_, index) => <span key={`blank-${index}`} />)}
+                                        {days.map(({ date, day }) => {
+                                          const value = localDateValue(date);
+                                          const selected = task.due === value;
+                                          return <button key={value} type="button" onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, due: value } : item))}
+                                            className={`h-7 rounded-md text-[11px] transition hover:bg-[#f1edf7] ${selected ? 'bg-[#39296a] font-semibold text-white hover:bg-[#39296a]' : 'text-slate-700'}`}>{new Intl.NumberFormat(locale, { useGrouping: false }).format(day)}</button>;
+                                        })}
+                                      </>;
+                                    })()}
+                                  </div>
+                                  <button type="button" onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, due: '', dueTime: '' } : item))} className="justify-self-start text-[10px] text-slate-500 underline">{locale === 'fa' ? 'پاک کردن تاریخ' : locale === 'ar' ? 'مسح التاريخ' : locale === 'zh' ? '清除日期' : 'Clear date'}</button>
+                                </div>
+                                <div className="grid gap-1 text-[11px] font-medium text-slate-600">
+                                    <span>{copy.time}</span>
+                                    <div className="flex items-center gap-1.5" dir="ltr">
+                                      <select aria-label={locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'الساعة' : locale === 'zh' ? '小时' : 'Hour'}
+                                        value={task.dueTime.split(':')[0] ?? ''}
+                                        onChange={(event) => setTasks((current) => current.map((item) => {
+                                          if (item.id !== task.id) return item;
+                                          const minute = item.dueTime.split(':')[1] ?? '00';
+                                          return { ...item, dueTime: `${event.target.value}:${minute}` };
+                                        }))}
+                                        className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
+                                        <option value="">HH</option>
+                                        {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{formatLocalizedDigits(String(hour).padStart(2, '0'), locale)}</option>)}
+                                      </select>
+                                      <span>:</span>
+                                      <select aria-label={locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'الدقيقة' : locale === 'zh' ? '分钟' : 'Minute'}
+                                        value={task.dueTime.split(':')[1] ?? ''}
+                                        onChange={(event) => setTasks((current) => current.map((item) => {
+                                          if (item.id !== task.id) return item;
+                                          const hour = item.dueTime.split(':')[0] ?? '00';
+                                          return { ...item, dueTime: `${hour}:${event.target.value}` };
+                                        }))}
+                                        className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
+                                        <option value="">MM</option>
+                                        {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{formatLocalizedDigits(String(minute).padStart(2, '0'), locale)}</option>)}
+                                      </select>
+                                    </div>
+                                  </div>
+                                                                <button type="button" onClick={() => setDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
+                              </div>,
+                              document.body,
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-3 text-start">
+                          <div className="relative inline-flex">
+                            <button
+                              type="button"
+                              onClick={() => setPriorityMenuFor((current) => current === task.id ? null : task.id)}
+                              aria-label={`${copy.priority}: ${copy[task.priority]}`}
+                              aria-haspopup="menu"
+                              aria-expanded={priorityMenuFor === task.id}
+                              className={`inline-flex h-6 w-6 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${PRIORITY_STYLE[task.priority]}`}
+                            >
+                              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" aria-hidden="true">
+                                <path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                <path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+                              </svg>
+                            </button>
+                            {priorityMenuFor === task.id && (
+                              <div role="menu" aria-label={copy.priority} className="absolute end-0 top-full z-30 mt-1 min-w-40 overflow-hidden rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                                {PRIORITY_OPTIONS.map((value) => (
+                                  <button
+                                    key={value}
+                                    type="button"
+                                    role="menuitemradio"
+                                    aria-checked={task.priority === value}
+                                    onClick={() => {
+                                      setTasks((current) => current.map((item) => item.id === task.id ? { ...item, priority: value } : item));
+                                      setPriorityMenuFor(null);
+                                    }}
+                                    className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-xs transition hover:bg-slate-50 ${task.priority === value ? 'bg-slate-50 font-semibold' : ''}`}
+                                  >
+                                    <svg viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 ${PRIORITY_STYLE[value]}`} fill="none" aria-hidden="true">
+                                      <path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                                      <path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
+                                    </svg>
+                                    <span>{copy[value]}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
                 ))}
               </tbody>
             )}
