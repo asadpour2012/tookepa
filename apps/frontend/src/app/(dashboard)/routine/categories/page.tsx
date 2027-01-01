@@ -248,7 +248,7 @@ export default function RoutineCategoriesPage() {
                   {chartData.map((item) => (
                     <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-0">
                       <span className="truncate pe-0 text-xs font-medium text-slate-700" title={item.label}>{item.label}</span>
-                      <div className="space-y-[0.5px]">
+                      <div className="space-y-[0.5px] border-s-2 border-slate-500 ps-0">
                         <div className="flex h-3 items-center gap-1">
                           <span className="h-2.5 rounded-e-sm bg-[#3985d6] transition-all" style={{ width: `${(item.completed / chartMax) * 100}%`, minWidth: item.completed ? '3px' : 0 }} />
                           <span className="text-[10px] tabular-nums text-slate-500">{item.completed}</span>
@@ -261,8 +261,13 @@ export default function RoutineCategoriesPage() {
                     </div>
                   ))}
                 </div>
-                <div className="ms-[33.333%] mt-3 flex justify-between border-t border-slate-200 pt-2 text-[10px] tabular-nums text-slate-400">
-                  <span>0</span><span>{Math.ceil(chartMax / 2)}</span><span>{chartMax}</span>
+                <div className="mt-3 grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)]">
+                  <span aria-hidden="true" />
+                  <div className="border-t-2 border-slate-500 pt-2">
+                    <div className="flex justify-between text-[10px] tabular-nums text-slate-600">
+                      <span>0</span><span>{Math.ceil(chartMax / 2)}</span><span>{chartMax}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
