@@ -1,5 +1,5 @@
 export type RoutineLocale = 'fa' | 'en' | 'ar' | 'zh';
-export type RoutineCategoryIcon = 'book' | 'heart' | 'game' | 'graduation' | 'user' | 'family' | 'worship' | 'community' | 'folder';
+export type RoutineCategoryIcon = 'book' | 'heart' | 'game' | 'graduation' | 'user' | 'family' | 'worship' | 'community' | 'folder' | 'briefcase' | 'wallet' | 'shopping' | 'home' | 'car' | 'plane' | 'food' | 'coffee' | 'moon' | 'sun' | 'target' | 'chart' | 'music' | 'camera' | 'palette' | 'code' | 'phone' | 'globe' | 'leaf' | 'pet' | 'baby' | 'calendar' | 'clock' | 'fitness' | 'bike' | 'medicine' | 'gift' | 'idea' | 'tools' | 'mail' | 'shield' | 'star' | 'map';
 export type RoutineCategory = {
   id: number;
   titles: Record<RoutineLocale, string>;
@@ -19,7 +19,7 @@ const DEFAULT_CATEGORIES: RoutineCategory[] = [
   { id: 8, icon: 'community', titles: { fa: 'فعالیت اجتماعی', en: 'Social Activities', ar: 'الأنشطة الاجتماعية', zh: '社交活动' } },
 ];
 
-const VALID_ICONS: RoutineCategoryIcon[] = ['book', 'heart', 'game', 'graduation', 'user', 'family', 'worship', 'community', 'folder'];
+const VALID_ICONS: RoutineCategoryIcon[] = ['book', 'heart', 'game', 'graduation', 'user', 'family', 'worship', 'community', 'folder', 'briefcase', 'wallet', 'shopping', 'home', 'car', 'plane', 'food', 'coffee', 'moon', 'sun', 'target', 'chart', 'music', 'camera', 'palette', 'code', 'phone', 'globe', 'leaf', 'pet', 'baby', 'calendar', 'clock', 'fitness', 'bike', 'medicine', 'gift', 'idea', 'tools', 'mail', 'shield', 'star', 'map'];
 
 export function getDefaultRoutineCategories(locale: RoutineLocale): RoutineCategory[] {
   return DEFAULT_CATEGORIES.map((category) => ({ ...category, titles: { ...category.titles } }));
