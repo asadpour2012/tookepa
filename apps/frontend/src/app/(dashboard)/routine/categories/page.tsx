@@ -126,20 +126,21 @@ export default function RoutineCategoriesPage() {
   }
 
   return (
-    <main dir={direction} style={{ backgroundColor: "#ffffff" }} className="tk-dashboard-page-content tk-routine-categories-page min-h-[70vh] w-full p-5 sm:p-7 lg:p-10">
-      <div className="mx-auto max-w-[1200px] space-y-6 p-5 sm:p-7">
-        <aside className="rounded-[var(--tk-section-radius)] border border-[#d8cce9] bg-[#f1edf7] p-5 text-[#39296a] sm:p-6 max-[640px]:rounded-[var(--tk-section-radius-mobile)]">
-          <h1 className="text-base font-bold sm:text-lg">
+    <main dir={direction} style={{ backgroundColor: "#ffffff" }} className="tk-dashboard-page-content tk-routine-categories-page min-h-[70vh] w-full p-3 sm:p-4 lg:p-5">
+      <div className="mx-auto max-w-[1200px] space-y-4 p-2 sm:p-3">
+        <aside className="rounded-[var(--tk-section-radius)] border border-[#d8cce9] bg-[#f1edf7] p-4 text-[#39296a] sm:p-5 max-[640px]:rounded-[var(--tk-section-radius-mobile)]">
+          <h1 className="flex items-center gap-2 text-base font-bold sm:text-lg">
+            <CategoryGlyph icon="folder" className="h-5 w-5 shrink-0" />
             {locale === 'fa' ? 'چرا دسته‌بندی کنیم؟' : locale === 'ar' ? 'لماذا نستخدم التصنيفات؟' : locale === 'zh' ? '为什么要分类？' : 'Why use categories?'}
           </h1>
           <p className="mt-2 text-sm leading-7 text-[#51436d]">
             {locale === 'fa'
-              ? 'دسته‌بندی به شما کمک می‌کند کارها را منظم‌تر ببینید، بهتر اولویت‌بندی کنید و پیشرفت هر بخش را جداگانه دنبال کنید. دانش‌آموزان می‌توانند درس‌هایی مثل ریاضی، علوم و زبان را دسته‌بندی کنند؛ کسب‌وکارها هم می‌توانند دپارتمان‌هایی مانند فروش، مالی و منابع انسانی را جدا نگه دارند.'
+              ? 'دسته‌بندی کمک می‌کند تا کارها را منظم‌تر ببینید، بهتر اولویت‌بندی کنید و پیشرفت هر بخش را جداگانه تحلیل و دنبال کنید. به‌طور مثال، دانش‌آموزان و دانشجویان می‌توانند درس‌های خود را، کسب‌وکارها می‌توانند دپارتمان‌های خود را دسته‌بندی کنند و حتی می‌توانید به‌صورت شخصی نیز دسته‌بندی‌های مختلفی برای خود ایجاد کنید.'
               : locale === 'ar'
-                ? 'تساعدك التصنيفات على تنظيم المهام وتحديد أولوياتها ومتابعة التقدم في كل مجال. يمكن للطلاب تصنيف مواد مثل الرياضيات والعلوم واللغات، كما يمكن للشركات تنظيم أقسام مثل المبيعات والمالية والموارد البشرية.'
+                ? 'تساعدك التصنيفات على تنظيم المهام وتحديد أولوياتها وتحليل التقدم في كل مجال ومتابعته بشكل منفصل. فمثلًا، يمكن للطلاب تصنيف موادهم الدراسية، ويمكن للشركات تصنيف أقسامها، كما يمكنك إنشاء تصنيفات شخصية متنوعة.'
                 : locale === 'zh'
-                  ? '分类可以帮助你更有条理地查看任务、安排优先级，并分别跟踪各领域的进展。学生可以按数学、科学和语言等科目分类；企业也可以按销售、财务和人力资源等部门分类。'
-                  : 'Categories help you organize tasks, set priorities, and track progress by area. Students can group subjects such as math, science, and languages, while businesses can organize departments such as sales, finance, and human resources.'}
+                  ? '分类可以帮助你更有条理地查看任务、安排优先级，并分别分析和跟踪各领域的进展。例如，学生可以为自己的课程分类，企业可以为各部门分类，你也可以创建不同的个人分类。'
+                  : 'Categories help you organize tasks, set priorities, and separately analyze and track progress in each area. For example, school and university students can categorize their courses, businesses can categorize their departments, and you can also create different personal categories.'}
           </p>
         </aside>
         {isCreating || editingId !== null ? (
