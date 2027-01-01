@@ -2243,7 +2243,7 @@ export default function DashboardLayout({
         </div>
       </header>
 
-      <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-[1800px] px-4 py-5 sm:px-5 sm:py-6">
+      <main className="mx-auto min-h-[calc(100vh-223px)] w-full max-w-none !bg-[#e0e3e8] px-4 py-5 sm:px-5 sm:py-6">
         <div className="tk-dashboard-workspace">
           <div className="tk-dashboard-page-content">
             {pathname === '/dashboard' && activeTab === 'tests' && selectedAssessmentAudience && (
