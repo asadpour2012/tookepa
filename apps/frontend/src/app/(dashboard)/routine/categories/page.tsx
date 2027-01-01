@@ -179,31 +179,38 @@ export default function RoutineCategoriesPage() {
           </p>
         </aside>
         {isCreating || editingId !== null ? (
-          <form onSubmit={saveCategory} className="rounded-2xl border border-[#dcd5e8] bg-white p-5 shadow-sm">
-            <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4" role="presentation">
+            <form onSubmit={saveCategory} role="dialog" aria-modal="true" aria-labelledby="routine-category-dialog-title" className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#dcd5e8] bg-white p-5 shadow-2xl sm:p-6">
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <h2 id="routine-category-dialog-title" className="text-base font-bold text-[#39296a]">{isCreating ? copy.create : copy.edit}</h2>
+                <button type="button" onClick={() => { setEditingId(null); setIsCreating(false); setTitle(''); setError(false); }} aria-label={copy.cancel} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                </button>
+              </div>
               <div>
                 <label htmlFor="routine-category-title" className="mb-2 block text-xs font-semibold text-slate-700">{copy.name}</label>
                 <input id="routine-category-title" autoFocus value={title} onChange={(event) => { setTitle(event.target.value); setError(false); }} placeholder={copy.placeholder} aria-invalid={error}
                   className={`w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:ring-2 focus:ring-[#7655a6]/15 ${error ? 'border-red-500 focus:border-red-500' : 'border-slate-300 focus:border-[#7655a6]'}`} />
                 {error && <p role="alert" className="mt-1.5 text-xs text-red-600">{copy.invalid}</p>}
               </div>
-              <div>
-                <p className="mb-2 block text-xs font-semibold text-slate-700">{copy.icon}</p>
-                <div className="flex flex-wrap gap-2">
+              <div className="mt-5">
+                <p className="mb-3 block text-xs font-semibold text-slate-700">{copy.icon}</p>
+                <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
                   {ICONS.map((option) => (
                     <button key={option} type="button" onClick={() => setIcon(option)} aria-label={copy.icons[option]} title={copy.icons[option]} aria-pressed={icon === option}
-                      className={`flex h-10 w-10 items-center justify-center rounded-lg border transition ${icon === option ? 'border-[#7655a6] bg-[#f1edf7] text-[#39296a] ring-2 ring-[#7655a6]/15' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}>
+                      className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border p-2 transition ${icon === option ? 'border-[#7655a6] bg-[#f1edf7] text-[#39296a] ring-2 ring-[#7655a6]/15' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}>
                       <CategoryGlyph icon={option} className="h-5 w-5" />
+                      <span className="max-w-full truncate text-[10px]">{copy.icons[option]}</span>
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
-            <div className="mt-4 flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={() => { setEditingId(null); setIsCreating(false); setTitle(''); setError(false); }} className="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
-              <button type="submit" className="rounded-xl bg-[#39296a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4b367f]">{copy.save}</button>
-            </div>
-          </form>
+              <div className="mt-6 flex flex-wrap justify-end gap-2">
+                <button type="button" onClick={() => { setEditingId(null); setIsCreating(false); setTitle(''); setError(false); }} className="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
+                <button type="submit" className="rounded-xl bg-[#39296a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4b367f]">{copy.save}</button>
+              </div>
+            </form>
+          </div>
         ) : null}
 
         <section className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
