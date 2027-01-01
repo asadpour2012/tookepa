@@ -250,9 +250,9 @@ export default function RoutineCategoriesPage() {
                 </div>
                 <div className="mt-2 space-y-3">
                   {chartData.map((item) => (
-                    <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-3">
+                    <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-0">
                       <span className="truncate text-xs font-medium text-slate-700" title={item.label}>{item.label}</span>
-                      <div className="space-y-2">
+                      <div className="space-y-1">
                         <div className="flex h-3 items-center gap-1">
                           <span className="h-2.5 rounded-e-sm bg-[#3985d6] transition-all" style={{ width: `${(item.completed / chartMax) * 100}%`, minWidth: item.completed ? '3px' : 0 }} />
                           <span className="text-[10px] tabular-nums text-slate-500">{item.completed}</span>
@@ -265,7 +265,7 @@ export default function RoutineCategoriesPage() {
                     </div>
                   ))}
                 </div>
-                <div className="ms-[calc(33.333%+8px)] mt-3 flex justify-between border-t border-slate-200 pt-2 text-[10px] tabular-nums text-slate-400">
+                <div className="ms-[33.333%] mt-3 flex justify-between border-t border-slate-200 pt-2 text-[10px] tabular-nums text-slate-400">
                   <span>0</span><span>{Math.ceil(chartMax / 2)}</span><span>{chartMax}</span>
                 </div>
                 <p className="mt-2 text-[10px] text-slate-400">{locale === 'fa' ? 'محور عمودی: دسته‌بندی‌ها · محور افقی: تعداد کارها' : locale === 'ar' ? 'المحور الرأسي: التصنيفات · المحور الأفقي: عدد المهام' : locale === 'zh' ? '纵轴：分类 · 横轴：任务数量' : 'Y-axis: categories · X-axis: task count'}</p>
