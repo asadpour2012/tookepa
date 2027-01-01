@@ -128,6 +128,20 @@ export default function RoutineCategoriesPage() {
   return (
     <main dir={direction} style={{ backgroundColor: "#ffffff" }} className="tk-dashboard-page-content tk-routine-categories-page min-h-[70vh] w-full p-5 sm:p-7 lg:p-10">
       <div className="mx-auto max-w-[1200px] space-y-6 p-5 sm:p-7">
+        <aside className="rounded-[var(--tk-section-radius)] border border-[#d8cce9] bg-[#f1edf7] p-5 text-[#39296a] sm:p-6 max-[640px]:rounded-[var(--tk-section-radius-mobile)]">
+          <h1 className="text-base font-bold sm:text-lg">
+            {locale === 'fa' ? 'چرا دسته‌بندی کنیم؟' : locale === 'ar' ? 'لماذا نستخدم التصنيفات؟' : locale === 'zh' ? '为什么要分类？' : 'Why use categories?'}
+          </h1>
+          <p className="mt-2 text-sm leading-7 text-[#51436d]">
+            {locale === 'fa'
+              ? 'دسته‌بندی به شما کمک می‌کند کارها را منظم‌تر ببینید، بهتر اولویت‌بندی کنید و پیشرفت هر بخش را جداگانه دنبال کنید. دانش‌آموزان می‌توانند درس‌هایی مثل ریاضی، علوم و زبان را دسته‌بندی کنند؛ کسب‌وکارها هم می‌توانند دپارتمان‌هایی مانند فروش، مالی و منابع انسانی را جدا نگه دارند.'
+              : locale === 'ar'
+                ? 'تساعدك التصنيفات على تنظيم المهام وتحديد أولوياتها ومتابعة التقدم في كل مجال. يمكن للطلاب تصنيف مواد مثل الرياضيات والعلوم واللغات، كما يمكن للشركات تنظيم أقسام مثل المبيعات والمالية والموارد البشرية.'
+                : locale === 'zh'
+                  ? '分类可以帮助你更有条理地查看任务、安排优先级，并分别跟踪各领域的进展。学生可以按数学、科学和语言等科目分类；企业也可以按销售、财务和人力资源等部门分类。'
+                  : 'Categories help you organize tasks, set priorities, and track progress by area. Students can group subjects such as math, science, and languages, while businesses can organize departments such as sales, finance, and human resources.'}
+          </p>
+        </aside>
         {isCreating || editingId !== null ? (
           <form onSubmit={saveCategory} className="rounded-2xl border border-[#dcd5e8] bg-white p-5 shadow-sm">
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
