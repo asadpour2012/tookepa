@@ -91,7 +91,7 @@ export default function RoutinePage() {
   }
 
   return (
-    <main dir={direction} className="tk-dashboard-page-content min-h-[70vh] w-full p-4 sm:p-6 lg:p-8">
+    <main dir={direction} className="min-h-[70vh] w-full p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-[1600px] space-y-6">
         <header>
           <p className="mb-2 text-xs font-semibold tracking-wide text-[#83205e]">{copy.taskList}</p>
