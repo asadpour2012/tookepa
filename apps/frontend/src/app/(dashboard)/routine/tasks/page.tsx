@@ -524,6 +524,15 @@ export default function RoutineTasksPage() {
                   className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700"><svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg></button>
                 <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingSubtaskId(subtask.id); setEditingSubtaskTitle(subtask.title); }}
                   className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700"><svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg></button>
+                <div className="relative">
+                  <button type="button" title={copy.changeGroup} aria-label={copy.changeGroup} aria-expanded={categoryMenuFor === taskId} onClick={() => setCategoryMenuFor((current) => current === taskId ? null : taskId)}
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
+                    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /><path d="M2.5 5.5V4.7a1.2 1.2 0 0 1 1.2-1.2h4l1.5 2" /></svg>
+                  </button>
+                  {categoryMenuFor === taskId && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                    {groups.map((option) => <button key={option.id} type="button" onClick={() => { setTasks((current) => current.map((item) => item.id === taskId ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }} className={['block w-full rounded px-3 py-2 text-start text-xs hover:bg-[#f4f0fa]', groups.find((item) => item.id === option.id)?.id === tasks.find((item) => item.id === taskId)?.groupId ? 'font-semibold text-[#39296a]' : 'text-slate-600'].join(' ')}>{option.title}</button>)}
+                  </div>}
+                </div>
               </div>
             </div>
             {addingSubtaskFor === key && <form className="ms-10 mt-1 flex max-w-md items-center gap-2" onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(taskId, subtask.id, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
