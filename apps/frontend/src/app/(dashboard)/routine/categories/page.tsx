@@ -13,36 +13,28 @@ import {
 
 const COPY = {
   fa: {
-    title: 'دسته‌بندی‌ها', subtitle: 'دسته‌بندی‌های کارهایت را مدیریت کن تا برنامه‌هایت منظم‌تر باشند.',
-    add: 'دسته‌بندی جدید', edit: 'ویرایش', remove: 'حذف', name: 'عنوان دسته‌بندی', icon: 'آیکون',
+    edit: 'ویرایش', remove: 'حذف', name: 'عنوان دسته‌بندی', icon: 'آیکون',
     save: 'ثبت دسته‌بندی', cancel: 'انصراف', placeholder: 'نام دسته‌بندی را وارد کن...',
     invalid: 'عنوان دسته‌بندی را وارد کن.', empty: 'هنوز دسته‌بندی‌ای ثبت نشده است.',
     icons: { book: 'آموزش', heart: 'سلامتی', game: 'سرگرمی', graduation: 'درس', user: 'شخصی', family: 'خانواده', worship: 'عبادت', community: 'اجتماعی', folder: 'عمومی' },
-    count: 'دسته‌بندی',
   },
   en: {
-    title: 'Categories', subtitle: 'Organize your tasks with categories that fit your activities.',
-    add: 'New category', edit: 'Edit', remove: 'Delete', name: 'Category name', icon: 'Icon',
+    edit: 'Edit', remove: 'Delete', name: 'Category name', icon: 'Icon',
     save: 'Save category', cancel: 'Cancel', placeholder: 'Enter a category name...',
     invalid: 'Enter a category name.', empty: 'No categories have been added yet.',
     icons: { book: 'Learning', heart: 'Health', game: 'Entertainment', graduation: 'Studies', user: 'Personal', family: 'Family', worship: 'Worship', community: 'Social', folder: 'General' },
-    count: 'categories',
   },
   ar: {
-    title: 'التصنيفات', subtitle: 'نظّم مهامك باستخدام تصنيفات تناسب أنشطتك.',
-    add: 'تصنيف جديد', edit: 'تعديل', remove: 'حذف', name: 'اسم التصنيف', icon: 'الأيقونة',
+    edit: 'تعديل', remove: 'حذف', name: 'اسم التصنيف', icon: 'الأيقونة',
     save: 'حفظ التصنيف', cancel: 'إلغاء', placeholder: 'أدخل اسم التصنيف...',
     invalid: 'يرجى إدخال اسم التصنيف.', empty: 'لم تتم إضافة أي تصنيفات بعد.',
     icons: { book: 'التعلّم', heart: 'الصحة', game: 'الترفيه', graduation: 'الدراسة', user: 'شخصي', family: 'العائلة', worship: 'العبادة', community: 'اجتماعي', folder: 'عام' },
-    count: 'تصنيفات',
   },
   zh: {
-    title: '分类管理', subtitle: '使用适合你活动的分类整理任务。',
-    add: '新建分类', edit: '编辑', remove: '删除', name: '分类名称', icon: '图标',
+    edit: '编辑', remove: '删除', name: '分类名称', icon: '图标',
     save: '保存分类', cancel: '取消', placeholder: '输入分类名称...',
     invalid: '请输入分类名称。', empty: '尚未添加分类。',
     icons: { book: '学习', heart: '健康', game: '娱乐', graduation: '课程', user: '个人', family: '家庭', worship: '礼拜', community: '社交', folder: '通用' },
-    count: '个分类',
   },
 } as const;
 
@@ -136,17 +128,6 @@ export default function RoutineCategoriesPage() {
   return (
     <main dir={direction} style={{ backgroundColor: "#ffffff" }} className="tk-dashboard-page-content tk-routine-categories-page min-h-[70vh] w-full p-5 sm:p-7 lg:p-10">
       <div className="mx-auto max-w-[1200px] space-y-6 p-5 sm:p-7">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="mb-2 text-xs font-semibold tracking-wide text-[#83205e]">{locale === 'fa' ? 'روتین' : 'Routine'}</p>
-            <h1 className="text-2xl font-bold text-[#39296a] sm:text-3xl">{copy.title}</h1>
-            <p className="mt-2 text-sm text-slate-600">{copy.subtitle}</p>
-          </div>
-          <button type="button" onClick={startCreate} className="inline-flex items-center gap-2 rounded-xl bg-[#39296a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#4b367f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#83205e] focus-visible:ring-offset-2">
-            <span aria-hidden="true" className="text-lg leading-none">+</span>{copy.add}
-          </button>
-        </header>
-
         {isCreating || editingId !== null ? (
           <form onSubmit={saveCategory} className="rounded-2xl border border-[#dcd5e8] bg-white p-5 shadow-sm">
             <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)]">
@@ -176,10 +157,6 @@ export default function RoutineCategoriesPage() {
         ) : null}
 
         <section className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-base font-bold text-[#39296a]">{copy.title}</h2>
-            <span className="rounded-full bg-[#f1edf7] px-3 py-1 text-xs font-semibold text-[#5b477b]">{categories.length} {copy.count}</span>
-          </div>
           {categories.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{copy.empty}</p>
           ) : (
