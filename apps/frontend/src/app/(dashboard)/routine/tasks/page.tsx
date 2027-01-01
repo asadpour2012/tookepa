@@ -496,6 +496,11 @@ export default function RoutineTasksPage() {
                 <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingSubtaskId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
               </form>
             ) : <span className={['min-w-0 flex-1 truncate text-xs', subtask.completed ? 'text-slate-400 line-through' : 'text-slate-600'].join(' ')}>{subtask.title}</span>}
+            {(() => {
+              const parentTask = tasks.find((item) => item.id === taskId);
+              const category = groups.find((item) => item.id === parentTask?.groupId);
+              return <span className={['shrink-0 rounded-full px-2 py-0.5 text-[10px]', category ? 'bg-violet-50 text-[#7655a6]' : 'bg-slate-100 text-slate-500'].join(' ')}>{category?.title ?? (locale === 'fa' ? 'بدون دسته' : locale === 'ar' ? 'بلا تصنيف' : locale === 'zh' ? '无分类' : 'Uncategorized')}</span>;
+            })()}
             <div className="routine-row-actions ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity">
               <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor(addKey); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
