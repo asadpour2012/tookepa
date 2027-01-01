@@ -176,17 +176,17 @@ export default function RoutineCategoriesPage() {
           {categories.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{copy.empty}</p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2">
               {categories.map((category) => (
-                <article key={category.id} className="flex min-h-[100px] items-center gap-3 rounded-2xl border border-[#ded8e8] bg-white p-4 shadow-sm transition hover:border-[#c8bddb]">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#f1edf7] text-[#5b477b]">
-                    <CategoryGlyph icon={category.icon} />
+                <article key={category.id} className="flex min-h-[68px] items-center gap-2.5 rounded-xl border border-[#ded8e8] bg-white px-3 py-2 shadow-sm transition hover:border-[#c8bddb]">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f1edf7] text-[#5b477b]">
+                    <CategoryGlyph icon={category.icon} className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm font-semibold text-[#35313d]">{category.titles[locale]}</h3>
-                    <p className="mt-1 text-[11px] text-slate-400">{copy.icons[category.icon]}</p>
+                    <p className="mt-0.5 text-[10px] text-slate-400">{copy.icons[category.icon]}</p>
                   </div>
-                  <button type="button" onClick={() => startEdit(category)} className="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-slate-600 transition hover:border-[#bdb0d2] hover:bg-[#f7f5fa] hover:text-[#39296a]">{copy.edit}</button>
+                  <button type="button" onClick={() => startEdit(category)} className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-[#bdb0d2] hover:bg-[#f7f5fa] hover:text-[#39296a]">{copy.edit}</button>
                 </article>
               ))}
             </div>
