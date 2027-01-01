@@ -347,6 +347,10 @@ export default function RoutineTasksPage() {
     setDraggedGroupId(null);
   }
 
+  function updateDropTarget(id: string, after: boolean) {
+    setDropTarget((current) => current?.id === id && current.after === after ? current : { id, after });
+  }
+
   function setDragPreview(event: React.DragEvent, source: HTMLElement) {
     const preview = source.cloneNode(true) as HTMLElement;
     preview.style.position = 'fixed'; preview.style.top = '-1000px'; preview.style.left = '-1000px';
@@ -467,7 +471,7 @@ export default function RoutineTasksPage() {
       {items.map((subtask) => {
         const addKey = `subtask-${subtask.id}`;
         const categoryKey = `subtask-${subtask.id}`;
-        return <li key={subtask.id} onDragOver={(event) => { if (draggedSubtask && !(draggedSubtask.taskId === taskId && draggedSubtask.subtaskId === subtask.id)) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); setDropTarget({ id: `subtask-${subtask.id}`, after: event.clientY > rect.top + rect.height / 2 }); } }} onDragLeave={() => setDropTarget((current) => current?.id === `subtask-${subtask.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedSubtask) moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, taskId, subtask.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`routine-subtask group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0 transition-all duration-200 ${draggedSubtask?.subtaskId === subtask.id ? 'opacity-0' : dropTarget?.id === `subtask-${subtask.id}` ? (dropTarget.after ? 'pt-5 border-t-2 border-dashed border-[#7655a6]' : 'pb-5 border-b-2 border-dashed border-[#7655a6]') : ''}`}>
+        return <li key={subtask.id} onDragOver={(event) => { if (draggedSubtask && !(draggedSubtask.taskId === taskId && draggedSubtask.subtaskId === subtask.id)) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`subtask-${subtask.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `subtask-${subtask.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedSubtask) moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, taskId, subtask.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`routine-subtask group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0 transition-colors duration-150 ${draggedSubtask?.subtaskId === subtask.id ? 'opacity-0' : dropTarget?.id === `subtask-${subtask.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
           <div className="group/subtask-row flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
             <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-tookepa-subtask', JSON.stringify({ taskId, subtaskId: subtask.id })); setDragPreview(event, event.currentTarget.closest('li') as HTMLElement); setDraggedSubtask({ taskId, subtaskId: subtask.id }); setDraggedTaskId(null); setDraggedGroupId(null); }} onDragEnd={() => { setDraggedSubtask(null); setDropTarget(null); }} title={locale === 'fa' ? 'جابجایی زیرکار' : 'Drag to move subtask'} aria-label={locale === 'fa' ? 'جابجایی زیرکار' : 'Move subtask'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing">
               <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
@@ -592,7 +596,7 @@ export default function RoutineTasksPage() {
                 if (search.trim() && groupTasks.length === 0) return null;
                 return (
                   <tbody key={group.id}>
-                    <tr onDragOver={(event) => { if (draggedGroupId !== null || (draggedTaskId !== null && !draggedSubtask)) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); setDropTarget({ id: `group-${group.id}`, after: event.clientY > rect.top + rect.height / 2 }); } }} onDragLeave={() => setDropTarget((current) => current?.id === `group-${group.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedGroupId !== null) { moveGroup(draggedGroupId, group.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId && !draggedSubtask) moveTask(draggedId, group.id); }} className={`group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd] transition-all duration-200 ${draggedGroupId === group.id ? 'opacity-0' : dropTarget?.id === `group-${group.id}` ? (dropTarget.after ? '[&>td]:pt-5 [&>td]:border-t-2 [&>td]:border-dashed [&>td]:border-[#7655a6]' : '[&>td]:pb-5 [&>td]:border-b-2 [&>td]:border-dashed [&>td]:border-[#7655a6]') : ''}`}>
+                    <tr onDragOver={(event) => { if (draggedGroupId !== null || (draggedTaskId !== null && !draggedSubtask)) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`group-${group.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `group-${group.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedGroupId !== null) { moveGroup(draggedGroupId, group.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId && !draggedSubtask) moveTask(draggedId, group.id); }} className={`group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd] transition-colors duration-150 ${draggedGroupId === group.id ? 'opacity-0' : dropTarget?.id === `group-${group.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
                       <td className="px-3 text-start">
                         <div className="flex items-center gap-2">
                           <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-tookepa-group', String(group.id)); setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement); setDraggedGroupId(group.id); setDraggedTaskId(null); setDraggedSubtask(null); }} onDragEnd={() => { setDraggedGroupId(null); setDropTarget(null); }} title={locale === 'fa' ? 'جابجایی گروه' : 'Drag to move group'} aria-label={locale === 'fa' ? 'جابجایی گروه' : 'Move group'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing"><svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg></button>
@@ -755,7 +759,7 @@ export default function RoutineTasksPage() {
                       </td>
                     </tr>
                     {isExpanded && groupTasks.map((task) => (
-                      <tr key={task.id} onDragOver={(event) => { if (draggedTaskId !== null || draggedSubtask) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); setDropTarget({ id: `task-${task.id}`, after: event.clientY > rect.top + rect.height / 2 }); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedSubtask) { moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, task.id); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] transition-all duration-200 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? '[&>td]:pt-5 [&>td]:border-t-2 [&>td]:border-dashed [&>td]:border-[#7655a6]' : '[&>td]:pb-5 [&>td]:border-b-2 [&>td]:border-dashed [&>td]:border-[#7655a6]') : ''}`}>
+                      <tr key={task.id} onDragOver={(event) => { if (draggedTaskId !== null || draggedSubtask) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`task-${task.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedSubtask) { moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, task.id); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] transition-colors duration-150 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
                         <td className="py-1 pe-4 ps-14 text-start">
                           <div className="flex min-w-0 items-center gap-2">
                             <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement); setDraggedTaskId(task.id); setDraggedSubtask(null); setDraggedGroupId(null); }} onDragEnd={() => { setDraggedTaskId(null); setDropTarget(null); }} title={locale === 'fa' ? 'جابجایی کار' : 'Drag to move task'} aria-label={locale === 'fa' ? 'جابجایی کار' : 'Move task'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing">
@@ -951,7 +955,7 @@ export default function RoutineTasksPage() {
             {visibleTasks.some((task) => task.groupId === null) && (
               <tbody>
                 {visibleTasks.filter((task) => task.groupId === null).map((task) => (
-                  <tr key={task.id} draggable={false} onDragOver={(event) => { if (draggedTaskId !== null && draggedTaskId !== task.id) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); setDropTarget({ id: `task-${task.id}`, after: event.clientY > rect.top + rect.height / 2 }); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId && draggedId !== task.id) moveTask(draggedId, null, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] transition-all duration-200 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? '[&>td]:pt-5 [&>td]:border-t-2 [&>td]:border-dashed [&>td]:border-[#7655a6]' : '[&>td]:pb-5 [&>td]:border-b-2 [&>td]:border-dashed [&>td]:border-[#7655a6]') : ''}`}>
+                  <tr key={task.id} draggable={false} onDragOver={(event) => { if (draggedTaskId !== null && draggedTaskId !== task.id) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`task-${task.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId && draggedId !== task.id) moveTask(draggedId, null, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] transition-colors duration-150 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
                     <td className="py-1 pe-4 ps-14 text-start">
                       <div className="flex min-w-0 items-center gap-2">
                         <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement); setDraggedTaskId(task.id); setDraggedSubtask(null); setDraggedGroupId(null); }} onDragEnd={() => setDraggedTaskId(null)} title={locale === 'fa' ? 'جابجایی کار' : 'Drag to move task'} aria-label={locale === 'fa' ? 'جابجایی کار' : 'Move task'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing">
@@ -1086,6 +1090,62 @@ export default function RoutineTasksPage() {
         </div>,
         document.body,
       )}
+    
+      <style jsx global>{`
+        .routine-drop-before > td,
+        .routine-drop-after > td {
+          position: relative;
+        }
+        .routine-drop-before > td::before,
+        .routine-drop-after > td::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          border-color: #7655a6;
+          border-style: dashed;
+          border-width: 0;
+          opacity: 0;
+          pointer-events: none;
+          transition: opacity 140ms ease;
+        }
+        .routine-drop-before > td::before {
+          top: 0;
+          border-top-width: 2px;
+        }
+        .routine-drop-after > td::after {
+          bottom: 0;
+          border-bottom-width: 2px;
+        }
+        li.routine-drop-before,
+        li.routine-drop-after {
+          position: relative;
+        }
+        li.routine-drop-before::before,
+        li.routine-drop-after::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          right: 0;
+          border-color: #7655a6;
+          border-style: dashed;
+          border-width: 0;
+          pointer-events: none;
+          opacity: 1;
+        }
+        li.routine-drop-before::before {
+          top: 0;
+          border-top-width: 2px;
+        }
+        li.routine-drop-after::after {
+          bottom: 0;
+          border-bottom-width: 2px;
+        }
+        .routine-drop-before > td::before,
+        .routine-drop-after > td::after {
+          opacity: 1;
+        }
+      `}</style>
     </main>
   );
 }
