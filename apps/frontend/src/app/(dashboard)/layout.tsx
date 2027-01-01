@@ -430,23 +430,6 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       ],
     },
     {
-      title: 'نمای امروز',
-      columns: createCompactColumns([
-        { label: 'خلاصه امروز', description: 'مرور کارها، عادت‌ها و رویدادهای امروز', disabled: true },
-        { label: 'کارهای زمان‌دار', description: 'مشاهده اقدام‌های دارای زمان مشخص', disabled: true },
-        { label: 'کارهای بدون زمان', description: 'مرور کارهایی که زمان مشخص ندارند', disabled: true },
-      ]),
-    },
-    {
-      title: 'تقویم',
-      columns: createCompactColumns([
-        { label: 'نمای روزانه', description: 'برنامه و رویدادهای روز', disabled: true },
-        { label: 'نمای هفتگی', description: 'مرور برنامه هفتگی', disabled: true },
-        { label: 'نمای ماهانه', description: 'مرور تقویم ماهانه', disabled: true },
-        { label: 'رویدادها و مناسبت‌ها', description: 'مدیریت رویدادهای شخصی و مناسبت‌ها', disabled: true },
-      ]),
-    },
-    {
       title: 'کارها',
       columns: createCompactColumns([
         { label: 'فهرست کارها', description: 'مدیریت کارها در نمای فهرستی و گروه‌بندی‌شده', href: '/routine/tasks' },
