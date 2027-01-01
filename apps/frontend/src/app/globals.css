@@ -110,7 +110,7 @@ html[dir="ltr"] [dir="ltr"].text-right {
 }
 
 body {
-  background: #000;
+  background: #e0e3e8;
   color: #fff;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
