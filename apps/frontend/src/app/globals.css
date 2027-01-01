@@ -4954,3 +4954,9 @@ body > .tk-scroll-experience,
 .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content > .tk-dashboard-page-content {
   background: none !important;
 }
+
+
+/* Routine categories: explicitly override the shared dashboard page surface. */
+.tk-dashboard-shell .tk-dashboard-page-content.tk-routine-categories-page {
+  background-color: #ffffff !important;
+}
