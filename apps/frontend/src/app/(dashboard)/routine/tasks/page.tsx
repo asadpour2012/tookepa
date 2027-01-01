@@ -576,13 +576,7 @@ export default function RoutineTasksPage() {
         )}
         {view === 'list' && (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] table-fixed border-collapse text-xs">
-            <colgroup>
-              <col className="w-[58%]" />
-              <col className="w-[14%]" />
-              <col className="w-[14%]" />
-              <col className="w-[14%]" />
-            </colgroup>
+          <table className="w-full min-w-[760px] border-collapse text-xs">
             <thead>
               <tr className="h-11 border-b border-[#e8e6ec] bg-[#fbfafc] text-slate-500">
                 <th scope="col" className="w-[58%] px-4 text-start font-medium">
@@ -787,7 +781,7 @@ export default function RoutineTasksPage() {
                             )}
                             <button type="button" onClick={() => openTaskProgress(task.id)} aria-haspopup="dialog"
                               aria-label={task.completed ? copy.completed : copy.pending}
-                              className={['inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
+                              className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
                               {task.completed ? '✓' : ''}
                             </button>
                             {editingTaskId === task.id ? (
@@ -983,7 +977,7 @@ export default function RoutineTasksPage() {
                             )}
                             <button type="button" onClick={() => openTaskProgress(task.id)} aria-haspopup="dialog"
                               aria-label={task.completed ? copy.completed : copy.pending}
-                              className={['inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
+                              className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
                               {task.completed ? '✓' : ''}
                             </button>
                             {editingTaskId === task.id ? (
