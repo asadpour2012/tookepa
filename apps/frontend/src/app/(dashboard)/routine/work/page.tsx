@@ -92,7 +92,7 @@ export default function RoutineWorkPage() {
   }
 
   return (
-    <section dir={direction} className="tk-dashboard-page-content mx-auto min-h-[70vh] w-full max-w-[1760px] space-y-5">
+    <section dir={direction} className="mx-auto min-h-[70vh] w-full max-w-[1760px] space-y-5">
       <div className="overflow-hidden rounded-2xl border border-[#d7dbe3] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-max min-w-full border-separate border-spacing-0 text-center text-xs" dir={direction}>
