@@ -989,7 +989,7 @@ export default function RoutineTasksPage() {
                             ) : (
                               <>
                                 <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
-                                <span className="shrink-0 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-[#7655a6]">{locale === 'fa' ? 'بدون دسته' : locale === 'ar' ? 'بلا تصنيف' : locale === 'zh' ? '无分类' : 'Uncategorized'}</span>
+                                
                               </>
                             )}
                             <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
