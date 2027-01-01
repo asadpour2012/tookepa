@@ -94,7 +94,7 @@ export default async function RootLayout({
       dir={getLocaleDirection(locale)}
       className={`${vazirmatn.variable} ${lalezar.variable}`}
     >
-      <body className="min-h-screen bg-white font-sans text-gray-900">
+      <body className="min-h-screen bg-[#e0e3e8] font-sans text-gray-900">
         <LocaleProvider initialLocale={locale}>
           <AuthRedirectListener />
           <ScrollExperience>{children}</ScrollExperience>
