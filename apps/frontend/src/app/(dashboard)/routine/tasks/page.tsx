@@ -778,7 +778,8 @@ export default function RoutineTasksPage() {
                                 <button type="submit" title={copy.save} aria-label={copy.save} className="rounded px-2 py-1 text-xs text-[#39296a]">✓</button>
                                 <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingTaskId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
                               </form>
-                            ) : <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>}
+                            ) : <span className={['min-w-0 truncate', task.completed ? 'text-[13px] text-slate-400 line-through' : 'text-[13px] font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
+                            <span className="shrink-0 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-[#7655a6]">{group.title}</span>}
                             <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                               <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask} onClick={() => { setAddingSubtaskFor((current) => current === `task-${task.id}` ? null : `task-${task.id}`); setSubtaskTitle(''); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
                                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
@@ -944,16 +945,27 @@ export default function RoutineTasksPage() {
             {visibleTasks.some((task) => task.groupId === null) && (
               <tbody>
                 {visibleTasks.filter((task) => task.groupId === null).map((task) => (
-                  <tr key={task.id} className="group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
-                    <td className="py-1 pe-4 ps-4 text-start">
+                  <tr key={task.id} draggable={false} onDragOver={(event) => { if (draggedTaskId !== null && draggedTaskId !== task.id) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId && draggedId !== task.id) moveTask(draggedId, null, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] ${draggedTaskId === task.id ? 'relative z-20 translate-y-0.5 scale-[1.01] opacity-95 shadow-lg ring-2 ring-[#7655a6]' : ''}`}>
+                    <td className="py-1 pe-4 ps-14 text-start">
                       <div className="flex min-w-0 items-center gap-2">
+                        <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement); setDraggedTaskId(task.id); setDraggedSubtask(null); setDraggedGroupId(null); }} onDragEnd={() => setDraggedTaskId(null)} title={locale === 'fa' ? 'جابجایی کار' : 'Drag to move task'} aria-label={locale === 'fa' ? 'جابجایی کار' : 'Move task'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing">
+                          <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
+                        </button>
+                        {task.subtasks.length > 0 && (
+                          <button type="button" aria-label={collapsedTaskSubtasks[task.id] ? 'Expand task subtasks' : 'Collapse task subtasks'}
+                            aria-expanded={!collapsedTaskSubtasks[task.id]}
+                            onClick={() => setCollapsedTaskSubtasks((current) => ({ ...current, [task.id]: !current[task.id] }))}
+                            className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
+                            <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedTaskSubtasks[task.id] ? (direction === 'rtl' ? 'rotate-180' : '') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+                          </button>
+                        )}
                         <button type="button" onClick={() => openTaskProgress(task.id)} aria-haspopup="dialog"
                           aria-label={task.completed ? copy.completed : copy.pending}
                           className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
                           {task.completed ? '✓' : ''}
                         </button>
                         <span className={['min-w-0 truncate text-[13px]', task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
-                        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{locale === 'fa' ? 'بدون گروه' : locale === 'ar' ? 'بلا مجموعة' : locale === 'zh' ? '未分组' : 'Ungrouped'}</span>
+                        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{locale === 'fa' ? 'بدون دسته' : locale === 'ar' ? 'بلا تصنيف' : locale === 'zh' ? '无分类' : 'Uncategorized'}</span>
                         <div className="ms-auto flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                           <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask}
                             onClick={() => { setAddingSubtaskFor((current) => current === `task-${task.id}` ? null : `task-${task.id}`); setSubtaskTitle(''); }}
@@ -991,7 +1003,7 @@ export default function RoutineTasksPage() {
                         <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
                         <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
                       </form>}
-                      <div className="ms-8">{renderSubtasks(task.subtasks, task.id)}</div>
+                      <div className="ms-12">{!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}</div>
                     </td>
                     <td className="px-3 text-start">{task.assignee || '—'}</td>
                     <td className="px-3 text-start">{task.due ? formatDueDate(task.due, locale) : '—'}</td>
@@ -1000,20 +1012,25 @@ export default function RoutineTasksPage() {
                 ))}
               </tbody>
             )}
+            <tbody>
+              <tr className="border-t border-slate-200 bg-[#faf9fc]">
+                <td className="w-[58%] px-3 py-2 text-start">
+                  {addingTo !== null ? (
+                    <form onSubmit={submitTask} className="flex w-full min-w-0 items-center gap-2">
+                      <input autoFocus value={taskName} onChange={(event) => setTaskName(event.target.value)} placeholder={copy.placeholder} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
+                      <button type="submit" disabled={!taskName.trim()} className="shrink-0 rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
+                      <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
+                    </form>
+                  ) : (
+                    <button type="button" onClick={() => { setAddingTo('unassigned'); setTaskName(''); }} className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#7655a6] transition hover:bg-[#f1edf7]">
+                      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>{copy.add}
+                    </button>
+                  )}
+                </td>
+                <td /><td /><td />
+              </tr>
+            </tbody>
           </table>
-          <div className="border-t border-slate-200 bg-[#faf9fc] px-4 py-2">
-            {addingTo !== null ? (
-              <form onSubmit={submitTask} className="flex items-center gap-2">
-                <input autoFocus value={taskName} onChange={(event) => setTaskName(event.target.value)} placeholder={copy.placeholder} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
-                <button type="submit" disabled={!taskName.trim()} className="rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
-                <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
-              </form>
-            ) : (
-              <button type="button" onClick={() => { setAddingTo('unassigned'); setTaskName(''); }} className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#7655a6] transition hover:bg-[#f1edf7]">
-                <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>{copy.add}
-              </button>
-            )}
-          </div>
         </div>
         )}
       </section>
