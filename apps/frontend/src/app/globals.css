@@ -4899,3 +4899,15 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .group:focus-within .routine-row-actions,
 .routine-subtask:hover .routine-row-actions,
 .routine-subtask:focus-within .routine-row-actions { opacity: 1; }
+
+/* P758: Enforce the dashboard canvas color across the complete workspace.
+   This intentionally overrides page-level Tailwind bg-white utilities; cards
+   remain white because they are not dashboard canvas containers. */
+.tk-dashboard-shell,
+.tk-dashboard-shell > main,
+.tk-dashboard-shell > main > .tk-dashboard-workspace,
+.tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content,
+.tk-dashboard-shell .tk-dashboard-page-content {
+  background-color: #e0e3e8 !important;
+}
+
