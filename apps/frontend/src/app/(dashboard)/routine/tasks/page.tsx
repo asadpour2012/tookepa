@@ -198,6 +198,7 @@ export default function RoutineTasksPage() {
   const [groupName, setGroupName] = useState('');
   const [addingTo, setAddingTo] = useState<number | null>(null);
   const [taskName, setTaskName] = useState('');
+  const [draggedTaskId, setDraggedTaskId] = useState<number | null>(null);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
   const [editingTaskTitle, setEditingTaskTitle] = useState('');
   const [editingGroupId, setEditingGroupId] = useState<number | null>(null);
@@ -321,12 +322,40 @@ export default function RoutineTasksPage() {
   function submitTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const title = taskName.trim();
-    if (!title || addingTo === null) return;
-    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: addingTo, completed: false, assignee: '', priority: 'normal', due: '', dueTime: '', subtasks: [] }]);
+    const targetGroupId = groups[groups.length - 1]?.id;
+    if (!title || targetGroupId === undefined) return;
+    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: targetGroupId, completed: false, assignee: '', priority: 'normal', due: '', dueTime: '', subtasks: [] }]);
     recordActivity(`${copy.add}: ${title}`);
     setTaskName('');
     setAddingTo(null);
-    setExpanded((current) => ({ ...current, [addingTo]: true }));
+    setExpanded((current) => ({ ...current, [targetGroupId]: true }));
+  }
+
+  function moveTask(draggedId: number, targetGroupId: number, targetTaskId?: number, insertAfter = false) {
+    setTasks((current) => {
+      const dragged = current.find((task) => task.id === draggedId);
+      if (!dragged || draggedId === targetTaskId) return current;
+      const remaining = current.filter((task) => task.id !== draggedId);
+      const moved = { ...dragged, groupId: targetGroupId };
+      let insertionIndex = remaining.length;
+      if (targetTaskId !== undefined) {
+        const targetIndex = remaining.findIndex((task) => task.id === targetTaskId);
+        if (targetIndex < 0) return current;
+        insertionIndex = targetIndex + (insertAfter ? 1 : 0);
+      } else {
+        const groupIndexes = remaining.reduce<number[]>((indexes, task, index) => task.groupId === targetGroupId ? [...indexes, index] : indexes, []);
+        if (groupIndexes.length) insertionIndex = groupIndexes[groupIndexes.length - 1] + 1;
+        else {
+          const nextGroupIndex = remaining.findIndex((task) => groups.findIndex((group) => group.id === task.groupId) > groups.findIndex((group) => group.id === targetGroupId));
+          if (nextGroupIndex >= 0) insertionIndex = nextGroupIndex;
+        }
+      }
+      const next = [...remaining];
+      next.splice(insertionIndex, 0, moved);
+      return next;
+    });
+    setExpanded((current) => ({ ...current, [targetGroupId]: true }));
+    setDraggedTaskId(null);
   }
 
   function addSubtask(taskId: number, parentId: number | null, title: string) {
@@ -474,7 +503,7 @@ export default function RoutineTasksPage() {
                 if (search.trim() && groupTasks.length === 0) return null;
                 return (
                   <tbody key={group.id}>
-                    <tr className="group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
+                    <tr onDragOver={(event) => { if (draggedTaskId !== null) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id); }} className="group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
                       <td className="px-3 text-start">
                         <div className="flex items-center gap-2">
                           <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
@@ -514,9 +543,6 @@ export default function RoutineTasksPage() {
                             </span>
                           )}
                           <div className="ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
-                            <button type="button" title={copy.add} aria-label={copy.add} onClick={() => { setAddingTo(group.id); setTaskName(''); setExpanded((current) => ({ ...current, [group.id]: true })); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
-                              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
-                            </button>
                             <button type="button" title={copy.rename} aria-label={copy.rename} onClick={() => { setEditingGroupId(group.id); setEditingGroupTitle(group.title); }} className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:border-slate-400 hover:bg-[#f7f5fa] hover:text-slate-700">
                               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg>
                             </button>
@@ -638,7 +664,7 @@ export default function RoutineTasksPage() {
                       </td>
                     </tr>
                     {isExpanded && groupTasks.map((task) => (
-                      <tr key={task.id} className="group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
+                      <tr key={task.id} draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDraggedTaskId(task.id); }} onDragEnd={() => setDraggedTaskId(null)} onDragOver={(event) => { if (draggedTaskId !== null && draggedTaskId !== task.id) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] ${draggedTaskId === task.id ? 'opacity-40' : 'cursor-grab active:cursor-grabbing'}`}>
                         <td className="py-1 pe-4 ps-14 text-start">
                           <div className="flex min-w-0 items-center gap-2">
                             {task.subtasks.length > 0 && (
@@ -817,24 +843,31 @@ export default function RoutineTasksPage() {
                         </td>
                       </tr>
                     ))}
-                    {isExpanded && addingTo === group.id && (
-                      <tr>
-                        <td colSpan={4} className="border-b border-slate-200 bg-[#faf9fc] px-4 py-2">
-                          <form onSubmit={submitTask} className="flex items-center gap-2">
-                            <input autoFocus value={taskName} onChange={(event) => setTaskName(event.target.value)} placeholder={copy.placeholder}
-                              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
-                            <button type="submit" disabled={!taskName.trim()} className="rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
-                            <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
-                          </form>
-                        </td>
-                      </tr>
-                    )}
                     {isExpanded && groupTasks.length === 0 && (
                       <tr><td colSpan={4} className="border-b border-slate-100 px-12 py-3 text-start text-xs text-slate-400">{copy.empty}</td></tr>
                     )}
                   </tbody>
                 );
             })}
+            <tbody>
+              <tr className="border-b border-slate-200 bg-[#faf9fc]">
+                <td colSpan={4} className="px-4 py-2">
+                  {addingTo !== null ? (
+                    <form onSubmit={submitTask} className="flex items-center gap-2">
+                      <input autoFocus value={taskName} onChange={(event) => setTaskName(event.target.value)} placeholder={copy.placeholder}
+                        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#7655a6]" />
+                      <button type="submit" disabled={!taskName.trim()} className="rounded-lg bg-[#39296a] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40">{copy.save}</button>
+                      <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
+                    </form>
+                  ) : (
+                    <button type="button" onClick={() => { setAddingTo(groups[groups.length - 1]?.id ?? null); setTaskName(''); if (groups.length) setExpanded((current) => ({ ...current, [groups[groups.length - 1].id]: true })); }} className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#7655a6] transition hover:bg-[#f1edf7]">
+                      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+                      {copy.add}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            </tbody>
           </table>
         </div>
         )}
