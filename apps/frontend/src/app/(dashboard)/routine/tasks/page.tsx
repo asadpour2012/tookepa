@@ -501,7 +501,7 @@ export default function RoutineTasksPage() {
                               <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
                             </svg>
                           </button>
-                          {group.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(group.due, locale)}{group.dueTime ? ` · ${formatLocalizedDigits(group.dueTime, locale)}` : ''}</span>}
+                          {group.due && <span dir="ltr" className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(group.due, locale)}{group.dueTime ? ` · ${formatLocalizedDigits(group.dueTime, locale)}` : ''}</span>}
                           {groupDueEditorFor === group.id && createPortal(
                             <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                               <div className="grid gap-2">
@@ -655,7 +655,7 @@ export default function RoutineTasksPage() {
                                 <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
                               </svg>
                             </button>
-                            {task.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(task.due, locale)}{task.dueTime ? ` · ${formatLocalizedDigits(task.dueTime, locale)}` : ''}</span>}
+                            {task.due && <span dir="ltr" className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(task.due, locale)}{task.dueTime ? ` · ${formatLocalizedDigits(task.dueTime, locale)}` : ''}</span>}
                             {dueEditorFor === task.id && createPortal(
                               <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                                 <div className="grid gap-2">
