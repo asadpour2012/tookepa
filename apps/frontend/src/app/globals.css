@@ -4578,13 +4578,13 @@ html[dir="ltr"] .tk-persistent-chat-content {
    Public pages and the persistent chat panel retain their existing themes. */
 .tk-dashboard-page-content {
   min-width: 0;
-  background-color: #fff;
+  background-color: #e0e3e8;
   color: #252b38;
   color-scheme: light;
 }
 
 .tk-dashboard-shell > main {
-  background-color: #fff;
+  background-color: #e0e3e8;
 }
 
 /* Distinct light cards on the white dashboard page canvas. */
