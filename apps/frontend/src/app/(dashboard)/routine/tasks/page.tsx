@@ -771,7 +771,7 @@ export default function RoutineTasksPage() {
                             <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', String(task.id)); setDragPreview(event, event.currentTarget.closest('tr') as HTMLElement); setDraggedTaskId(task.id); setDraggedSubtask(null); setDraggedGroupId(null); }} onDragEnd={() => { setDraggedTaskId(null); setDropTarget(null); }} title={locale === 'fa' ? 'جابجایی کار' : 'Drag to move task'} aria-label={locale === 'fa' ? 'جابجایی کار' : 'Move task'} className="routine-drag-handle inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 active:cursor-grabbing">
                               <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
                             </button>
-                            {task.subtasks.length > 0 && (
+                            {true && (
                               <button type="button" aria-label={collapsedTaskSubtasks[task.id] ? 'Expand task subtasks' : 'Collapse task subtasks'}
                                 aria-expanded={!collapsedTaskSubtasks[task.id]}
                                 onClick={() => setCollapsedTaskSubtasks((current) => ({ ...current, [task.id]: !current[task.id] }))}
