@@ -4901,18 +4901,31 @@ html[dir="ltr"] .tk-persistent-chat-content {
 .routine-subtask:hover .routine-row-actions,
 .routine-subtask:focus-within .routine-row-actions { opacity: 1; }
 
-/* P758: Enforce the two dashboard surface colors independently.
-   Shell/main/workspace stay #e0e3e8; the active page surface stays #edeef3.
-   Keep this rule last so page-level bg-white utilities cannot whiten the canvas. */
+/* P758: Keep the outer dashboard canvas separate from the active page surface. */
 .tk-dashboard-shell,
 .tk-dashboard-shell > main,
 .tk-dashboard-shell > main > .tk-dashboard-workspace {
   background-color: #e0e3e8 !important;
 }
 
-.tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content,
-.tk-dashboard-shell .tk-dashboard-page-content {
-  background-color: #edeef3 !important;
+/* P760: Every dashboard route shares one white, rounded page surface. */
+.tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid #e1e4ea;
+  border-radius: 18px;
+  background-color: #fff !important;
+  color: #252b38;
+  color-scheme: light;
+}
+
+@media (max-width: 640px) {
+  .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content {
+    padding: 12px;
+    border-radius: 14px;
+  }
 }
 
 /* P759: Paint the actual viewport canvas, not only nested dashboard panels. */
