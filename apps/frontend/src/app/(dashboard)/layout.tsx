@@ -435,7 +435,7 @@ const RIBBON_GROUPS: Record<RibbonTab, RibbonGroup[]> = {
       title: 'کارها',
       columns: createCompactColumns([
         { label: 'فهرست کارها', description: 'مدیریت کارها در نمای فهرستی و گروه‌بندی‌شده', href: '/routine/tasks' },
-        { label: 'دسته بندی', description: 'مدیریت دسته‌بندی کارها', disabled: true },
+        { label: 'دسته بندی', description: 'مدیریت دسته‌بندی کارها', href: '/routine/categories' },
         { label: 'اولویت بندی', description: 'مرور و تعیین اولویت کارها', disabled: true },
       ]),
     },
