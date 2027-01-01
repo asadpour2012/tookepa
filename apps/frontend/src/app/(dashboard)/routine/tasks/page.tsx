@@ -572,11 +572,11 @@ export default function RoutineTasksPage() {
                               <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                                 <div className="grid gap-2">
                                   <div className="flex items-center justify-between gap-2">
-                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label={locale === 'fa' ? 'ماه قبل' : locale === 'ar' ? 'الشهر السابق' : locale === 'zh' ? '上个月' : 'Previous month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
                                     <span className="text-xs font-semibold text-slate-700">
                                       {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR-u-ca-persian' : locale === 'ar' ? 'ar-u-ca-islamic' : locale === 'zh' ? 'zh-CN-u-ca-gregory' : 'en-US-u-ca-gregory', { year: 'numeric', month: 'long' }).format(calendarAnchor)}
                                     </span>
-                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label="Next month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label={locale === 'fa' ? 'ماه بعد' : locale === 'ar' ? 'الشهر التالي' : locale === 'zh' ? '下个月' : 'Next month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
                                   </div>
                                   <div className="grid grid-cols-7 gap-x-1 gap-y-0">
                                     {Array.from({ length: 7 }, (_, index) => {
@@ -608,7 +608,7 @@ export default function RoutineTasksPage() {
                                         value={(subtask.dueTime ?? '').split(':')[0] ?? ''}
                                         onChange={(event) => update({ dueTime: `${event.target.value}:${(subtask.dueTime ?? '').split(':')[1] ?? '00'}` })}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                        <option value="">HH</option>
+                                        <option value="">{locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'ساعة' : locale === 'zh' ? '小时' : 'Hour'}</option>
                                         {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{formatLocalizedDigits(String(hour).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                       <span>:</span>
@@ -616,7 +616,7 @@ export default function RoutineTasksPage() {
                                         value={(subtask.dueTime ?? '').split(':')[1] ?? ''}
                                         onChange={(event) => update({ dueTime: `${(subtask.dueTime ?? '').split(':')[0] ?? '00'}:${event.target.value}` })}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                        <option value="">MM</option>
+                                        <option value="">{locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'دقيقة' : locale === 'zh' ? '分钟' : 'Minute'}</option>
                                         {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{formatLocalizedDigits(String(minute).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                     </div>
@@ -826,11 +826,11 @@ export default function RoutineTasksPage() {
                             <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                               <div className="grid gap-2">
                                 <div className="flex items-center justify-between gap-2">
-                                  <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
+                                  <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label={locale === 'fa' ? 'ماه قبل' : locale === 'ar' ? 'الشهر السابق' : locale === 'zh' ? '上个月' : 'Previous month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
                                   <span className="text-xs font-semibold text-slate-700">
                                     {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR-u-ca-persian' : locale === 'ar' ? 'ar-u-ca-islamic' : locale === 'zh' ? 'zh-CN-u-ca-gregory' : 'en-US-u-ca-gregory', { year: 'numeric', month: 'long' }).format(calendarAnchor)}
                                   </span>
-                                  <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label="Next month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
+                                  <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label={locale === 'fa' ? 'ماه بعد' : locale === 'ar' ? 'الشهر التالي' : locale === 'zh' ? '下个月' : 'Next month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
                                 </div>
                                 <div className="grid grid-cols-7 gap-x-1 gap-y-0">
                                   {Array.from({ length: 7 }, (_, index) => {
@@ -866,7 +866,7 @@ export default function RoutineTasksPage() {
                                         return { ...item, dueTime: `${event.target.value}:${minute}` };
                                       }))}
                                       className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                      <option value="">HH</option>
+                                      <option value="">{locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'ساعة' : locale === 'zh' ? '小时' : 'Hour'}</option>
                                       {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{formatLocalizedDigits(String(hour).padStart(2, '0'), locale)}</option>)}
                                     </select>
                                     <span>:</span>
@@ -878,7 +878,7 @@ export default function RoutineTasksPage() {
                                         return { ...item, dueTime: `${hour}:${event.target.value}` };
                                       }))}
                                       className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                      <option value="">MM</option>
+                                      <option value="">{locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'دقيقة' : locale === 'zh' ? '分钟' : 'Minute'}</option>
                                       {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{formatLocalizedDigits(String(minute).padStart(2, '0'), locale)}</option>)}
                                     </select>
                                   </div>
@@ -990,11 +990,11 @@ export default function RoutineTasksPage() {
                               <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                                 <div className="grid gap-2">
                                   <div className="flex items-center justify-between gap-2">
-                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label={locale === 'fa' ? 'ماه قبل' : locale === 'ar' ? 'الشهر السابق' : locale === 'zh' ? '上个月' : 'Previous month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
                                     <span className="text-xs font-semibold text-slate-700">
                                       {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR-u-ca-persian' : locale === 'ar' ? 'ar-u-ca-islamic' : locale === 'zh' ? 'zh-CN-u-ca-gregory' : 'en-US-u-ca-gregory', { year: 'numeric', month: 'long' }).format(calendarAnchor)}
                                     </span>
-                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label="Next month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label={locale === 'fa' ? 'ماه بعد' : locale === 'ar' ? 'الشهر التالي' : locale === 'zh' ? '下个月' : 'Next month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
                                   </div>
                                   <div className="grid grid-cols-7 gap-x-1 gap-y-0">
                                     {Array.from({ length: 7 }, (_, index) => {
@@ -1030,7 +1030,7 @@ export default function RoutineTasksPage() {
                                           return { ...item, dueTime: `${event.target.value}:${minute}` };
                                         }))}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                        <option value="">HH</option>
+                                        <option value="">{locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'ساعة' : locale === 'zh' ? '小时' : 'Hour'}</option>
                                         {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{formatLocalizedDigits(String(hour).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                       <span>:</span>
@@ -1042,7 +1042,7 @@ export default function RoutineTasksPage() {
                                           return { ...item, dueTime: `${hour}:${event.target.value}` };
                                         }))}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                        <option value="">MM</option>
+                                        <option value="">{locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'دقيقة' : locale === 'zh' ? '分钟' : 'Minute'}</option>
                                         {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{formatLocalizedDigits(String(minute).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                     </div>
@@ -1190,11 +1190,11 @@ export default function RoutineTasksPage() {
                               <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                                 <div className="grid gap-2">
                                   <div className="flex items-center justify-between gap-2">
-                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label={locale === 'fa' ? 'ماه قبل' : locale === 'ar' ? 'الشهر السابق' : locale === 'zh' ? '上个月' : 'Previous month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
                                     <span className="text-xs font-semibold text-slate-700">
                                       {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR-u-ca-persian' : locale === 'ar' ? 'ar-u-ca-islamic' : locale === 'zh' ? 'zh-CN-u-ca-gregory' : 'en-US-u-ca-gregory', { year: 'numeric', month: 'long' }).format(calendarAnchor)}
                                     </span>
-                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label="Next month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
+                                    <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label={locale === 'fa' ? 'ماه بعد' : locale === 'ar' ? 'الشهر التالي' : locale === 'zh' ? '下个月' : 'Next month'} className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
                                   </div>
                                   <div className="grid grid-cols-7 gap-x-1 gap-y-0">
                                     {Array.from({ length: 7 }, (_, index) => {
@@ -1230,7 +1230,7 @@ export default function RoutineTasksPage() {
                                           return { ...item, dueTime: `${event.target.value}:${minute}` };
                                         }))}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                        <option value="">HH</option>
+                                        <option value="">{locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'ساعة' : locale === 'zh' ? '小时' : 'Hour'}</option>
                                         {Array.from({ length: 24 }, (_, hour) => <option key={hour} value={String(hour).padStart(2, '0')}>{formatLocalizedDigits(String(hour).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                       <span>:</span>
@@ -1242,7 +1242,7 @@ export default function RoutineTasksPage() {
                                           return { ...item, dueTime: `${hour}:${event.target.value}` };
                                         }))}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
-                                        <option value="">MM</option>
+                                        <option value="">{locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'دقيقة' : locale === 'zh' ? '分钟' : 'Minute'}</option>
                                         {Array.from({ length: 60 }, (_, minute) => <option key={minute} value={String(minute).padStart(2, '0')}>{formatLocalizedDigits(String(minute).padStart(2, '0'), locale)}</option>)}
                                       </select>
                                     </div>
@@ -1349,7 +1349,7 @@ export default function RoutineTasksPage() {
                   {locale === 'fa' ? 'از ۲۰ به عملکرد خودت چند می‌دهی؟' : locale === 'ar' ? 'ما تقييمك لأدائك من 20؟' : locale === 'zh' ? '你给自己的表现打几分（满分20）？' : 'How would you rate your performance out of 20?'}
                   <div className="flex items-center gap-3">
                     <input type="range" min="0" max="20" step="1" value={progressScore === '' ? 0 : Number(progressScore)} onChange={(event) => setProgressScore(event.target.value)} className="min-w-0 flex-1 accent-[#39296a]" />
-                    <input type="number" min="0" max="20" step="1" value={progressScore} onChange={(event) => setProgressScore(event.target.value)} placeholder="0–20" className="w-20 rounded-lg border border-slate-300 px-2 py-2 text-center text-sm tabular-nums outline-none focus:border-[#7655a6]" />
+                    <input type="number" min="0" max="20" step="1" value={progressScore} onChange={(event) => setProgressScore(event.target.value)} placeholder={locale === 'fa' ? '۰ تا ۲۰' : locale === 'ar' ? '٠ إلى ٢٠' : locale === 'zh' ? '0 到 20' : '0–20'} className="w-20 rounded-lg border border-slate-300 px-2 py-2 text-center text-sm tabular-nums outline-none focus:border-[#7655a6]" />
                   </div>
                   <span className="font-normal text-slate-400">{locale === 'fa' ? 'ثبت نمره اختیاری است.' : 'Rating is optional.'}</span>
                 </label>
