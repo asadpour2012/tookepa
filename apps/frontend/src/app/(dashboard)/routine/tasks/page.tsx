@@ -974,7 +974,6 @@ export default function RoutineTasksPage() {
                             <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
                             <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
                           </form>}
-                          <div className="ms-12">{!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}</div>
                         </td>
                         <td className="px-3 text-start">
                           {assigneeEditorFor === task.id ? (
