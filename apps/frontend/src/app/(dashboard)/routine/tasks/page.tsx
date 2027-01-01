@@ -188,6 +188,7 @@ export default function RoutineTasksPage() {
     completed: false, priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
   })));
   const [expanded, setExpanded] = useState<Record<number, boolean>>({ 1: true, 2: false, 3: false, 4: false, 5: false });
+  const [collapsedSubtasks, setCollapsedSubtasks] = useState<Record<number, boolean>>({});
   const [filter, setFilter] = useState<'all' | 'open' | 'done'>('all');
   const [search, setSearch] = useState('');
   const [addingGroup, setAddingGroup] = useState(false);
@@ -263,8 +264,16 @@ export default function RoutineTasksPage() {
       {items.map((subtask) => {
         const addKey = `subtask-${subtask.id}`;
         return <li key={subtask.id} className="group/subtask min-w-0">
-          <div className="flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
-            <button type="button" onClick={() => toggleSubtask(taskId, subtask.id)} aria-pressed={subtask.completed}
+          <div className="group/subtask-row flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
+            {subtask.subtasks.length > 0 && (
+              <button type="button" aria-label={collapsedSubtasks[subtask.id] ? 'Expand subtask' : 'Collapse subtask'}
+                aria-expanded={!collapsedSubtasks[subtask.id]}
+                onClick={() => setCollapsedSubtasks((current) => ({ ...current, [subtask.id]: !current[subtask.id] }))}
+                className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-slate-100">
+                <svg viewBox="0 0 12 12" className={['h-3 w-3 transition-transform', collapsedSubtasks[subtask.id] ? (direction === 'rtl' ? '' : 'rotate-180') : 'rotate-90'].join(' ')} fill="currentColor" aria-hidden="true"><path d="M3 1.5 9 6l-6 4.5z" /></svg>
+              </button>
+            )}
+            <button type="button" onClick={() => toggleSubtask(taskId, subtask.id)}  aria-pressed={subtask.completed}
               aria-label={subtask.completed ? copy.completed : copy.pending}
               className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition', subtask.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
               {subtask.completed ? '✓' : ''}
@@ -290,7 +299,7 @@ export default function RoutineTasksPage() {
             <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
             <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
           </form>}
-          <div style={{ marginInlineStart: `${Math.min(depth + 1, 6) * 24}px` }}>{renderSubtasks(subtask.subtasks, taskId, depth + 1)}</div>
+          {!collapsedSubtasks[subtask.id] && subtask.subtasks.length > 0 && <div style={{ marginInlineStart: `${(depth + 1) * 24}px` }}>{renderSubtasks(subtask.subtasks, taskId, depth + 1)}</div>}
         </li>;
       })}
     </ul>;
@@ -344,7 +353,14 @@ export default function RoutineTasksPage() {
           <table className="w-full min-w-[760px] border-collapse text-xs">
             <thead>
               <tr className="h-11 border-b border-[#e8e6ec] bg-[#fbfafc] text-slate-500">
-                <th scope="col" className="w-[58%] px-4 text-start font-medium">{copy.name}</th>
+                <th scope="col" className="w-[58%] px-4 text-start font-medium">
+                  <div className="flex items-center gap-3">
+                    <span>{copy.name}</span>
+                    <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search}
+                      aria-label={copy.search}
+                      className="w-44 rounded-md border border-[#d9d3e3] bg-[#f7f5fa] px-2.5 py-1.5 text-xs font-normal text-[#35313d] outline-none transition placeholder:text-slate-400 focus:border-[#7655a6] focus:bg-white focus:ring-1 focus:ring-[#7655a6]/20" />
+                  </div>
+                </th>
                 <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.assignee}</th>
                 <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.due}</th>
                 <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.priority}</th>
