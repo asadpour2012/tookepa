@@ -40,22 +40,54 @@ const COPY = {
   },
 } as const;
 
-const ICONS: RoutineCategoryIcon[] = ['book', 'heart', 'game', 'graduation', 'user', 'family', 'worship', 'community', 'folder'];
+const ICON_OPTIONS: Array<{ id: RoutineCategoryIcon; glyph: string; labels: Record<RoutineLocale, string> }> = [
+  { id: 'book', glyph: '📚', labels: { fa: 'آموزش', en: 'Learning', ar: 'التعلّم', zh: '学习' } },
+  { id: 'heart', glyph: '❤️', labels: { fa: 'سلامتی', en: 'Health', ar: 'الصحة', zh: '健康' } },
+  { id: 'game', glyph: '🎮', labels: { fa: 'سرگرمی', en: 'Entertainment', ar: 'الترفيه', zh: '娱乐' } },
+  { id: 'graduation', glyph: '🎓', labels: { fa: 'درس و دوره', en: 'Studies', ar: 'الدراسة', zh: '课程' } },
+  { id: 'user', glyph: '👤', labels: { fa: 'شخصی', en: 'Personal', ar: 'شخصي', zh: '个人' } },
+  { id: 'family', glyph: '👨‍👩‍👧', labels: { fa: 'خانواده', en: 'Family', ar: 'العائلة', zh: '家庭' } },
+  { id: 'worship', glyph: '🕌', labels: { fa: 'عبادت', en: 'Worship', ar: 'العبادة', zh: '礼拜' } },
+  { id: 'community', glyph: '🤝', labels: { fa: 'اجتماعی', en: 'Social', ar: 'اجتماعي', zh: '社交' } },
+  { id: 'folder', glyph: '📁', labels: { fa: 'عمومی', en: 'General', ar: 'عام', zh: '通用' } },
+  { id: 'briefcase', glyph: '💼', labels: { fa: 'کار و شغل', en: 'Work', ar: 'العمل', zh: '工作' } },
+  { id: 'wallet', glyph: '👛', labels: { fa: 'مالی', en: 'Finance', ar: 'المال', zh: '财务' } },
+  { id: 'shopping', glyph: '🛍️', labels: { fa: 'خرید', en: 'Shopping', ar: 'التسوق', zh: '购物' } },
+  { id: 'home', glyph: '🏠', labels: { fa: 'خانه', en: 'Home', ar: 'المنزل', zh: '家庭生活' } },
+  { id: 'car', glyph: '🚗', labels: { fa: 'خودرو و رفت‌وآمد', en: 'Transport', ar: 'النقل', zh: '交通' } },
+  { id: 'plane', glyph: '✈️', labels: { fa: 'سفر', en: 'Travel', ar: 'السفر', zh: '旅行' } },
+  { id: 'food', glyph: '🍽️', labels: { fa: 'غذا و آشپزی', en: 'Food', ar: 'الطعام', zh: '饮食' } },
+  { id: 'coffee', glyph: '☕', labels: { fa: 'کافه و استراحت', en: 'Breaks', ar: 'استراحة', zh: '休息' } },
+  { id: 'moon', glyph: '🌙', labels: { fa: 'خواب و استراحت', en: 'Sleep', ar: 'النوم', zh: '睡眠' } },
+  { id: 'sun', glyph: '☀️', labels: { fa: 'روزمره', en: 'Daily', ar: 'يومي', zh: '日常' } },
+  { id: 'target', glyph: '🎯', labels: { fa: 'هدف‌ها', en: 'Goals', ar: 'الأهداف', zh: '目标' } },
+  { id: 'chart', glyph: '📊', labels: { fa: 'پیشرفت', en: 'Progress', ar: 'التقدم', zh: '进度' } },
+  { id: 'music', glyph: '🎵', labels: { fa: 'موسیقی', en: 'Music', ar: 'الموسيقى', zh: '音乐' } },
+  { id: 'camera', glyph: '📷', labels: { fa: 'عکاسی', en: 'Photography', ar: 'التصوير', zh: '摄影' } },
+  { id: 'palette', glyph: '🎨', labels: { fa: 'هنر و طراحی', en: 'Art & Design', ar: 'الفن والتصميم', zh: '艺术设计' } },
+  { id: 'code', glyph: '💻', labels: { fa: 'برنامه‌نویسی', en: 'Coding', ar: 'البرمجة', zh: '编程' } },
+  { id: 'phone', glyph: '📱', labels: { fa: 'ارتباطات', en: 'Communication', ar: 'التواصل', zh: '沟通' } },
+  { id: 'globe', glyph: '🌐', labels: { fa: 'زبان و فرهنگ', en: 'Languages', ar: 'اللغات', zh: '语言' } },
+  { id: 'leaf', glyph: '🌱', labels: { fa: 'طبیعت', en: 'Nature', ar: 'الطبيعة', zh: '自然' } },
+  { id: 'pet', glyph: '🐾', labels: { fa: 'حیوانات خانگی', en: 'Pets', ar: 'الحيوانات', zh: '宠物' } },
+  { id: 'baby', glyph: '🍼', labels: { fa: 'مراقبت', en: 'Care', ar: 'الرعاية', zh: '照护' } },
+  { id: 'calendar', glyph: '🗓️', labels: { fa: 'برنامه‌ریزی', en: 'Planning', ar: 'التخطيط', zh: '规划' } },
+  { id: 'clock', glyph: '⏰', labels: { fa: 'مدیریت زمان', en: 'Time', ar: 'الوقت', zh: '时间' } },
+  { id: 'fitness', glyph: '🏋️', labels: { fa: 'تناسب اندام', en: 'Fitness', ar: 'اللياقة', zh: '健身' } },
+  { id: 'bike', glyph: '🚴', labels: { fa: 'دوچرخه‌سواری', en: 'Cycling', ar: 'ركوب الدراجات', zh: '骑行' } },
+  { id: 'medicine', glyph: '🩺', labels: { fa: 'درمان و پزشکی', en: 'Medical', ar: 'الطب', zh: '医疗' } },
+  { id: 'gift', glyph: '🎁', labels: { fa: 'هدیه و مناسبت', en: 'Gifts', ar: 'الهدايا', zh: '礼物' } },
+  { id: 'idea', glyph: '💡', labels: { fa: 'ایده‌ها', en: 'Ideas', ar: 'الأفكار', zh: '创意' } },
+  { id: 'tools', glyph: '🛠️', labels: { fa: 'ابزار و تعمیر', en: 'Tools', ar: 'الأدوات', zh: '工具' } },
+  { id: 'mail', glyph: '✉️', labels: { fa: 'نامه و پیام', en: 'Messages', ar: 'الرسائل', zh: '消息' } },
+  { id: 'shield', glyph: '🛡️', labels: { fa: 'امنیت', en: 'Security', ar: 'الأمان', zh: '安全' } },
+  { id: 'star', glyph: '⭐', labels: { fa: 'علاقه‌مندی‌ها', en: 'Favorites', ar: 'المفضلة', zh: '收藏' } },
+  { id: 'map', glyph: '🗺️', labels: { fa: 'مکان‌ها', en: 'Places', ar: 'الأماكن', zh: '地点' } },
+];
 
 function CategoryGlyph({ icon, className = 'h-6 w-6' }: { icon: RoutineCategoryIcon; className?: string }) {
-  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  const paths: Record<RoutineCategoryIcon, ReactNode> = {
-    book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z" /><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h7" /></>,
-    heart: <><path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.8 2.3Z" /><path d="M3 12h4l2-3 3 6 2-3h7" /></>,
-    game: <><path d="M6.5 8h11a4.5 4.5 0 0 1 4.3 5.8l-1 3.1a2 2 0 0 1-3.2.9L14.5 14h-5l-3.1 3.8a2 2 0 0 1-3.2-.9l-1-3.1A4.5 4.5 0 0 1 6.5 8Z" /><path d="M7 10.5v4M5 12.5h4M16.5 11.5h.01M18.5 13.5h.01" /></>,
-    graduation: <><path d="m2 9 10-5 10 5-10 5z" /><path d="M6 11v5c3.5 3 8.5 3 12 0v-5M22 9v6" /></>,
-    user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
-    family: <><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M15 14a5 5 0 0 1 6.5 4.8" /></>,
-    worship: <><path d="M4 20h16M6 20V9l6-5 6 5v11M9 20v-6h6v6" /><path d="M12 2v2M3 7l2 1M21 7l-2 1" /></>,
-    community: <><circle cx="8" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2 20a6 6 0 0 1 12 0M14 15a5 5 0 0 1 8 4" /><path d="M12 3v2M11 4h2" /></>,
-    folder: <><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><path d="M3 9h18" /></>,
-  };
-  return <svg viewBox="0 0 24 24" className={className} aria-hidden="true" {...common}>{paths[icon]}</svg>;
+  const glyph = ICON_OPTIONS.find((option) => option.id === icon)?.glyph ?? '📁';
+  return <span className={className} role="img" aria-hidden="true">{glyph}</span>;
 }
 
 export default function RoutineCategoriesPage() {
@@ -223,14 +255,16 @@ export default function RoutineCategoriesPage() {
               </div>
               <div className="mt-5">
                 <p className="mb-3 block text-xs font-semibold text-slate-700">{copy.icon}</p>
-                <div className="grid grid-cols-5 gap-2 sm:grid-cols-6">
-                  {ICONS.map((option) => (
-                    <button key={option} type="button" onClick={() => setIcon(option)} aria-label={copy.icons[option]} title={copy.icons[option]} aria-pressed={icon === option} disabled={isModalClosing}
-                      className={`flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border p-2 transition ${icon === option ? 'border-[#7655a6] bg-[#f1edf7] text-[#39296a] ring-2 ring-[#7655a6]/15' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:bg-slate-50'}`}>
-                      <CategoryGlyph icon={option} className="h-5 w-5" />
-                      <span className="max-w-full truncate text-[10px]">{copy.icons[option]}</span>
-                    </button>
-                  ))}
+                <div className="max-h-64 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/60 p-2 overscroll-contain">
+                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+                    {ICON_OPTIONS.map((option) => (
+                      <button key={option.id} type="button" onClick={() => setIcon(option.id)} aria-label={option.labels[locale]} title={option.labels[locale]} aria-pressed={icon === option.id} disabled={isModalClosing}
+                        className={`flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border p-2 transition ${icon === option.id ? 'border-[#7655a6] bg-[#f1edf7] text-[#39296a] ring-2 ring-[#7655a6]/15' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
+                        <CategoryGlyph icon={option.id} className="text-2xl leading-none" />
+                        <span className="w-full truncate text-[10px]">{option.labels[locale]}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
               <div className="mt-6 flex flex-wrap justify-end gap-2">
