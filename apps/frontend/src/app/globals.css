@@ -4891,7 +4891,9 @@ html[dir="ltr"] .tk-persistent-chat-content {
 
 
 /* Routine task row hover controls */
-.routine-subtask:hover > .group\/subtask-row .routine-row-actions,
-.routine-subtask:focus-within > .group\/subtask-row .routine-row-actions { opacity: 1; }
-.routine-subtask:hover > .group\/subtask-row .routine-drag-handle,
-.routine-subtask:focus-within > .group\/subtask-row .routine-drag-handle { opacity: 1; }
+.group:hover .routine-drag-handle,
+.group:focus-within .routine-drag-handle,
+.routine-subtask:hover .routine-drag-handle,
+.routine-subtask:focus-within .routine-drag-handle { opacity: 1; }
+.routine-subtask:hover .routine-row-actions,
+.routine-subtask:focus-within .routine-row-actions { opacity: 1; }
