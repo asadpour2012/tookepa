@@ -7,7 +7,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type WorkStatus = 'notStarted' | 'inProgress' | 'waiting' | 'paused' | 'completed' | 'cancelled';
 type Subtask = { id: number; title: string; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
-type Task = { id: number; title: string; groupId: number; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
+type Task = { id: number; title: string; groupId: number | null; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
 type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority']; completed?: boolean; status?: WorkStatus; score?: number | null; report?: string };
 
 function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
@@ -196,7 +196,7 @@ export default function RoutineTasksPage() {
   const [search, setSearch] = useState('');
   const [addingGroup, setAddingGroup] = useState(false);
   const [groupName, setGroupName] = useState('');
-  const [addingTo, setAddingTo] = useState<number | null>(null);
+  const [addingTo, setAddingTo] = useState<'unassigned' | null>(null);
   const [taskName, setTaskName] = useState('');
   const [draggedTaskId, setDraggedTaskId] = useState<number | null>(null);
   const [draggedGroupId, setDraggedGroupId] = useState<number | null>(null);
@@ -324,13 +324,11 @@ export default function RoutineTasksPage() {
   function submitTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const title = taskName.trim();
-    const targetGroupId = groups[groups.length - 1]?.id;
-    if (!title || targetGroupId === undefined) return;
-    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: targetGroupId, completed: false, assignee: '', priority: 'normal', due: '', dueTime: '', subtasks: [] }]);
+    if (!title) return;
+    setTasks((current) => [...current, { id: Math.max(0, ...current.map((task) => task.id)) + 1, title, groupId: null, completed: false, assignee: '', priority: 'normal', due: '', dueTime: '', subtasks: [] }]);
     recordActivity(`${copy.add}: ${title}`);
     setTaskName('');
     setAddingTo(null);
-    setExpanded((current) => ({ ...current, [targetGroupId]: true }));
   }
 
   function moveGroup(draggedId: number, targetId: number, insertAfter: boolean) {
@@ -943,6 +941,65 @@ export default function RoutineTasksPage() {
                   </tbody>
                 );
             })}
+            {visibleTasks.some((task) => task.groupId === null) && (
+              <tbody>
+                {visibleTasks.filter((task) => task.groupId === null).map((task) => (
+                  <tr key={task.id} className="group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc]">
+                    <td className="py-1 pe-4 ps-4 text-start">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <button type="button" onClick={() => openTaskProgress(task.id)} aria-haspopup="dialog"
+                          aria-label={task.completed ? copy.completed : copy.pending}
+                          className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border align-middle transition', task.completed ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-400 text-transparent hover:border-[#7655a6]'].join(' ')}>
+                          {task.completed ? '✓' : ''}
+                        </button>
+                        <span className={['min-w-0 truncate text-[13px]', task.completed ? 'text-slate-400 line-through' : 'font-medium text-[#35313d]'].join(' ')}>{task.title}</span>
+                        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">{locale === 'fa' ? 'بدون گروه' : locale === 'ar' ? 'بلا مجموعة' : locale === 'zh' ? '未分组' : 'Ungrouped'}</span>
+                        <div className="ms-auto flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                          <button type="button" title={copy.addSubtask} aria-label={copy.addSubtask}
+                            onClick={() => { setAddingSubtaskFor((current) => current === `task-${task.id}` ? null : `task-${task.id}`); setSubtaskTitle(''); }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:bg-[#f7f5fa]">
+                            <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12" /></svg>
+                          </button>
+                          <button type="button" title={copy.rename} aria-label={copy.rename}
+                            onClick={() => { setEditingTaskId(task.id); setEditingTaskTitle(task.title); }}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:bg-[#f7f5fa]">
+                            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
+                          </button>
+                          <div className="relative">
+                            <button type="button" title={copy.changeGroup} aria-label={copy.changeGroup}
+                              onClick={() => setCategoryMenuFor((current) => current === task.id ? null : task.id)}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-400 hover:bg-[#f7f5fa]">
+                              <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /></svg>
+                            </button>
+                            {categoryMenuFor === task.id && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                              {groups.map((option) => <button key={option.id} type="button"
+                                onClick={() => { setTasks((current) => current.map((item) => item.id === task.id ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }}
+                                className="block w-full rounded px-3 py-2 text-start text-xs text-slate-600 hover:bg-[#f4f0fa]">{option.title}</button>)}
+                            </div>}
+                          </div>
+                        </div>
+                      </div>
+                      {editingTaskId === task.id && <form className="ms-6 mt-1 flex max-w-md items-center gap-1"
+                        onSubmit={(event) => { event.preventDefault(); const title = editingTaskTitle.trim(); if (title) setTasks((current) => current.map((item) => item.id === task.id ? { ...item, title } : item)); setEditingTaskId(null); }}>
+                        <input autoFocus value={editingTaskTitle} onChange={(event) => setEditingTaskTitle(event.target.value)} className="min-w-0 flex-1 rounded border border-[#cfc5df] bg-white px-2 py-1 text-xs outline-none focus:border-[#7655a6]" />
+                        <button type="submit" className="px-2 py-1 text-xs text-[#39296a]">{copy.save}</button>
+                        <button type="button" onClick={() => setEditingTaskId(null)} className="px-2 py-1 text-xs text-slate-500">{copy.cancel}</button>
+                      </form>}
+                      {addingSubtaskFor === `task-${task.id}` && <form className="ms-6 mt-2 flex max-w-md items-center gap-2"
+                        onSubmit={(event) => { event.preventDefault(); const title = subtaskTitle.trim(); if (!title) return; addSubtask(task.id, null, title); setSubtaskTitle(''); setAddingSubtaskFor(null); }}>
+                        <input autoFocus value={subtaskTitle} onChange={(event) => setSubtaskTitle(event.target.value)} placeholder={copy.subtaskPlaceholder} className="min-w-0 flex-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs" />
+                        <button type="submit" disabled={!subtaskTitle.trim()} className="rounded bg-[#39296a] px-2 py-1.5 text-xs text-white disabled:opacity-40">{copy.save}</button>
+                        <button type="button" onClick={() => setAddingSubtaskFor(null)} className="text-xs text-slate-500">{copy.cancel}</button>
+                      </form>}
+                      <div className="ms-8">{renderSubtasks(task.subtasks, task.id)}</div>
+                    </td>
+                    <td className="px-3 text-start">{task.assignee || '—'}</td>
+                    <td className="px-3 text-start">{task.due ? formatDueDate(task.due, locale) : '—'}</td>
+                    <td className="px-3 text-start"><span className={PRIORITY_STYLE[task.priority]}>{copy[task.priority]}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            )}
           </table>
           <div className="border-t border-slate-200 bg-[#faf9fc] px-4 py-2">
             {addingTo !== null ? (
@@ -952,7 +1009,7 @@ export default function RoutineTasksPage() {
                 <button type="button" onClick={() => { setAddingTo(null); setTaskName(''); }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">{copy.cancel}</button>
               </form>
             ) : (
-              <button type="button" onClick={() => { setAddingTo(groups[groups.length - 1]?.id ?? null); setTaskName(''); if (groups.length) setExpanded((current) => ({ ...current, [groups[groups.length - 1].id]: true })); }} className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#7655a6] transition hover:bg-[#f1edf7]">
+              <button type="button" onClick={() => { setAddingTo('unassigned'); setTaskName(''); }} className="inline-flex items-center gap-2 rounded-md px-2 py-1.5 text-xs font-medium text-[#7655a6] transition hover:bg-[#f1edf7]">
                 <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>{copy.add}
               </button>
             )}
