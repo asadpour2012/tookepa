@@ -209,6 +209,7 @@ export default function RoutineTasksPage() {
   const [assigneeEditorFor, setAssigneeEditorFor] = useState<number | null>(null);
   const [groupAssigneeEditorFor, setGroupAssigneeEditorFor] = useState<number | null>(null);
   const [groupPriorityMenuFor, setGroupPriorityMenuFor] = useState<number | null>(null);
+  const [groupDueEditorFor, setGroupDueEditorFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
   const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
   const [view, setView] = useState<RoutineView>('list');
@@ -436,8 +437,53 @@ export default function RoutineTasksPage() {
                         ) : <button type="button" onClick={() => setGroupAssigneeEditorFor(group.id)} aria-label={copy.assignee} title={copy.assignee} className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-[#f4f0fa]">{group.assignee || <span aria-hidden="true">♙</span>}</button>}
                       </td>
                       <td className="px-3 text-start">
-                        <input type="date" aria-label={copy.due} value={group.due} onChange={(event) => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, due: event.target.value } : item))}
-                          className="max-w-full rounded-md border border-transparent bg-transparent px-1 py-1 text-[11px] text-slate-500 hover:border-slate-200 focus:border-[#7655a6] focus:bg-white" />
+                        <div className="relative inline-flex items-center gap-1.5">
+                          <button type="button" onClick={() => { setCalendarAnchor(parseLocalDate(group.due) ?? new Date()); setGroupDueEditorFor((current) => current === group.id ? null : group.id); }}
+                            aria-label={copy.due} aria-expanded={groupDueEditorFor === group.id}
+                            className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${group.due ? 'text-[#7655a6]' : 'text-slate-400'}`}>
+                            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <rect x="3.5" y="5" width="17" height="16" rx="2" />
+                              <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
+                            </svg>
+                          </button>
+                          {group.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(group.due, locale)}</span>}
+                          {groupDueEditorFor === group.id && (
+                            <div className="absolute end-0 top-full z-40 mt-1 grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+                              <div className="grid gap-2">
+                                <div className="flex items-center justify-between gap-2">
+                                  <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
+                                  <span className="text-xs font-semibold text-slate-700">
+                                    {new Intl.DateTimeFormat(locale === 'fa' ? 'fa-IR-u-ca-persian' : locale === 'ar' ? 'ar-u-ca-islamic' : locale === 'zh' ? 'zh-CN-u-ca-gregory' : 'en-US-u-ca-gregory', { year: 'numeric', month: 'long' }).format(calendarAnchor)}
+                                  </span>
+                                  <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, 1, locale))} aria-label="Next month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">›</button>
+                                </div>
+                                <div className="grid grid-cols-7 gap-x-1 gap-y-0">
+                                  {Array.from({ length: 7 }, (_, index) => {
+                                    const weekStart = locale === 'en' ? 0 : locale === 'zh' ? 1 : 6;
+                                    const date = new Date(2024, 0, 7 + ((weekStart + index) % 7));
+                                    return <span key={index} className="py-0.5 text-center text-[10px] font-medium text-slate-400">{new Intl.DateTimeFormat(locale, { weekday: 'narrow' }).format(date).slice(0, 1)}</span>;
+                                  })}
+                                  {(() => {
+                                    const days = calendarMonthDays(calendarAnchor, locale);
+                                    const firstWeekday = (days[0]?.date.getDay() ?? 0);
+                                    const weekStart = locale === 'en' ? 0 : locale === 'zh' ? 1 : 6;
+                                    const leading = (firstWeekday - weekStart + 7) % 7;
+                                    return <>{Array.from({ length: leading }, (_, index) => <span key={`blank-${index}`} />)}
+                                      {days.map(({ date, day }) => {
+                                        const value = localDateValue(date);
+                                        const selected = group.due === value;
+                                        return <button key={value} type="button" onClick={() => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, due: value } : item))}
+                                          className={`h-7 rounded-md text-[11px] transition hover:bg-[#f1edf7] ${selected ? 'bg-[#39296a] font-semibold text-white hover:bg-[#39296a]' : 'text-slate-700'}`}>{new Intl.NumberFormat(locale, { useGrouping: false }).format(day)}</button>;
+                                      })}
+                                    </>;
+                                  })()}
+                                </div>
+                                <button type="button" onClick={() => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, due: '' } : item))} className="justify-self-start text-[10px] text-slate-500 underline">{locale === 'fa' ? 'پاک کردن تاریخ' : locale === 'ar' ? 'مسح التاريخ' : locale === 'zh' ? '清除日期' : 'Clear date'}</button>
+                              </div>
+                              <button type="button" onClick={() => setGroupDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
+                            </div>
+                          )}
+                        </div>
                       </td>
                       <td className="px-3 text-start">
                         <div className="relative inline-flex">
