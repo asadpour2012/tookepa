@@ -134,7 +134,7 @@ export default function RoutineCategoriesPage() {
   }
 
   return (
-    <main dir={direction} className="min-h-[70vh] w-full p-5 sm:p-7 lg:p-10">
+    <main dir={direction} style={{ backgroundColor: "#edeef3" }} className="tk-dashboard-page-content min-h-[70vh] w-full p-5 sm:p-7 lg:p-10">
       <div className="mx-auto max-w-[1200px] space-y-6 p-5 sm:p-7">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
