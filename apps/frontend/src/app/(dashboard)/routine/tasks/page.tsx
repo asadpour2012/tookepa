@@ -627,6 +627,7 @@ export default function RoutineTasksPage() {
                               <button type="button" title={copy.cancel} aria-label={copy.cancel} onClick={() => setEditingGroupId(null)} className="rounded px-2 py-1 text-xs text-slate-500">×</button>
                             </form>
                           ) : <span className={isGroupCompleted ? 'font-semibold text-slate-400 line-through' : 'font-semibold text-[#35313d]'}>{group.title}</span>}
+                          <span className="shrink-0 rounded-full bg-violet-50 px-2 py-0.5 text-[10px] text-[#7655a6]">{group.title}</span>
                           {total > 0 && (
                             <span
                               className="ms-0 inline-flex items-center gap-0.5 text-[13px] font-semibold leading-none text-[#a1a1aa]"
