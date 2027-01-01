@@ -4942,3 +4942,8 @@ body > .tk-scroll-experience,
 .tk-dashboard-shell .tk-dashboard-page-content {
   background-color: #edeef3 !important;
 }
+
+/* P761: The dashboard page-content wrapper is transparent; only its inner cards paint surfaces. */
+.tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content {
+  background-color: transparent !important;
+}
