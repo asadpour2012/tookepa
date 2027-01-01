@@ -314,7 +314,7 @@ export default function RoutineTasksPage() {
     const title = groupName.trim();
     if (!title) return;
     const id = Math.max(0, ...groups.map((group) => group.id)) + 1;
-    setGroups((current) => [...current, { id, title }]);
+    setGroups((current) => [...current, { id, title, assignee: '', due: '', priority: 'normal' }]);
     recordActivity(`${copy.addGroup}: ${title}`);
     setExpanded((current) => ({ ...current, [id]: true }));
     setGroupName('');
