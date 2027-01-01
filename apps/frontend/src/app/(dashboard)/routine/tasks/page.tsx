@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocale } from '@/i18n/LocaleProvider';
 
@@ -469,7 +469,7 @@ export default function RoutineTasksPage() {
     return items.map((subtask) => {
       const key = `subtask-${subtask.id}`;
       const update = (patch: Partial<Subtask>) => setTasks((current) => current.map((task) => task.id !== taskId ? task : { ...task, subtasks: updateSubtaskTree(task.subtasks, subtask.id, (entry) => ({ ...entry, ...patch })) }));
-      return <React.Fragment key={subtask.id}>
+      return <Fragment key={subtask.id}>
         <tr className="group h-10 border-b border-dotted border-slate-200 bg-white hover:bg-[#faf9fc]">
           <td className="py-1 pe-4 ps-14 text-start"><div className="flex min-w-0 items-center gap-2">
             <button type="button" onClick={() => openTaskProgress(taskId, subtask.id)} className={['inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border',subtask.completed?'border-emerald-600 bg-emerald-600 text-white':'border-slate-400 text-transparent'].join(' ')}>{subtask.completed?'✓':''}</button>
@@ -484,7 +484,7 @@ export default function RoutineTasksPage() {
           <td className="px-3 text-start"><select value={subtask.priority??'normal'} onChange={(e)=>update({priority:e.target.value as Task['priority']})} aria-label={copy.priority} className={`max-w-full rounded border border-transparent bg-transparent px-2 py-1.5 text-xs ${PRIORITY_STYLE[subtask.priority??'normal']}`}>{PRIORITY_OPTIONS.map((v)=><option key={v} value={v}>{copy[v]}</option>)}</select></td>
         </tr>
         {!collapsedSubtasks[subtask.id]&&renderSubtasks(subtask.subtasks,taskId,depth+1)}
-      </React.Fragment>;
+      </Fragment>;
     });
   }
   function submitGroup(event: FormEvent<HTMLFormElement>) {
@@ -721,7 +721,7 @@ export default function RoutineTasksPage() {
                       </td>
                     </tr>
                     {isExpanded && groupTasks.map((task) => (
-                      <React.Fragment key={task.id}>
+                      <Fragment key={task.id}>
                       <tr key={task.id} onDragOver={(event) => { if (draggedTaskId !== null || draggedSubtask) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`task-${task.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedSubtask) { moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, task.id); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, group.id, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#efedf1] bg-white hover:bg-[#faf9fc] transition-colors duration-150 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
                         <td className="py-1 pe-4 ps-14 text-start">
                           <div className="flex min-w-0 items-center gap-2">
@@ -910,7 +910,7 @@ export default function RoutineTasksPage() {
                         </td>
                       </tr>
                       {!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}
-                      </React.Fragment>
+                      </Fragment>
                     ))}
                     {isExpanded && groupTasks.length === 0 && (
                       <tr><td colSpan={4} className="border-b border-slate-100 px-12 py-3 text-start text-xs text-slate-400">{copy.empty}</td></tr>
@@ -921,7 +921,7 @@ export default function RoutineTasksPage() {
             {visibleTasks.some((task) => task.groupId === null) && (
               <tbody>
                 {visibleTasks.filter((task) => task.groupId === null).map((task) => (
-                  <React.Fragment key={task.id}>
+                  <Fragment key={task.id}>
                   <tr key={task.id} onDragOver={(event) => { if (draggedTaskId !== null || draggedSubtask) { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); updateDropTarget(`task-${task.id}`, event.clientY > rect.top + rect.height / 2); } }} onDragLeave={() => setDropTarget((current) => current?.id === `task-${task.id}` ? null : current)} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); setDropTarget(null); if (draggedSubtask) { moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, task.id); return; } const draggedId = Number(event.dataTransfer.getData('text/plain')) || draggedTaskId; if (draggedId) moveTask(draggedId, null, task.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd] transition-colors duration-150 ${draggedTaskId === task.id ? 'opacity-0' : dropTarget?.id === `task-${task.id}` ? (dropTarget.after ? 'routine-drop-after' : 'routine-drop-before') : ''}`}>
                         <td className="px-3 text-start">
                           <div className="flex min-w-0 items-center gap-2">
@@ -1110,7 +1110,7 @@ export default function RoutineTasksPage() {
                         </td>
                       </tr>
                   {!collapsedTaskSubtasks[task.id] && renderSubtasks(task.subtasks, task.id)}
-                  </React.Fragment>
+                  </Fragment>
                 ))}
               </tbody>
             )}
