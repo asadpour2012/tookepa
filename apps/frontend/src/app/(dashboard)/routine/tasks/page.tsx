@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
@@ -212,6 +212,17 @@ export default function RoutineTasksPage() {
   const [groupDueEditorFor, setGroupDueEditorFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
   const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
+  useEffect(() => {
+    if (groupDueEditorFor === null && dueEditorFor === null) return;
+    function closeCalendarsOnOutsideClick(event: PointerEvent) {
+      const target = event.target;
+      if (target instanceof Element && target.closest('[data-due-calendar]')) return;
+      setGroupDueEditorFor(null);
+      setDueEditorFor(null);
+    }
+    document.addEventListener('pointerdown', closeCalendarsOnOutsideClick);
+    return () => document.removeEventListener('pointerdown', closeCalendarsOnOutsideClick);
+  }, [groupDueEditorFor, dueEditorFor]);
   const [view, setView] = useState<RoutineView>('list');
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [viewMonth, setViewMonth] = useState<Date>(() => new Date());
@@ -448,7 +459,7 @@ export default function RoutineTasksPage() {
                         ) : <button type="button" onClick={() => setGroupAssigneeEditorFor(group.id)} aria-label={copy.assignee} title={copy.assignee} className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-[#f4f0fa]">{group.assignee || <span aria-hidden="true">♙</span>}</button>}
                       </td>
                       <td className="px-3 text-start">
-                        <div className="relative inline-flex items-center gap-1.5">
+                        <div data-due-calendar className="relative inline-flex items-center gap-1.5">
                           <button type="button" onClick={() => { setCalendarAnchor(parseLocalDate(group.due) ?? new Date()); setGroupDueEditorFor((current) => current === group.id ? null : group.id); }}
                             aria-label={copy.due} aria-expanded={groupDueEditorFor === group.id}
                             className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${group.due ? 'text-[#7655a6]' : 'text-slate-400'}`}>
@@ -491,8 +502,7 @@ export default function RoutineTasksPage() {
                                 </div>
                                 <button type="button" onClick={() => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, due: '', dueTime: '' } : item))} className="justify-self-start text-[10px] text-slate-500 underline">{locale === 'fa' ? 'پاک کردن تاریخ' : locale === 'ar' ? 'مسح التاريخ' : locale === 'zh' ? '清除日期' : 'Clear date'}</button>
                               </div>
-                              {group.due && (
-                                <div className="grid gap-1 text-[11px] font-medium text-slate-600">
+                              <div className="grid gap-1 text-[11px] font-medium text-slate-600">
                                   <span>{copy.time}</span>
                                   <div className="flex items-center gap-1.5" dir="ltr">
                                     <select aria-label={locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'الساعة' : locale === 'zh' ? '小时' : 'Hour'}
@@ -520,8 +530,7 @@ export default function RoutineTasksPage() {
                                     </select>
                                   </div>
                                 </div>
-                              )}
-                              <button type="button" onClick={() => setGroupDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
+                                                            <button type="button" onClick={() => setGroupDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
                             </div>
                           )}
                         </div>
@@ -603,7 +612,7 @@ export default function RoutineTasksPage() {
                           )}
                         </td>
                         <td className="px-3 text-start">
-                          <div className="relative inline-flex items-center gap-1.5">
+                          <div data-due-calendar className="relative inline-flex items-center gap-1.5">
                             <button type="button" onClick={() => { setCalendarAnchor(parseLocalDate(task.due) ?? new Date()); setDueEditorFor((current) => current === task.id ? null : task.id); }}
                               aria-label={copy.due} aria-expanded={dueEditorFor === task.id}
                               className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${task.due ? 'text-[#7655a6]' : 'text-slate-400'}`}>
@@ -646,8 +655,7 @@ export default function RoutineTasksPage() {
                                   </div>
                                   <button type="button" onClick={() => setTasks((current) => current.map((item) => item.id === task.id ? { ...item, due: '', dueTime: '' } : item))} className="justify-self-start text-[10px] text-slate-500 underline">{locale === 'fa' ? 'پاک کردن تاریخ' : locale === 'ar' ? 'مسح التاريخ' : locale === 'zh' ? '清除日期' : 'Clear date'}</button>
                                 </div>
-                                {task.due && (
-                                  <div className="grid gap-1 text-[11px] font-medium text-slate-600">
+                                <div className="grid gap-1 text-[11px] font-medium text-slate-600">
                                     <span>{copy.time}</span>
                                     <div className="flex items-center gap-1.5" dir="ltr">
                                       <select aria-label={locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'الساعة' : locale === 'zh' ? '小时' : 'Hour'}
@@ -675,8 +683,7 @@ export default function RoutineTasksPage() {
                                       </select>
                                     </div>
                                   </div>
-                                )}
-                                <button type="button" onClick={() => setDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
+                                                                <button type="button" onClick={() => setDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
                               </div>
                             )}
                           </div>
