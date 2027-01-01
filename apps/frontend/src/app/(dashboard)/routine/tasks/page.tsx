@@ -6,7 +6,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type Subtask = { id: number; title: string; completed: boolean; subtasks: Subtask[] };
 type Task = { id: number; title: string; groupId: number; completed: boolean; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
-type TaskGroup = { id: number; title: string };
+type TaskGroup = { id: number; title: string; assignee: string; due: string; priority: Task['priority'] };
 
 function updateSubtaskTree(items: Subtask[], id: number, update: (item: Subtask) => Subtask): Subtask[] {
   return items.map((item) => item.id === id ? update(item) : { ...item, subtasks: updateSubtaskTree(item.subtasks, id, update) });
@@ -182,7 +182,7 @@ export default function RoutineTasksPage() {
   const { locale: rawLocale, direction } = useLocale();
   const locale: Locale = rawLocale === 'en' || rawLocale === 'ar' || rawLocale === 'zh' ? rawLocale : 'fa';
   const copy = COPY[locale];
-  const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title })));
+  const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title, assignee: '', due: '', priority: 'normal' })));
   const [tasks, setTasks] = useState<Task[]>(() => copy.tasks.map((title, index) => ({
     id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
     completed: false, assignee: '', priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
@@ -207,6 +207,8 @@ export default function RoutineTasksPage() {
   const [categoryMenuFor, setCategoryMenuFor] = useState<number | null>(null);
   const [priorityMenuFor, setPriorityMenuFor] = useState<number | null>(null);
   const [assigneeEditorFor, setAssigneeEditorFor] = useState<number | null>(null);
+  const [groupAssigneeEditorFor, setGroupAssigneeEditorFor] = useState<number | null>(null);
+  const [groupPriorityMenuFor, setGroupPriorityMenuFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
   const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
   const [view, setView] = useState<RoutineView>('list');
@@ -262,10 +264,10 @@ export default function RoutineTasksPage() {
 
   function renderSubtasks(items: Subtask[], taskId: number, depth = 0): ReactNode {
     if (!items.length) return null;
-    return <ul className="mt-1 space-y-1">
+    return <ul className="mt-1 space-y-1 border-s border-dotted border-slate-300 ps-3">
       {items.map((subtask) => {
         const addKey = `subtask-${subtask.id}`;
-        return <li key={subtask.id} className="group/subtask min-w-0">
+        return <li key={subtask.id} className="group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0">
           <div className="group/subtask-row flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
             {subtask.subtasks.length > 0 && (
               <button type="button" aria-label={collapsedSubtasks[subtask.id] ? 'Expand subtask' : 'Collapse subtask'}
@@ -360,7 +362,7 @@ export default function RoutineTasksPage() {
                     <span>{copy.name}</span>
                     <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={copy.search}
                       aria-label={copy.search}
-                      className="w-64 min-w-[16rem] rounded-md border border-[#cfc5df] bg-[#f7f5fa] px-3 py-2 text-sm font-normal text-[#35313d] outline-none transition placeholder:text-slate-400 focus:border-[#7655a6] focus:bg-white focus:ring-2 focus:ring-[#7655a6]/20" />
+                      className="w-72 min-w-[18rem] rounded-md border border-[#cfc5df] bg-[#f7f5fa] px-2.5 py-1.5 text-xs font-normal text-[#35313d] outline-none transition placeholder:text-slate-400 focus:border-[#7655a6] focus:bg-white focus:ring-1 focus:ring-[#7655a6]/20" />
                   </div>
                 </th>
                 <th scope="col" className="w-[14%] px-3 text-start font-medium">{copy.assignee}</th>
@@ -378,7 +380,7 @@ export default function RoutineTasksPage() {
                 return (
                   <tbody key={group.id}>
                     <tr className="group h-10 border-b border-[#e9e7ec] bg-white hover:bg-[#fcfbfd]">
-                      <td className="px-3 text-start" colSpan={4}>
+                      <td className="px-3 text-start">
                         <div className="flex items-center gap-2">
                           <button type="button" aria-label={isExpanded ? 'Collapse group' : 'Expand group'} aria-expanded={isExpanded}
                             onClick={() => setExpanded((current) => ({ ...current, [group.id]: !current[group.id] }))}
@@ -424,6 +426,32 @@ export default function RoutineTasksPage() {
                               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z" /><path d="m15 5 4 4" /></svg>
                             </button>
                           </div>
+                        </div>
+                      </td>
+                      <td className="px-3 text-start">
+                        {groupAssigneeEditorFor === group.id ? (
+                          <input autoFocus value={group.assignee} onChange={(event) => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, assignee: event.target.value } : item))}
+                            onBlur={() => setGroupAssigneeEditorFor(null)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === 'Escape') setGroupAssigneeEditorFor(null); }}
+                            placeholder={copy.assignee} aria-label={copy.assignee} className="w-full min-w-20 rounded-md border border-[#d9d3e3] bg-white px-2 py-1.5 text-xs outline-none focus:border-[#7655a6]" />
+                        ) : <button type="button" onClick={() => setGroupAssigneeEditorFor(group.id)} aria-label={copy.assignee} title={copy.assignee} className="rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-[#f4f0fa]">{group.assignee || <span aria-hidden="true">♙</span>}</button>}
+                      </td>
+                      <td className="px-3 text-start">
+                        <input type="date" aria-label={copy.due} value={group.due} onChange={(event) => setGroups((current) => current.map((item) => item.id === group.id ? { ...item, due: event.target.value } : item))}
+                          className="max-w-full rounded-md border border-transparent bg-transparent px-1 py-1 text-[11px] text-slate-500 hover:border-slate-200 focus:border-[#7655a6] focus:bg-white" />
+                      </td>
+                      <td className="px-3 text-start">
+                        <div className="relative inline-flex">
+                          <button type="button" onClick={() => setGroupPriorityMenuFor((current) => current === group.id ? null : group.id)} aria-label={`${copy.priority}: ${copy[group.priority]}`} aria-expanded={groupPriorityMenuFor === group.id}
+                            className={`inline-flex h-6 w-6 items-center justify-center rounded-lg hover:bg-slate-100 ${PRIORITY_STYLE[group.priority]}`}>
+                            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true"><path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+                          </button>
+                          {groupPriorityMenuFor === group.id && <div role="menu" aria-label={copy.priority} className="absolute end-0 top-full z-30 mt-1 min-w-40 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                            {PRIORITY_OPTIONS.map((value) => <button key={value} type="button" role="menuitemradio" aria-checked={group.priority === value} onClick={() => { setGroups((current) => current.map((item) => item.id === group.id ? { ...item, priority: value } : item)); setGroupPriorityMenuFor(null); }}
+                              className="flex w-full items-center gap-2 rounded-md px-3 py-1 text-start text-[11px] hover:bg-slate-50">
+                              <svg viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 ${PRIORITY_STYLE[value]}`} fill="none" aria-hidden="true"><path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg>
+                              {copy[value]}
+                            </button>)}
+                          </div>}
                         </div>
                       </td>
                     </tr>
@@ -574,7 +602,7 @@ export default function RoutineTasksPage() {
                               aria-label={`${copy.priority}: ${copy[task.priority]}`}
                               aria-haspopup="menu"
                               aria-expanded={priorityMenuFor === task.id}
-                              className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${PRIORITY_STYLE[task.priority]}`}
+                              className={`inline-flex h-6 w-6 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${PRIORITY_STYLE[task.priority]}`}
                             >
                               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
                                 <path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -595,7 +623,7 @@ export default function RoutineTasksPage() {
                                     }}
                                     className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-xs transition hover:bg-slate-50 ${task.priority === value ? 'bg-slate-50 font-semibold' : ''}`}
                                   >
-                                    <svg viewBox="0 0 24 24" className={`h-6 w-6 shrink-0 ${PRIORITY_STYLE[value]}`} fill="none" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" className={`h-4 w-4 shrink-0 ${PRIORITY_STYLE[value]}`} fill="none" aria-hidden="true">
                                       <path d="M5 21V3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                                       <path d="M6 4.5C10 1.5 14 7.5 19 4.5V14.5C14 17.5 10 11.5 6 14.5V4.5Z" fill="currentColor" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
                                     </svg>
