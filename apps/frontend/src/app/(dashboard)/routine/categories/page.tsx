@@ -319,14 +319,14 @@ export default function RoutineCategoriesPage() {
               if (event.target === event.currentTarget) closeCategoryModal();
             }}
           >
-            <form onSubmit={saveCategory} role="dialog" aria-modal="true" aria-labelledby="routine-category-dialog-title" className="flex h-[min(90dvh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#dcd5e8] bg-white p-5 shadow-2xl sm:p-6">
-              <div className="mb-5 flex items-center justify-between gap-3">
+            <form onSubmit={saveCategory} role="dialog" aria-modal="true" aria-labelledby="routine-category-dialog-title" className="flex h-[min(90dvh,760px)] min-h-0 w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#dcd5e8] bg-white p-5 shadow-2xl sm:p-6">
+              <div className="mb-5 flex shrink-0 items-center justify-between gap-3">
                 <h2 id="routine-category-dialog-title" className="text-base font-bold text-[#39296a]">{isCreating ? copy.create : copy.edit}</h2>
                 <button type="button" onClick={closeCategoryModal} disabled={isModalClosing} aria-label={copy.cancel} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800">
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
                 </button>
               </div>
-              <div>
+              <div className="shrink-0">
                 <label htmlFor="routine-category-title" className="mb-2 block text-xs font-semibold text-slate-700">{copy.name}</label>
                 <input id="routine-category-title" autoFocus value={title} onChange={(event) => { setTitle(event.target.value); setError(false); }} placeholder={copy.placeholder} aria-invalid={error}
                   className={`w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:ring-2 focus:ring-[#7655a6]/15 ${error ? 'border-red-500 focus:border-red-500' : 'border-slate-300 focus:border-[#7655a6]'}`} />
@@ -337,16 +337,15 @@ export default function RoutineCategoriesPage() {
                 <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/60 p-2 overscroll-contain [scrollbar-gutter:stable]">
                   <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                     {ICON_OPTIONS.map((option) => (
-                      <button key={option.id} type="button" onClick={() => setIcon(option.id)} aria-label={option.labels[locale]} title={option.labels[locale]} aria-pressed={icon === option.id} disabled={isModalClosing}
+                      <button key={option.id} type="button" onClick={() => setIcon(option.id)} aria-label={option.labels[locale]} aria-pressed={icon === option.id} disabled={isModalClosing}
                         className={`flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border p-2 transition ${icon === option.id ? 'border-[#7655a6] bg-[#f1edf7] text-[#39296a] ring-2 ring-[#7655a6]/15' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}`}>
                         <CategoryGlyph icon={option.id} className="text-2xl leading-none" />
-                        <span className="w-full truncate text-[10px]">{option.labels[locale]}</span>
                       </button>
                     ))}
                   </div>
                 </div>
               </div>
-              <div className="mt-6 flex flex-wrap justify-end gap-2">
+              <div className="mt-6 flex shrink-0 flex-wrap justify-end gap-2">
                 <button type="button" onClick={closeCategoryModal} disabled={isModalClosing} className="rounded-xl border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
                 <button type="submit" disabled={isModalClosing} className="rounded-xl bg-[#39296a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4b367f] disabled:opacity-60">{copy.save}</button>
               </div>
