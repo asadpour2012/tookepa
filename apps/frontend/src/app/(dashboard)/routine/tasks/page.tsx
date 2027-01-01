@@ -550,7 +550,7 @@ export default function RoutineTasksPage() {
                                 <path d="M7.5 3v4M16.5 3v4M3.5 9.5h17" />
                               </svg>
                             </button>
-                            {(subtask.due ?? '') && <span dir="ltr" className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate((subtask.due ?? ''), locale)}{(sub(subtask.due ?? '')Time ?? '') ? ` · ${formatLocalizedDigits((sub(subtask.due ?? '')Time ?? ''), locale)}` : ''}</span>}
+                            {(subtask.due ?? '') && <span dir="ltr" className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate((subtask.due ?? ''), locale)}{(subtask.dueTime ?? '') ? ` · ${formatLocalizedDigits((subtask.dueTime ?? ''), locale)}` : ''}</span>}
                             {dueEditorFor === -subtask.id && createPortal(
                               <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                                 <div className="grid gap-2">
@@ -588,7 +588,7 @@ export default function RoutineTasksPage() {
                                     <span>{copy.time}</span>
                                     <div className="flex items-center gap-1.5" dir="ltr">
                                       <select aria-label={locale === 'fa' ? 'ساعت' : locale === 'ar' ? 'الساعة' : locale === 'zh' ? '小时' : 'Hour'}
-                                        value={(sub(subtask.due ?? '')Time ?? '').split(':')[0] ?? ''}
+                                        value={(subtask.dueTime ?? '').split(':')[0] ?? ''}
                                         onChange={(event) => update({ dueTime: `${event.target.value}:${(subtask.dueTime ?? '').split(':')[1] ?? '00'}` })}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
                                         <option value="">HH</option>
@@ -596,7 +596,7 @@ export default function RoutineTasksPage() {
                                       </select>
                                       <span>:</span>
                                       <select aria-label={locale === 'fa' ? 'دقیقه' : locale === 'ar' ? 'الدقيقة' : locale === 'zh' ? '分钟' : 'Minute'}
-                                        value={(sub(subtask.due ?? '')Time ?? '').split(':')[1] ?? ''}
+                                        value={(subtask.dueTime ?? '').split(':')[1] ?? ''}
                                         onChange={(event) => update({ dueTime: `${(subtask.dueTime ?? '').split(':')[0] ?? '00'}:${event.target.value}` })}
                                         className="min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-2 py-2 text-xs text-slate-700 outline-none focus:border-[#7655a6]">
                                         <option value="">MM</option>
