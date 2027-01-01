@@ -245,6 +245,7 @@ export default function RoutineTasksPage() {
     return () => document.removeEventListener('pointerdown', closeCalendarsOnOutsideClick);
   }, [groupDueEditorFor, dueEditorFor]);
   const [progressTarget, setProgressTarget] = useState<{ taskId: number | null; groupId: number | null; subtaskId: number | null; title: string } | null>(null);
+  const [isProgressDialogClosing, setIsProgressDialogClosing] = useState(false);
   const [progressStatus, setProgressStatus] = useState<WorkStatus>('notStarted');
   const [progressScore, setProgressScore] = useState('');
   const [progressReport, setProgressReport] = useState('');
@@ -259,7 +260,12 @@ export default function RoutineTasksPage() {
     task.title.toLocaleLowerCase().includes(search.toLocaleLowerCase()),
   ), [tasks, filter, search]);
 
+  function closeProgressDialog() {
+    setIsProgressDialogClosing(true);
+  }
+
   function openTaskProgress(taskId: number, subtaskId: number | null = null) {
+    setIsProgressDialogClosing(false);
     const task = tasks.find((item) => item.id === taskId);
     if (!task) return;
     let target: Subtask | undefined;
@@ -283,6 +289,7 @@ export default function RoutineTasksPage() {
   }
 
   function openGroupProgress(groupId: number) {
+    setIsProgressDialogClosing(false);
     const group = groups.find((item) => item.id === groupId);
     if (!group) return;
     setProgressTarget({ taskId: null, groupId, subtaskId: null, title: group.title });
@@ -308,7 +315,7 @@ export default function RoutineTasksPage() {
     }
     const statusLabels: Record<WorkStatus, string> = { notStarted: 'شروع‌نشده', inProgress: 'در حال انجام', waiting: 'در انتظار', paused: 'متوقف‌شده', completed: 'پایان کار', cancelled: 'لغو‌شده' };
     recordActivity(`${title}: ${statusLabels[progressStatus]}`);
-    setProgressTarget(null);
+    closeProgressDialog();
   }
 
   function submitTask(event: FormEvent<HTMLFormElement>) {
@@ -834,14 +841,14 @@ export default function RoutineTasksPage() {
       </section>
 
       {progressTarget && (
-        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-slate-950/45 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setProgressTarget(null); }}>
-          <section role="dialog" aria-modal="true" aria-labelledby="task-progress-title" dir={direction} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
+        <div className={['fixed inset-0 z-[1100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm', isProgressDialogClosing ? 'tk-modal-is-closing' : 'tk-modal-is-opening'].join(' ')} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeProgressDialog(); }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="task-progress-title" dir={direction} onAnimationEnd={() => { if (isProgressDialogClosing) { setProgressTarget(null); setIsProgressDialogClosing(false); } }} className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 id="task-progress-title" className="text-base font-bold text-[#39296a]">{locale === 'fa' ? 'ثبت پیشرفت کار' : locale === 'ar' ? 'تحديث تقدم المهمة' : locale === 'zh' ? '更新任务进度' : 'Update task progress'}</h2>
                 <p className="mt-1 truncate text-xs text-slate-500">{progressTarget.title}</p>
               </div>
-              <button type="button" onClick={() => setProgressTarget(null)} aria-label={copy.cancel} className="rounded-lg px-2 py-1 text-lg text-slate-400 hover:bg-slate-100">×</button>
+              <button type="button" onClick={closeProgressDialog} aria-label={copy.cancel} className="rounded-lg px-2 py-1 text-lg text-slate-400 hover:bg-slate-100">×</button>
             </div>
             <div className="grid gap-4">
               <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
@@ -871,7 +878,7 @@ export default function RoutineTasksPage() {
               </label>
             </div>
             <div className="mt-5 flex items-center justify-end gap-2">
-              <button type="button" onClick={() => setProgressTarget(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
+              <button type="button" onClick={closeProgressDialog} className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">{copy.cancel}</button>
               <button type="button" onClick={saveTaskProgress} disabled={progressStatus === 'completed' && progressScore.trim() !== '' && (!Number.isInteger(Number(progressScore)) || Number(progressScore) < 0 || Number(progressScore) > 20)} className="rounded-lg bg-[#39296a] px-4 py-2 text-xs font-semibold text-white hover:bg-[#2f215a] disabled:cursor-not-allowed disabled:opacity-40">{copy.save}</button>
             </div>
           </section>
