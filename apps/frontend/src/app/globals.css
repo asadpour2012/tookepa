@@ -4888,3 +4888,10 @@ html[dir="ltr"] .tk-persistent-chat-content {
     will-change: auto;
   }
 }
+
+
+/* Routine task row hover controls */
+.routine-subtask:hover > .group\/subtask-row .routine-row-actions,
+.routine-subtask:focus-within > .group\/subtask-row .routine-row-actions { opacity: 1; }
+.routine-subtask:hover > .group\/subtask-row .routine-drag-handle,
+.routine-subtask:focus-within > .group\/subtask-row .routine-drag-handle { opacity: 1; }
