@@ -4908,6 +4908,12 @@ html[dir="ltr"] .tk-persistent-chat-content {
   background-color: #e0e3e8 !important;
 }
 
+/* Tookepa responsive section radius design tokens. */
+:root {
+  --tk-section-radius: 18px;
+  --tk-section-radius-mobile: 14px;
+}
+
 /* P760: Every dashboard route shares one white, rounded page surface. */
 .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content {
   box-sizing: border-box;
@@ -4915,7 +4921,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
   width: 100%;
   padding: 20px;
   border: 1px solid #e1e4ea;
-  border-radius: 18px;
+  border-radius: var(--tk-section-radius);
   background-color: #fff !important;
   color: #252b38;
   color-scheme: light;
@@ -4924,7 +4930,7 @@ html[dir="ltr"] .tk-persistent-chat-content {
 @media (max-width: 640px) {
   .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content {
     padding: 12px;
-    border-radius: 14px;
+    border-radius: var(--tk-section-radius-mobile);
   }
 }
 
@@ -4956,7 +4962,14 @@ body > .tk-scroll-experience,
 }
 
 
-/* Routine categories: paint the route's nested main surface above the generic transparent-wrapper rule. */
+/* Routine categories: apply the shared responsive section surface to the nested route section. */
 .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content > main.tk-dashboard-page-content.tk-routine-categories-page {
+  border-radius: var(--tk-section-radius);
   background-color: #ffffff !important;
+}
+
+@media (max-width: 640px) {
+  .tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content > main.tk-dashboard-page-content.tk-routine-categories-page {
+    border-radius: var(--tk-section-radius-mobile);
+  }
 }
