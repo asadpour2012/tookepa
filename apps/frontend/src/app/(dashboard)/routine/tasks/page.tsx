@@ -6,7 +6,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
 type WorkStatus = 'notStarted' | 'inProgress' | 'waiting' | 'paused' | 'completed' | 'cancelled';
-type Subtask = { id: number; title: string; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
+type Subtask = { id: number; title: string; groupId: number | null; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; subtasks: Subtask[] };
 type Task = { id: number; title: string; groupId: number | null; completed: boolean; status?: WorkStatus; score?: number | null; report?: string; assignee: string; priority: 'veryHigh' | 'high' | 'normal' | 'low' | 'none'; due: string; dueTime: string; subtasks: Subtask[] };
 type TaskGroup = { id: number; title: string; assignee: string; due: string; dueTime: string; priority: Task['priority']; completed?: boolean; status?: WorkStatus; score?: number | null; report?: string };
 
@@ -450,7 +450,7 @@ export default function RoutineTasksPage() {
 
   function addSubtask(taskId: number, parentId: number | null, title: string) {
     const id = Math.max(0, ...tasks.map((task) => maxSubtaskId(task.subtasks))) + 1;
-    const newSubtask: Subtask = { id, title, completed: false, subtasks: [] };
+    const newSubtask: Subtask = { id, title, groupId: tasks.find((task) => task.id === taskId)?.groupId ?? null, completed: false, subtasks: [] };
     setTasks((current) => current.map((task) => {
       if (task.id !== taskId) return task;
       return { ...task, subtasks: parentId === null
@@ -498,7 +498,7 @@ export default function RoutineTasksPage() {
             ) : <span className={['min-w-0 flex-1 truncate text-xs', subtask.completed ? 'text-slate-400 line-through' : 'text-slate-600'].join(' ')}>{subtask.title}</span>}
             {(() => {
               const parentTask = tasks.find((item) => item.id === taskId);
-              const category = groups.find((item) => item.id === parentTask?.groupId);
+              const category = groups.find((item) => item.id === subtask.groupId);
               return <span className={['shrink-0 rounded-full px-2 py-0.5 text-[10px]', category ? 'bg-violet-50 text-[#7655a6]' : 'bg-slate-100 text-slate-500'].join(' ')}>{category?.title ?? (locale === 'fa' ? 'بدون دسته' : locale === 'ar' ? 'بلا تصنيف' : locale === 'zh' ? '无分类' : 'Uncategorized')}</span>;
             })()}
             <div className="routine-row-actions ms-auto flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity">
@@ -515,7 +515,7 @@ export default function RoutineTasksPage() {
                   <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 5.5h6l1.7 2h7.3v7.8a1.2 1.2 0 0 1-1.2 1.2H3.7a1.2 1.2 0 0 1-1.2-1.2z" /><path d="M2.5 5.5V4.7a1.2 1.2 0 0 1 1.2-1.2h4l1.5 2" /></svg>
                 </button>
                 {categoryMenuFor === categoryKey && <div className="absolute end-0 top-8 z-30 min-w-36 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
-                  {groups.map((option) => <button key={option.id} type="button" onClick={() => { setTasks((current) => current.map((item) => item.id === taskId ? { ...item, groupId: option.id } : item)); setCategoryMenuFor(null); }} className={['block w-full rounded px-3 py-2 text-start text-xs hover:bg-[#f4f0fa]', groups.find((item) => item.id === tasks.find((task) => task.id === taskId)?.groupId)?.id === option.id ? 'font-semibold text-[#39296a]' : 'text-slate-600'].join(' ')}>{option.title}</button>)}
+                  {groups.map((option) => <button key={option.id} type="button" onClick={() => { setTasks((current) => current.map((item) => item.id !== taskId ? item : { ...item, subtasks: updateSubtaskTree(item.subtasks, subtask.id, (entry) => ({ ...entry, groupId: option.id })) })); setCategoryMenuFor(null); }} className={['block w-full rounded px-3 py-2 text-start text-xs hover:bg-[#f4f0fa]', subtask.groupId === option.id ? 'font-semibold text-[#39296a]' : 'text-slate-600'].join(' ')}>{option.title}</button>)}
                 </div>}
               </div>
             </div>
