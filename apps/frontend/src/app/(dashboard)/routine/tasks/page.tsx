@@ -182,7 +182,7 @@ export default function RoutineTasksPage() {
   const { locale: rawLocale, direction } = useLocale();
   const locale: Locale = rawLocale === 'en' || rawLocale === 'ar' || rawLocale === 'zh' ? rawLocale : 'fa';
   const copy = COPY[locale];
-  const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title, assignee: '', due: '', priority: 'normal' })));
+  const [groups, setGroups] = useState<TaskGroup[]>(() => copy.groups.map((title, index) => ({ id: index + 1, title, assignee: '', due: '', dueTime: '', priority: 'normal' })));
   const [tasks, setTasks] = useState<Task[]>(() => copy.tasks.map((title, index) => ({
     id: index + 1, title, groupId: index < 4 ? 1 : index < 6 ? 2 : index < 8 ? 3 : index < 9 ? 4 : 5,
     completed: false, assignee: '', priority: index === 1 || index === 2 ? 'high' : 'normal', due: '', dueTime: '', subtasks: [],
