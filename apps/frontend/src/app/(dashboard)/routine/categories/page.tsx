@@ -95,15 +95,13 @@ export default function RoutineCategoriesPage() {
   }, []);
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-  const chartData = categories.map((category) => {
-    const items = taskSnapshot.filter((task) => task.groupId === category.id);
-    return {
-      id: category.id,
-      label: category.titles[locale],
-      completed: items.filter((task) => task.completed).length,
-      overdue: items.filter((task) => !task.completed && task.due !== '' && task.due < todayKey).length,
-    };
-  });
+  // Temporary random sample values for chart layout preview; not saved as real task data.
+  const chartData = categories.map((category) => ({
+    id: category.id,
+    label: category.titles[locale],
+    completed: Math.floor(Math.random() * 18) + 3,
+    overdue: Math.floor(Math.random() * 10) + 1,
+  }));
   const chartMax = Math.max(1, ...chartData.flatMap((item) => [item.completed, item.overdue]));
 
   useEffect(() => {
