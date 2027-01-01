@@ -319,7 +319,7 @@ export default function RoutineCategoriesPage() {
               if (event.target === event.currentTarget) closeCategoryModal();
             }}
           >
-            <form onSubmit={saveCategory} role="dialog" aria-modal="true" aria-labelledby="routine-category-dialog-title" className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#dcd5e8] bg-white p-5 shadow-2xl sm:p-6">
+            <form onSubmit={saveCategory} role="dialog" aria-modal="true" aria-labelledby="routine-category-dialog-title" className="flex h-[min(90dvh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-[#dcd5e8] bg-white p-5 shadow-2xl sm:p-6">
               <div className="mb-5 flex items-center justify-between gap-3">
                 <h2 id="routine-category-dialog-title" className="text-base font-bold text-[#39296a]">{isCreating ? copy.create : copy.edit}</h2>
                 <button type="button" onClick={closeCategoryModal} disabled={isModalClosing} aria-label={copy.cancel} className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800">
@@ -332,9 +332,9 @@ export default function RoutineCategoriesPage() {
                   className={`w-full rounded-xl border bg-white px-3 py-2.5 text-sm text-slate-800 outline-none transition focus:ring-2 focus:ring-[#7655a6]/15 ${error ? 'border-red-500 focus:border-red-500' : 'border-slate-300 focus:border-[#7655a6]'}`} />
                 {error && <p role="alert" className="mt-1.5 text-xs text-red-600">{copy.invalid}</p>}
               </div>
-              <div className="mt-5">
-                <p className="mb-3 block text-xs font-semibold text-slate-700">{copy.icon}</p>
-                <div className="max-h-[min(52vh,420px)] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/60 p-2 overscroll-contain [scrollbar-gutter:stable]">
+              <div className="mt-5 flex min-h-0 flex-1 flex-col">
+                <p className="mb-3 block shrink-0 text-xs font-semibold text-slate-700">{copy.icon}</p>
+                <div className="min-h-0 flex-1 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50/60 p-2 overscroll-contain [scrollbar-gutter:stable]">
                   <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                     {ICON_OPTIONS.map((option) => (
                       <button key={option.id} type="button" onClick={() => setIcon(option.id)} aria-label={option.labels[locale]} title={option.labels[locale]} aria-pressed={icon === option.id} disabled={isModalClosing}
