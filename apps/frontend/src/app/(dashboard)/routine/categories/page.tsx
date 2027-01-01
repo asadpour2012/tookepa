@@ -10,6 +10,7 @@ import {
   type RoutineCategoryIcon,
   type RoutineLocale,
 } from '@/lib/routine-categories';
+import { ROUTINE_TASKS_STORAGE_KEY } from '@/lib/routine-tasks';
 
 const COPY = {
   fa: {
@@ -68,6 +69,42 @@ export default function RoutineCategoriesPage() {
   const [title, setTitle] = useState('');
   const [icon, setIcon] = useState<RoutineCategoryIcon>('folder');
   const [error, setError] = useState(false);
+  const [taskSnapshot, setTaskSnapshot] = useState<Array<{ groupId: number | null; completed: boolean; due: string }>>([]);
+  useEffect(() => {
+    function readTaskSnapshot() {
+      try {
+        const stored = window.localStorage.getItem(ROUTINE_TASKS_STORAGE_KEY);
+        const parsed: unknown = stored ? JSON.parse(stored) : [];
+        setTaskSnapshot(Array.isArray(parsed) ? parsed.filter((task): task is { groupId: number | null; completed: boolean; due: string } =>
+          Boolean(task) && typeof task === 'object' &&
+          (typeof (task as { groupId?: unknown }).groupId === 'number' || (task as { groupId?: unknown }).groupId === null) &&
+          typeof (task as { completed?: unknown }).completed === 'boolean' &&
+          typeof (task as { due?: unknown }).due === 'string',
+        ) : []);
+      } catch {
+        setTaskSnapshot([]);
+      }
+    }
+    readTaskSnapshot();
+    window.addEventListener('storage', readTaskSnapshot);
+    window.addEventListener('focus', readTaskSnapshot);
+    return () => {
+      window.removeEventListener('storage', readTaskSnapshot);
+      window.removeEventListener('focus', readTaskSnapshot);
+    };
+  }, []);
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const chartData = categories.map((category) => {
+    const items = taskSnapshot.filter((task) => task.groupId === category.id);
+    return {
+      id: category.id,
+      label: category.titles[locale],
+      completed: items.filter((task) => task.completed).length,
+      overdue: items.filter((task) => !task.completed && task.due !== '' && task.due < todayKey).length,
+    };
+  });
+  const chartMax = Math.max(1, ...chartData.flatMap((item) => [item.completed, item.overdue]));
 
   useEffect(() => {
     setCategories(readRoutineCategories(locale));
@@ -171,7 +208,8 @@ export default function RoutineCategoriesPage() {
           </form>
         ) : null}
 
-        <section className="space-y-3">
+        <section className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
+          <div className="min-w-0 space-y-3">
           {categories.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">{copy.empty}</p>
           ) : (
@@ -197,6 +235,45 @@ export default function RoutineCategoriesPage() {
               ))}
             </div>
           )}
+          </div>
+          <section className="min-w-0 rounded-2xl border border-[#ded8e8] bg-white p-4 shadow-sm" aria-label={locale === 'fa' ? 'نمودار وضعیت کارها بر اساس دسته‌بندی' : locale === 'ar' ? 'مخطط حالة المهام حسب التصنيف' : locale === 'zh' ? '按分类显示任务状态的图表' : 'Task status by category chart'}>
+            <h2 className="mb-4 text-sm font-bold text-[#39296a]">
+              {locale === 'fa' ? 'وضعیت کارها در هر دسته‌بندی' : locale === 'ar' ? 'حالة المهام في كل تصنيف' : locale === 'zh' ? '各分类的任务状态' : 'Task status by category'}
+            </h2>
+            <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-slate-600">
+              <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#3985d6]" />{locale === 'fa' ? 'انجام‌شده' : locale === 'ar' ? 'مكتملة' : locale === 'zh' ? '已完成' : 'Completed'}</span>
+              <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-[#d94b55]" />{locale === 'fa' ? 'عقب‌افتاده' : locale === 'ar' ? 'متأخرة' : locale === 'zh' ? '已逾期' : 'Overdue'}</span>
+            </div>
+            <div className="overflow-x-auto">
+              <div className="min-w-[340px]">
+                <div className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-end gap-3 border-b border-slate-200 pb-2 text-[10px] font-semibold text-slate-500">
+                  <span>{locale === 'fa' ? 'دسته‌بندی' : locale === 'ar' ? 'التصنيف' : locale === 'zh' ? '分类' : 'Category'}</span>
+                  <span className="text-center">{locale === 'fa' ? 'تعداد کارها' : locale === 'ar' ? 'عدد المهام' : locale === 'zh' ? '任务数量' : 'Task count'}</span>
+                </div>
+                <div className="mt-2 space-y-3">
+                  {chartData.map((item) => (
+                    <div key={item.id} className="grid grid-cols-[minmax(88px,1fr)_minmax(0,2fr)] items-center gap-3">
+                      <span className="truncate text-xs font-medium text-slate-700" title={item.label}>{item.label}</span>
+                      <div className="space-y-1.5">
+                        <div className="flex h-3 items-center gap-1">
+                          <span className="h-2.5 rounded-e-sm bg-[#3985d6] transition-all" style={{ width: `${(item.completed / chartMax) * 100}%`, minWidth: item.completed ? '3px' : 0 }} />
+                          <span className="text-[10px] tabular-nums text-slate-500">{item.completed}</span>
+                        </div>
+                        <div className="flex h-3 items-center gap-1">
+                          <span className="h-2.5 rounded-e-sm bg-[#d94b55] transition-all" style={{ width: `${(item.overdue / chartMax) * 100}%`, minWidth: item.overdue ? '3px' : 0 }} />
+                          <span className="text-[10px] tabular-nums text-slate-500">{item.overdue}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="ms-[calc(33.333%+8px)] mt-3 flex justify-between border-t border-slate-200 pt-2 text-[10px] tabular-nums text-slate-400">
+                  <span>0</span><span>{Math.ceil(chartMax / 2)}</span><span>{chartMax}</span>
+                </div>
+                <p className="mt-2 text-[10px] text-slate-400">{locale === 'fa' ? 'محور عمودی: دسته‌بندی‌ها · محور افقی: تعداد کارها' : locale === 'ar' ? 'المحور الرأسي: التصنيفات · المحور الأفقي: عدد المهام' : locale === 'zh' ? '纵轴：分类 · 横轴：任务数量' : 'Y-axis: categories · X-axis: task count'}</p>
+              </div>
+            </div>
+          </section>
         </section>
       </div>
     </main>
