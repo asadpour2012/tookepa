@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 type Locale = 'fa' | 'en' | 'ar' | 'zh';
@@ -212,6 +213,24 @@ export default function RoutineTasksPage() {
   const [groupDueEditorFor, setGroupDueEditorFor] = useState<number | null>(null);
   const [dueEditorFor, setDueEditorFor] = useState<number | null>(null);
   const [calendarAnchor, setCalendarAnchor] = useState<Date>(() => new Date());
+  const [calendarTrigger, setCalendarTrigger] = useState<HTMLElement | null>(null);
+  const [calendarPopupPosition, setCalendarPopupPosition] = useState({ top: 0, left: 0 });
+  useEffect(() => {
+    if (!calendarTrigger || (groupDueEditorFor === null && dueEditorFor === null)) return;
+    const updatePosition = () => {
+      const rect = calendarTrigger.getBoundingClientRect();
+      const popupWidth = 224;
+      const left = Math.max(8, Math.min(rect.right - popupWidth, window.innerWidth - popupWidth - 8));
+      setCalendarPopupPosition({ top: Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - 360)), left });
+    };
+    updatePosition();
+    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('resize', updatePosition);
+    return () => {
+      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, [calendarTrigger, groupDueEditorFor, dueEditorFor]);
   useEffect(() => {
     if (groupDueEditorFor === null && dueEditorFor === null) return;
     function closeCalendarsOnOutsideClick(event: PointerEvent) {
@@ -219,6 +238,7 @@ export default function RoutineTasksPage() {
       if (target instanceof Element && target.closest('[data-due-calendar]')) return;
       setGroupDueEditorFor(null);
       setDueEditorFor(null);
+      setCalendarTrigger(null);
     }
     document.addEventListener('pointerdown', closeCalendarsOnOutsideClick);
     return () => document.removeEventListener('pointerdown', closeCalendarsOnOutsideClick);
@@ -473,7 +493,7 @@ export default function RoutineTasksPage() {
                       </td>
                       <td className="px-3 text-start">
                         <div data-due-calendar className="relative inline-flex items-center gap-1.5">
-                          <button type="button" onClick={() => { setCalendarAnchor(parseLocalDate(group.due) ?? new Date()); setGroupDueEditorFor((current) => current === group.id ? null : group.id); }}
+                          <button type="button" onClick={(event) => { const opening = groupDueEditorFor !== group.id; setCalendarTrigger(opening ? event.currentTarget : null); setCalendarAnchor(parseLocalDate(group.due) ?? new Date()); setGroupDueEditorFor(opening ? group.id : null); }}
                             aria-label={copy.due} aria-expanded={groupDueEditorFor === group.id}
                             className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${group.due ? 'text-[#7655a6]' : 'text-slate-400'}`}>
                             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -482,8 +502,8 @@ export default function RoutineTasksPage() {
                             </svg>
                           </button>
                           {group.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(group.due, locale)}{group.dueTime ? ` · ${formatLocalizedDigits(group.dueTime, locale)}` : ''}</span>}
-                          {groupDueEditorFor === group.id && (
-                            <div className="absolute end-0 top-full z-40 mt-1 grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+                          {groupDueEditorFor === group.id && createPortal(
+                            <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                               <div className="grid gap-2">
                                 <div className="flex items-center justify-between gap-2">
                                   <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
@@ -544,7 +564,8 @@ export default function RoutineTasksPage() {
                                   </div>
                                 </div>
                                                             <button type="button" onClick={() => setGroupDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
-                            </div>
+                            </div>,
+                            document.body,
                           )}
                         </div>
                       </td>
@@ -626,7 +647,7 @@ export default function RoutineTasksPage() {
                         </td>
                         <td className="px-3 text-start">
                           <div data-due-calendar className="relative inline-flex items-center gap-1.5">
-                            <button type="button" onClick={() => { setCalendarAnchor(parseLocalDate(task.due) ?? new Date()); setDueEditorFor((current) => current === task.id ? null : task.id); }}
+                            <button type="button" onClick={(event) => { const opening = dueEditorFor !== task.id; setCalendarTrigger(opening ? event.currentTarget : null); setCalendarAnchor(parseLocalDate(task.due) ?? new Date()); setDueEditorFor(opening ? task.id : null); }}
                               aria-label={copy.due} aria-expanded={dueEditorFor === task.id}
                               className={`inline-flex h-7 w-7 items-center justify-center rounded-lg transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6] ${task.due ? 'text-[#7655a6]' : 'text-slate-400'}`}>
                               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -635,8 +656,8 @@ export default function RoutineTasksPage() {
                               </svg>
                             </button>
                             {task.due && <span className="whitespace-nowrap text-[11px] text-slate-500">{formatDueDate(task.due, locale)}{task.dueTime ? ` · ${formatLocalizedDigits(task.dueTime, locale)}` : ''}</span>}
-                            {dueEditorFor === task.id && (
-                              <div className="absolute end-0 top-full z-40 mt-1 grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
+                            {dueEditorFor === task.id && createPortal(
+                              <div data-due-calendar className="fixed z-[1000] grid min-w-56 gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-lg" style={{ top: calendarPopupPosition.top, left: calendarPopupPosition.left }}>
                                 <div className="grid gap-2">
                                   <div className="flex items-center justify-between gap-2">
                                     <button type="button" onClick={() => setCalendarAnchor((current) => moveCalendarMonth(current, -1, locale))} aria-label="Previous month" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100">‹</button>
@@ -697,7 +718,8 @@ export default function RoutineTasksPage() {
                                     </div>
                                   </div>
                                                                 <button type="button" onClick={() => setDueEditorFor(null)} className="justify-self-end rounded-md bg-[#39296a] px-3 py-1.5 text-[11px] font-semibold text-white">{copy.save}</button>
-                              </div>
+                              </div>,
+                              document.body,
                             )}
                           </div>
                         </td>
