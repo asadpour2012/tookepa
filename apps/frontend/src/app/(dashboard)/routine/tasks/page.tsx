@@ -374,7 +374,22 @@ export default function RoutineTasksPage() {
   function containsSubtask(item: Subtask, subtaskId: number): boolean {
     return item.id === subtaskId || item.subtasks.some((child) => containsSubtask(child, subtaskId));
   }
-  function moveSubtask(draggedTaskId: number, draggedSubtaskId: number, targetTaskId: number, targetSubtaskId?: number) {
+  function insertSubtaskRelative(items: Subtask[], targetId: number, moved: Subtask, insertAfter: boolean): { items: Subtask[]; inserted: boolean } {
+    const targetIndex = items.findIndex((item) => item.id === targetId);
+    if (targetIndex >= 0) {
+      const insertionIndex = targetIndex + (insertAfter ? 1 : 0);
+      const next = [...items];
+      next.splice(insertionIndex, 0, moved);
+      return { items: next, inserted: true };
+    }
+    for (let index = 0; index < items.length; index += 1) {
+      const nested = insertSubtaskRelative(items[index].subtasks, targetId, moved, insertAfter);
+      if (nested.inserted) return { items: items.map((item, itemIndex) => itemIndex === index ? { ...item, subtasks: nested.items } : item), inserted: true };
+    }
+    return { items, inserted: false };
+  }
+
+  function moveSubtask(draggedTaskId: number, draggedSubtaskId: number, targetTaskId: number, targetSubtaskId?: number, insertAfter = false) {
     if (draggedTaskId === targetTaskId && draggedSubtaskId === targetSubtaskId) return;
     setTasks((current) => {
       const sourceTask = current.find((task) => task.id === draggedTaskId);
@@ -387,12 +402,15 @@ export default function RoutineTasksPage() {
         return result.removed ? { ...task, subtasks: result.items } : task;
       });
       if (!moved) return current;
+      let inserted = false;
       next = next.map((task) => {
         if (task.id !== targetTaskId) return task;
-        if (targetSubtaskId === undefined) return { ...task, subtasks: [...task.subtasks, moved!] };
-        return { ...task, subtasks: updateSubtaskTree(task.subtasks, targetSubtaskId, (target) => ({ ...target, subtasks: [...target.subtasks, moved!] })) };
+        if (targetSubtaskId === undefined) { inserted = true; return { ...task, subtasks: [...task.subtasks, moved!] }; }
+        const result = insertSubtaskRelative(task.subtasks, targetSubtaskId, moved!, insertAfter);
+        inserted = result.inserted;
+        return result.inserted ? { ...task, subtasks: result.items } : task;
       });
-      return next;
+      return inserted ? next : current;
     });
     setDraggedSubtask(null); setDraggedTaskId(null);
   }
@@ -420,7 +438,7 @@ export default function RoutineTasksPage() {
       {items.map((subtask) => {
         const addKey = `subtask-${subtask.id}`;
         const categoryKey = `subtask-${subtask.id}`;
-        return <li key={subtask.id} onDragOver={(event) => { if (draggedSubtask && !(draggedSubtask.taskId === taskId && draggedSubtask.subtaskId === subtask.id)) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); if (draggedSubtask) moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, taskId, subtask.id); }} className={`group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0 ${draggedSubtask?.subtaskId === subtask.id ? 'opacity-40' : ''}`}>
+        return <li key={subtask.id} onDragOver={(event) => { if (draggedSubtask && !(draggedSubtask.taskId === taskId && draggedSubtask.subtaskId === subtask.id)) event.preventDefault(); }} onDrop={(event) => { event.preventDefault(); event.stopPropagation(); if (draggedSubtask) moveSubtask(draggedSubtask.taskId, draggedSubtask.subtaskId, taskId, subtask.id, event.clientY > event.currentTarget.getBoundingClientRect().top + event.currentTarget.getBoundingClientRect().height / 2); }} className={`group/subtask min-w-0 border-b border-dotted border-slate-200 last:border-b-0 ${draggedSubtask?.subtaskId === subtask.id ? 'opacity-40' : ''}`}>
           <div className="group/subtask-row flex min-h-8 items-center gap-2 rounded-md px-1 hover:bg-[#faf9fc]">
             <button type="button" draggable onDragStart={(event) => { event.stopPropagation(); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('application/x-tookepa-subtask', JSON.stringify({ taskId, subtaskId: subtask.id })); setDraggedSubtask({ taskId, subtaskId: subtask.id }); setDraggedTaskId(null); }} onDragEnd={() => setDraggedSubtask(null)} title={locale === 'fa' ? 'جابجایی زیرکار' : 'Drag to move subtask'} aria-label={locale === 'fa' ? 'جابجایی زیرکار' : 'Move subtask'} className="inline-flex h-6 w-5 shrink-0 cursor-grab items-center justify-center rounded text-slate-300 opacity-0 transition hover:bg-slate-100 hover:text-slate-600 group-hover/subtask:opacity-100 group-focus-within/subtask:opacity-100 active:cursor-grabbing">
               <svg viewBox="0 0 16 16" className="h-4 w-4" fill="currentColor" aria-hidden="true"><circle cx="5" cy="3" r="1.2"/><circle cx="11" cy="3" r="1.2"/><circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/><circle cx="5" cy="13" r="1.2"/><circle cx="11" cy="13" r="1.2"/></svg>
