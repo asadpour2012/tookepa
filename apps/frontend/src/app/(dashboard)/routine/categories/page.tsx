@@ -14,7 +14,7 @@ import {
 const COPY = {
   fa: {
     title: 'دسته‌بندی‌ها', subtitle: 'دسته‌بندی‌های کارهایت را مدیریت کن تا برنامه‌هایت منظم‌تر باشند.',
-    add: 'دسته‌بندی جدید', edit: 'ویرایش', name: 'عنوان دسته‌بندی', icon: 'آیکون',
+    add: 'دسته‌بندی جدید', edit: 'ویرایش', remove: 'حذف', name: 'عنوان دسته‌بندی', icon: 'آیکون',
     save: 'ثبت دسته‌بندی', cancel: 'انصراف', placeholder: 'نام دسته‌بندی را وارد کن...',
     invalid: 'عنوان دسته‌بندی را وارد کن.', empty: 'هنوز دسته‌بندی‌ای ثبت نشده است.',
     icons: { book: 'آموزش', heart: 'سلامتی', game: 'سرگرمی', graduation: 'درس', user: 'شخصی', family: 'خانواده', worship: 'عبادت', community: 'اجتماعی', folder: 'عمومی' },
@@ -22,7 +22,7 @@ const COPY = {
   },
   en: {
     title: 'Categories', subtitle: 'Organize your tasks with categories that fit your activities.',
-    add: 'New category', edit: 'Edit', name: 'Category name', icon: 'Icon',
+    add: 'New category', edit: 'Edit', remove: 'Delete', name: 'Category name', icon: 'Icon',
     save: 'Save category', cancel: 'Cancel', placeholder: 'Enter a category name...',
     invalid: 'Enter a category name.', empty: 'No categories have been added yet.',
     icons: { book: 'Learning', heart: 'Health', game: 'Entertainment', graduation: 'Studies', user: 'Personal', family: 'Family', worship: 'Worship', community: 'Social', folder: 'General' },
@@ -30,7 +30,7 @@ const COPY = {
   },
   ar: {
     title: 'التصنيفات', subtitle: 'نظّم مهامك باستخدام تصنيفات تناسب أنشطتك.',
-    add: 'تصنيف جديد', edit: 'تعديل', name: 'اسم التصنيف', icon: 'الأيقونة',
+    add: 'تصنيف جديد', edit: 'تعديل', remove: 'حذف', name: 'اسم التصنيف', icon: 'الأيقونة',
     save: 'حفظ التصنيف', cancel: 'إلغاء', placeholder: 'أدخل اسم التصنيف...',
     invalid: 'يرجى إدخال اسم التصنيف.', empty: 'لم تتم إضافة أي تصنيفات بعد.',
     icons: { book: 'التعلّم', heart: 'الصحة', game: 'الترفيه', graduation: 'الدراسة', user: 'شخصي', family: 'العائلة', worship: 'العبادة', community: 'اجتماعي', folder: 'عام' },
@@ -38,7 +38,7 @@ const COPY = {
   },
   zh: {
     title: '分类管理', subtitle: '使用适合你活动的分类整理任务。',
-    add: '新建分类', edit: '编辑', name: '分类名称', icon: '图标',
+    add: '新建分类', edit: '编辑', remove: '删除', name: '分类名称', icon: '图标',
     save: '保存分类', cancel: '取消', placeholder: '输入分类名称...',
     invalid: '请输入分类名称。', empty: '尚未添加分类。',
     icons: { book: '学习', heart: '健康', game: '娱乐', graduation: '课程', user: '个人', family: '家庭', worship: '礼拜', community: '社交', folder: '通用' },
@@ -71,6 +71,7 @@ export default function RoutineCategoriesPage() {
   const [categories, setCategories] = useState<RoutineCategory[]>(() => getDefaultRoutineCategories(locale));
   const [hydrated, setHydrated] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [title, setTitle] = useState('');
   const [icon, setIcon] = useState<RoutineCategoryIcon>('folder');
@@ -94,11 +95,17 @@ export default function RoutineCategoriesPage() {
   }
 
   function startEdit(category: RoutineCategory) {
+    setOpenMenuId(null);
     setEditingId(category.id);
     setIsCreating(false);
     setTitle(category.titles[locale]);
     setIcon(category.icon);
     setError(false);
+  }
+
+  function deleteCategory(categoryId: number) {
+    setCategories((current) => current.filter((category) => category.id !== categoryId));
+    setOpenMenuId(null);
   }
 
   function saveCategory(event: FormEvent<HTMLFormElement>) {
@@ -178,14 +185,22 @@ export default function RoutineCategoriesPage() {
           ) : (
             <div className="grid max-w-2xl grid-cols-1 gap-2">
               {categories.map((category) => (
-                <article key={category.id} className="flex min-h-[68px] items-center gap-2.5 rounded-xl border border-[#ded8e8] bg-white px-3 py-2 shadow-sm transition hover:border-[#c8bddb]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#f1edf7] text-[#5b477b]">
-                    <CategoryGlyph icon={category.icon} className="h-5 w-5" />
+                <article key={category.id} className="relative flex min-h-[52px] items-center gap-2 rounded-xl border border-[#ded8e8] bg-white px-2.5 py-1.5 shadow-sm transition hover:border-[#c8bddb]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f1edf7] text-[#5b477b]">
+                    <CategoryGlyph icon={category.icon} className="h-[18px] w-[18px]" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 className="truncate text-sm font-semibold text-[#35313d]">{category.titles[locale]}</h3>
                   </div>
-                  <button type="button" onClick={() => startEdit(category)} className="shrink-0 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-[#bdb0d2] hover:bg-[#f7f5fa] hover:text-[#39296a]">{copy.edit}</button>
+                  <button type="button" onClick={() => setOpenMenuId((current) => current === category.id ? null : category.id)} aria-label={locale === 'fa' ? 'گزینه‌های دسته‌بندی' : locale === 'ar' ? 'خيارات التصنيف' : locale === 'zh' ? '分类选项' : 'Category options'} aria-haspopup="menu" aria-expanded={openMenuId === category.id} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-[#f1edf7] hover:text-[#39296a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7655a6]">
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="12" cy="19" r="1.8" /></svg>
+                  </button>
+                  {openMenuId === category.id && (
+                    <div role="menu" className="absolute end-2 top-10 z-20 min-w-28 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+                      <button type="button" role="menuitem" onClick={() => startEdit(category)} className="flex w-full items-center rounded-md px-3 py-2 text-start text-xs text-slate-700 hover:bg-[#f1edf7] hover:text-[#39296a]">{copy.edit}</button>
+                      <button type="button" role="menuitem" onClick={() => deleteCategory(category.id)} className="flex w-full items-center rounded-md px-3 py-2 text-start text-xs text-red-600 hover:bg-red-50">{copy.remove}</button>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
