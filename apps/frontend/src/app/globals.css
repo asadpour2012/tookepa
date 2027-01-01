@@ -4939,7 +4939,11 @@ body > .tk-scroll-experience,
   background-color: #e0e3e8 !important;
 }
 
-/* P761: Keep the rounded page section, but never paint its parent wrapper. */
 .tk-dashboard-shell .tk-dashboard-page-content {
+  background-color: #edeef3 !important;
+}
+
+/* P761: The dashboard page-content wrapper is transparent; only its inner cards paint surfaces. */
+.tk-dashboard-shell > main > .tk-dashboard-workspace > .tk-dashboard-page-content {
   background-color: transparent !important;
 }
